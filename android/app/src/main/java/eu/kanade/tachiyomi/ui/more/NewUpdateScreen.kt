@@ -12,7 +12,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.openInBrowser
 
 class NewUpdateScreen(
-    private val versionName: String,
+    val versionName: String,
     private val changelogInfo: String,
     private val releaseLink: String,
     private val downloadLink: String,

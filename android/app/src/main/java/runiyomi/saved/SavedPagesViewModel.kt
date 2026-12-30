@@ -2,6 +2,7 @@ package runiyomi.saved
 
 import android.content.IntentSender
 import android.net.Uri
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.icerock.moko.resources.StringResource
@@ -129,8 +130,12 @@ class SavedPagesViewModel(
                 return@launch
             }
             askForAccess(failed.needingAccess, toDelete = true, failed.cause!!) {
-                // From Android 11 the dialog has deleted them already, and this finds nothing left to do
-                delete(failed.needingAccess)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    // The dialog has deleted them already. Trying again would only ask for access to nothing.
+                    finishDeleting(failed.pages)
+                } else {
+                    delete(failed.needingAccess)
+                }
             }
             reload()
         }

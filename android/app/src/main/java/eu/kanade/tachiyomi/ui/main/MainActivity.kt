@@ -456,7 +456,10 @@ class MainActivity : BaseActivity() {
         if (result !is GetApplicationRelease.Result.NewUpdate) return
         val release = result.release
         if (!evenIfSkipped && release.version == preferences.skippedAppUpdate.get()) return
-        if (navigator.items.any { it is NewUpdateScreen }) return
+        val shown = navigator.items.filterIsInstance<NewUpdateScreen>()
+        if (shown.any { it.versionName == release.version }) return
+        // An older one can still be open, as Android brings it back after closing the app
+        if (shown.isNotEmpty()) navigator.popUntil { it !is NewUpdateScreen }
         // A notification would only repeat it
         preferences.appUpdateTold.set(release.version)
         navigator.push(
