@@ -1,16 +1,16 @@
 {
   "android": {
-    "version": "0.4.0",
-    "news": "Videos and moving GIFs in your manga.",
+    "version": "0.5.0",
+    "news": "Sort and filter your local manga, and arrange pages your way.",
     "notes": [
-      "Videos play right in the chapter, or as episodes of their own, also from CBZ and ZIP files",
-      "Videos start without sound. Change that in the reader settings, under Video",
-      "Wide GIFs keep moving when pages are split or rotated",
-      "Chapters with many pages, and manga made of CBZ files, open faster"
+      "Order local manga by title, date changed, date added or size, and keep that order if you like",
+      "Filter local manga by when you added them, what they contain, cover or folder",
+      "Rearrange the pages of a local chapter by dragging them. Your files are not changed",
+      "Pages still go 1, 2, 3. More settings in the reader settings can order them by date or size, or start with the last page"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.4.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.4.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.5.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.5.0-arm32.apk"
     }
   }
 }
