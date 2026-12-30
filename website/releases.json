@@ -1,0 +1,10 @@
+{
+  "version": null,
+  "platforms": [
+    { "id": "android", "name": "Android", "note": "64-bit and 32-bit", "files": [] },
+    { "id": "ios", "name": "iPhone and iPad", "note": "64-bit", "files": [] },
+    { "id": "mac", "name": "Mac", "note": "Apple silicon and Intel", "files": [] },
+    { "id": "windows", "name": "Windows", "note": "64-bit, Intel/AMD and ARM", "files": [] },
+    { "id": "linux", "name": "Linux", "note": "64-bit, Intel/AMD and ARM", "files": [] }
+  ]
+}

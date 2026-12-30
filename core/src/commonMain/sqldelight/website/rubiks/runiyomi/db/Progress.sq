@@ -1,0 +1,20 @@
+-- Reading position by file path, so it works for any folder without indexing it first.
+CREATE TABLE progress (
+  path TEXT NOT NULL PRIMARY KEY,
+  page INTEGER NOT NULL,
+  pages INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+save:
+INSERT OR REPLACE INTO progress(path, page, pages, updated_at) VALUES (?, ?, ?, ?);
+
+one:
+SELECT * FROM progress WHERE path = ?;
+
+-- '0' is the character after '/', so this range is exactly what is inside the folder.
+under:
+SELECT * FROM progress WHERE path = :folder OR (path >= :folder || '/' AND path < :folder || '0');
+
+remove:
+DELETE FROM progress WHERE path = ?;

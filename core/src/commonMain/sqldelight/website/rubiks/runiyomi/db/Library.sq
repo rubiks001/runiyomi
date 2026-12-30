@@ -1,0 +1,79 @@
+import kotlin.Boolean;
+
+-- Chapter counts are stored on the manga row and kept correct by the triggers below,
+-- so showing the library never has to read the chapter table.
+CREATE TABLE manga (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  source INTEGER NOT NULL,
+  url TEXT NOT NULL,
+  title TEXT NOT NULL,
+  sort_title TEXT NOT NULL,
+  cover TEXT,
+  favorite INTEGER AS Boolean NOT NULL DEFAULT 1,
+  reading_mode TEXT,
+  chapter_count INTEGER NOT NULL DEFAULT 0,
+  unread_count INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (source, url)
+);
+
+CREATE TABLE chapter (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  manga_id INTEGER NOT NULL REFERENCES manga(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  name TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  read INTEGER AS Boolean NOT NULL DEFAULT 0,
+  last_page INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (manga_id, url)
+);
+
+CREATE INDEX manga_library ON manga(favorite, sort_title, id);
+CREATE INDEX chapter_order ON chapter(manga_id, position);
+
+CREATE TRIGGER chapter_added AFTER INSERT ON chapter
+BEGIN
+  UPDATE manga SET chapter_count = chapter_count + 1, unread_count = unread_count + (1 - new.read)
+  WHERE id = new.manga_id;
+END;
+
+CREATE TRIGGER chapter_removed AFTER DELETE ON chapter
+BEGIN
+  UPDATE manga SET chapter_count = chapter_count - 1, unread_count = unread_count - (1 - old.read)
+  WHERE id = old.manga_id;
+END;
+
+CREATE TRIGGER chapter_read_changed AFTER UPDATE OF read ON chapter
+BEGIN
+  UPDATE manga SET unread_count = unread_count + old.read - new.read
+  WHERE id = new.manga_id;
+END;
+
+insertManga:
+INSERT INTO manga(source, url, title, sort_title, cover) VALUES (?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+insertChapter:
+INSERT INTO chapter(manga_id, url, name, position) VALUES (?, ?, ?, ?);
+
+libraryPage:
+SELECT id, title, sort_title, cover, chapter_count, unread_count FROM manga
+WHERE favorite = 1 AND sort_title >= :afterTitle AND (sort_title > :afterTitle OR id > :afterId)
+ORDER BY sort_title, id
+LIMIT :size;
+
+mangaById:
+SELECT * FROM manga WHERE id = ?;
+
+chaptersOf:
+SELECT * FROM chapter WHERE manga_id = ? ORDER BY position;
+
+setRead:
+UPDATE chapter SET read = :read WHERE id = :id;
+
+deleteChapter:
+DELETE FROM chapter WHERE id = ?;
+
+deleteManga:
+DELETE FROM manga WHERE id = ?;

@@ -1,0 +1,85 @@
+# Runiyomi feature list
+
+Runiyomi is a free, open-source manga reader. It aims to cover what Tachiyomi, Mihon,
+TachiyomiJ2K, TachiyomiSY, Komikku and Suwayomi offer, with two priorities of its own:
+local files you fully control, and speed with very large libraries.
+
+Status: `[ ]` planned, `[~]` in progress, `[x]` done and tested.
+
+## 1. Local source (top priority)
+
+- [~] Pick one or more folders; Runiyomi reads and writes in them
+- [~] Loose images are the main format: JPG, PNG, WebP, GIF, AVIF, HEIF, BMP where the platform can decode them
+- [~] Archives also work: CBZ/ZIP read and write; CBR/RAR, CB7 and EPUB read, convert to CBZ to edit
+- [~] A ZIP of a whole series opens as separate chapters, without unzipping
+- [~] Animated GIF and WebP (Android first)
+- [~] Video files as episodes or as clips between pages, silent until sound is turned on (Android first)
+- [~] Flexible layout: `Manga/Chapter/pages`, `Manga/pages`, `Manga/archive`, or mixed. No required names or metadata files
+- [~] Unreadable files are skipped and reported; they never hide the rest of the manga
+- [~] Manga: delete, rename, edit details, change cover
+- [~] Chapters: delete, rename, reorder, merge
+- [~] Pages: delete one or many, reorder, set as cover
+- [~] Every delete warns that the real file on the device will be deleted
+- [~] Trash with restore, plus a permanent delete option
+- [ ] Archive edits write a new file, verify it, then swap it in
+- [ ] Indexed scanning: only changed folders are read again
+
+## 2. Saved pages
+
+- [~] Save a page from the reader
+- [~] Gallery of all saved pages, grouped by manga
+- [~] View, crop, rotate, rename, share and delete
+
+## 3. Reader
+
+- [~] Paged: left to right, right to left, top to bottom, bottom to top
+- [~] Continuous scroll, with or without gaps (pages joined together)
+- [ ] Two-page spreads, wide-page splitting, border cropping
+- [~] Zoom, fit modes, rotation lock, tap zones, volume keys, keyboard and mouse
+- [ ] Brightness, colour filter, background colour
+- [~] Settings for the whole app, with per-manga overrides
+- [ ] Preload the next chapter
+
+## 4. Library
+
+- [~] Stays smooth with 10,000 manga and 500,000 chapters
+- [ ] Categories, search, filters, sorting, grid and list views
+- [ ] Bulk actions; merge the same manga from several sources
+- [~] Remember the page in each chapter, and continue reading
+- [ ] History, recents and reading statistics
+- [ ] Automatic library updates with rules for schedule, network and charging
+
+## 5. Extensions
+
+- [ ] Compatible with Tachiyomi/Mihon extensions
+- [ ] Users add their own repository URLs; none are bundled or linked
+- [ ] Install, update, trust and uninstall inside the app
+- [ ] Browse, global search and source migration
+
+## 6. Downloads, tracking and backup
+
+- [ ] Download queue; saved as image folders by default, CBZ optional
+- [ ] Automatic download of new chapters; delete after reading
+- [ ] Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates, Bangumi, Shikimori, Komga, Kavita
+- [ ] Automatic backups; import from Tachiyomi/Mihon backups
+
+## 7. Online publishing
+
+Design: [PUBLISHING.md](PUBLISHING.md)
+
+- [ ] Optional publisher accounts; reading never needs an account, and the app works fully offline
+- [ ] Creators upload their own manga; an admin approves it before anyone else can see it
+- [ ] Rejections with reasons, appeals, reader reports and takedowns
+
+## Platforms
+
+| Platform | Architectures | Extensions |
+|---|---|---|
+| Android | arm64-v8a, armeabi-v7a (32-bit), x86_64, x86 (32-bit) | Direct |
+| macOS | Apple silicon, Intel 64-bit | Through a JVM compatibility layer |
+| Windows | x64, ARM64 | Through a JVM compatibility layer |
+| Linux | x64, ARM64 | Through a JVM compatibility layer |
+| iPhone / iPad | arm64 | Cannot run on the device; connect to Runiyomi on a computer |
+
+macOS and iOS no longer run 32-bit apps. 32-bit Windows and Linux are not supported by the
+UI toolkit (Compose Multiplatform), so they would need a separate client.
