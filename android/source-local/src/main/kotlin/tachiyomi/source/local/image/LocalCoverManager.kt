@@ -7,9 +7,12 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.storage.DiskUtil
-import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.core.common.util.system.ImageUtil
+import tachiyomi.source.local.io.LocalFile
+import tachiyomi.source.local.io.LocalFolderIndex
+import tachiyomi.source.local.io.LocalMangaFolder
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import java.io.File
 import java.io.InputStream
 
 private const val DEFAULT_COVER_NAME = "cover.jpg"
@@ -21,12 +24,27 @@ class LocalCoverManager(
     private val fileSystem: LocalSourceFileSystem,
 ) {
 
+    private val index by lazy { LocalFolderIndex(File(context.filesDir, "local-covers.jsonl")) }
+
     fun find(mangaUrl: String): UniFile? {
-        return fileSystem.getFilesInMangaDirectory(mangaUrl)
+        return find(fileSystem.getFilesInMangaDirectory(mangaUrl))
+    }
+
+    /** Like [find], but answers from memory if the folder didn't change since the last time. */
+    fun findAddress(folder: LocalMangaFolder): String? {
+        return index.get(folder.directory.uri.toString(), folder.directory.lastModified) {
+            folder.directory.file?.let { find(fileSystem.list(it)) }?.uri?.toString()
+        }
+    }
+
+    private fun find(files: List<LocalFile>): UniFile? {
+        return files
             // Get all file whose names start with "cover"
-            .filter { it.isFile && it.nameWithoutExtension.equals("cover", ignoreCase = true) }
+            .filter { !it.isDirectory && it.nameWithoutExtension.equals("cover", ignoreCase = true) }
             // Get the first actual image
-            .firstOrNull { ImageUtil.isImage(it.name) { it.openInputStream() } }
+            .firstNotNullOfOrNull { cover ->
+                cover.file?.takeIf { file -> ImageUtil.isImage(cover.name) { file.openInputStream() } }
+            }
     }
 
     fun update(

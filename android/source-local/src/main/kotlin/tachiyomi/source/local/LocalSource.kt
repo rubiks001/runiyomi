@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import java.io.File
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
 import kotlin.time.Duration.Companion.days
@@ -36,7 +37,6 @@ import nl.adaptivity.xmlutil.core.AndroidXmlReader
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.extension
-import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
@@ -52,6 +52,9 @@ import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.Format
+import tachiyomi.source.local.io.LocalFile
+import tachiyomi.source.local.io.LocalFolderIndex
+import tachiyomi.source.local.io.LocalMangaFolder
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.metadata.fillMetadata
@@ -64,6 +67,11 @@ class LocalSource(
     private val fileSystem: LocalSourceFileSystem,
     private val coverManager: LocalCoverManager,
 ) : Source, UnmeteredSource {
+
+    @Volatile
+    private var lastFolders: List<LocalMangaFolder>? = null
+
+    private val chapterIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-chapters.jsonl")) }
 
     private val json: Json by injectLazy()
     private val xml: XML by injectLazy()
@@ -98,58 +106,42 @@ class LocalSource(
             0L
         }
 
-        var mangaDirs = fileSystem.getMangaFolders()
-            .filter {
-                if (lastModifiedLimit == 0L && query.isBlank()) {
-                    true
-                } else if (lastModifiedLimit == 0L) {
-                    it.directory.name.orEmpty().contains(query, ignoreCase = true)
-                } else {
-                    it.directory.lastModified() >= lastModifiedLimit
-                }
-            }
+        // Reading on needs the same list again, while the first page also finds what changed since then
+        val folders = (if (page > 1) lastFolders else null)
+            ?: fileSystem.getMangaFolders().also { lastFolders = it }
 
-        filters.forEach { filter ->
-            when (filter) {
-                is OrderBy.Popular -> {
-                    mangaDirs = if (filter.state!!.ascending) {
-                        mangaDirs.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.directory.name.orEmpty() })
-                    } else {
-                        mangaDirs.sortedWith(
-                            compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.directory.name.orEmpty() },
-                        )
-                    }
-                }
-                is OrderBy.Latest -> {
-                    mangaDirs = if (filter.state!!.ascending) {
-                        mangaDirs.sortedBy { it.directory.lastModified() }
-                    } else {
-                        mangaDirs.sortedByDescending { it.directory.lastModified() }
-                    }
-                }
-                else -> {
-                    /* Do nothing */
-                }
+        var mangaDirs = folders.filter {
+            if (lastModifiedLimit > 0L) {
+                it.directory.lastModified >= lastModifiedLimit
+            } else {
+                query.isBlank() || it.directory.name.contains(query, ignoreCase = true)
             }
         }
 
-        val mangas = mangaDirs
-            .map { mangaDir ->
+        filters.forEach { filter ->
+            if (filter !is OrderBy) return@forEach
+            val selection = filter.state ?: return@forEach
+            val order = when (selection.index) {
+                OrderBy.DATE -> compareBy<LocalMangaFolder> { it.directory.lastModified }
+                else -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.directory.name }
+            }
+            mangaDirs = mangaDirs.sortedWith(if (selection.ascending) order else order.reversed())
+        }
+
+        // A page at a time, so the first ones show without waiting for the covers of all the others
+        val mangas = mangaDirs.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
+            .map { folder ->
                 async {
                     SManga.create().apply {
-                        title = mangaDir.directory.name.orEmpty()
-                        url = mangaDir.url
-
-                        // Try to find the cover
-                        coverManager.find(mangaDir.url)?.let {
-                            thumbnail_url = it.uri.toString()
-                        }
+                        title = folder.directory.name
+                        url = folder.url
+                        thumbnail_url = coverManager.findAddress(folder)
                     }
                 }
             }
             .awaitAll()
 
-        MangasPage(mangas, false)
+        MangasPage(mangas, mangaDirs.size > page * PAGE_SIZE)
     }
 
     override suspend fun getMangaUpdate(
@@ -231,8 +223,8 @@ class LocalSource(
         return@withContext manga
     }
 
-    private fun <T> getComicInfoForChapter(chapter: UniFile, block: (InputStream) -> T): T? {
-        return if (chapter.isDirectory) {
+    private fun <T> getComicInfoForChapter(chapter: UniFile, isDirectory: Boolean, block: (InputStream) -> T): T? {
+        return if (isDirectory) {
             chapter.findFile(COMIC_INFO_FILE)?.openInputStream()?.use(block)
         } else {
             chapter.archiveReader(context).use { reader ->
@@ -243,7 +235,7 @@ class LocalSource(
 
     private fun copyComicInfoFileFromChapters(chapterArchives: List<UniFile>, folder: UniFile): UniFile? {
         for (chapter in chapterArchives) {
-            val file = getComicInfoForChapter(chapter) f@{ stream ->
+            val file = getComicInfoForChapter(chapter, isDirectory = false) f@{ stream ->
                 return@f copyComicInfoFile(stream, folder)
             }
             if (file != null) return file
@@ -296,47 +288,39 @@ class LocalSource(
         // whose folder or memory card is only out of reach for now
         val mangaDir = fileSystem.getMangaDirectory(manga.url)
             ?: throw Exception(context.stringResource(MR.strings.local_folder_not_found))
-        val files = mangaDir.listFiles().orEmpty().toList()
+        val mangaFiles = fileSystem.list(mangaDir)
 
-        val chapters = files
+        val files = mangaFiles
             // Only keep supported formats
-            .filterNot { it.name.orEmpty().startsWith('.') }
+            .filterNot { it.isHidden }
             .filter { it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) }
             .map { chapterFile ->
-                SChapter.create().apply {
+                val chapter = SChapter.create().apply {
                     url = "${manga.url}/${chapterFile.name}"
-                    name = if (chapterFile.isDirectory) {
-                        chapterFile.name
-                    } else {
-                        chapterFile.nameWithoutExtension
-                    }.orEmpty()
-                    date_upload = chapterFile.lastModified()
+                    name = if (chapterFile.isDirectory) chapterFile.name else chapterFile.nameWithoutExtension
+                    date_upload = chapterFile.lastModified
                     chapter_number = ChapterRecognition
                         .parseChapterNumber(manga.title, this.name, this.chapter_number.toDouble())
                         .toFloat()
-
-                    try {
-                        val format = Format.valueOf(chapterFile)
-                        if (format is Format.Epub) {
-                            format.file.epubReader(context).use { epub ->
-                                epub.fillMetadata(manga, this)
-                            }
-                        } else {
-                            getComicInfoForChapter(chapterFile) { stream ->
-                                setChapterDetailsFromComicInfoFile(stream, this)
-                            }
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        logcat(LogPriority.ERROR, e) { "Failed to read metadata for ${chapterFile.name}" }
-                    }
                 }
+                chapterFile to chapter
             }
+
+        // These also fill in the manga's details, so they have to be read in order
+        val (epubs, others) = files.partition { (file, _) -> !file.isDirectory && file.extension.equals("epub", true) }
+        epubs.forEach { (file, chapter) ->
+            readMetadata(file) { file.open().epubReader(context).use { epub -> epub.fillMetadata(manga, chapter) } }
+        }
+        val readers = Dispatchers.IO.limitedParallelism(4)
+        others
+            .map { (file, chapter) -> async(readers) { readMetadata(file) { readComicInfo(file, chapter) } } }
+            .awaitAll()
+
+        val chapters = files.map { (_, chapter) -> chapter }
             .sortedWith { c1, c2 ->
                 c2.name.compareToCaseInsensitiveNaturalOrder(c1.name)
             }
-            .plus(listOfNotNull(getLoosePagesChapter(manga, files)))
+            .plus(listOfNotNull(getLoosePagesChapter(manga, mangaFiles)))
 
         // Copy the cover from the first chapter found if not available
         if (manga.thumbnail_url.isNullOrBlank()) {
@@ -346,6 +330,32 @@ class LocalSource(
         }
 
         chapters
+    }
+
+    private fun LocalFile.open(): UniFile = file ?: error("$name is gone")
+
+    private inline fun readMetadata(file: LocalFile, read: () -> Unit) {
+        try {
+            read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e) { "Failed to read metadata for ${file.name}" }
+        }
+    }
+
+    /** Most chapters have no details of their own, which is remembered to not search all of them every time. */
+    private fun readComicInfo(file: LocalFile, chapter: SChapter) {
+        var searched = false
+        fun search(): Boolean {
+            searched = true
+            return getComicInfoForChapter(file.open(), file.isDirectory) { stream ->
+                setChapterDetailsFromComicInfoFile(stream, chapter)
+            } != null
+        }
+        val key = if (file.isDirectory) file.uri.toString() else "${file.uri} ${file.size}"
+        val hasDetails = chapterIndex.get(key, file.lastModified) { if (search()) "details" else null } != null
+        if (hasDetails && !searched) search()
     }
 
     // File management. These change the real files in the storage folder.
@@ -362,7 +372,9 @@ class LocalSource(
         val mangaDir = fileSystem.getMangaDirectory(mangaUrl) ?: return@withContext false
         if (chapterName == LocalMangaUrl.LOOSE_PAGES) {
             // The other chapters are in the same folder, so only the images may go
-            return@withContext mangaDir.listFiles().orEmpty().filter(::isLoosePage).map { it.delete() }.all { it }
+            return@withContext fileSystem.list(mangaDir).filter(::isLoosePage)
+                .map { it.file?.delete() == true }
+                .all { it }
         }
         val file = fileSystem.getChapterFile(chapterUrl) ?: return@withContext true
         file.delete()
@@ -417,22 +429,21 @@ class LocalSource(
     }
 
     /** Images put directly in the manga's folder, without a chapter folder, are read as one chapter. */
-    private fun getLoosePagesChapter(manga: SManga, files: List<UniFile>): SChapter? {
+    private fun getLoosePagesChapter(manga: SManga, files: List<LocalFile>): SChapter? {
         val pages = files.filter(::isLoosePage)
         if (pages.isEmpty()) return null
         return SChapter.create().apply {
             url = "${manga.url}/${LocalMangaUrl.LOOSE_PAGES}"
             name = context.stringResource(MR.strings.local_loose_pages)
-            date_upload = pages.maxOf { it.lastModified() }
+            date_upload = pages.maxOf { it.lastModified }
         }
     }
 
-    private fun isLoosePage(file: UniFile): Boolean {
-        val name = file.name.orEmpty()
+    private fun isLoosePage(file: LocalFile): Boolean {
         return !file.isDirectory &&
-            !name.startsWith('.') &&
+            !file.isHidden &&
             !file.nameWithoutExtension.equals("cover", ignoreCase = true) &&
-            ImageUtil.isImage(name) { file.openInputStream() }
+            ImageUtil.isImage(file.name) { file.open().openInputStream() }
     }
 
     // Filters
@@ -497,6 +508,8 @@ class LocalSource(
     companion object {
         const val ID = 0L
         const val HELP_URL = "https://mihon.app/docs/guides/local-source/"
+
+        private const val PAGE_SIZE = 60
 
         private val LATEST_THRESHOLD = 7.days.inWholeMilliseconds
     }

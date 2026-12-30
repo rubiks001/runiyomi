@@ -22,6 +22,11 @@ Added in 0.3.0:
 - View with zoom and swiping, crop, rotate, rename, share and delete, one image or many at once
 - Saved pages and covers go in one folder per manga by default
 
+Added in 0.3.1:
+
+- Local manga open much faster: folders are listed with one request, manga show 60 at a time, and covers
+  and chapters without details are remembered until their folder changes
+
 Still to bring over: GIF and video, trash, merging and reordering pages.
 
 ## 1. Local source (top priority)

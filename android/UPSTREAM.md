@@ -29,7 +29,10 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 - Saving a page on Android 8 and 9 asks for the storage permission first, as it always failed without it.
 - Extension stores: any form of a repo's link is accepted (`ExtensionStoreLinks`), and a store that
   moved to the newer index is followed if the same key signs it.
+- Local source: folders are listed through `LocalFile` with one request instead of several per file, results come
+  in pages, and `LocalFolderIndex` remembers covers and chapters without a ComicInfo.xml by their folder's date.
+- Notifications tapped while Android restores the closed app are kept until the screens are there (`MainActivity`).
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
-above Mihon's 39, and 0.3.0 is 41. When merging a newer Mihon, check `mihon/core/migration`
+above Mihon's 39, 0.3.0 is 41 and 0.3.1 is 42. When merging a newer Mihon, check `mihon/core/migration`
 before choosing the next number.

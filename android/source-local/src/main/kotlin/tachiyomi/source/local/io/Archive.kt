@@ -10,4 +10,8 @@ object Archive {
     fun isSupported(file: UniFile): Boolean {
         return file.extension?.lowercase() in SUPPORTED_ARCHIVE_TYPES
     }
+
+    fun isSupported(file: LocalFile): Boolean {
+        return !file.isDirectory && file.extension.lowercase() in SUPPORTED_ARCHIVE_TYPES
+    }
 }

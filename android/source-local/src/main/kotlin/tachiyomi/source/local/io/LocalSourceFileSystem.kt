@@ -10,7 +10,7 @@ import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 
 /** A manga's own folder. [url] is what the library knows it by. */
-data class LocalMangaFolder(val url: String, val directory: UniFile)
+class LocalMangaFolder(val url: String, val directory: LocalFile)
 
 @Inject
 @SingleIn(AppScope::class)
@@ -43,11 +43,10 @@ class LocalSourceFileSystem(
     }
 
     private fun UniFile?.childDirectories(folderId: String?): List<LocalMangaFolder> {
-        return this?.listFiles().orEmpty()
-            .filter { it.isDirectory && LocalMangaUrl.isPlainFileName(it.name.orEmpty()) }
-            .filterNot { it.name.orEmpty().startsWith('.') }
+        return this?.listLocalFiles(context).orEmpty()
+            .filter { it.isDirectory && !it.isHidden && LocalMangaUrl.isPlainFileName(it.name) }
             .distinctBy { it.name }
-            .map { LocalMangaFolder(LocalMangaUrl.create(folderId, it.name.orEmpty()), it) }
+            .map { LocalMangaFolder(LocalMangaUrl.create(folderId, it.name), it) }
     }
 
     fun getMangaDirectory(mangaUrl: String): UniFile? {
@@ -58,9 +57,11 @@ class LocalSourceFileSystem(
             ?.takeIf { it.isDirectory }
     }
 
-    fun getFilesInMangaDirectory(mangaUrl: String): List<UniFile> {
-        return getMangaDirectory(mangaUrl)?.listFiles().orEmpty().toList()
+    fun getFilesInMangaDirectory(mangaUrl: String): List<LocalFile> {
+        return getMangaDirectory(mangaUrl)?.let(::list).orEmpty()
     }
+
+    fun list(directory: UniFile): List<LocalFile> = directory.listLocalFiles(context)
 
     fun getChapterFile(chapterUrl: String): UniFile? {
         val (mangaUrl, chapterName) = LocalMangaUrl.splitChapter(chapterUrl) ?: return null

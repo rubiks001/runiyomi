@@ -33,6 +33,9 @@ class LocalFileManagementTest {
     @TempDir
     lateinit var root: File
 
+    @TempDir
+    lateinit var appFiles: File
+
     private lateinit var main: File
     private lateinit var added: File
     private lateinit var fileSystem: LocalSourceFileSystem
@@ -62,7 +65,12 @@ class LocalFileManagementTest {
         added.page("Pages/Extra/1.png")
 
         val context = mockk<Context>(relaxed = true)
+        every { context.filesDir } returns appFiles
         mockkStatic(Uri::class)
+        every { Uri.fromFile(any()) } answers {
+            val path = firstArg<File>().path
+            mockk { every { scheme } returns "file"; every { this@mockk.toString() } returns path }
+        }
         mockkStatic(TextUtils::class)
         every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
         mockkStatic(UniFile::class)
@@ -90,6 +98,24 @@ class LocalFileManagementTest {
     fun `lists manga of every folder that can be reached`() {
         fileSystem.getMangaFolders().map { it.url } shouldContainExactlyInAnyOrder
             listOf("Naruto", "Bleach", addedUrl("Naruto"), addedUrl("Pages"))
+    }
+
+    @Test
+    fun `shows a page of manga at a time, in order and without repeats`() = runBlocking<Unit> {
+        repeat(130) { main.resolve("Manga ${it.toString().padStart(3, '0')}").mkdirs() }
+        val pages = (1..3).map { source.getPopularManga(it) }
+        pages.map { it.hasNextPage } shouldBe listOf(true, true, false)
+        val titles = pages.flatMap { page -> page.mangas.map { it.title } }
+        titles.size shouldBe 134
+        titles shouldBe titles.sortedWith(String.CASE_INSENSITIVE_ORDER)
+        pages.flatMap { page -> page.mangas.map { it.url } }.toSet().size shouldBe 134
+    }
+
+    @Test
+    fun `the first page finds manga added since then`() = runBlocking<Unit> {
+        source.getPopularManga(1).mangas.size shouldBe 4
+        main.page("Akira/Chapter 1/1.png")
+        source.getPopularManga(1).mangas.first().title shouldBe "Akira"
     }
 
     @Test

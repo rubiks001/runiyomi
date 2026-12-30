@@ -10,6 +10,11 @@ sealed class OrderBy(context: Context, selection: Selection) : Filter.Sort(
     arrayOf(context.stringResource(MR.strings.title), context.stringResource(MR.strings.date)),
     selection,
 ) {
-    class Popular(context: Context) : OrderBy(context, Selection(0, true))
-    class Latest(context: Context) : OrderBy(context, Selection(1, false))
+    class Popular(context: Context) : OrderBy(context, Selection(TITLE, true))
+    class Latest(context: Context) : OrderBy(context, Selection(DATE, false))
+
+    companion object {
+        const val TITLE = 0
+        const val DATE = 1
+    }
 }
