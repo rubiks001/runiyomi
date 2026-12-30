@@ -24,4 +24,7 @@ class StoragePreferences(
         Preference.appStateKey("local_folders"),
         emptySet(),
     )
+
+    /** The order the user chose to keep for local manga. Empty for the usual one, by title. */
+    val localOrder: Preference<String> = preferenceStore.getString("local_order", "")
 }

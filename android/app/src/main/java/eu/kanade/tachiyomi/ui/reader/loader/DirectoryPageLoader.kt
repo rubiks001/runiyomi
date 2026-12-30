@@ -4,7 +4,7 @@ import android.content.Context
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
-import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
+import runiyomi.pages.PageArranger
 import runiyomi.video.PageVideo
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.VideoUtil
@@ -21,6 +21,7 @@ internal class DirectoryPageLoader(
     val file: UniFile,
     private val canDeletePages: Boolean = false,
     private val skipCover: Boolean = false,
+    private val arranger: PageArranger = PageArranger(),
 ) : PageLoader() {
 
     override var isLocal: Boolean = true
@@ -28,9 +29,12 @@ internal class DirectoryPageLoader(
     override suspend fun getPages(): List<ReaderPage> {
         return file.listLocalFiles(context)
             .filter { !it.isDirectory && !it.isSeparateCover() && it.isPage() }
-            .sortedWith { f1, f2 -> f1.name.compareToCaseInsensitiveNaturalOrder(f2.name) }
+            .let { files -> arranger.arrange(files) { PageArranger.Info(it.name, it.lastModified, it.size) } }
             .mapIndexed { i, file ->
                 ReaderPage(i).apply {
+                    fileName = file.name
+                    fileDate = file.lastModified
+                    fileSize = file.size
                     stream = { file.open() }
                     if (VideoUtil.isVideo(file.name)) video = PageVideo { file.uri }
                     if (canDeletePages) deleteFile = { file.file?.delete() == true }

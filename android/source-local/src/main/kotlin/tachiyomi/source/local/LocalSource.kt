@@ -21,11 +21,13 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
@@ -51,11 +53,19 @@ import tachiyomi.core.metadata.tachiyomi.MangaDetails
 import tachiyomi.domain.chapter.service.ChapterRecognition
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.Source as DomainSource
+import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.MR
+import tachiyomi.source.local.filter.AddedFilter
+import tachiyomi.source.local.filter.ContentFilter
+import tachiyomi.source.local.filter.CoverFilter
+import tachiyomi.source.local.filter.FolderFilter
 import tachiyomi.source.local.filter.OrderBy
+import tachiyomi.source.local.filter.RememberOrder
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.Format
+import tachiyomi.source.local.io.LocalAddedDates
+import tachiyomi.source.local.io.LocalContents
 import tachiyomi.source.local.io.LocalFile
 import tachiyomi.source.local.io.LocalFolderIndex
 import tachiyomi.source.local.io.LocalMangaFolder
@@ -70,18 +80,18 @@ class LocalSource(
     private val context: Context,
     private val fileSystem: LocalSourceFileSystem,
     private val coverManager: LocalCoverManager,
+    private val preferences: StoragePreferences,
 ) : Source, UnmeteredSource {
 
     @Volatile
-    private var lastFolders: List<LocalMangaFolder>? = null
+    private var lastSnapshot: Snapshot? = null
 
+    private val addedDates by lazy { LocalAddedDates(File(context.filesDir, "local-added.txt")) }
+    private val contentsIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-contents.jsonl")) }
     private val chapterIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-chapters.jsonl")) }
 
     private val json: Json by injectLazy()
     private val xml: XML by injectLazy()
-
-    @Suppress("PrivatePropertyName")
-    private val PopularFilters = FilterList(OrderBy.Popular(context))
 
     @Suppress("PrivatePropertyName")
     private val LatestFilters = FilterList(OrderBy.Latest(context))
@@ -97,40 +107,18 @@ class LocalSource(
     override val supportsLatest: Boolean = true
 
     // Browse related
-    override suspend fun getPopularManga(page: Int) = getSearchManga(page, "", PopularFilters)
+    override suspend fun getPopularManga(page: Int) = getSearchManga(page, "", FilterList(createOrder()))
 
     override suspend fun getLatestUpdates(page: Int) = getSearchManga(page, "", LatestFilters)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage = withContext(
         Dispatchers.IO,
     ) {
-        val lastModifiedLimit = if (filters === LatestFilters) {
-            System.currentTimeMillis() - LATEST_THRESHOLD
-        } else {
-            0L
-        }
-
         // Reading on needs the same list again, while the first page also finds what changed since then
-        val folders = (if (page > 1) lastFolders else null)
-            ?: fileSystem.getMangaFolders().also { lastFolders = it }
+        val snapshot = (if (page > 1) lastSnapshot else null) ?: Snapshot().also { lastSnapshot = it }
+        if (page == 1) filters.firstInstanceOrNull<RememberOrder>()?.let { saveOrder(filters, it.state) }
 
-        var mangaDirs = folders.filter {
-            if (lastModifiedLimit > 0L) {
-                it.directory.lastModified >= lastModifiedLimit
-            } else {
-                query.isBlank() || it.directory.name.contains(query, ignoreCase = true)
-            }
-        }
-
-        filters.forEach { filter ->
-            if (filter !is OrderBy) return@forEach
-            val selection = filter.state ?: return@forEach
-            val order = when (selection.index) {
-                OrderBy.DATE -> compareBy<LocalMangaFolder> { it.directory.lastModified }
-                else -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.directory.name }
-            }
-            mangaDirs = mangaDirs.sortedWith(if (selection.ascending) order else order.reversed())
-        }
+        val mangaDirs = snapshot.find(query, filters, isLatest = filters === LatestFilters)
 
         // A page at a time, so the first ones show without waiting for the covers of all the others
         val mangas = mangaDirs.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
@@ -466,7 +454,88 @@ class LocalSource(
     }
 
     // Filters
-    override fun getFilterList() = FilterList(OrderBy.Popular(context))
+    override fun getFilterList(): FilterList {
+        val folders = fileSystem.getFolderNames(mainName = context.stringResource(MR.strings.local_folders_main))
+        return FilterList(
+            listOfNotNull(
+                createOrder(),
+                RememberOrder(context, preferences.localOrder.get().isNotEmpty()),
+                AddedFilter(context),
+                ContentFilter(context),
+                CoverFilter(context),
+                FolderFilter(context, folders).takeIf { folders.size > 1 },
+            ),
+        )
+    }
+
+    private fun createOrder() = OrderBy.Popular(context, OrderBy.restore(preferences.localOrder.get()))
+
+    private fun saveOrder(filters: FilterList, isRemembered: Boolean) {
+        val order = filters.firstInstanceOrNull<OrderBy>()?.state
+        preferences.localOrder.set(if (isRemembered) OrderBy.save(order) else "")
+    }
+
+    /** All manga as they were when the first page was opened, so that none is repeated or missed in the next ones. */
+    private inner class Snapshot {
+        private val folders = fileSystem.getMangaFolders()
+        private val added = addedDates.update(folders, System.currentTimeMillis())
+        private val contents = ConcurrentHashMap<String, LocalContents>()
+        private val covers = ConcurrentHashMap<String, Boolean>()
+
+        suspend fun find(query: String, filters: FilterList, isLatest: Boolean): List<LocalMangaFolder> {
+            val now = System.currentTimeMillis()
+            val changedSince = if (isLatest) now - LATEST_THRESHOLD else 0
+            val addedSince = filters.firstInstanceOrNull<AddedFilter>()?.selected?.since(now)
+            val folderFilter = filters.firstInstanceOrNull<FolderFilter>()
+            var found = folders.filter {
+                it.directory.lastModified >= changedSince &&
+                    (query.isBlank() || it.directory.name.contains(query, ignoreCase = true)) &&
+                    (addedSince == null || added.getValue(it.url) >= addedSince) &&
+                    (folderFilter == null || folderFilter.matches(LocalMangaUrl.parse(it.url)?.first))
+            }
+
+            filters.firstInstanceOrNull<CoverFilter>()?.selected?.exists?.let { exists ->
+                found.readAll(covers) { coverManager.findAddress(it) != null }
+                found = found.filter { covers[it.url] == exists }
+            }
+
+            val content = filters.firstInstanceOrNull<ContentFilter>()?.selected ?: ContentFilter.Content.ANY
+            val order = filters.firstInstanceOrNull<OrderBy>()?.state ?: OrderBy.DEFAULT
+            if (content != ContentFilter.Content.ANY || order.index == OrderBy.SIZE) {
+                found.readAll(contents) { manga ->
+                    LocalContents.read(manga.directory, contentsIndex) { it.file?.let(fileSystem::list).orEmpty() }
+                }
+                found = found.filter { contents[it.url]?.matches(content) != false }
+            }
+
+            val byTitle = compareBy(String.CASE_INSENSITIVE_ORDER) { manga: LocalMangaFolder -> manga.directory.name }
+            val comparator: Comparator<LocalMangaFolder> = when (order.index) {
+                OrderBy.CHANGED -> compareBy { it.directory.lastModified }
+                OrderBy.ADDED -> compareBy { added.getValue(it.url) }
+                OrderBy.SIZE -> compareBy { contents[it.url]?.size ?: 0 }
+                else -> byTitle
+            }
+            // Those that are equal stay in the order of their titles either way
+            return found.sortedWith((if (order.ascending) comparator else comparator.reversed()).then(byTitle))
+        }
+
+        /** Looks at several manga at once, as each has to wait for the storage. */
+        private suspend fun <T : Any> List<LocalMangaFolder>.readAll(
+            known: MutableMap<String, T>,
+            read: (LocalMangaFolder) -> T,
+        ) = coroutineScope {
+            val readers = Dispatchers.IO.limitedParallelism(8)
+            filter { it.url !in known }.map { manga -> async(readers) { known[manga.url] = read(manga) } }.awaitAll()
+        }
+
+        private fun LocalContents.matches(content: ContentFilter.Content) = when (content) {
+            ContentFilter.Content.ANY -> true
+            ContentFilter.Content.FOLDERS -> hasFolders
+            ContentFilter.Content.ARCHIVES -> hasArchives
+            ContentFilter.Content.VIDEOS -> hasVideos
+            ContentFilter.Content.LOOSE_PAGES -> hasLoosePages
+        }
+    }
 
     // Unused stuff
     override suspend fun getPageList(chapter: SChapter): List<Page> = throw UnsupportedOperationException("Unused")
@@ -572,3 +641,5 @@ fun Manga.isLocal(): Boolean = source == LocalSource.ID
 fun Source.isLocal(): Boolean = id == LocalSource.ID
 
 fun DomainSource.isLocal(): Boolean = id == LocalSource.ID
+
+private inline fun <reified T> FilterList.firstInstanceOrNull(): T? = firstOrNull { it is T } as T?

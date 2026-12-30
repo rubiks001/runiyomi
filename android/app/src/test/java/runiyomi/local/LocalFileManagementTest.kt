@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.text.TextUtils
 import com.hippo.unifile.UniFile
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import io.kotest.assertions.throwables.shouldThrow
@@ -22,6 +23,11 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.filter.ContentFilter
+import tachiyomi.source.local.filter.CoverFilter
+import tachiyomi.source.local.filter.FolderFilter
+import tachiyomi.source.local.filter.OrderBy
+import tachiyomi.source.local.filter.RememberOrder
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
@@ -40,6 +46,7 @@ class LocalFileManagementTest {
     private lateinit var added: File
     private lateinit var fileSystem: LocalSourceFileSystem
     private lateinit var source: LocalSource
+    private var savedOrder = ""
 
     // The first bytes of a PNG are enough to be recognized as an image
     private val png = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13)
@@ -67,6 +74,7 @@ class LocalFileManagementTest {
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns appFiles
         mockkStatic(Uri::class)
+        every { Uri.decode(any()) } answers { firstArg() }
         every { Uri.fromFile(any()) } answers {
             val path = firstArg<File>().path
             mockk { every { scheme } returns "file"; every { this@mockk.toString() } returns path }
@@ -83,9 +91,16 @@ class LocalFileManagementTest {
             every { getLocalSourceDirectory() } returns UniFile.fromFile(main)
         }
         val folders = mockk<Preference<Set<String>>> { every { get() } returns setOf("uri:added", "uri:gone") }
-        val preferences = mockk<StoragePreferences> { every { localFolders } returns folders }
+        val order = mockk<Preference<String>> {
+            every { get() } answers { savedOrder }
+            every { set(any()) } answers { savedOrder = firstArg() }
+        }
+        val preferences = mockk<StoragePreferences> {
+            every { localFolders } returns folders
+            every { localOrder } returns order
+        }
         fileSystem = LocalSourceFileSystem(context, storageManager, preferences)
-        source = LocalSource(context, fileSystem, LocalCoverManager(context, fileSystem))
+        source = LocalSource(context, fileSystem, LocalCoverManager(context, fileSystem), preferences)
     }
 
     @AfterEach
@@ -109,6 +124,52 @@ class LocalFileManagementTest {
         titles.size shouldBe 134
         titles shouldBe titles.sortedWith(String.CASE_INSENSITIVE_ORDER)
         pages.flatMap { page -> page.mangas.map { it.url } }.toSet().size shouldBe 134
+    }
+
+    private inline fun <reified T : Filter<*>> search(crossinline change: T.() -> Unit) = runBlocking {
+        val filters = source.getFilterList()
+        filters.filterIsInstance<T>().single().change()
+        source.getSearchManga(1, "", filters).mangas.map { it.url }
+    }
+
+    @Test
+    fun `sorts by size, counting the chapters`() = runBlocking<Unit> {
+        main.page("Bleach/Chapter 1/2.png").writeBytes(ByteArray(5000))
+        main.page("Akira.d/Volume 1.cbz").writeBytes(ByteArray(900))
+        search<OrderBy> { state = Filter.Sort.Selection(OrderBy.SIZE, false) }.take(2) shouldBe listOf("Bleach", "Akira.d")
+        search<OrderBy> { state = Filter.Sort.Selection(OrderBy.SIZE, true) }.takeLast(2) shouldBe
+            listOf("Akira.d", "Bleach")
+    }
+
+    @Test
+    fun `filters by contents, cover and folder`() = runBlocking<Unit> {
+        main.page("Akira/Volume 1.cbz")
+        main.page("Show/Season 1/Episode 1.mp4")
+        search<ContentFilter> { state = ContentFilter.Content.ARCHIVES.ordinal } shouldBe listOf("Akira")
+        search<ContentFilter> { state = ContentFilter.Content.VIDEOS.ordinal } shouldBe listOf("Show")
+        search<ContentFilter> { state = ContentFilter.Content.LOOSE_PAGES.ordinal } shouldBe listOf(addedUrl("Pages"))
+        search<CoverFilter> { state = CoverFilter.Cover.WITHOUT.ordinal } shouldBe
+            listOf("Akira", "Bleach", "Naruto", addedUrl("Naruto"), "Show")
+        search<FolderFilter> { state = 1 } shouldBe listOf("Akira", "Bleach", "Naruto", "Show")
+        search<FolderFilter> { state = values.indices.last { values[it] == "uri:added".substringAfter(':') } } shouldBe
+            listOf(addedUrl("Naruto"), addedUrl("Pages"))
+    }
+
+    @Test
+    fun `the order is only kept when asked`() = runBlocking<Unit> {
+        val descending = Filter.Sort.Selection(OrderBy.TITLE, false)
+        search<OrderBy> { state = descending }.first() shouldBe addedUrl("Pages")
+        source.getPopularManga(1).mangas.first().title shouldBe "Bleach"
+
+        val filters = source.getFilterList()
+        filters.filterIsInstance<OrderBy>().single().state = descending
+        filters.filterIsInstance<RememberOrder>().single().state = true
+        source.getSearchManga(1, "", filters)
+        source.getPopularManga(1).mangas.first().title shouldBe "Pages"
+        source.getFilterList().filterIsInstance<OrderBy>().single().state shouldBe descending
+
+        search<RememberOrder> { state = false }
+        source.getPopularManga(1).mangas.first().title shouldBe "Bleach"
     }
 
     @Test

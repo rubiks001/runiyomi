@@ -41,6 +41,7 @@ fun MangaToolbar(
     onClickEditLocal: (() -> Unit)?,
     onClickDeleteLocal: (() -> Unit)?,
     onClickRenameChapter: (() -> Unit)?,
+    onClickRearrangePages: (() -> Unit)?,
 
     // For action mode
     actionModeCounter: Int,
@@ -104,6 +105,14 @@ fun MangaToolbar(
                                 onClick = onInvertSelection,
                             ),
                         )
+                        if (onClickRearrangePages != null) {
+                            add(
+                                AppBar.OverflowAction(
+                                    title = stringResource(MR.strings.rearrange_pages),
+                                    onClick = onClickRearrangePages,
+                                ),
+                            )
+                        }
                         return@buildList
                     }
                     if (onClickDownload != null) {

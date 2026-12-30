@@ -33,8 +33,15 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   in pages, and `LocalFolderIndex` remembers covers and chapters without a ComicInfo.xml by their folder's date.
 - Videos are pages (`runiyomi.video`, `ReaderPage.video`) shown by `VideoPageView` inside `ReaderPageImageView`, played
   with media3. A video in a manga's own folder is a chapter of its own unless there are images next to it.
+- Sorting and filtering local manga (`OrderBy`, `LocalFilters`): `LocalContents` adds up sizes and remembers them,
+  `LocalAddedDates` keeps when a manga was first seen, as Android has no date for that. Title stays the default.
+- Page order (`runiyomi.pages`): `PageArranger` sorts the pages when a chapter loads. Orders set by hand are kept in the
+  app's `page-orders.json`; files are never renamed.
+- `ArchiveInputStream` (`core/archive`) reads no more than it was asked for. Mihon's fills the whole array, which
+  crashes Android's own image decoder.
 - Notifications tapped while Android restores the closed app are kept until the screens are there (`MainActivity`).
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
-above Mihon's 39, 0.3.0 is 41 0.3.1 is 42 and 0.4.0 is 43. When merging a newer Mihon, check `mihon/core/migration`
+above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43
+and 0.5.0 is 44. When merging a newer Mihon, check `mihon/core/migration`
 before choosing the next number.

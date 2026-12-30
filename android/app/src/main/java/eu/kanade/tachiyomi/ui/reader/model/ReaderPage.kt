@@ -11,6 +11,11 @@ open class ReaderPage(
     var stream: (() -> InputStream)? = null,
 ) : Page(index, url, imageUrl, null) {
 
+    /** The name, date and size of the page's file in a local chapter. */
+    var fileName: String? = null
+    var fileDate = 0L
+    var fileSize = 0L
+
     /** Deletes the page's real file. Only set for pages of local chapters kept in a folder. */
     var deleteFile: (() -> Boolean)? = null
 

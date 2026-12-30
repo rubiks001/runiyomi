@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import mihon.app.di.appGraph
+import runiyomi.pages.PageOrder
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -72,8 +73,27 @@ object SettingsReaderScreen : SearchableSettings {
             getVideoGroup(readerPreferences = readerPref),
             getNavigationGroup(readerPreferences = readerPref),
             getActionsGroup(readerPreferences = readerPref),
+            getMoreGroup(readerPreferences = readerPref),
         )
     }
+
+    @Composable
+    private fun getMoreGroup(readerPreferences: ReaderPreferences) = Preference.PreferenceGroup(
+        title = stringResource(MR.strings.pref_category_more_settings),
+        preferenceItems = listOf(
+            Preference.PreferenceItem.ListPreference(
+                preference = readerPreferences.pageOrder,
+                entries = PageOrder.entries.associateWith { stringResource(it.label) },
+                title = stringResource(MR.strings.pref_page_order),
+                subtitle = "%s\n" + stringResource(MR.strings.pref_page_order_archives),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = readerPreferences.pageOrderReversed,
+                title = stringResource(MR.strings.pref_page_order_reversed),
+                subtitle = stringResource(MR.strings.pref_page_order_reversed_summary),
+            ),
+        ),
+    )
 
     @Composable
     private fun getVideoGroup(readerPreferences: ReaderPreferences) = Preference.PreferenceGroup(

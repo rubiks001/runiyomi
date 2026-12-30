@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
+import runiyomi.pages.PageArranger
 import runiyomi.video.VideoPageLoader
 import runiyomi.video.videoCacheDir
 import tachiyomi.core.common.i18n.stringResource
@@ -36,6 +37,7 @@ class ChapterLoader(
     private val canLoadAhead: () -> Boolean,
     private val manga: Manga,
     private val source: Source,
+    private val getArranger: (chapterUrl: String) -> PageArranger,
 ) {
 
     /**
@@ -109,8 +111,13 @@ class ChapterLoader(
                         file = format.file,
                         canDeletePages = true,
                         skipCover = chapter.chapter.url.endsWith("/${LocalMangaUrl.LOOSE_PAGES}"),
+                        arranger = getArranger(chapter.chapter.url),
                     )
-                    is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context), context.videoCacheDir)
+                    is Format.Archive -> ArchivePageLoader(
+                        reader = format.file.archiveReader(context),
+                        videoDirectory = context.videoCacheDir,
+                        arranger = getArranger(chapter.chapter.url),
+                    )
                     is Format.Epub -> EpubPageLoader(format.file.epubReader(context))
                     is Format.Video -> VideoPageLoader(format.file)
                 }

@@ -34,7 +34,15 @@ Added in 0.4.0:
 - Animated GIF and WebP keep moving when wide pages are split or rotated
 - Chapters with many pages and manga made of archives open faster
 
-Still to bring over: trash, merging and reordering pages.
+Added in 0.5.0:
+
+- Local manga ordered by title, date changed, date added or size, in either direction, with a box to always
+  use that order. Title stays the default
+- Local manga filtered by when they were added, what they contain, cover and folder
+- Page order: 1, 2, 3 as before; "More settings" in the reader settings can use date or size, or start with
+  the last page. "Rearrange pages" on a local chapter sets an own order by dragging, without touching the files
+
+Still to bring over: trash and merging pages.
 
 ## 1. Local source (top priority)
 

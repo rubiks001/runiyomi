@@ -6,6 +6,8 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import runiyomi.pages.PageArranger
+import runiyomi.pages.PageOrder
 import runiyomi.video.VideoPageView
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
@@ -113,6 +115,16 @@ class ReaderPreferences(
     val skipDupe: Preference<Boolean> = preferenceStore.getBoolean("skip_dupe", false)
 
     val webtoonDisableZoomOut: Preference<Boolean> = preferenceStore.getBoolean("webtoon_disable_zoom_out", false)
+
+    // endregion
+
+    // region Page order of local manga
+
+    val pageOrder: Preference<PageOrder> = preferenceStore.getEnum("pref_local_page_order", PageOrder.NAME)
+
+    val pageOrderReversed: Preference<Boolean> = preferenceStore.getBoolean("pref_local_page_order_reversed", false)
+
+    fun pageArranger(ownOrder: List<String>?) = PageArranger(pageOrder.get(), pageOrderReversed.get(), ownOrder)
 
     // endregion
 

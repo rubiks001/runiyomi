@@ -80,6 +80,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.pages.PageOrders
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
@@ -114,6 +115,7 @@ class ReaderViewModel(
     private val downloadProvider: DownloadProvider,
     private val imageSaver: ImageSaver,
     val readerPreferences: ReaderPreferences,
+    private val pageOrders: PageOrders,
     private val basePreferences: BasePreferences,
     private val downloadPreferences: DownloadPreferences,
     private val trackPreferences: TrackPreferences,
@@ -364,6 +366,7 @@ class ReaderViewModel(
                     ::canLoadAhead,
                     manga,
                     source,
+                    getArranger = { readerPreferences.pageArranger(pageOrders.get(it)) },
                 )
 
                 chapterList = loadChapterList()

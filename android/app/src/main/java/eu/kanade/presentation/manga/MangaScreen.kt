@@ -115,6 +115,7 @@ fun MangaScreen(
     onEditLocalClicked: (() -> Unit)?,
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
+    onRearrangePagesClicked: ((Chapter) -> Unit)?,
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -168,6 +169,7 @@ fun MangaScreen(
             onEditLocalClicked = onEditLocalClicked,
             onDeleteLocalClicked = onDeleteLocalClicked,
             onRenameChapterClicked = onRenameChapterClicked,
+            onRearrangePagesClicked = onRearrangePagesClicked,
             onMultiBookmarkClicked = onMultiBookmarkClicked,
             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
             onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
@@ -208,6 +210,7 @@ fun MangaScreen(
             onEditLocalClicked = onEditLocalClicked,
             onDeleteLocalClicked = onDeleteLocalClicked,
             onRenameChapterClicked = onRenameChapterClicked,
+            onRearrangePagesClicked = onRearrangePagesClicked,
             onMultiBookmarkClicked = onMultiBookmarkClicked,
             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
             onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
@@ -258,6 +261,7 @@ private fun MangaScreenSmallImpl(
     onEditLocalClicked: (() -> Unit)?,
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
+    onRearrangePagesClicked: ((Chapter) -> Unit)?,
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -318,6 +322,9 @@ private fun MangaScreenSmallImpl(
                 onClickDeleteLocal = onDeleteLocalClicked,
                 onClickRenameChapter = state.selectedChapters.singleOrNull()?.let { selected ->
                     onRenameChapterClicked?.let { rename -> { rename(selected.chapter) } }
+                },
+                onClickRearrangePages = state.selectedChapters.singleOrNull()?.let { selected ->
+                    onRearrangePagesClicked?.let { rearrange -> { rearrange(selected.chapter) } }
                 },
                 actionModeCounter = state.selectedChapters.size,
                 onCancelActionMode = { onAllChapterSelected(false) },
@@ -498,6 +505,7 @@ fun MangaScreenLargeImpl(
     onEditLocalClicked: (() -> Unit)?,
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
+    onRearrangePagesClicked: ((Chapter) -> Unit)?,
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -551,6 +559,9 @@ fun MangaScreenLargeImpl(
                 onClickDeleteLocal = onDeleteLocalClicked,
                 onClickRenameChapter = state.selectedChapters.singleOrNull()?.let { selected ->
                     onRenameChapterClicked?.let { rename -> { rename(selected.chapter) } }
+                },
+                onClickRearrangePages = state.selectedChapters.singleOrNull()?.let { selected ->
+                    onRearrangePagesClicked?.let { rearrange -> { rearrange(selected.chapter) } }
                 },
                 onCancelActionMode = { onAllChapterSelected(false) },
                 actionModeCounter = state.selectedChapters.size,

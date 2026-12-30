@@ -61,6 +61,7 @@ import mihon.feature.migration.dialog.MigrateMangaDialog
 import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.local.EditLocalMangaDialog
 import runiyomi.local.RenameLocalChapterDialog
+import runiyomi.pages.RearrangePagesScreen
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
@@ -171,6 +172,10 @@ class MangaScreen(
             onEditLocalClicked = viewModel::showEditLocalDialog.takeIf { isLocal },
             onDeleteLocalClicked = viewModel::showDeleteLocalDialog.takeIf { isLocal },
             onRenameChapterClicked = viewModel::showRenameLocalChapterDialog.takeIf { isLocal },
+            onRearrangePagesClicked = { chapter: Chapter ->
+                viewModel.toggleAllSelection(false)
+                navigator.push(RearrangePagesScreen(chapter.url, chapter.name))
+            }.takeIf { isLocal },
             onMultiBookmarkClicked = viewModel::bookmarkChapters,
             onMultiMarkAsReadClicked = viewModel::markChaptersRead,
             onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,

@@ -1,6 +1,7 @@
 package tachiyomi.source.local.io
 
 import android.content.Context
+import android.net.Uri
 import androidx.core.net.toUri
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
@@ -47,6 +48,14 @@ class LocalSourceFileSystem(
             .filter { it.isDirectory && !it.isHidden && LocalMangaUrl.isPlainFileName(it.name) }
             .distinctBy { it.name }
             .map { LocalMangaFolder(LocalMangaUrl.create(folderId, it.name), it) }
+    }
+
+    /** The ids and names of all folders, the main one first with null as its id. Doesn't check if they're there. */
+    fun getFolderNames(mainName: String): List<Pair<String?, String>> {
+        return listOf(null to mainName) + storagePreferences.localFolders.get().map { uri ->
+            val path = Uri.decode(uri.substringAfterLast('/'))
+            LocalMangaUrl.folderId(uri) to path.substringAfterLast('/').substringAfterLast(':').ifEmpty { path }
+        }.sortedBy { it.second.lowercase() }
     }
 
     fun getMangaDirectory(mangaUrl: String): UniFile? {

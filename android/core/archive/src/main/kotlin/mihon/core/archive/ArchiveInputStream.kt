@@ -31,20 +31,22 @@ internal class ArchiveInputStream(buffer: Long, size: Long) : InputStream() {
     private val oneByteBuffer = ByteBuffer.allocateDirect(1)
 
     override fun read(): Int {
-        read(oneByteBuffer)
-        return if (oneByteBuffer.hasRemaining()) oneByteBuffer.get().toUByte().toInt() else -1
+        oneByteBuffer.clear()
+        return if (read(oneByteBuffer) > 0) oneByteBuffer.get(0).toUByte().toInt() else -1
     }
 
+    // Never more than asked for, or decoders that ask for a few bytes get their memory overwritten
     override fun read(b: ByteArray, off: Int, len: Int): Int {
-        val buffer = ByteBuffer.wrap(b, off, len)
-        read(buffer)
-        return if (buffer.hasRemaining()) buffer.remaining() else -1
+        if (len == 0) return 0
+        val count = read(ByteBuffer.wrap(b, off, len))
+        return if (count > 0) count else -1
     }
 
-    private fun read(buffer: ByteBuffer) {
-        buffer.clear()
+    /** Fills the buffer from its position up to its limit. */
+    private fun read(buffer: ByteBuffer): Int {
+        val start = buffer.position()
         Archive.readData(archive, buffer)
-        buffer.flip()
+        return buffer.position() - start
     }
 
     override fun close() {

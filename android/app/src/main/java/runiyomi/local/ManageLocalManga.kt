@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import runiyomi.pages.PageOrders
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.manga.model.Manga
@@ -23,6 +24,7 @@ class ManageLocalManga(
     private val mangaRepository: MangaRepository,
     private val updateManga: UpdateManga,
     private val updateMangaFromRemote: UpdateMangaFromRemote,
+    private val pageOrders: PageOrders,
 ) {
 
     /** @return the number of chapters that couldn't be deleted. */
@@ -45,6 +47,7 @@ class ManageLocalManga(
         val newUrl = localSource.renameChapter(chapter.url, newName) ?: return false
         // Moved first, so refreshing recognizes the chapter and keeps its reading progress
         chapterRepository.updateUrl(chapter.id, newUrl)
+        pageOrders.move(chapter.url, newUrl)
         updateMangaFromRemote(manga, fetchChapters = true)
         return true
     }
@@ -78,6 +81,7 @@ class ManageLocalManga(
     }
 
     private suspend fun removeFromLibrary(chapters: List<Chapter>) {
+        chapters.forEach { pageOrders.set(it.url, null) }
         chapters.map { it.id }.chunked(500).forEach {
             chapterRepository.updateFromRemote(removedIds = it, added = emptyList(), updated = emptyList())
         }
