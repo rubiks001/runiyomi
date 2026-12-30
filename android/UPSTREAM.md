@@ -39,9 +39,12 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   app's `page-orders.json`; files are never renamed.
 - `ArchiveInputStream` (`core/archive`) reads no more than it was asked for. Mihon's fills the whole array, which
   crashes Android's own image decoder.
+- Trash (`runiyomi.trash`): deleted local files are moved with one request to a hidden `.runiyomi-trash` folder in the
+  same manga folder (`TrashBox`), next to an `info.json` with what the library knew about them. Saved pictures are copied
+  to the app's `noBackupFilesDir` instead, as Android decides where those are.
 - Notifications tapped while Android restores the closed app are kept until the screens are there (`MainActivity`).
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
-above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43
-and 0.5.0 is 44. When merging a newer Mihon, check `mihon/core/migration`
+above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
+0.5.0 is 44 and 0.6.0 is 45. When merging a newer Mihon, check `mihon/core/migration`
 before choosing the next number.

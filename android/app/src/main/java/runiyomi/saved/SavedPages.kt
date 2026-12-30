@@ -108,6 +108,18 @@ class SavedPages(
         )
     }
 
+    /** Saves an image again that was deleted, under another name if there's one with that [name] by now. */
+    fun restore(name: String, folder: String, open: () -> InputStream) {
+        val taken = list().filter { it.folder.equals(folder, true) }.map { it.title }
+        imageSaver.save(
+            Image.Page(
+                inputStream = open,
+                name = freeTitle(name.substringBeforeLast('.', missingDelimiterValue = name), taken),
+                location = Location.Pictures.create(folder),
+            ),
+        )
+    }
+
     /**
      * What to show the user so that Android lets the app change [pages], which were saved before
      * the app was reinstalled. Null if there's no way to ask.

@@ -104,6 +104,7 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
+import runiyomi.trash.UndoMessages
 import runiyomi.update.AppUpdateWorker
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
@@ -255,6 +256,8 @@ class MainActivity : BaseActivity() {
                                 .padding(contentPadding)
                                 .consumeWindowInsets(contentPadding),
                         )
+
+                        UndoMessages(Modifier.align(Alignment.BottomCenter))
 
                         // Draw navigation bar scrim when needed
                         if (remember { isNavigationBarNeedsScrim() }) {

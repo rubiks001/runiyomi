@@ -29,6 +29,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -114,11 +117,16 @@ class LocalSource(
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage = withContext(
         Dispatchers.IO,
     ) {
+        val deletedBefore = deletedManga.value
         // Reading on needs the same list again, while the first page also finds what changed since then
         val snapshot = (if (page > 1) lastSnapshot else null) ?: Snapshot().also { lastSnapshot = it }
         if (page == 1) filters.firstInstanceOrNull<RememberOrder>()?.let { saveOrder(filters, it.state) }
 
         val mangaDirs = snapshot.find(query, filters, isLatest = filters === LatestFilters)
+        // A manga that was put in the folder since then can have the name of a deleted one
+        if (page == 1 && deletedBefore.isNotEmpty()) {
+            mangaDirs.forEach { if (it.url in deletedBefore) setDeleted(it.url, false) }
+        }
 
         // A page at a time, so the first ones show without waiting for the covers of all the others
         val mangas = mangaDirs.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
@@ -365,13 +373,39 @@ class LocalSource(
         // Without its folder there's no telling a deleted chapter from storage that can't be reached
         val mangaDir = fileSystem.getMangaDirectory(mangaUrl) ?: return@withContext false
         if (chapterName == LocalMangaUrl.LOOSE_PAGES) {
-            // The other chapters are in the same folder, so only the pages may go
-            return@withContext getLoosePages(fileSystem.list(mangaDir))
+            return@withContext getChapterFiles(chapterUrl, fileSystem.list(mangaDir))
                 .map { it.file?.delete() == true }
                 .all { it }
         }
         val file = fileSystem.getChapterFile(chapterUrl) ?: return@withContext true
         file.delete()
+    }
+
+    /**
+     * What a chapter consists of. For images without a chapter folder that's only them, as the other chapters
+     * are in the same folder.
+     *
+     * @param files everything in the manga's folder.
+     */
+    fun getChapterFiles(chapterUrl: String, files: List<LocalFile>): List<LocalFile> {
+        val (_, chapterName) = LocalMangaUrl.splitChapter(chapterUrl) ?: return emptyList()
+        if (chapterName == LocalMangaUrl.LOOSE_PAGES) return getLoosePages(files)
+        return files.filter { it.name == chapterName }
+    }
+
+    /** Deletes the image or video from the chapter's folder. */
+    suspend fun deletePage(chapterUrl: String, name: String): Boolean = withContext(Dispatchers.IO) {
+        if (!LocalMangaUrl.isPlainFileName(name)) return@withContext false
+        val folder = fileSystem.getChapterFile(chapterUrl)?.takeIf { it.isDirectory } ?: return@withContext false
+        folder.findFile(name)?.delete() == true
+    }
+
+    /** The manga deleted since the app started, so that a list that is still open can leave them out. */
+    val deletedManga: StateFlow<Set<String>>
+        field = MutableStateFlow<Set<String>>(emptySet())
+
+    fun setDeleted(mangaUrl: String, isDeleted: Boolean) {
+        deletedManga.update { if (isDeleted) it + mangaUrl else it - mangaUrl }
     }
 
     /**

@@ -80,6 +80,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.local.ManageLocalManga
 import runiyomi.pages.PageOrders
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
@@ -129,6 +130,7 @@ class ReaderViewModel(
     private val getIncognitoState: GetIncognitoState,
     private val libraryPreferences: LibraryPreferences,
     private val coverManager: LocalCoverManager,
+    private val manageLocalManga: ManageLocalManga,
     private val updateManga: UpdateManga,
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
@@ -1002,11 +1004,12 @@ class ReaderViewModel(
      */
     fun deletePage() {
         val page = (state.value.dialog as? Dialog.PageActions)?.page ?: return
-        val deleteFile = page.deleteFile ?: return
+        val name = page.fileName?.takeIf { page.canDelete } ?: return
+        val manga = manga ?: return
         viewModelScope.launch {
             val deleted = appScope.async(Dispatchers.IO) {
                 try {
-                    deleteFile()
+                    manageLocalManga.deletePage(manga, page.chapter.chapter.url, name)
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e)
                     false

@@ -12,6 +12,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
+import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Image
@@ -36,6 +37,7 @@ fun MoreScreen(
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
     onClickSavedPages: () -> Unit,
+    onClickTrash: () -> Unit,
     onClickStats: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
@@ -112,6 +114,13 @@ fun MoreScreen(
                     title = stringResource(MR.strings.saved_pages),
                     icon = MaterialSymbols.Rounded.Image,
                     onPreferenceClick = onClickSavedPages,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.trash),
+                    icon = MaterialSymbols.Rounded.Delete,
+                    onPreferenceClick = onClickTrash,
                 )
             }
             item {

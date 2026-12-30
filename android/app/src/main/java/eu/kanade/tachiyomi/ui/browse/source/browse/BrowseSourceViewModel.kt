@@ -35,11 +35,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,6 +65,8 @@ import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
+import tachiyomi.domain.storage.service.StoragePreferences
+import tachiyomi.source.local.LocalSource
 
 @AssistedInject
 class BrowseSourceViewModel(
@@ -80,6 +86,8 @@ class BrowseSourceViewModel(
     private val updateManga: UpdateManga,
     private val addTracks: AddTracks,
     getIncognitoState: GetIncognitoState,
+    localSource: LocalSource,
+    storagePreferences: StoragePreferences,
 ) : ViewModel() {
 
     val state: StateFlow<BrowseSourceViewModel.State>
@@ -117,6 +125,13 @@ class BrowseSourceViewModel(
                 )
             }
 
+            if (source is LocalSource) {
+                storagePreferences.localFolders.changes()
+                    .drop(1)
+                    .onEach { resetFilters() }
+                    .launchIn(viewModelScope)
+            }
+
             if (!getIncognitoState.await(source.id)) {
                 sourcePreferences.lastUsedSource.set(source.id)
             }
@@ -131,6 +146,8 @@ class BrowseSourceViewModel(
         .filter { (source, _) -> source != null }
         .map { (_, listing) -> listing }
         .distinctUntilChanged()
+        // Adding or removing a folder changes which local manga there are
+        .combine(storagePreferences.localFolders.changes().distinctUntilChanged()) { listing, _ -> listing }
         .map { listing ->
             Pager(PagingConfig(pageSize = 25)) {
                 getRemoteManga(sourceId, listing.query ?: "", listing.filters)
@@ -143,6 +160,9 @@ class BrowseSourceViewModel(
                     .filter { !hideInLibraryItems || !it.value.favorite }
             }
                 .cachedIn(viewModelScope)
+                .combine(localSource.deletedManga) { manga, deleted ->
+                    if (sourceId == LocalSource.ID) manga.filter { it.value.url !in deleted } else manga
+                }
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
 

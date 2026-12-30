@@ -13,31 +13,48 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import mihon.app.di.appGraph
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Warns that the real files are deleted. [message] says which ones. */
+/** Warns that the real files are deleted, or says that they go to the trash. [message] says which ones. */
 @Composable
 fun DeleteLocalFilesDialog(
     message: String,
     onDismissRequest: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val trashPreferences = remember { context.appGraph.trashPreferences }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(MR.strings.local_delete_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(message)
-                Text(
-                    text = stringResource(MR.strings.local_delete_warning),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                if (trashPreferences.isEnabled.get()) {
+                    val days = trashPreferences.keepDays.get()
+                    Text(
+                        if (days > 0) {
+                            pluralStringResource(MR.plurals.local_delete_to_trash, days, days)
+                        } else {
+                            stringResource(MR.strings.local_delete_to_trash_forever)
+                        },
+                    )
+                } else {
+                    Text(
+                        text = stringResource(MR.strings.local_delete_warning),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         },
         dismissButton = {

@@ -63,6 +63,8 @@ import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import runiyomi.local.LocalFoldersScreen
+import runiyomi.trash.TrashPreferences
+import runiyomi.trash.TrashScreen
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.core.common.util.system.logcat
@@ -71,6 +73,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.TextButton
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -113,6 +116,37 @@ object SettingsDataScreen : SearchableSettings {
             getBackupAndRestoreGroup(backupPreferences = backupPreferences),
             getDataGroup(),
             getExportGroup(),
+            getMoreGroup(trashPreferences = remember { context.appGraph.trashPreferences }),
+        )
+    }
+
+    @Composable
+    private fun getMoreGroup(trashPreferences: TrashPreferences): Preference.PreferenceGroup {
+        val navigator = LocalNavigator.currentOrThrow
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.pref_category_more_settings),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = trashPreferences.isEnabled,
+                    title = stringResource(MR.strings.pref_trash_enabled),
+                    subtitle = stringResource(MR.strings.pref_trash_enabled_summary),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = trashPreferences.keepDays,
+                    entries = TrashPreferences.KeepDaysOptions.associateWith { days ->
+                        if (days == 0) {
+                            stringResource(MR.strings.trash_keep_forever)
+                        } else {
+                            pluralStringResource(MR.plurals.day, days, days)
+                        }
+                    },
+                    title = stringResource(MR.strings.pref_trash_keep),
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.trash),
+                    onClick = { navigator.push(TrashScreen()) },
+                ),
+            ),
         )
     }
 

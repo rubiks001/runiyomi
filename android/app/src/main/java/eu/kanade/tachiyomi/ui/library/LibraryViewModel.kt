@@ -582,12 +582,10 @@ class LibraryViewModel(
             }
 
             if (deleteLocalFiles) {
-                mangas.filter { it.isLocal() }.forEach { manga ->
-                    try {
-                        manageLocalManga.deleteManga(manga)
-                    } catch (e: Exception) {
-                        logcat(LogPriority.ERROR, e) { "Failed to delete the files of ${manga.title}" }
-                    }
+                try {
+                    manageLocalManga.deleteManga(mangas.filter { it.isLocal() })
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e) { "Failed to delete local files" }
                 }
             }
 

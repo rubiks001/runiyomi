@@ -882,7 +882,7 @@ class MangaViewModel(
     /** Deletes the real files. Only call this once the user has confirmed it. */
     fun deleteLocalManga(onDeleted: () -> Unit) {
         val manga = manga ?: return
-        launchLocalChange(MR.strings.local_delete_failed, onDeleted) { manageLocalManga.deleteManga(manga) }
+        launchLocalChange(MR.strings.local_delete_failed, onDeleted) { manageLocalManga.deleteManga(listOf(manga)) }
     }
 
     fun renameLocalChapter(chapter: Chapter, newName: String) {

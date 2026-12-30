@@ -37,7 +37,7 @@ internal class DirectoryPageLoader(
                     fileSize = file.size
                     stream = { file.open() }
                     if (VideoUtil.isVideo(file.name)) video = PageVideo { file.uri }
-                    if (canDeletePages) deleteFile = { file.file?.delete() == true }
+                    canDelete = canDeletePages
                     status = Page.State.Ready
                 }
             }

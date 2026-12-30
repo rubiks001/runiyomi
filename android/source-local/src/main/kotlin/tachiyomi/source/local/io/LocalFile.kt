@@ -8,6 +8,8 @@ import android.provider.DocumentsContract.Document
 import com.hippo.unifile.UniFile
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import java.io.File
+import java.io.IOException
 
 /**
  * Something in a folder, with everything Android tells about it when listing the folder. Asking a [UniFile] for
@@ -76,5 +78,20 @@ private fun listDocuments(context: Context, folder: Uri): List<LocalFile> {
                 )
             }
         }
+    }
+}
+
+/**
+ * Moves this into another folder of the same storage. Nothing is copied, so it takes no space and hardly any time.
+ *
+ * @param name what this is called, which it keeps. There must be nothing with that name in [to].
+ */
+fun UniFile.moveTo(context: Context, name: String, from: UniFile, to: UniFile) {
+    if (uri?.scheme == ContentResolver.SCHEME_CONTENT) {
+        DocumentsContract.moveDocument(context.contentResolver, uri, from.uri, to.uri)
+            ?: throw IOException("Can't move $name")
+    } else {
+        val target = File(to.filePath!!, name)
+        if (target.exists() || !File(from.filePath!!, name).renameTo(target)) throw IOException("Can't move $name")
     }
 }

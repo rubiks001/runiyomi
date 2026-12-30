@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -26,6 +29,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.BufferedSource
+import runiyomi.trash.Trash
+import runiyomi.trash.TrashPreferences
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 
@@ -35,6 +40,8 @@ import tachiyomi.i18n.MR
 class SavedPagesViewModel(
     private val savedPages: SavedPages,
     val preferences: SavedPagesPreferences,
+    private val trash: Trash,
+    private val trashPreferences: TrashPreferences,
 ) : ViewModel() {
 
     private val internalState = MutableStateFlow(InternalState())
@@ -63,6 +70,14 @@ class SavedPagesViewModel(
 
     /** What to do again once the user allows it in Android's own dialog. */
     private var waitingForAccess: (suspend () -> Unit)? = null
+
+    /** What to do if the user doesn't. */
+    private var ifRefused: (suspend () -> Unit)? = null
+
+    init {
+        // Undoing a deletion brings pictures back while this is open
+        trash.taken.drop(1).onEach { reload() }.launchIn(viewModelScope)
+    }
 
     fun load() {
         viewModelScope.launch { reload() }
@@ -121,24 +136,47 @@ class SavedPagesViewModel(
 
     fun shareUris(pages: List<SavedPage>): List<Uri> = pages.map(savedPages::shareUri)
 
-    /** Deletes the real images. Only call this once the user has confirmed it. */
+    /** Deletes the real images, which go to the trash. Only call this once the user has confirmed it. */
     fun delete(pages: List<SavedPage>) {
         viewModelScope.launch {
-            val failed = deleteOwn(pages)
-            if (failed.needingAccess.isEmpty()) {
-                finishDeleting(failed.pages)
+            val copies = try {
+                if (trashPreferences.isEnabled.get()) trash.copyPictures(pages) else null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e)
+                eventChannel.send(Event.Message(MR.strings.local_delete_failed))
                 return@launch
             }
-            askForAccess(failed.needingAccess, toDelete = true, failed.cause!!) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    // The dialog has deleted them already. Trying again would only ask for access to nothing.
-                    finishDeleting(failed.pages)
-                } else {
-                    delete(failed.needingAccess)
-                }
-            }
-            reload()
+            // What couldn't be copied stays, as it would be gone for good
+            val (copied, others) = pages.partition { copies == null || it in copies }
+            delete(copied, copies, alreadyFailed = others)
         }
+    }
+
+    private suspend fun delete(pages: List<SavedPage>, copies: Trash.Copies?, alreadyFailed: List<SavedPage>) {
+        val failed = deleteOwn(pages)
+        val failedPages = alreadyFailed + failed.pages
+        val deleted = pages - failed.pages.toSet() - failed.needingAccess.toSet()
+        if (failed.needingAccess.isEmpty()) {
+            finishDeleting(failedPages, deleted, copies)
+            return
+        }
+        val isAsking = askForAccess(
+            failed.needingAccess,
+            toDelete = true,
+            failed.cause!!,
+            ifRefused = { finishDeleting(failedPages, deleted, copies) },
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // The dialog has deleted them already. Trying again would only ask for access to nothing.
+                finishDeleting(failedPages, deleted + failed.needingAccess, copies)
+            } else {
+                val stillFailed = deleteOwn(failed.needingAccess).let { it.pages + it.needingAccess }
+                finishDeleting(failedPages + stillFailed, deleted + (failed.needingAccess - stillFailed.toSet()), copies)
+            }
+        }
+        if (isAsking) reload() else finishDeleting(failedPages, deleted, copies)
     }
 
     private class Failed(
@@ -165,7 +203,8 @@ class SavedPagesViewModel(
         Failed(failed, needingAccess, cause)
     }
 
-    private suspend fun finishDeleting(failed: List<SavedPage>) {
+    private suspend fun finishDeleting(failed: List<SavedPage>, deleted: List<SavedPage>, copies: Trash.Copies?) {
+        if (copies != null) trash.keepCopies(copies, deleted)
         clearSelection()
         reload()
         if (failed.isNotEmpty()) eventChannel.send(Event.Message(MR.strings.local_delete_failed))
@@ -226,21 +265,25 @@ class SavedPagesViewModel(
         pages: List<SavedPage>,
         toDelete: Boolean,
         cause: SecurityException,
+        ifRefused: suspend () -> Unit = {},
         afterwards: suspend () -> Unit,
-    ) {
+    ): Boolean {
         val request = withContext(Dispatchers.IO) { savedPages.requestAccess(pages, toDelete, cause) }
         if (request == null) {
             eventChannel.send(Event.Message(MR.strings.saved_pages_no_access))
         } else {
             waitingForAccess = afterwards
+            this.ifRefused = ifRefused
             eventChannel.send(Event.AskForAccess(request))
         }
+        return request != null
     }
 
     fun onAccessResult(isAllowed: Boolean) {
-        val action = waitingForAccess ?: return
+        val action = (if (isAllowed) waitingForAccess else ifRefused) ?: return
         waitingForAccess = null
-        if (isAllowed) viewModelScope.launch { action() }
+        ifRefused = null
+        viewModelScope.launch { action() }
     }
 
     sealed interface Event {

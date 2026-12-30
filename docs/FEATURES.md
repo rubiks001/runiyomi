@@ -42,7 +42,15 @@ Added in 0.5.0:
 - Page order: 1, 2, 3 as before; "More settings" in the reader settings can use date or size, or start with
   the last page. "Rearrange pages" on a local chapter sets an own order by dragging, without touching the files
 
-Still to bring over: trash and merging pages.
+Added in 0.6.0:
+
+- Trash, under More: deleted local manga, chapters and pages and saved pictures, to restore or delete forever.
+  Restoring brings back reading progress, categories and page order. Sorting and filtering by kind
+- "Undo" right after deleting
+- "More settings" in Data and storage: how long deleted files are kept (30 days unless changed), or no trash at all
+- A folder added to the local manga folders shows its manga right away
+
+Still to bring over: merging pages.
 
 ## 1. Local source (top priority)
 
@@ -57,8 +65,8 @@ Still to bring over: trash and merging pages.
 - [~] Manga: delete, rename, edit details, change cover
 - [~] Chapters: delete, rename, reorder, merge
 - [~] Pages: delete one or many, reorder, set as cover
-- [~] Every delete warns that the real file on the device will be deleted
-- [~] Trash with restore, plus a permanent delete option
+- [x] Every delete warns that the real file on the device will be deleted
+- [x] Trash with restore, plus a permanent delete option
 - [ ] Archive edits write a new file, verify it, then swap it in
 - [~] Indexed scanning: only changed folders are read again
 

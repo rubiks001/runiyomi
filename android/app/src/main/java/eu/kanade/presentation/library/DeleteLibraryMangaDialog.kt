@@ -9,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import dev.icerock.moko.resources.StringResource
+import mihon.app.di.appGraph
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LabeledCheckbox
@@ -22,6 +24,14 @@ fun DeleteLibraryMangaDialog(
     onDismissRequest: () -> Unit,
     onConfirm: (deleteManga: Boolean, deleteChapters: Boolean, deleteLocalFiles: Boolean) -> Unit,
 ) {
+    val context = LocalContext.current
+    val localFilesOption = remember {
+        if (context.appGraph.trashPreferences.isEnabled.get()) {
+            MR.strings.local_delete_files_to_trash_option
+        } else {
+            MR.strings.local_delete_files_option
+        }
+    }
     var list by remember {
         mutableStateOf(
             buildList<CheckboxState.State<StringResource>> {
@@ -30,7 +40,7 @@ fun DeleteLibraryMangaDialog(
                     add(CheckboxState.State.None(MR.strings.downloaded_chapters))
                 }
                 if (containsLocalManga) {
-                    add(CheckboxState.State.None(MR.strings.local_delete_files_option))
+                    add(CheckboxState.State.None(localFilesOption))
                 }
             },
         )
@@ -51,7 +61,7 @@ fun DeleteLibraryMangaDialog(
                     onConfirm(
                         MR.strings.manga_from_library in checked,
                         MR.strings.downloaded_chapters in checked,
-                        MR.strings.local_delete_files_option in checked,
+                        localFilesOption in checked,
                     )
                 },
             ) {

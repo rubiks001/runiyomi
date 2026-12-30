@@ -5,6 +5,8 @@ import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import runiyomi.pages.PageOrders
+import runiyomi.trash.Trash
+import runiyomi.trash.TrashPreferences
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.manga.model.Manga
@@ -14,7 +16,8 @@ import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 
 /**
- * Changes the real files of local manga and keeps the library in step with them.
+ * Changes the real files of local manga and keeps the library in step with them. What's deleted goes to the
+ * [Trash], unless the user turned that off. Then it's gone for good.
  * Everything here that deletes must only be reached after the user confirmed it.
  */
 @Inject
@@ -25,21 +28,46 @@ class ManageLocalManga(
     private val updateManga: UpdateManga,
     private val updateMangaFromRemote: UpdateMangaFromRemote,
     private val pageOrders: PageOrders,
+    private val trash: Trash,
+    private val trashPreferences: TrashPreferences,
 ) {
 
     /** @return the number of chapters that couldn't be deleted. */
     suspend fun deleteChapters(manga: Manga, chapters: List<Chapter>): Int {
         if (!manga.isLocal()) return chapters.size
-        val deleted = chapters.filter { it.mangaId == manga.id && localSource.deleteChapter(it.url) }
+        val own = chapters.filter { it.mangaId == manga.id }
+        val deleted = if (trashPreferences.isEnabled.get()) {
+            trash.putChapters(manga, own)
+        } else {
+            own.filter { localSource.deleteChapter(it.url) }
+        }
         removeFromLibrary(deleted)
         return chapters.size - deleted.size
     }
 
-    suspend fun deleteManga(manga: Manga): Boolean {
-        if (!manga.isLocal() || !localSource.deleteManga(manga.url)) return false
-        removeFromLibrary(chapterRepository.getChapterByMangaId(manga.id))
-        updateManga.awaitUpdateFavorite(manga.id, false)
-        return true
+    /** @return whether all of them could be deleted. */
+    suspend fun deleteManga(mangas: List<Manga>): Boolean {
+        val local = mangas.filter { it.isLocal() }
+        val deleted = if (trashPreferences.isEnabled.get()) {
+            trash.putManga(local)
+        } else {
+            local.filter { localSource.deleteManga(it.url) }.onEach { localSource.setDeleted(it.url, true) }
+        }
+        deleted.forEach { manga ->
+            removeFromLibrary(chapterRepository.getChapterByMangaId(manga.id))
+            updateManga.awaitUpdateFavorite(manga.id, false)
+        }
+        return deleted.size == mangas.size
+    }
+
+    /** @param name the page's file in the chapter's folder. */
+    suspend fun deletePage(manga: Manga, chapterUrl: String, name: String): Boolean {
+        if (!manga.isLocal()) return false
+        return if (trashPreferences.isEnabled.get()) {
+            trash.putPage(manga, chapterUrl, name)
+        } else {
+            localSource.deletePage(chapterUrl, name)
+        }
     }
 
     suspend fun renameChapter(manga: Manga, chapter: Chapter, newName: String): Boolean {

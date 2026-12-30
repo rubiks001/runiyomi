@@ -100,6 +100,7 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
+import runiyomi.trash.UndoMessages
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
@@ -269,8 +270,7 @@ class ReaderActivity : BaseActivity() {
                         if (event.chapterId == null) {
                             toast(MR.strings.local_delete_failed)
                         } else {
-                            finish()
-                            startActivity(newIntent(this@ReaderActivity, viewModel.mangaId, event.chapterId))
+                            reopen(event.chapterId)
                         }
                     }
                     is ReaderViewModel.Event.SetCoverResult -> {
@@ -279,6 +279,13 @@ class ReaderActivity : BaseActivity() {
                 }
             }
             .launchIn(lifecycleScope)
+    }
+
+    /** Reads the chapter's files again. */
+    private fun reopen(chapterId: Long?) {
+        if (chapterId == null || isFinishing) return
+        finish()
+        startActivity(newIntent(this, viewModel.mangaId, chapterId))
     }
 
     private fun ReaderActivityBinding.setComposeOverlay(): Unit = composeOverlay.setComposeContent {
@@ -307,6 +314,11 @@ class ReaderActivity : BaseActivity() {
             ContentOverlay(state = state)
 
             AppBars(state = state)
+
+            UndoMessages(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                onUndone = { reopen(viewModel.state.value.currentChapter?.chapter?.id) },
+            )
         }
 
         val onDismissRequest = viewModel::closeDialog
@@ -363,7 +375,7 @@ class ReaderActivity : BaseActivity() {
                     onSetAsCover = viewModel::setAsCover,
                     onShare = viewModel::shareImage,
                     onSave = { saveImage(dialog.page) },
-                    onDelete = viewModel::deletePage.takeIf { dialog.page.deleteFile != null },
+                    onDelete = viewModel::deletePage.takeIf { dialog.page.canDelete },
                 )
             }
             null -> {}

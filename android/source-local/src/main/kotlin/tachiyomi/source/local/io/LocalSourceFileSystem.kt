@@ -35,16 +35,23 @@ class LocalSourceFileSystem(
             .toMap()
     }
 
-    /** The manga in every folder. A folder that can't be reached is left out. */
-    fun getMangaFolders(): List<LocalMangaFolder> {
+    /** The folders that hold manga, by the id in the urls of those. A folder that can't be reached is left out. */
+    fun getRoots(): Map<String?, UniFile> {
         val main = getMainDirectory()
         val added = getAddedDirectories().filterValues { it.filePath == null || it.filePath != main?.filePath }
-        return main.childDirectories(folderId = null) +
-            added.flatMap { (id, directory) -> directory.childDirectories(id) }
+        return buildMap {
+            if (main != null) put(null, main)
+            putAll(added)
+        }
     }
 
-    private fun UniFile?.childDirectories(folderId: String?): List<LocalMangaFolder> {
-        return this?.listLocalFiles(context).orEmpty()
+    /** The manga in every folder. */
+    fun getMangaFolders(): List<LocalMangaFolder> {
+        return getRoots().flatMap { (id, directory) -> directory.childDirectories(id) }
+    }
+
+    private fun UniFile.childDirectories(folderId: String?): List<LocalMangaFolder> {
+        return listLocalFiles(context)
             .filter { it.isDirectory && !it.isHidden && LocalMangaUrl.isPlainFileName(it.name) }
             .distinctBy { it.name }
             .map { LocalMangaFolder(LocalMangaUrl.create(folderId, it.name), it) }
