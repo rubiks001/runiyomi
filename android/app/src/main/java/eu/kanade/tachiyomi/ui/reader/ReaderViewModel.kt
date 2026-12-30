@@ -81,7 +81,10 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import runiyomi.local.ManageLocalManga
+import runiyomi.pages.JoinLayout
 import runiyomi.pages.PageOrders
+import runiyomi.pages.PagePair
+import runiyomi.pages.fileNames
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
@@ -369,6 +372,7 @@ class ReaderViewModel(
                     manga,
                     source,
                     getArranger = { readerPreferences.pageArranger(pageOrders.get(it)) },
+                    getJoins = pageOrders::getJoins,
                 )
 
                 chapterList = loadChapterList()
@@ -659,7 +663,7 @@ class ReaderViewModel(
         val pageIndex = page.index
 
         mutableState.update {
-            it.copy(currentPage = pageIndex + 1)
+            it.copy(currentPage = pageIndex + 1, pairedPages = (page as? PagePair)?.numbers)
         }
         readerChapter.requestedPage = pageIndex
         chapterPageIndex = pageIndex
@@ -1015,7 +1019,31 @@ class ReaderViewModel(
                     false
                 }
             }.await()
-            eventChannel.send(Event.DeletedPage(page.chapter.chapter.id.takeIf { deleted }))
+            eventChannel.send(if (deleted) Event.ReopenChapter(page) else Event.DeletePageFailed)
+        }
+    }
+
+    /** The page the selected one can be joined with, or null if it can't. */
+    fun getPageToJoin(page: ReaderPage): ReaderPage? {
+        if (!page.canJoin) return null
+        return page.chapter.pages?.getOrNull(page.index + 1)?.takeIf { it.canJoin }
+    }
+
+    /** Shows the selected page and the next one as a single page from now on. */
+    fun joinPages(layout: JoinLayout) = changeJoins { page ->
+        val next = getPageToJoin(page) ?: return@changeJoins
+        pageOrders.join(page.chapter.chapter.url, page.fileNames + next.fileNames, layout)
+    }
+
+    fun separatePages() = changeJoins { page ->
+        pageOrders.separate(page.chapter.chapter.url, page.fileNames)
+    }
+
+    private fun changeJoins(change: (ReaderPage) -> Unit) {
+        val page = (state.value.dialog as? Dialog.PageActions)?.page ?: return
+        viewModelScope.launch {
+            appScope.async(Dispatchers.IO) { change(page) }.await()
+            eventChannel.send(Event.ReopenChapter(page))
         }
     }
 
@@ -1143,6 +1171,8 @@ class ReaderViewModel(
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,
         val currentPage: Int = -1,
+        /** The numbers of the pages shown next to each other, null if it's only one. */
+        val pairedPages: kotlin.ranges.IntRange? = null,
 
         /**
          * Viewer used to display the pages (pager, webtoon, ...).
@@ -1177,8 +1207,10 @@ class ReaderViewModel(
         data class ShareImage(val uri: Uri, val page: ReaderPage) : Event
         data class CopyImage(val uri: Uri) : Event
 
-        /** @param chapterId the chapter to open again without the page, null if deleting failed. */
-        data class DeletedPage(val chapterId: Long?) : Event
+        data object DeletePageFailed : Event
+
+        /** The chapter's pages aren't what they were, so it has to be read again. [page] is where to continue. */
+        data class ReopenChapter(val page: ReaderPage) : Event
     }
 }
 

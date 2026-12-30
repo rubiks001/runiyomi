@@ -50,7 +50,15 @@ Added in 0.6.0:
 - "More settings" in Data and storage: how long deleted files are kept (30 days unless changed), or no trash at all
 - A folder added to the local manga folders shows its manga right away
 
-Still to bring over: merging pages.
+Added in 0.7.0:
+
+- Two pages side by side when reading left to right or right to left: off, when the phone is sideways, or always.
+  Wide pages, videos and moving images stay on their own. A button shifts the pairs by one page, and the first page
+  can always be on its own
+- Join pages of a local chapter that belong together, one above the other or side by side, from the page menu or
+  "Rearrange pages". The files stay as they are and the pages can be separated again
+
+Next: a player of its own for videos, with episodes instead of pages.
 
 ## 1. Local source (top priority)
 

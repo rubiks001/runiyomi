@@ -56,7 +56,9 @@ class RearrangePagesViewModel(
     }
 
     /** @param pages null while loading, empty if this chapter's pages can't be rearranged. */
-    data class State(val pages: List<ReaderPage>? = null, val isRearranged: Boolean = false)
+    data class State(val pages: List<ReaderPage>? = null, val isRearranged: Boolean = false) {
+        val canReset = isRearranged || pages.orEmpty().any { it.joined != null }
+    }
 
     val state: StateFlow<State>
         field = MutableStateFlow(State())
@@ -86,6 +88,7 @@ class RearrangePagesViewModel(
                 loader?.getPages().orEmpty().let { pages ->
                     // The loader keeps the usual order, so the same one works again after a reset
                     arranger.arrange(pages) { PageArranger.Info(it.fileName.orEmpty(), it.fileDate, it.fileSize) }
+                        .let { joinPages(it, pageOrders.getJoins(chapterUrl)) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -127,20 +130,57 @@ class RearrangePagesViewModel(
     fun save() {
         val current = state.value
         if (!current.isRearranged) return
-        val names = current.pages.orEmpty().mapNotNull { it.fileName }
+        val names = current.pages.orEmpty().flatMap { it.fileNames }
         viewModelScope.launch(Dispatchers.IO) { pageOrders.set(chapterUrl, names) }
+    }
+
+    /** Shows the [selected] pages as one, in the place of the first of them. */
+    fun join(selected: Set<String>, layout: JoinLayout) {
+        val pages = state.value.pages ?: return
+        val joining = pages.filter { it.fileName in selected && it.canJoin }
+        if (joining.size < 2) return
+        val first = pages.indexOf(joining.first())
+        // A page that was joined already brings all of its pages along
+        val parts = joining.flatMap { it.joined?.pages ?: listOf(it) }
+        val isMoved = joining.indices.any { pages.getOrNull(first + it) !== joining[it] }
+        val joined = joinedPage(parts, layout)
+        state.update { current ->
+            State(
+                pages = pages.mapNotNull { page ->
+                    if (page === joining.first()) joined else page.takeIf { it !in joining }
+                },
+                isRearranged = current.isRearranged || isMoved,
+            )
+        }
+        val names = joined.fileNames
+        viewModelScope.launch(Dispatchers.IO) { pageOrders.join(chapterUrl, names, layout) }
+        save()
+    }
+
+    fun separate(selected: Set<String>) {
+        val pages = state.value.pages ?: return
+        val names = pages.filter { it.fileName in selected && it.joined != null }.flatMap { it.fileNames }
+        if (names.isEmpty()) return
+        state.update { current ->
+            current.copy(
+                pages = pages.flatMap { page ->
+                    page.joined?.pages?.takeIf { page.fileName in selected } ?: listOf(page)
+                },
+            )
+        }
+        viewModelScope.launch(Dispatchers.IO) { pageOrders.separate(chapterUrl, names) }
     }
 
     fun reset() {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { pageOrders.set(chapterUrl, null) }
+            withContext(Dispatchers.IO) { pageOrders.remove(chapterUrl) }
             load()
         }
     }
 
     /** A small version of the page, or null if this phone can't show it. */
     suspend fun getThumbnail(page: ReaderPage): Bitmap? {
-        val key = page.fileName ?: return null
+        val key = page.fileNames.joinToString("/") + page.joined?.layout
         return thumbnails.get(key) ?: read { readThumbnail(page)?.also { thumbnails.put(key, it) } }
     }
 

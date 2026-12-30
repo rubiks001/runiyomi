@@ -1,27 +1,35 @@
 package runiyomi.pages
 
 import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +47,9 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Link
+import mihon.icons.materialsymbols.rounded.LinkOff
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import tachiyomi.i18n.MR
@@ -49,7 +60,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.plus
 
-/** Lets the user put the pages of a local chapter in any order, without touching the files. */
+/** Lets the user put the pages of a local chapter in any order and join them, without touching the files. */
 class RearrangePagesScreen(private val chapterUrl: String, private val chapterName: String) : Screen() {
 
     @Composable
@@ -59,6 +70,10 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
             create(chapterUrl)
         }
         val state by viewModel.state.collectAsState()
+        // The names of the pages
+        var selected by rememberSaveable { mutableStateOf(emptySet<String>()) }
+        var isJoining by rememberSaveable { mutableStateOf(false) }
+        BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
         Scaffold(
             topBar = { scrollBehavior ->
                 AppBar(
@@ -67,7 +82,7 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
                     navigateUp = navigator::pop,
                     scrollBehavior = scrollBehavior,
                     actions = {
-                        if (state.isRearranged) {
+                        if (state.canReset) {
                             AppBarActions(
                                 listOf(
                                     AppBar.OverflowAction(
@@ -77,6 +92,28 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
                                 ),
                             )
                         }
+                    },
+                    actionModeCounter = selected.size,
+                    onCancelActionMode = { selected = emptySet() },
+                    actionModeActions = {
+                        val pages = state.pages.orEmpty().filter { it.fileName in selected }
+                        AppBarActions(
+                            listOfNotNull(
+                                AppBar.Action(
+                                    title = stringResource(MR.strings.join_pages),
+                                    icon = MaterialSymbols.Rounded.Link,
+                                    onClick = { isJoining = true },
+                                ).takeIf { pages.size > 1 && pages.all { it.canJoin } },
+                                AppBar.Action(
+                                    title = stringResource(MR.strings.join_pages_separate),
+                                    icon = MaterialSymbols.Rounded.LinkOff,
+                                    onClick = {
+                                        viewModel.separate(selected)
+                                        selected = emptySet()
+                                    },
+                                ).takeIf { pages.any { it.joined != null } },
+                            ),
+                        )
                     },
                 )
             },
@@ -89,11 +126,22 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
                 else -> Pages(
                     pages = pages,
                     padding = padding,
+                    selected = selected,
+                    onSelect = { name -> selected = if (name in selected) selected - name else selected + name },
                     getThumbnail = viewModel::getThumbnail,
                     onMove = viewModel::move,
                     onMoved = viewModel::save,
                 )
             }
+        }
+        if (isJoining) {
+            JoinPagesDialog(
+                onDismissRequest = { isJoining = false },
+                onJoin = {
+                    viewModel.join(selected, it)
+                    selected = emptySet()
+                },
+            )
         }
     }
 }
@@ -102,6 +150,8 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
 private fun Pages(
     pages: List<ReaderPage>,
     padding: PaddingValues,
+    selected: Set<String>,
+    onSelect: (String) -> Unit,
     getThumbnail: suspend (ReaderPage) -> Bitmap?,
     onMove: (from: Int, to: Int) -> Unit,
     onMoved: () -> Unit,
@@ -121,7 +171,7 @@ private fun Pages(
     ) {
         item(key = "hint", span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                text = stringResource(MR.strings.rearrange_pages_hint),
+                text = stringResource(MR.strings.rearrange_pages_hint) + "\n" + stringResource(MR.strings.join_pages_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -129,6 +179,9 @@ private fun Pages(
         itemsIndexed(pages, key = { _, page -> page.key }) { index, page ->
             ReorderableItem(reorderableState, page.key) { isDragging ->
                 val label = stringResource(MR.strings.rearrange_pages_position, index + 1)
+                val joinedLabel = page.joined?.let { stringResource(MR.strings.join_pages_joined, it.pages.size) }
+                val name = page.fileName.orEmpty()
+                val isSelected = name in selected
                 // Dragging isn't possible with a screen reader
                 val earlier = CustomAccessibilityAction(stringResource(MR.strings.rearrange_pages_earlier)) {
                     onMove(index, index - 1)
@@ -141,10 +194,12 @@ private fun Pages(
                     true
                 }
                 Surface(
+                    selected = isSelected,
+                    onClick = { onSelect(name) },
                     modifier = Modifier
                         .longPressDraggableHandle(onDragStopped = onMoved)
                         .semantics(mergeDescendants = true) {
-                            contentDescription = label
+                            contentDescription = listOfNotNull(label, joinedLabel).joinToString()
                             customActions = listOfNotNull(
                                 earlier.takeIf { index > 0 },
                                 later.takeIf { index < pages.lastIndex },
@@ -152,6 +207,7 @@ private fun Pages(
                         },
                     shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = if (isSelected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
                     shadowElevation = if (isDragging) 8.dp else 0.dp,
                 ) {
                     Thumbnail(page, number = index + 1, getThumbnail)
@@ -163,15 +219,39 @@ private fun Pages(
 
 @Composable
 private fun Thumbnail(page: ReaderPage, number: Int, getThumbnail: suspend (ReaderPage) -> Bitmap?) {
-    val bitmap by produceState<Bitmap?>(null, page.key) { value = getThumbnail(page) }
+    val bitmap by produceState<Bitmap?>(null, page.fileNames, page.joined?.layout) { value = getThumbnail(page) }
     Box(Modifier.fillMaxWidth().aspectRatio(2f / 3)) {
         bitmap?.let {
             Image(
                 bitmap = it.asImageBitmap(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
+                // A joined page has another shape, which should be seen
+                contentScale = if (page.joined != null) ContentScale.Fit else ContentScale.Crop,
             )
+        }
+        page.joined?.let {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(MaterialTheme.padding.extraSmall)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Link,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+                Text(
+                    text = it.pages.size.toString(),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
         Text(
             text = number.toString(),

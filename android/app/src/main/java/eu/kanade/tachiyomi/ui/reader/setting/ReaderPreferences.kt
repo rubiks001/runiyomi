@@ -6,6 +6,7 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import runiyomi.pages.DoublePages
 import runiyomi.pages.PageArranger
 import runiyomi.pages.PageOrder
 import runiyomi.video.VideoPageView
@@ -141,6 +142,14 @@ class ReaderPreferences(
         withSound = videoWithSound.get(),
         repeatShort = videoRepeatShort.get(),
     )
+
+    // endregion
+
+    // region Two pages next to each other
+
+    val doublePages: Preference<DoublePages> = preferenceStore.getEnum("pref_double_pages", DoublePages.OFF)
+
+    val firstPageAlone: Preference<Boolean> = preferenceStore.getBoolean("pref_double_pages_first_alone", false)
 
     // endregion
 

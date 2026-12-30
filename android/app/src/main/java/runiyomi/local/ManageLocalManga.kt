@@ -109,7 +109,7 @@ class ManageLocalManga(
     }
 
     private suspend fun removeFromLibrary(chapters: List<Chapter>) {
-        chapters.forEach { pageOrders.set(it.url, null) }
+        chapters.forEach { pageOrders.remove(it.url) }
         chapters.map { it.id }.chunked(500).forEach {
             chapterRepository.updateFromRemote(removedIds = it, added = emptyList(), updated = emptyList())
         }

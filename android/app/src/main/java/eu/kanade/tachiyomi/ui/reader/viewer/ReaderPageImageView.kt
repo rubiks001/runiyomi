@@ -176,6 +176,12 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
     }
 
+    /** Returns which part of the image is at [viewX], from 0 on the left to 1 on the right, or null without an image. */
+    protected fun getImagePosition(viewX: Float): Float? {
+        val view = pageView as? SubsamplingScaleImageView ?: return null
+        return view.viewToSourceCoord(viewX, 0f)?.let { it.x / view.sWidth }
+    }
+
     /** Shows a video in the image's place. */
     fun setVideo(
         video: PageVideo,

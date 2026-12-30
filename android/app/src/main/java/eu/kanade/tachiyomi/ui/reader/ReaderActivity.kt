@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
@@ -80,7 +81,9 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.VerticalPagerViewer
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
@@ -266,12 +269,11 @@ class ReaderActivity : BaseActivity() {
                     is ReaderViewModel.Event.CopyImage -> {
                         onCopyImageResult(event.uri)
                     }
-                    is ReaderViewModel.Event.DeletedPage -> {
-                        if (event.chapterId == null) {
-                            toast(MR.strings.local_delete_failed)
-                        } else {
-                            reopen(event.chapterId)
-                        }
+                    ReaderViewModel.Event.DeletePageFailed -> {
+                        toast(MR.strings.local_delete_failed)
+                    }
+                    is ReaderViewModel.Event.ReopenChapter -> {
+                        reopen(event.page.chapter.chapter.id, event.page.index)
                     }
                     is ReaderViewModel.Event.SetCoverResult -> {
                         onSetAsCoverResult(event.result)
@@ -282,10 +284,10 @@ class ReaderActivity : BaseActivity() {
     }
 
     /** Reads the chapter's files again. */
-    private fun reopen(chapterId: Long?) {
+    private fun reopen(chapterId: Long?, pageIndex: Int) {
         if (chapterId == null || isFinishing) return
         finish()
-        startActivity(newIntent(this, viewModel.mangaId, chapterId))
+        startActivity(newIntent(this, viewModel.mangaId, chapterId).putExtra("page_index", pageIndex))
     }
 
     private fun ReaderActivityBinding.setComposeOverlay(): Unit = composeOverlay.setComposeContent {
@@ -305,6 +307,7 @@ class ReaderActivity : BaseActivity() {
                 ReaderPageIndicator(
                     currentPage = state.currentPage,
                     totalPages = state.totalPages,
+                    pairedPages = state.pairedPages,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding(),
@@ -317,7 +320,10 @@ class ReaderActivity : BaseActivity() {
 
             UndoMessages(
                 modifier = Modifier.align(Alignment.BottomCenter),
-                onUndone = { reopen(viewModel.state.value.currentChapter?.chapter?.id) },
+                onUndone = {
+                    val current = viewModel.state.value
+                    reopen(current.currentChapter?.chapter?.id, (current.currentPage - 1).coerceAtLeast(0))
+                },
             )
         }
 
@@ -376,6 +382,8 @@ class ReaderActivity : BaseActivity() {
                     onShare = viewModel::shareImage,
                     onSave = { saveImage(dialog.page) },
                     onDelete = viewModel::deletePage.takeIf { dialog.page.canDelete },
+                    onJoin = viewModel::joinPages.takeIf { viewModel.getPageToJoin(dialog.page) != null },
+                    onSeparate = viewModel::separatePages.takeIf { dialog.page.joined != null },
                 )
             }
             null -> {}
@@ -509,6 +517,12 @@ class ReaderActivity : BaseActivity() {
         val verticalNavigatorOnLeft by readerPreferences.verticalNavigatorOnLeft.collectAsState()
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
 
+        val doublePages by readerPreferences.doublePages.collectAsState()
+        val configuration = LocalConfiguration.current
+        val pagerViewer = remember(state.viewer, doublePages, configuration) {
+            (state.viewer as? PagerViewer)?.takeIf { it !is VerticalPagerViewer && doublePages.isActive(configuration) }
+        }
+
         ReaderAppBars(
             visible = state.menuVisible,
 
@@ -565,6 +579,7 @@ class ReaderActivity : BaseActivity() {
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
             },
             onClickSettings = viewModel::openSettingsDialog,
+            onClickShiftPages = pagerViewer?.let { it::shiftPairs },
         )
     }
 

@@ -49,6 +49,7 @@ class TrashLibrary(
                 readAt = history[chapter.id]?.readAt?.toEpochMilliseconds(),
                 readDuration = history[chapter.id]?.readDuration ?: 0,
                 pageOrder = pageOrders.get(chapter.url),
+                pageJoins = pageOrders.getJoins(chapter.url),
             )
         }
     }
@@ -102,6 +103,7 @@ class TrashLibrary(
                 )
             }
             if (chapter.pageOrder != null) pageOrders.set(chapter.url, chapter.pageOrder)
+            if (chapter.pageJoins.isNotEmpty()) pageOrders.setJoins(chapter.url, chapter.pageJoins)
         }
     }
 }

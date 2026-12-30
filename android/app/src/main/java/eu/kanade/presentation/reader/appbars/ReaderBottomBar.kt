@@ -15,6 +15,7 @@ import mihon.icons.custommaterialsymbols.rounded.CropOff
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Crop
 import mihon.icons.materialsymbols.rounded.Settings
+import mihon.icons.materialsymbols.rounded.SwapHoriz
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -28,6 +29,7 @@ fun ReaderBottomBar(
     onClickCropBorder: () -> Unit,
     onClickSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onClickShiftPages: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -54,6 +56,15 @@ fun ReaderBottomBar(
                 imageVector = if (cropEnabled) MaterialSymbols.Rounded.Crop else CustomMaterialSymbols.Rounded.CropOff,
                 contentDescription = stringResource(MR.strings.pref_crop_borders),
             )
+        }
+
+        if (onClickShiftPages != null) {
+            IconButton(onClick = onClickShiftPages) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.SwapHoriz,
+                    contentDescription = stringResource(MR.strings.double_pages_shift),
+                )
+            }
         }
 
         IconButton(onClick = onClickSettings) {

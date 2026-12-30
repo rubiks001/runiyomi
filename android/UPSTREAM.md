@@ -37,6 +37,10 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   `LocalAddedDates` keeps when a manga was first seen, as Android has no date for that. Title stays the default.
 - Page order (`runiyomi.pages`): `PageArranger` sorts the pages when a chapter loads. Orders set by hand are kept in the
   app's `page-orders.json`; files are never renamed.
+- Two pages side by side: `PagerViewerAdapter` puts pages in a `PagePair`, which is one item of the pager. Whether a page
+  is too wide for that is only known once it's loaded, so `PagerViewer.onWidePagesFound` pairs them again.
+- Joined pages (`PageJoin`): `ChapterLoader` turns them into one `ReaderPage` whose image `PageJoiner` puts together when
+  it's shown. Kept in the app's `page-joins.json`.
 - `ArchiveInputStream` (`core/archive`) reads no more than it was asked for. Mihon's fills the whole array, which
   crashes Android's own image decoder.
 - Trash (`runiyomi.trash`): deleted local files are moved with one request to a hidden `.runiyomi-trash` folder in the
@@ -46,5 +50,5 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
-0.5.0 is 44 and 0.6.0 is 45. When merging a newer Mihon, check `mihon/core/migration`
+0.5.0 is 44, 0.6.0 is 45 and 0.7.0 is 46. When merging a newer Mihon, check `mihon/core/migration`
 before choosing the next number.

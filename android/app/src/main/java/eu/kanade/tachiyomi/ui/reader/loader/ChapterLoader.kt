@@ -14,6 +14,8 @@ import kotlinx.coroutines.withContext
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
 import runiyomi.pages.PageArranger
+import runiyomi.pages.PageJoin
+import runiyomi.pages.joinPages
 import runiyomi.video.VideoPageLoader
 import runiyomi.video.videoCacheDir
 import tachiyomi.core.common.i18n.stringResource
@@ -38,6 +40,7 @@ class ChapterLoader(
     private val manga: Manga,
     private val source: Source,
     private val getArranger: (chapterUrl: String) -> PageArranger,
+    private val getJoins: (chapterUrl: String) -> List<PageJoin>,
 ) {
 
     /**
@@ -57,6 +60,10 @@ class ChapterLoader(
                 chapter.pageLoader = loader
 
                 val pages = loader.getPages()
+                    .let { pages ->
+                        val canJoin = loader is DirectoryPageLoader || loader is ArchivePageLoader
+                        if (canJoin) joinPages(pages, getJoins(chapter.chapter.url)) else pages
+                    }
                     .onEach { it.chapter = chapter }
 
                 if (pages.isEmpty()) {

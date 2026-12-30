@@ -19,11 +19,13 @@ import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 fun ReaderPageIndicator(
     currentPage: Int,
     totalPages: Int,
+    pairedPages: IntRange? = null,
     modifier: Modifier = Modifier,
 ) {
     if (currentPage <= 0 || totalPages <= 0) return
 
-    val text = "$currentPage / $totalPages"
+    val pages = pairedPages?.let { "${it.first}-${it.last}" } ?: "$currentPage"
+    val text = "$pages / $totalPages"
 
     val style = TextStyle(
         color = Color(235, 235, 235),

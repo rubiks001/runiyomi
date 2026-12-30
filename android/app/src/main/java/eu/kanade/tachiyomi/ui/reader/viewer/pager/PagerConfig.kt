@@ -29,6 +29,14 @@ class PagerConfig(
     var automaticBackground = false
         private set
 
+    var doublePages = readerPreferences.doublePages.get()
+        private set
+
+    var firstPageAlone = readerPreferences.firstPageAlone.get()
+        private set
+
+    var doublePagesChangedListener: (() -> Unit)? = null
+
     var dualPageSplitChangedListener: ((Boolean) -> Unit)? = null
 
     var imageScaleType = 1
@@ -80,6 +88,12 @@ class PagerConfig(
             .drop(1)
             .onEach { navigationModeChangedListener?.invoke() }
             .launchIn(scope)
+
+        readerPreferences.doublePages
+            .register({ doublePages = it }, { doublePagesChangedListener?.invoke() })
+
+        readerPreferences.firstPageAlone
+            .register({ firstPageAlone = it }, { doublePagesChangedListener?.invoke() })
 
         readerPreferences.dualPageSplitPaged
             .register(

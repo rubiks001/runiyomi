@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import mihon.app.di.appGraph
+import runiyomi.pages.DoublePages
 import runiyomi.pages.PageOrder
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -233,6 +234,7 @@ object SettingsReaderScreen : SearchableSettings {
         val dualPageSplitPref = readerPreferences.dualPageSplitPaged
         val rotateToFitPref = readerPreferences.dualPageRotateToFit
 
+        val doublePages by readerPreferences.doublePages.collectAsState()
         val navMode by navModePref.collectAsState()
         val imageScaleType by imageScaleTypePref.collectAsState()
         val dualPageSplit by dualPageSplitPref.collectAsState()
@@ -287,6 +289,17 @@ object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.navigateToPan,
                     title = stringResource(MR.strings.pref_navigate_pan),
                     visible = navMode != 5,
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.doublePages,
+                    entries = DoublePages.entries.associateWith { stringResource(it.label) },
+                    title = stringResource(MR.strings.double_pages),
+                    subtitle = "%s\n" + stringResource(MR.strings.double_pages_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.firstPageAlone,
+                    title = stringResource(MR.strings.double_pages_first_alone),
+                    visible = doublePages != DoublePages.OFF,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = dualPageSplitPref,

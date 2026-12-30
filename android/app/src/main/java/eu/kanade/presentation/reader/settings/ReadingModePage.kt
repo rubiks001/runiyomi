@@ -15,8 +15,10 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.VerticalPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer
 import mihon.app.di.appGraph
+import runiyomi.pages.DoublePages
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
@@ -57,12 +59,12 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
     if (viewer is WebtoonViewer) {
         WebtoonViewerSettings(viewModel)
     } else {
-        PagerViewerSettings(viewModel)
+        PagerViewerSettings(viewModel, canShowPairs = viewer !is VerticalPagerViewer)
     }
 }
 
 @Composable
-private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) {
+private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel, canShowPairs: Boolean) {
     HeadingItem(MR.strings.pager_viewer)
 
     val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
@@ -110,6 +112,25 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         label = stringResource(MR.strings.pref_navigate_pan),
         pref = viewModel.preferences.navigateToPan,
     )
+
+    if (canShowPairs) {
+        val doublePages by viewModel.preferences.doublePages.collectAsState()
+        SettingsChipRow(MR.strings.double_pages) {
+            DoublePages.entries.map {
+                FilterChip(
+                    selected = it == doublePages,
+                    onClick = { viewModel.preferences.doublePages.set(it) },
+                    label = { Text(stringResource(it.label)) },
+                )
+            }
+        }
+        if (doublePages != DoublePages.OFF) {
+            CheckboxItem(
+                label = stringResource(MR.strings.double_pages_first_alone),
+                pref = viewModel.preferences.firstPageAlone,
+            )
+        }
+    }
 
     val dualPageSplitPaged by viewModel.preferences.dualPageSplitPaged.collectAsState()
     CheckboxItem(

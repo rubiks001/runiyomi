@@ -10,6 +10,8 @@ import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.viewer.calculateChapterGap
 import eu.kanade.tachiyomi.util.system.createReaderThemeContext
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
+import runiyomi.pages.PagePair
+import runiyomi.pages.PagePairs
 import tachiyomi.core.common.util.system.logcat
 
 /**
@@ -27,6 +29,11 @@ class PagerViewerAdapter(private val viewer: PagerViewer) : ViewPagerAdapter() {
      * Holds preprocessed items so they don't get removed when changing chapter
      */
     private var preprocessed: List<InsertPage> = emptyList()
+
+    /**
+     * Pairs of pages by their first one, kept so that their views don't have to be created again.
+     */
+    private var pairs: Map<ReaderPage, PagePair> = emptyMap()
 
     var nextTransition: ChapterTransition.Next? = null
         private set
@@ -46,13 +53,25 @@ class PagerViewerAdapter(private val viewer: PagerViewer) : ViewPagerAdapter() {
      */
     fun setChapters(chapters: ViewerChapters, forceTransition: Boolean) {
         val newItems = mutableListOf<Any>()
+        val oldPairs = pairs
+        val newPairs = mutableMapOf<ReaderPage, PagePair>()
+
+        fun itemsOf(pages: List<ReaderPage>): List<ReaderPage> {
+            if (!viewer.showsPairs) return pages
+            return PagePairs.group(pages, viewer::isSingle).map { group ->
+                val first = group.first()
+                val second = group.getOrNull(1) ?: return@map first
+                val pair = oldPairs[first]?.takeIf { it.second === second } ?: PagePair(first, second)
+                pair.also { newPairs[first] = it }
+            }
+        }
 
         // Forces chapter transition if there is missing chapters
         val prevHasMissingChapters = calculateChapterGap(chapters.currChapter, chapters.prevChapter) > 0
         val nextHasMissingChapters = calculateChapterGap(chapters.nextChapter, chapters.currChapter) > 0
 
         // Add previous chapter pages and transition
-        chapters.prevChapter?.pages?.let(newItems::addAll)
+        chapters.prevChapter?.pages?.let { newItems.addAll(itemsOf(it)) }
 
         // Skip transition page if the chapter is loaded & current page is not a transition page
         if (prevHasMissingChapters || forceTransition || chapters.prevChapter?.state !is ReaderChapter.State.Loaded) {
@@ -64,13 +83,13 @@ class PagerViewerAdapter(private val viewer: PagerViewer) : ViewPagerAdapter() {
         // Add current chapter.
         val currPages = chapters.currChapter.pages
         if (currPages != null) {
-            val pages = currPages.toMutableList()
+            val pages = itemsOf(currPages).toMutableList()
 
             val lastPage = pages.last()
 
             // Insert preprocessed pages into current page list. Pages of the adjacent chapters are split too, and
             // placed by their index, so only this chapter's belong here.
-            preprocessed.filter { it.chapter.chapter.id == chapters.currChapter.chapter.id }
+            preprocessed.filter { !viewer.showsPairs && it.chapter.chapter.id == chapters.currChapter.chapter.id }
                 .sortedByDescending { it.index }
                 .forEach { page ->
                     if (lastPage.index == page.index) {
@@ -96,7 +115,8 @@ class PagerViewerAdapter(private val viewer: PagerViewer) : ViewPagerAdapter() {
                 }
             }
 
-        chapters.nextChapter?.pages?.let(newItems::addAll)
+        chapters.nextChapter?.pages?.let { newItems.addAll(itemsOf(it)) }
+        pairs = newPairs
 
         val currentItem = items.getOrNull(viewer.pager.currentItem)
 
@@ -115,7 +135,7 @@ class PagerViewerAdapter(private val viewer: PagerViewer) : ViewPagerAdapter() {
         // The pager only follows the pages it has created, so before its first layout it would stay at the same
         // position while pages are added in front, e.g. the next chapter's in right to left, and land in another
         // chapter
-        val currentPosition = items.indexOf(currentItem)
+        val currentPosition = getPosition(currentItem)
         if (currentPosition != -1 && currentPosition != viewer.pager.currentItem) {
             viewer.pager.setCurrentItem(currentPosition, false)
         }
@@ -124,6 +144,17 @@ class PagerViewerAdapter(private val viewer: PagerViewer) : ViewPagerAdapter() {
         if (insertPageLastPage != null) {
             viewer.moveToPage(insertPageLastPage)
         }
+    }
+
+    /**
+     * Returns the position of the [item], or of the pair its page is in, or of the first page of a pair that was
+     * taken apart. -1 if there's none.
+     */
+    fun getPosition(item: Any?): Int {
+        val position = items.indexOf(item)
+        if (position != -1 || item !is ReaderPage) return position
+        val page = (item as? PagePair)?.first ?: item
+        return items.indexOfFirst { it === page || (it is PagePair && page in it.pages) }
     }
 
     /**

@@ -21,6 +21,8 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import mihon.app.di.appGraph
+import runiyomi.pages.PagePair
+import runiyomi.pages.PagePairs
 import tachiyomi.core.common.util.system.logcat
 import kotlin.math.min
 
@@ -64,6 +66,17 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     private var awaitingIdleViewerChapters: ViewerChapters? = null
 
     /**
+     * The chapters that are shown, or will be once the pager is idle.
+     */
+    private var viewerChapters: ViewerChapters? = null
+
+    /**
+     * Whether two pages are shown next to each other.
+     */
+    val showsPairs: Boolean
+        get() = this !is VerticalPagerViewer && config.doublePages.isActive(activity.resources.configuration)
+
+    /**
      * Whether the view pager is currently in idle mode. It sets the awaiting chapters if setting
      * this field to true.
      */
@@ -100,6 +113,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         pager.isFocusable = false
         pager.offscreenPageLimit = 1
         pager.id = R.id.reader_pager
+        // The reader remembers the page. Its position is another one once pages are in pairs after turning the phone.
+        pager.isSaveEnabled = false
         pager.adapter = adapter
         pager.addOnPageChangeListener(pagerListener)
         pager.tapListener = { event ->
@@ -119,11 +134,11 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 NavigationRegion.LEFT -> moveLeft()
             }
         }
-        pager.longTapListener = f@{
+        pager.longTapListener = f@{ event ->
             if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {
                 val item = adapter.items.getOrNull(pager.currentItem)
                 if (item is ReaderPage) {
-                    activity.onPageLongTap(item)
+                    activity.onPageLongTap(getPageHolder(item)?.getPageAt(event) ?: item)
                     return@f true
                 }
             }
@@ -134,6 +149,12 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             if (!enabled) {
                 cleanupPageSplit()
             }
+        }
+
+        config.doublePagesChangedListener = {
+            viewerChapters?.let(::setChapters)
+            // Wide pages are split again or no longer
+            refreshAdapter()
         }
 
         config.imagePropertyChangedListener = {
@@ -265,6 +286,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      * it sets the chapters immediately, otherwise they are saved and set when it becomes idle.
      */
     override fun setChapters(chapters: ViewerChapters) {
+        viewerChapters = chapters
         if (isIdle) {
             setChaptersInternal(chapters)
         } else {
@@ -300,7 +322,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      * Tells this viewer to move to the given [page].
      */
     override fun moveToPage(page: ReaderPage) {
-        val position = adapter.items.indexOf(page)
+        val position = adapter.getPosition(page)
         if (position != -1) {
             val currentPosition = pager.currentItem
             pager.setCurrentItem(position, true)
@@ -448,6 +470,34 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             // Need to insert on UI thread else images will go blank
             adapter.onPageSplit(currentPage, newPage)
         }
+    }
+
+    /**
+     * Whether the [page] has to be shown by itself while others are shown in pairs.
+     */
+    fun isSingle(page: ReaderPage): Boolean {
+        return page.isWide() || page.isShifted != (config.firstPageAlone && page.index == 0)
+    }
+
+    private fun ReaderPage.isWide() = isAlone || video != null
+
+    /**
+     * Called when pages of a pair turn out to be too wide for that, which is only known once they were loaded.
+     */
+    fun onWidePagesFound(pages: List<ReaderPage>) {
+        pages.forEach { it.isAlone = true }
+        viewerChapters?.let(::setChapters)
+    }
+
+    /**
+     * Puts the current page together with the one on its other side, and moves the pages around it accordingly.
+     */
+    fun shiftPairs() {
+        val page = (currentPage as? PagePair)?.first ?: currentPage as? ReaderPage ?: return
+        val pages = page.chapter.pages ?: return
+        val start = pages[PagePairs.findStart(pages, page.index) { it.isWide() }]
+        start.isShifted = !start.isShifted
+        viewerChapters?.let(::setChapters)
     }
 
     private fun cleanupPageSplit() {

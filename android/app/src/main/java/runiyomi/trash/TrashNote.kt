@@ -1,6 +1,7 @@
 package runiyomi.trash
 
 import kotlinx.serialization.Serializable
+import runiyomi.pages.PageJoin
 
 /** Kept next to deleted files, so they can still be restored after the app was reinstalled. */
 @Serializable
@@ -48,4 +49,6 @@ data class SavedChapter(
     val readDuration: Long = 0,
     /** The order the user gave its pages, if any. */
     val pageOrder: List<String>? = null,
+    /** The pages the user joined. */
+    val pageJoins: List<PageJoin> = emptyList(),
 )

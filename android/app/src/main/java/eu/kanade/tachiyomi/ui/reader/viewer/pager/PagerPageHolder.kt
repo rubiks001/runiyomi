@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import androidx.core.view.isVisible
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.databinding.ReaderErrorBinding
@@ -18,12 +19,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
 import okio.BufferedSource
+import runiyomi.pages.JoinLayout
+import runiyomi.pages.PageJoiner
+import runiyomi.pages.PagePair
 import runiyomi.video.VideoPreview
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.ImageUtil
@@ -55,6 +61,16 @@ class PagerPageHolder(
      * Error layout to show when the image fails to load.
      */
     private var errorLayout: ReaderErrorBinding? = null
+
+    /**
+     * The pages to show next to each other, or only the [page].
+     */
+    private val pages = (page as? PagePair)?.pages ?: listOf(page)
+
+    /**
+     * Where the image of the left page ends, from 0 to 1.
+     */
+    private var middle = 0.5f
 
     private val scope = MainScope()
 
@@ -97,16 +113,20 @@ class PagerPageHolder(
         val loader = page.chapter.pageLoader ?: return
 
         supervisorScope {
-            launch(Dispatchers.IO) {
-                loader.loadPage(page)
+            pages.forEach {
+                launch(Dispatchers.IO) {
+                    loader.loadPage(it)
+                }
             }
-            page.statusFlow.collectLatest { state ->
+            val statusFlow = pages.singleOrNull()?.statusFlow
+                ?: combine(pages.map { it.statusFlow }, ::getSharedStatus).distinctUntilChanged()
+            statusFlow.collectLatest { state ->
                 when (state) {
                     Page.State.Queue -> setQueued()
                     Page.State.LoadPage -> setLoading()
                     Page.State.DownloadImage -> {
                         setDownloading()
-                        page.progressFlow.collectLatest { value ->
+                        combine(pages.map { it.progressFlow }) { it.average().toInt() }.collectLatest { value ->
                             progressIndicator?.setProgress(value)
                         }
                     }
@@ -115,6 +135,16 @@ class PagerPageHolder(
                 }
             }
         }
+    }
+
+    /**
+     * Both pages of a pair have to be ready before it can be shown, while one that fails is enough for an error.
+     */
+    private fun getSharedStatus(states: Array<Page.State>): Page.State {
+        return states.firstOrNull { it is Page.State.Error }
+            ?: states.firstOrNull { it == Page.State.DownloadImage }
+            ?: states.firstOrNull { it != Page.State.Ready }
+            ?: Page.State.Ready
     }
 
     /**
@@ -169,10 +199,13 @@ class PagerPageHolder(
             return
         }
 
-        val streamFn = page.stream ?: return
+        val streamFns = pages.map { it.stream ?: return }
 
         try {
-            val buffer = withContext(Dispatchers.IO) { streamFn().use { Buffer().readFrom(it) } }
+            val buffer = withContext(Dispatchers.IO) {
+                val buffers = streamFns.map { open -> open().use { Buffer().readFrom(it) } }
+                if (buffers.size > 1) joinPair(buffers) else buffers.single()
+            } ?: return
             // Splitting, merging and sampling the background decode the image, which is CPU work
             val (source, isAnimated, background) = withContext(Dispatchers.Default) {
                 // Splitting or rotating a moving image would leave only its first frame
@@ -194,7 +227,7 @@ class PagerPageHolder(
                         minimumScaleType = viewer.config.imageScaleType,
                         cropBorders = viewer.config.imageCropBorders,
                         zoomStartPosition = viewer.config.imageZoomType,
-                        landscapeZoom = viewer.config.landscapeZoom,
+                        landscapeZoom = viewer.config.landscapeZoom && page !is PagePair,
                     ),
                 )
                 if (!isAnimated) {
@@ -210,7 +243,43 @@ class PagerPageHolder(
         }
     }
 
+    /**
+     * Returns the image of the pair, or null if its pages can't be next to each other, in which case this view is
+     * replaced.
+     */
+    private suspend fun joinPair(images: List<Buffer>): Buffer? {
+        val widePages = pages.zip(images)
+            .filter { (_, image) -> ImageUtil.isWideImage(image) || ImageUtil.isAnimatedAndSupported(image) }
+            .map { (page, _) -> page }
+        if (widePages.isNotEmpty()) {
+            withContext(Dispatchers.Main) { viewer.onWidePagesFound(widePages) }
+            return null
+        }
+        val layout = if (viewer is R2LPagerViewer) JoinLayout.RIGHT_FIRST else JoinLayout.LEFT_FIRST
+        val joined = PageJoiner.join(
+            pages = images.map { image -> { image.peek().inputStream() } },
+            layout = layout,
+            cropBorders = viewer.config.imageCropBorders,
+        )
+        middle = joined.plan.places.minOf { it.right }.toFloat() / joined.plan.width
+        return joined.image
+    }
+
+    /**
+     * Returns the page of the pair that was touched, or the only page there is.
+     */
+    fun getPageAt(event: MotionEvent): ReaderPage {
+        if (page !is PagePair) return page
+        val isLeft = (getImagePosition(event.x) ?: (event.x / width)) < middle
+        return if (isLeft == viewer is R2LPagerViewer) page.second else page.first
+    }
+
     private fun process(page: ReaderPage, imageSource: BufferedSource): BufferedSource {
+        // Wide pages already are two pages next to each other
+        if (viewer.showsPairs) {
+            return imageSource
+        }
+
         if (viewer.config.dualPageRotateToFit) {
             return rotateDualPage(imageSource)
         }
@@ -301,7 +370,8 @@ class PagerPageHolder(
             errorLayout = ReaderErrorBinding.inflate(LayoutInflater.from(context), this, true)
             errorLayout?.actionRetry?.viewer = viewer
             errorLayout?.actionRetry?.setOnClickListener {
-                page.chapter.pageLoader?.retryPage(page)
+                pages.filter { it.status is Page.State.Error }.ifEmpty { pages }
+                    .forEach { page.chapter.pageLoader?.retryPage(it) }
             }
         }
 
