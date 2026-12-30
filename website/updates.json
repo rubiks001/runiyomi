@@ -1,15 +1,16 @@
 {
   "android": {
-    "version": "0.3.1",
-    "news": "Local manga open much faster.",
+    "version": "0.4.0",
+    "news": "Videos and moving GIFs in your manga.",
     "notes": [
-      "Local manga open much faster, also with thousands of them",
-      "Local manga with hundreds of chapters open much faster",
-      "Covers are remembered, so only folders that changed are checked again"
+      "Videos play right in the chapter, or as episodes of their own, also from CBZ and ZIP files",
+      "Videos start without sound. Change that in the reader settings, under Video",
+      "Wide GIFs keep moving when pages are split or rotated",
+      "Chapters with many pages, and manga made of CBZ files, open faster"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.3.1-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.3.1-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.4.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.4.0-arm32.apk"
     }
   }
 }

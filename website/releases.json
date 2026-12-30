@@ -1,5 +1,5 @@
 {
-  "version": "0.3.1, an early test version",
+  "version": "0.4.0, an early test version",
   "platforms": [
     {
       "id": "android",
@@ -7,15 +7,15 @@
       "note": "Android 8 or later. Most phones need the 64-bit file. Deleting local manga removes the real files, so try it with a copy first.",
       "files": [
         {
-          "label": "Download APK, 64-bit (19.7 MB)",
+          "label": "Download APK, 64-bit (20.3 MB)",
           "arch": "arm64",
           "usual": true,
-          "url": "/downloads/runiyomi-0.3.1-arm64.apk"
+          "url": "/downloads/runiyomi-0.4.0-arm64.apk"
         },
         {
-          "label": "Older 32-bit phones (19.2 MB)",
+          "label": "Older 32-bit phones (19.8 MB)",
           "arch": "arm32",
-          "url": "/downloads/runiyomi-0.3.1-arm32.apk"
+          "url": "/downloads/runiyomi-0.4.0-arm32.apk"
         }
       ]
     },
