@@ -1,0 +1,15 @@
+{
+  "android": {
+    "version": "0.3.0",
+    "news": "Saved pages gallery, and the app now tells you about new versions.",
+    "notes": [
+      "Saved pages: find every page you saved, sorted by manga",
+      "Zoom, crop, rotate, rename, share or delete saved pages",
+      "The app tells you when a new version is out, and can install it for you"
+    ],
+    "files": {
+      "arm64-v8a": "/downloads/runiyomi-0.3.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.3.0-arm32.apk"
+    }
+  }
+}
