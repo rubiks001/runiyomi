@@ -22,7 +22,7 @@ Status: `[ ]` planned, `[~]` in progress, `[x]` done and tested.
 - [~] Every delete warns that the real file on the device will be deleted
 - [~] Trash with restore, plus a permanent delete option
 - [ ] Archive edits write a new file, verify it, then swap it in
-- [ ] Indexed scanning: only changed folders are read again
+- [~] Indexed scanning: only changed folders are read again
 
 ## 2. Saved pages
 

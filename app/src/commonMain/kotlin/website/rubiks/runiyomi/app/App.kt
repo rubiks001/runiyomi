@@ -19,6 +19,7 @@ import coil3.compose.LocalPlatformContext
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import okio.Path
+import website.rubiks.runiyomi.library.LibraryItem
 import website.rubiks.runiyomi.library.Position
 import website.rubiks.runiyomi.library.ReadingProgress
 import website.rubiks.runiyomi.local.ChapterKind
@@ -181,7 +182,7 @@ private fun LibraryScreen(state: AppState, ask: (PendingDelete) -> Unit) {
             actions = buildList {
                 add(Action("Saved pages", enabled = state.fileAccess) { state.loadSaved(); state.screen = Screen.Saved })
                 if (state.folder != null) {
-                    add(Action("Trash") { state.screen = Screen.Trash })
+                    add(Action("Trash") { state.loadTrash(); state.screen = Screen.Trash })
                     add(Action("Refresh", enabled = !state.busy) { state.refresh() })
                     add(Action("Change folder") { state.chooseFolder() })
                 }
@@ -206,6 +207,7 @@ private fun LibraryScreen(state: AppState, ask: (PendingDelete) -> Unit) {
             return@Column
         }
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 20.dp), label = { Text("Search") }, singleLine = true)
+        // Loads only the covers on screen; the list itself is small.
         val shown = remember(state.manga, query) { state.manga.filter { it.title.contains(query.trim(), ignoreCase = true) } }
         LazyVerticalGrid(
             GridCells.Adaptive(140.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp),
@@ -230,7 +232,7 @@ private fun LibraryScreen(state: AppState, ask: (PendingDelete) -> Unit) {
 }
 
 @Composable
-private fun MangaCard(state: AppState, manga: LocalManga, open: () -> Unit, menu: (@Composable () -> Unit)?) {
+private fun MangaCard(state: AppState, manga: LibraryItem, open: () -> Unit, menu: (@Composable () -> Unit)?) {
     val context = LocalPlatformContext.current
     val cover by produceState<Any?>(manga.cover, manga) {
         value = manga.cover ?: state.archiveCover(manga)?.let { pageRequest(context, it, it.pages.first()) }
@@ -243,7 +245,7 @@ private fun MangaCard(state: AppState, manga: LocalManga, open: () -> Unit, menu
         )
         Text(manga.title, Modifier.fillMaxWidth().clickable(onClick = open).padding(top = 6.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (manga.chapters.size == 1) "1 chapter" else "${manga.chapters.size} chapters", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            Text(if (manga.chapterCount == 1) "1 chapter" else "${manga.chapterCount} chapters", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
             menu?.invoke()
         }
     }
@@ -251,14 +253,22 @@ private fun MangaCard(state: AppState, manga: LocalManga, open: () -> Unit, menu
 
 @Composable
 private fun MangaScreen(state: AppState, path: Path, ask: (PendingDelete) -> Unit) {
-    val found = state.manga.find { it.path == path }
-    val expanded by produceState<LocalManga?>(null, found) { value = found?.let { state.expand(it) } }
-    val manga = if (found == null) null else expanded?.takeIf { it.path == found.path } ?: found
+    var loading by remember { mutableStateOf(true) }
+    var manga by remember { mutableStateOf<LocalManga?>(null) }
+    LaunchedEffect(path, state.version) {
+        manga = state.load(path)?.let { state.expand(it) }
+        loading = false
+    }
+    MangaContent(state, path, manga, loading, ask)
+}
+
+@Composable
+private fun MangaContent(state: AppState, path: Path, manga: LocalManga?, loading: Boolean, ask: (PendingDelete) -> Unit) {
     var renaming by remember { mutableStateOf<Path?>(null) }
     Column {
         Bar(manga?.title ?: path.name, back = { state.back() })
         if (manga == null) {
-            Empty("This manga has no chapters left.")
+            if (!loading) Empty("This manga has no chapters left.")
             return@Column
         }
         var positions by remember { mutableStateOf(emptyMap<String, Position>()) }

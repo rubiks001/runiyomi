@@ -13,6 +13,7 @@ CREATE TABLE manga (
   reading_mode TEXT,
   chapter_count INTEGER NOT NULL DEFAULT 0,
   unread_count INTEGER NOT NULL DEFAULT 0,
+  root TEXT,
   UNIQUE (source, url)
 );
 
@@ -24,9 +25,18 @@ CREATE TABLE chapter (
   position INTEGER NOT NULL,
   read INTEGER AS Boolean NOT NULL DEFAULT 0,
   last_page INTEGER NOT NULL DEFAULT 0,
+  kind TEXT,
   UNIQUE (manga_id, url)
 );
 
+-- When each folder of a local manga last changed, so a rescan only reads the ones that did.
+CREATE TABLE folder (
+  path TEXT NOT NULL PRIMARY KEY,
+  manga_id INTEGER NOT NULL REFERENCES manga(id) ON DELETE CASCADE,
+  modified INTEGER NOT NULL
+);
+
+CREATE INDEX folder_manga ON folder(manga_id);
 CREATE INDEX manga_library ON manga(favorite, sort_title, id);
 CREATE INDEX chapter_order ON chapter(manga_id, position);
 
@@ -77,3 +87,30 @@ DELETE FROM chapter WHERE id = ?;
 
 deleteManga:
 DELETE FROM manga WHERE id = ?;
+
+insertLocalManga:
+INSERT INTO manga(source, url, title, sort_title, cover, root) VALUES (0, ?, ?, ?, ?, ?);
+
+insertLocalChapter:
+INSERT INTO chapter(manga_id, url, name, position, kind) VALUES (?, ?, ?, ?, ?);
+
+insertFolder:
+INSERT OR REPLACE INTO folder(path, manga_id, modified) VALUES (?, ?, ?);
+
+localManga:
+SELECT url, title, cover, chapter_count FROM manga WHERE source = 0 AND root = ? ORDER BY sort_title, title;
+
+localMangaByPath:
+SELECT id, url, title, cover FROM manga WHERE source = 0 AND url = ?;
+
+localPaths:
+SELECT url FROM manga WHERE source = 0 AND root = ?;
+
+localFolders:
+SELECT manga.url AS manga, folder.path, folder.modified FROM folder JOIN manga ON manga.id = folder.manga_id WHERE manga.root = ?;
+
+deleteLocalManga:
+DELETE FROM manga WHERE source = 0 AND url = ?;
+
+deleteOtherRoots:
+DELETE FROM manga WHERE source = 0 AND root != ?;

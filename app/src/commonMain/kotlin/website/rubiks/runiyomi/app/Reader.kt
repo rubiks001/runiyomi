@@ -40,7 +40,7 @@ fun ReaderScreen(state: AppState, screen: Screen.Reader, ask: (PendingDelete) ->
     var chapter by remember { mutableStateOf<OpenChapter?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    var mode by remember { mutableStateOf(state.mode(screen.manga)) }
+    var mode by remember { mutableStateOf(state.mode(screen.manga.path)) }
     // Survives rotation. -1 until the saved position is known.
     var saved by rememberSaveable { mutableIntStateOf(-1) }
     val page = saved.coerceAtLeast(0)
@@ -82,7 +82,7 @@ fun ReaderScreen(state: AppState, screen: Screen.Reader, ask: (PendingDelete) ->
         if (choosing) {
             ModeDialog(mode, close = { choosing = false }, useByDefault = { state.setDefaultMode(mode) }) {
                 mode = it
-                state.setMode(screen.manga, it)
+                state.setMode(screen.manga.path, it)
             }
         }
         val toggle = { state.fullscreen = !state.fullscreen }

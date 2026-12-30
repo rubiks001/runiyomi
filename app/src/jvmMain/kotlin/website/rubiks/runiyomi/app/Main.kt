@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toOkioPath
-import website.rubiks.runiyomi.library.ReadingProgress
 import website.rubiks.runiyomi.library.openDesktopDatabase
 import java.awt.FileDialog
 import java.awt.Frame
@@ -21,9 +20,9 @@ class DesktopPlatform(private val settingsFile: File, override val savedFolder: 
     override val background = Dispatchers.IO
     private val settings = Properties().apply { if (settingsFile.exists()) settingsFile.inputStream().use(::load) }
 
-    override val progress by lazy {
+    override val database by lazy {
         settingsFile.parentFile.mkdirs()
-        ReadingProgress(openDesktopDatabase(settingsFile.resolveSibling("library.db")))
+        openDesktopDatabase(settingsFile.resolveSibling("library.db"))
     }
 
     override fun now() = System.currentTimeMillis()

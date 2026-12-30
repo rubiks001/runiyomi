@@ -13,7 +13,6 @@ import okio.Path
 import okio.Path.Companion.toOkioPath
 import website.rubiks.runiyomi.app.Platform
 import website.rubiks.runiyomi.app.VideoRequest
-import website.rubiks.runiyomi.library.ReadingProgress
 import website.rubiks.runiyomi.library.openPhoneDatabase
 
 class PhonePlatform(private val context: Context) : Platform {
@@ -24,7 +23,7 @@ class PhonePlatform(private val context: Context) : Platform {
     override val savedFolder: Path =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).resolve("Runiyomi").toOkioPath()
 
-    override val progress by lazy { ReadingProgress(openPhoneDatabase(context)) }
+    override val database by lazy { openPhoneDatabase(context) }
 
     /** The phone's own storage, then any SD card. */
     override val folderRoots: List<Path>

@@ -5,14 +5,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okio.FileSystem
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
+import website.rubiks.runiyomi.db.RuniyomiDatabase
+import website.rubiks.runiyomi.library.LibraryItem
+import website.rubiks.runiyomi.library.LocalIndex
 import website.rubiks.runiyomi.library.Position
 import website.rubiks.runiyomi.library.ReadingProgress
 import website.rubiks.runiyomi.local.*
@@ -34,7 +37,7 @@ interface Platform {
     val files: FileSystem
     val savedFolder: Path
     val background: CoroutineDispatcher
-    val progress: ReadingProgress
+    val database: RuniyomiDatabase
     fun now(): Long
     /** Where the in-app folder browser starts, or empty if [pickFolder] opens the system's own picker. */
     val folderRoots: List<Path> get() = emptyList()
@@ -70,7 +73,9 @@ sealed interface Screen {
 class AppState(val platform: Platform, private val scope: CoroutineScope) {
     var screen by mutableStateOf<Screen>(Screen.Library)
     var folder by mutableStateOf<Path?>(null); private set
-    var manga by mutableStateOf<List<LocalManga>>(emptyList()); private set
+    var manga by mutableStateOf<List<LibraryItem>>(emptyList()); private set
+    /** Goes up whenever the index changed, so open screens know to look again. */
+    var version by mutableStateOf(0); private set
     var problems by mutableStateOf<List<String>>(emptyList()); private set
     var saved by mutableStateOf<List<SavedPage>>(emptyList()); private set
     var trash by mutableStateOf<List<TrashEntry>>(emptyList()); private set
@@ -93,6 +98,11 @@ class AppState(val platform: Platform, private val scope: CoroutineScope) {
     var requestAccess: () -> Unit = {}
 
     private var library: LocalLibrary? = null
+    private var index: LocalIndex? = null
+    private var syncing: Job? = null
+    /** Held while the app changes files, so two changes never overlap. */
+    private val changing = Mutex()
+    private val progress by lazy { ReadingProgress(platform.database) }
     private val savedPages = SavedPages(platform.files, platform.savedFolder)
 
     init {
@@ -140,22 +150,77 @@ class AppState(val platform: Platform, private val scope: CoroutineScope) {
 
     private fun openFolder(path: Path) {
         folder = path
+        manga = emptyList()
+        problems = emptyList()
         library = LocalLibrary(platform.files, path, platform::now)
-        refresh()
+        index = null
+        val before = syncing
+        syncing = scope.launch {
+            before?.cancelAndJoin()
+            sync()
+        }
     }
 
-    fun refresh() = work { }
+    fun refresh() {
+        if (syncing?.isActive != true) syncing = scope.launch { sync() }
+    }
 
-    fun rename(path: Path, name: String) = work("Renamed") { platform.progress.move(path, it.rename(path, name)) }
+    /** Shows what is already known, then looks for changes in the background. */
+    private suspend fun sync() {
+        val library = library ?: return
+        busy = true
+        try {
+            // Opened in the background because the database can take a moment the first time.
+            val index = index ?: withContext(platform.background) { LocalIndex(platform.database, library, platform::now) }.also { index = it }
+            reload(index)
+            val updates = Channel<Unit>(Channel.CONFLATED)
+            coroutineScope {
+                // At most twice a second, so a long first scan fills the screen without making it stutter.
+                val showing = launch { for (update in updates) { reload(index); delay(500) } }
+                problems = withContext(platform.background) {
+                    index.sync(active = { isActive }) { updates.trySend(Unit) }
+                }
+                showing.cancel()
+            }
+            reload(index)
+        } finally {
+            busy = false
+        }
+    }
+
+    private suspend fun reload(index: LocalIndex) {
+        val latest = withContext(platform.background) { index.manga() }
+        if (index === this.index) {
+            manga = latest
+            version++
+        }
+    }
+
+    suspend fun load(path: Path): LocalManga? = withContext(platform.background) { index?.get(path) }
+
+    fun loadTrash() {
+        val library = library ?: return
+        scope.launch { trash = withContext(platform.background) { library.trashEntries() } }
+    }
+
+    fun rename(path: Path, name: String) = work("Renamed") {
+        val target = it.rename(path, name)
+        progress.move(path, target)
+        it.affectedBy(path) + it.affectedBy(target)
+    }
 
     fun delete(path: Path, permanently: Boolean, then: () -> Unit = {}) =
         work(if (permanently) "Deleted" else "Moved to trash", then) {
             if (permanently) it.deletePermanently(path) else it.moveToTrash(path)
+            it.affectedBy(path)
         }
 
-    fun restore(entry: TrashEntry) = work("Restored") { it.restore(entry) }
+    fun restore(entry: TrashEntry) = work("Restored") { it.affectedBy(it.restore(entry)) }
 
-    fun emptyTrash() = work("Trash emptied") { it.emptyTrash() }
+    fun emptyTrash() = work("Trash emptied") {
+        it.emptyTrash()
+        emptySet()
+    }
 
     suspend fun open(chapter: LocalChapter): OpenChapter =
         withContext(platform.background) { library!!.open(chapter) }
@@ -170,8 +235,8 @@ class AppState(val platform: Platform, private val scope: CoroutineScope) {
     }
 
     /** The first page of an archive, for its cover. */
-    suspend fun archiveCover(manga: LocalManga): OpenChapter? {
-        val chapter = manga.chapters.firstOrNull()?.takeIf { it.kind == ChapterKind.ARCHIVE } ?: return null
+    suspend fun archiveCover(item: LibraryItem): OpenChapter? {
+        val chapter = load(item.path)?.chapters?.firstOrNull()?.takeIf { it.kind == ChapterKind.ARCHIVE } ?: return null
         return try {
             open(chapter).takeIf { it.pages.isNotEmpty() }
         } catch (_: IOException) {
@@ -191,45 +256,48 @@ class AppState(val platform: Platform, private val scope: CoroutineScope) {
     private val saving = platform.background.limitedParallelism(1)
 
     fun savePosition(chapter: LocalChapter, page: Int, pages: Int) {
-        scope.launch(saving) { platform.progress.save(chapter.id, page, pages, platform.now()) }
+        scope.launch(saving) { progress.save(chapter.id, page, pages, platform.now()) }
     }
 
     /** Where to start reading: the last page seen, or the beginning if the chapter was finished. */
     suspend fun startPage(chapter: LocalChapter): Int = withContext(saving) {
-        platform.progress.of(chapter.id)?.takeUnless { it.finished }?.page ?: 0
+        progress.of(chapter.id)?.takeUnless { it.finished }?.page ?: 0
     }
 
     suspend fun positions(manga: LocalManga): Map<String, Position> =
-        withContext(saving) { platform.progress.inManga(manga.path) }
+        withContext(saving) { progress.inManga(manga.path) }
 
-    fun mode(manga: LocalManga): ReadingMode =
-        (platform.setting("mode:${manga.path}") ?: platform.setting("mode"))
+    fun mode(manga: Path): ReadingMode =
+        (platform.setting("mode:$manga") ?: platform.setting("mode"))
             ?.let { name -> ReadingMode.entries.find { it.name == name } } ?: ReadingMode.RIGHT_TO_LEFT
 
-    fun setMode(manga: LocalManga, mode: ReadingMode) = platform.saveSetting("mode:${manga.path}", mode.name)
+    fun setMode(manga: Path, mode: ReadingMode) = platform.saveSetting("mode:$manga", mode.name)
 
     fun setDefaultMode(mode: ReadingMode) = platform.saveSetting("mode", mode.name)
 
-    /** Changes the library off the main thread, then reads it again so the screen matches the disk. */
-    private fun work(done: String? = null, then: () -> Unit = {}, change: (LocalLibrary) -> Unit) {
+    /** Makes a change off the main thread. [change] returns which items have to be read again. */
+    private fun work(done: String, then: () -> Unit = {}, change: (LocalLibrary) -> Set<Path>) {
         val library = library ?: return
         scope.launch {
-            busy = true
-            var latest: Snapshot? = null
-            val error = attempt { change(library) }
-            val scanError = attempt {
-                val scan = library.scan()
-                val entries = library.trashEntries()
-                latest = Snapshot(scan, entries)
+            changing.withLock {
+                // A long scan steps aside for the user and carries on afterwards.
+                val interrupted = syncing?.isActive == true
+                syncing?.cancelAndJoin()
+                busy = true
+                var affected = emptySet<Path>()
+                val error = attempt { affected = change(library) }
+                index?.let { index ->
+                    withContext(platform.background) { index.refresh(affected) }
+                    reload(index)
+                }
+                trash = withContext(platform.background) { library.trashEntries() }
+                message = error ?: done
+                if (error == null) then()
+                busy = false
+                if (interrupted) refresh()
             }
-            latest?.let { manga = it.scan.manga; problems = it.scan.problems; trash = it.trash }
-            (error ?: scanError ?: done)?.let { message = it }
-            if (error == null) then()
-            busy = false
         }
     }
-
-    private class Snapshot(val scan: ScanResult, val trash: List<TrashEntry>)
 
     /** Returns a message to show if [action] failed. */
     private suspend fun attempt(action: () -> Unit): String? = try {

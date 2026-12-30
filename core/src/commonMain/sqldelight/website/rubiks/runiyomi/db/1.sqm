@@ -1,0 +1,10 @@
+ALTER TABLE manga ADD COLUMN root TEXT;
+ALTER TABLE chapter ADD COLUMN kind TEXT;
+
+CREATE TABLE folder (
+  path TEXT NOT NULL PRIMARY KEY,
+  manga_id INTEGER NOT NULL REFERENCES manga(id) ON DELETE CASCADE,
+  modified INTEGER NOT NULL
+);
+
+CREATE INDEX folder_manga ON folder(manga_id);

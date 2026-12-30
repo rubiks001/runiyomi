@@ -91,11 +91,11 @@ class AppTest {
         for (mode in ReadingMode.entries) {
             tap("Reading mode"); onNodeWithText(mode.label, substring = true).performClick()
             waitForIdle()
-            assertEquals(mode, state.mode(state.manga.first { it.title == "Blue Sky" }))
+            assertEquals(mode, state.mode(state.manga.first { it.title == "Blue Sky" }.path))
             onNodeWithText(" / 3", substring = true).assertExists()
             if (mode == ReadingMode.JOINED) { Thread.sleep(500); waitForIdle(); screenshot("joined") }
         }
-        assertEquals(ReadingMode.RIGHT_TO_LEFT, state.mode(state.manga.first { it.title == "Red Moon" }))
+        assertEquals(ReadingMode.RIGHT_TO_LEFT, state.mode(state.manga.first { it.title == "Red Moon" }.path))
     }
 
     @Test fun deletesAWholeMangaPermanently() = runDesktopComposeUiTest(1100, 760) {

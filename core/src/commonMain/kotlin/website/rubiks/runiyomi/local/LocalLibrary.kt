@@ -22,6 +22,12 @@ class OpenChapter(val files: FileSystem, val pages: List<Path>, val key: String)
 /** [problems] lists what could not be read; everything readable is still in [manga]. */
 data class ScanResult(val manga: List<LocalManga>, val problems: List<String>)
 
+/** What is directly inside the library folder. */
+class TopLevel(val manga: List<Path>, val looseFiles: Boolean)
+
+/** One manga as it is on disk. [folders] holds when each of its folders last changed. */
+class ReadManga(val manga: LocalManga?, val folders: Map<Path, Long>, val problems: List<String>)
+
 data class TrashEntry(val id: String, val originalPath: Path, internal val stored: Path)
 
 /**
@@ -36,26 +42,51 @@ class LocalLibrary(
     root: Path,
     private val now: () -> Long,
 ) {
-    private val root = root.normalized()
+    val root = root.normalized()
     private val trash = this.root / TRASH
 
+    /** Reads everything. Use [LocalIndex] to read only what changed. */
     fun scan(): ScanResult {
+        val top = topLevel()
+        val read = (top.manga + listOfNotNull(root.takeIf { top.looseFiles })).map(::read)
+        return ScanResult(read.mapNotNull { it.manga }, read.flatMap { it.problems })
+    }
+
+    /** Fails if the library folder can't be read, for example because an SD card was removed. */
+    fun topLevel(): TopLevel {
+        val children = fs.list(root).filterNot { it.name.startsWith(".") }.sortedWith(compareBy(NaturalOrder) { it.name })
+        val (files, others) = children.partition { extension(it) in IMAGES || isVideo(it) }
+        return TopLevel(
+            manga = others.filter { isArchive(it) || isFolder(it) },
+            looseFiles = files.isNotEmpty() || others.any { extension(it).isEmpty() && isImage(it) },
+        )
+    }
+
+    /** Reads one item from [topLevel], or the loose files if [path] is the library folder itself. */
+    fun read(path: Path): ReadManga {
         val problems = mutableListOf<String>()
-        val children = list(root, problems)
-        val manga = mutableListOf<LocalManga>()
-        for (child in children) {
-            when {
-                isFolder(child) -> readManga(child, problems)?.let(manga::add)
-                isArchive(child) -> manga += LocalManga(
-                    child, stem(child), null, listOf(LocalChapter(child, stem(child), ChapterKind.ARCHIVE)),
-                )
+        val folders = mutableMapOf<Path, Long>()
+        val manga = when {
+            path == root -> {
+                folders[root] = modified(root) ?: 0
+                val pages = list(root, problems).filter(::isPage)
+                if (pages.isEmpty()) null
+                else LocalManga(root, root.name, pages.firstOrNull { !isVideo(it) } ?: pages.first(), chaptersFrom(root, root.name, pages, ::stem))
             }
+            isArchive(path) -> if (fs.exists(path)) LocalManga(path, stem(path), null, listOf(LocalChapter(path, stem(path), ChapterKind.ARCHIVE))) else null
+            isFolder(path) -> readManga(path, folders, problems)
+            else -> null
         }
-        val loose = children.filter(::isPage)
-        if (loose.isNotEmpty()) {
-            manga += LocalManga(root, root.name, loose.firstOrNull { !isVideo(it) } ?: loose.first(), chaptersFrom(root, root.name, loose, ::stem))
-        }
-        return ScanResult(manga, problems)
+        return ReadManga(manga, folders, problems)
+    }
+
+    /** When something was last added to, removed from or renamed in [folder], or null if it is gone. */
+    fun modified(folder: Path): Long? = fs.metadataOrNull(folder)?.let { it.lastModifiedAtMillis ?: 0 }
+
+    /** The [topLevel] items that a change to [path] can affect. */
+    fun affectedBy(path: Path): Set<Path> {
+        val inside = path.normalized().segments.drop(root.segments.size)
+        return setOfNotNull(root, inside.firstOrNull()?.let { root / it })
     }
 
     /**
@@ -160,9 +191,9 @@ class LocalLibrary(
 
     fun deletePermanently(path: Path) = fs.deleteRecursively(requireEditable(path), mustExist = true)
 
-    private fun readManga(folder: Path, problems: MutableList<String>): LocalManga? {
+    private fun readManga(folder: Path, folders: MutableMap<Path, Long>, problems: MutableList<String>): LocalManga? {
         val chapters = mutableListOf<LocalChapter>()
-        collectChapters(folder, folder, 0, chapters, problems)
+        collectChapters(folder, folder, 0, chapters, folders, problems)
         if (chapters.isEmpty()) return null
         chapters.sortWith(compareBy(NaturalOrder) { it.name })
         val cover = list(folder, problems = null).firstOrNull { isCover(it) && isImage(it) }
@@ -172,13 +203,17 @@ class LocalLibrary(
     }
 
     private fun collectChapters(
-        manga: Path, folder: Path, depth: Int, into: MutableList<LocalChapter>, problems: MutableList<String>,
+        manga: Path, folder: Path, depth: Int, into: MutableList<LocalChapter>, folders: MutableMap<Path, Long>, problems: MutableList<String>,
     ) {
+        // Taken before reading, so a change made meanwhile is noticed next time.
+        folders[folder] = modified(folder) ?: 0
         val children = list(folder, problems)
         for (child in children) {
             when {
+                // Asking the system about every page is slow on phones, so files known by name are skipped.
+                extension(child) in IMAGES || isVideo(child) -> continue
                 isFolder(child) -> if (depth < MAX_DEPTH) {
-                    collectChapters(manga, child, depth + 1, into, problems)
+                    collectChapters(manga, child, depth + 1, into, folders, problems)
                 } else {
                     problems += "$child is nested too deeply"
                 }
@@ -196,7 +231,7 @@ class LocalLibrary(
     private fun chapterName(manga: Path, path: Path): String {
         if (path == manga) return manga.name
         val parents = path.parent!!.relativeTo(manga).segments.filter { it != "." }
-        val own = if (isFolder(path)) path.name else stem(path)
+        val own = if (!isArchive(path) && !isVideo(path)) path.name else stem(path)
         return (parents + own).joinToString(" / ")
     }
 
@@ -211,7 +246,7 @@ class LocalLibrary(
     private fun isFolder(path: Path): Boolean =
         fs.metadataOrNull(path)?.let { it.isDirectory && it.symlinkTarget == null } == true
 
-    private fun isPage(path: Path) = isImage(path) || (isVideo(path) && !isFolder(path))
+    private fun isPage(path: Path) = isImage(path) || isVideo(path)
 
     private fun isImage(path: Path): Boolean {
         val extension = extension(path)

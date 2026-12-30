@@ -4,6 +4,11 @@ package website.rubiks.runiyomi.local
 object NaturalOrder : Comparator<String> {
     private val chunks = Regex("[0-9]+|[^0-9]+")
 
+    /** Text that sorts the same way in a database. */
+    fun key(name: String): String = chunks.findAll(name.lowercase()).joinToString("") {
+        if (it.value[0] in '0'..'9') it.value.trimStart('0').padStart(10, '0') else it.value
+    }
+
     override fun compare(a: String, b: String): Int {
         val left = chunks.findAll(a.lowercase()).map { it.value }.toList()
         val right = chunks.findAll(b.lowercase()).map { it.value }.toList()
