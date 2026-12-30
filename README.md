@@ -25,6 +25,12 @@ To install a full-speed test build on a connected Android phone:
 Add `{ "label", "arch", "url" }` to the platform's `files` list in `website/releases.json`.
 `arch` is `arm64` or `x8664`, and is only needed when a platform has more than one file.
 
+## Release an Android version
+
+Raise `versionCode` and `versionName` in `androidApp/build.gradle.kts`, then run
+`./gradlew :androidApp:assembleRelease`. Signing uses `~/.runiyomi-signing/signing.properties`, which is
+never part of this repository. Copy the APK to `website/downloads/` before running `npx wrangler deploy`.
+
 ## License
 
 Apache License 2.0

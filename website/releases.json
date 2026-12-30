@@ -1,10 +1,40 @@
 {
-  "version": null,
+  "version": "0.1.0, an early test version",
   "platforms": [
-    { "id": "android", "name": "Android", "note": "64-bit and 32-bit", "files": [] },
-    { "id": "ios", "name": "iPhone and iPad", "note": "64-bit", "files": [] },
-    { "id": "mac", "name": "Mac", "note": "Apple silicon and Intel", "files": [] },
-    { "id": "windows", "name": "Windows", "note": "64-bit, Intel/AMD and ARM", "files": [] },
-    { "id": "linux", "name": "Linux", "note": "64-bit, Intel/AMD and ARM", "files": [] }
+    {
+      "id": "android",
+      "name": "Android",
+      "note": "Android 7 or later, 64-bit and 32-bit. Deleting in Runiyomi removes real files, so try it with a copy of your manga first.",
+      "files": [
+        {
+          "label": "Download APK (2.3 MB)",
+          "url": "/downloads/runiyomi-0.1.0.apk"
+        }
+      ]
+    },
+    {
+      "id": "ios",
+      "name": "iPhone and iPad",
+      "note": "64-bit",
+      "files": []
+    },
+    {
+      "id": "mac",
+      "name": "Mac",
+      "note": "Apple silicon and Intel",
+      "files": []
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "note": "64-bit, Intel/AMD and ARM",
+      "files": []
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "note": "64-bit, Intel/AMD and ARM",
+      "files": []
+    }
   ]
 }

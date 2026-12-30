@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     kotlin("plugin.compose")
 }
+
+// The release key lives outside the project. Without it, release builds are simply left unsigned.
+val signing = providers.fileContents(
+    layout.file(provider { File(System.getProperty("user.home"), ".runiyomi-signing/signing.properties") }),
+).asText.orNull?.let { text -> Properties().apply { load(text.reader()) } }
 
 android {
     namespace = "website.rubiks.runiyomi"
@@ -13,8 +20,17 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    signingConfigs {
+        if (signing != null) create("release") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("storePassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

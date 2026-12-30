@@ -7,3 +7,6 @@ build/
 local.properties
 node_modules/
 .wrangler/
+*.jks
+signing.properties
+website/downloads/
