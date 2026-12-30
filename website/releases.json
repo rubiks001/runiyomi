@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0, an early test version",
+  "version": "0.7.0, an early test version",
   "platforms": [
     {
       "id": "android",
@@ -10,12 +10,12 @@
           "label": "Download APK, 64-bit (20.4 MB)",
           "arch": "arm64",
           "usual": true,
-          "url": "/downloads/runiyomi-0.6.0-arm64.apk"
+          "url": "/downloads/runiyomi-0.7.0-arm64.apk"
         },
         {
-          "label": "Older 32-bit phones (19.9 MB)",
+          "label": "Older 32-bit phones (20.0 MB)",
           "arch": "arm32",
-          "url": "/downloads/runiyomi-0.6.0-arm32.apk"
+          "url": "/downloads/runiyomi-0.7.0-arm32.apk"
         }
       ]
     },

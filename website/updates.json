@@ -1,16 +1,16 @@
 {
   "android": {
-    "version": "0.6.0",
-    "news": "Deleted something by mistake? Undo it, or restore it from the new trash.",
+    "version": "0.7.0",
+    "news": "See two pages side by side, and join pages that belong together.",
     "notes": [
-      "Deleted manga, chapters, pages and saved pictures now go to the trash, under More",
-      "Tap Undo right after deleting, or restore things later with their reading progress",
-      "The trash keeps things for 30 days. Change that, or turn it off, in Data and storage under More settings",
-      "Manga in a folder you add show up right away"
+      "Show two pages side by side, always or only when your phone is sideways. Turn it on under Reading mode in the reader settings",
+      "Wide pages stay on their own. If two pages don't match, the arrows button moves them by one",
+      "A drawing cut in two? Hold a page of a local chapter and tap Join with next page. Your files are not changed",
+      "Rearrange pages can join several pages at once, and separate them again"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.6.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.6.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.7.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.7.0-arm32.apk"
     }
   }
 }
