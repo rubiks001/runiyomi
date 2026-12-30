@@ -1,16 +1,16 @@
 {
   "android": {
-    "version": "0.5.0",
-    "news": "Sort and filter your local manga, and arrange pages your way.",
+    "version": "0.6.0",
+    "news": "Deleted something by mistake? Undo it, or restore it from the new trash.",
     "notes": [
-      "Order local manga by title, date changed, date added or size, and keep that order if you like",
-      "Filter local manga by when you added them, what they contain, cover or folder",
-      "Rearrange the pages of a local chapter by dragging them. Your files are not changed",
-      "Pages still go 1, 2, 3. More settings in the reader settings can order them by date or size, or start with the last page"
+      "Deleted manga, chapters, pages and saved pictures now go to the trash, under More",
+      "Tap Undo right after deleting, or restore things later with their reading progress",
+      "The trash keeps things for 30 days. Change that, or turn it off, in Data and storage under More settings",
+      "Manga in a folder you add show up right away"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.5.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.5.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.6.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.6.0-arm32.apk"
     }
   }
 }
