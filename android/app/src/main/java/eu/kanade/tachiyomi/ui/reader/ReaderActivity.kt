@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.assist.AssistContent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
@@ -19,6 +21,7 @@ import android.view.View.LAYER_TYPE_HARDWARE
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.graphics.Insets
 import androidx.core.net.toUri
@@ -132,6 +136,13 @@ class ReaderActivity : BaseActivity() {
      */
     private var config: ReaderConfig? = null
 
+    private var pageToSave: ReaderPage? = null
+    private val storagePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // If it's refused, saving fails and says so
+        viewModel.saveImage(pageToSave)
+        pageToSave = null
+    }
+
     private var menuToggleToast: Toast? = null
     private var readingModeToast: Toast? = null
     private val displayRefreshHost = DisplayRefreshHost()
@@ -142,6 +153,20 @@ class ReaderActivity : BaseActivity() {
 
     var isScrollingThroughPages = false
         private set
+
+    /** Before Android 10 saving to the shared pictures needs the user's permission. */
+    private fun saveImage(page: ReaderPage) {
+        val permission = Manifest.permission.WRITE_EXTERNAL_STORAGE
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+        ) {
+            viewModel.saveImage(page)
+        } else {
+            pageToSave = page
+            storagePermission.launch(permission)
+        }
+    }
 
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
@@ -336,7 +361,7 @@ class ReaderActivity : BaseActivity() {
                     onDismissRequest = onDismissRequest,
                     onSetAsCover = viewModel::setAsCover,
                     onShare = viewModel::shareImage,
-                    onSave = viewModel::saveImage,
+                    onSave = { saveImage(dialog.page) },
                     onDelete = viewModel::deletePage.takeIf { dialog.page.deleteFile != null },
                 )
             }

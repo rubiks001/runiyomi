@@ -82,8 +82,10 @@ import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
+import java.io.IOException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
@@ -106,10 +108,12 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
+import runiyomi.update.AppUpdateWorker
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.util.collectAsState
@@ -346,6 +350,7 @@ class MainActivity : BaseActivity() {
 
         // App updates
         LaunchedEffect(Unit) {
+            AppUpdateWorker.setup(context)
             if (!updaterEnabled) return@LaunchedEffect
             var lastCheck: Long? = null
             // The app can stay open for days now, so a cold start alone rarely checks.
@@ -357,20 +362,7 @@ class MainActivity : BaseActivity() {
                     }
                     lastCheck = SystemClock.elapsedRealtime()
                     try {
-                        val result = context.appGraph.updateChecker.checkForUpdate()
-                        if (
-                            result is GetApplicationRelease.Result.NewUpdate &&
-                            result.release.version != preferences.skippedAppUpdate.get() &&
-                            navigator.items.none { it is NewUpdateScreen }
-                        ) {
-                            val updateScreen = NewUpdateScreen(
-                                versionName = result.release.version,
-                                changelogInfo = result.release.info,
-                                releaseLink = result.release.releaseLink,
-                                downloadLink = result.release.downloadLink,
-                            )
-                            navigator.push(updateScreen)
-                        }
+                        if (preferences.appUpdateNotices.get()) showAppUpdate(navigator)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -458,6 +450,25 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    /** Opens the screen that installs the newest version, if there is one. */
+    private suspend fun showAppUpdate(navigator: Navigator, evenIfSkipped: Boolean = false) {
+        val result = appGraph.updateChecker.checkForUpdate()
+        if (result !is GetApplicationRelease.Result.NewUpdate) return
+        val release = result.release
+        if (!evenIfSkipped && release.version == preferences.skippedAppUpdate.get()) return
+        if (navigator.items.any { it is NewUpdateScreen }) return
+        // A notification would only repeat it
+        preferences.appUpdateTold.set(release.version)
+        navigator.push(
+            NewUpdateScreen(
+                versionName = release.version,
+                changelogInfo = release.info,
+                releaseLink = release.releaseLink,
+                downloadLink = release.downloadLink,
+            ),
+        )
+    }
+
     private fun handleIntentAction(intent: Intent, navigator: Navigator): Boolean {
         val notificationId = intent.getIntExtra("notificationId", -1)
         if (notificationId > -1) {
@@ -479,6 +490,17 @@ class MainActivity : BaseActivity() {
             Constants.SHORTCUT_HISTORY -> HomeScreen.Tab.History
             Constants.SHORTCUT_SOURCES -> HomeScreen.Tab.Browse(false)
             Constants.SHORTCUT_EXTENSIONS -> HomeScreen.Tab.Browse(true)
+            Constants.SHORTCUT_APP_UPDATE -> {
+                lifecycleScope.launch {
+                    try {
+                        showAppUpdate(navigator, evenIfSkipped = true)
+                    } catch (e: IOException) {
+                        logcat(LogPriority.ERROR, e)
+                        toast(MR.strings.app_update_failed)
+                    }
+                }
+                return true
+            }
             Constants.SHORTCUT_DOWNLOADS -> {
                 navigator.popUntilRoot()
                 HomeScreen.Tab.More(toDownloads = true)

@@ -30,28 +30,26 @@ class GetApplicationRelease(
         versionName: String,
         versionTag: String,
     ): Boolean {
-        // Removes prefixes like "r" or "v"
-        val newVersion = versionTag.replace("[^\\d.]".toRegex(), "")
         return if (isNightly) {
             // Nightly builds: based on releases in "mihonapp/mihon-preview" repo
             // tagged as something like "r1234"
-            newVersion.toInt() > commitCount
+            versionTag.filter(Char::isDigit).toInt() > commitCount
         } else {
-            // Release builds: based on releases in "mihonapp/mihon" repo
-            // tagged as something like "v0.1.2"
-            val oldVersion = versionName.replace("[^\\d.]".toRegex(), "")
-
-            val newSemVer = newVersion.split(".").map { it.toInt() }
-            val oldSemVer = oldVersion.split(".").map { it.toInt() }
-
-            oldSemVer.mapIndexed { index, i ->
-                if (newSemVer[index] > i) {
-                    return true
-                }
-            }
-
-            false
+            // The first part that differs decides, so 0.2.9 isn't newer than 0.3.0
+            val new = versionTag.versionParts()
+            val old = versionName.versionParts()
+            val length = maxOf(new.size, old.size)
+            (0..<length)
+                .map { new.getOrElse(it) { 0 }.compareTo(old.getOrElse(it) { 0 }) }
+                .firstOrNull { it != 0 }
+                .let { it != null && it > 0 }
         }
+    }
+
+    /** The numbers of something like "v0.1.2" or "0.1.2-benchmark". */
+    private fun String.versionParts(): List<Int> {
+        val numbers = Regex("""\d+(\.\d+)*""").find(this)?.value ?: return emptyList()
+        return numbers.split(".").map { it.toInt() }
     }
 
     data class Arguments(
@@ -59,7 +57,7 @@ class GetApplicationRelease(
         val isNightly: Boolean,
         val commitCount: Int,
         val versionName: String,
-        val repository: String,
+        val website: String,
         val forceCheck: Boolean = false,
     )
 

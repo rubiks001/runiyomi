@@ -38,7 +38,7 @@ class GetApplicationReleaseTest {
                 isNightly = true,
                 commitCount = 1000,
                 versionName = "",
-                repository = "test",
+                website = "test",
             ),
         )
 
@@ -64,7 +64,7 @@ class GetApplicationReleaseTest {
                 isNightly = false,
                 commitCount = 0,
                 versionName = "v1.0.0",
-                repository = "test",
+                website = "test",
             ),
         )
 
@@ -90,10 +90,36 @@ class GetApplicationReleaseTest {
                 isNightly = false,
                 commitCount = 0,
                 versionName = "v2.0.0",
-                repository = "test",
+                website = "test",
             ),
         )
 
         result shouldBe GetApplicationRelease.Result.NoNewUpdate
+    }
+
+    @Test
+    fun `Compares versions number by number`() = runTest {
+        suspend fun isNewer(new: String, installed: String): Boolean {
+            coEvery { releaseService.latest(any()) } returns Release(new, "", "", "")
+            return getApplicationRelease.await(
+                GetApplicationRelease.Arguments(
+                    isFoss = false,
+                    isNightly = false,
+                    commitCount = 0,
+                    versionName = installed,
+                    website = "test",
+                ),
+            ) is GetApplicationRelease.Result.NewUpdate
+        }
+
+        isNewer("0.4.0", "0.3.0") shouldBe true
+        isNewer("0.3.10", "0.3.9") shouldBe true
+        isNewer("1.0", "0.9.9") shouldBe true
+        isNewer("0.3.0.1", "0.3.0") shouldBe true
+        isNewer("0.4.0", "0.3.0-benchmark") shouldBe true
+
+        isNewer("0.2.9", "0.3.0") shouldBe false
+        isNewer("0.3", "0.3.0") shouldBe false
+        isNewer("0.3.0", "0.3.0-1234") shouldBe false
     }
 }

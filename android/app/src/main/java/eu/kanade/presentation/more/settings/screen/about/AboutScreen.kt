@@ -25,6 +25,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.LogoHeader
+import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
@@ -46,6 +47,7 @@ import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
+import runiyomi.update.AppUpdateWorker
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
@@ -54,6 +56,7 @@ import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Locale
@@ -137,6 +140,22 @@ object AboutScreen : Screen() {
                                         )
                                     }
                                 }
+                            },
+                        )
+                    }
+                }
+
+                if (updaterEnabled) {
+                    item {
+                        val notices = remember { context.appGraph.basePreferences.appUpdateNotices }
+                        val isOn by notices.collectAsState()
+                        SwitchPreferenceWidget(
+                            title = stringResource(MR.strings.app_update_notices),
+                            subtitle = stringResource(MR.strings.app_update_notices_summary),
+                            checked = isOn,
+                            onCheckedChanged = {
+                                notices.set(it)
+                                AppUpdateWorker.setup(context)
                             },
                         )
                     }

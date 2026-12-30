@@ -51,4 +51,10 @@ class BasePreferences(
         Preference.appStateKey("skipped_app_update"),
         "",
     )
+
+    /** Whether to look for new versions of the app and tell the user about them. */
+    val appUpdateNotices: Preference<Boolean> = preferenceStore.getBoolean("app_update_notices", true)
+
+    /** The last version the user was told about, so that they only hear of it once. */
+    val appUpdateTold: Preference<String> = preferenceStore.getString(Preference.appStateKey("app_update_told"), "")
 }

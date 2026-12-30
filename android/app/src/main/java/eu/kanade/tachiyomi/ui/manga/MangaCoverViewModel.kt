@@ -21,7 +21,9 @@ import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.editCover
+import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +51,7 @@ class MangaCoverViewModel(
     private val coverCache: CoverCache,
     private val updateManga: UpdateManga,
     private val coverManager: LocalCoverManager,
+    private val readerPreferences: ReaderPreferences,
     val snackbarHostState: SnackbarHostState = SnackbarHostState(),
 ) : ViewModel() {
 
@@ -120,7 +123,12 @@ class MangaCoverViewModel(
                 Image.Cover(
                     bitmap = bitmap,
                     name = manga.title,
-                    location = if (temp) Location.Cache else Location.Pictures.create(),
+                    location = when {
+                        temp -> Location.Cache
+                        readerPreferences.folderPerManga.get() ->
+                            Location.Pictures.create(DiskUtil.buildValidFilename(manga.title))
+                        else -> Location.Pictures.create()
+                    },
                 ),
             )
         }

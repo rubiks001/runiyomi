@@ -103,7 +103,7 @@ class ReaderPreferences(
         ReaderHideThreshold.LOW,
     )
 
-    val folderPerManga: Preference<Boolean> = preferenceStore.getBoolean("create_folder_per_manga", false)
+    val folderPerManga: Preference<Boolean> = preferenceStore.getBoolean("create_folder_per_manga", true)
 
     val skipRead: Preference<Boolean> = preferenceStore.getBoolean("skip_read", false)
 

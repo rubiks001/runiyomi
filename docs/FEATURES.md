@@ -16,7 +16,13 @@ below are for the earlier 0.1.0 app. What 0.2.0 adds to Mihon, not yet tested on
 - Several local folders at once, and images without a chapter folder
 - Delete local manga, chapters and pages; rename chapters; edit details
 
-Still to bring over: saved pages gallery, GIF and video, trash, merging and reordering pages.
+Added in 0.3.0:
+
+- Saved pages: a gallery in More, grouped by manga, with search, sorting, column and size options
+- View with zoom and swiping, crop, rotate, rename, share and delete, one image or many at once
+- Saved pages and covers go in one folder per manga by default
+
+Still to bring over: GIF and video, trash, merging and reordering pages.
 
 ## 1. Local source (top priority)
 

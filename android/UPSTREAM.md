@@ -23,9 +23,13 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   without a chapter folder, deleting and renaming real files, editing details.
 - Updates: on by default every 12 hours, also when the app opens, and no longer skipping manga
   that are unread or not started.
+- Saved pages (`runiyomi.saved`): a gallery of what `ImageSaver` saved. From Android 10 it goes
+  through the media library, where images from before a reinstall need the user's permission; before
+  that they are plain files. Saving in one folder per manga is on by default.
+- Saving a page on Android 8 and 9 asks for the storage permission first, as it always failed without it.
 - Extension stores: any form of a repo's link is accepted (`ExtensionStoreLinks`), and a store that
   moved to the newer index is followed if the same key signs it.
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
-above Mihon's 39. When merging a newer Mihon, check `mihon/core/migration`
+above Mihon's 39, and 0.3.0 is 41. When merging a newer Mihon, check `mihon/core/migration`
 before choosing the next number.
