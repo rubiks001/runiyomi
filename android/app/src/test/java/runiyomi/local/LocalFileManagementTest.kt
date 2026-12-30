@@ -173,4 +173,38 @@ class LocalFileManagementTest {
             runBlocking { source.getMangaUpdate(manga, emptyList<SChapter>(), fetchDetails = false, fetchChapters = true) }
         }
     }
+
+    private fun chapters(url: String) = runBlocking {
+        val manga = SManga.create().apply {
+            this.url = url
+            title = url
+            thumbnail_url = "none needed"
+        }
+        source.getMangaUpdate(manga, emptyList<SChapter>(), fetchDetails = false, fetchChapters = true).chapters
+    }
+
+    @Test
+    fun `videos on their own are episodes`() = runBlocking<Unit> {
+        main.page("Show/Episode 1.mp4")
+        main.page("Show/Episode 2.MKV")
+        main.page("Show/cover.png")
+        chapters("Show").map { it.name } shouldBe listOf("Episode 2", "Episode 1")
+
+        val before = files()
+        source.deleteChapter("Show/Episode 1.mp4") shouldBe true
+        files() shouldBe before - "main/Show/Episode 1.mp4"
+    }
+
+    @Test
+    fun `videos between images are pages, and deleted with them`() = runBlocking<Unit> {
+        main.page("Mixed/1.png")
+        main.page("Mixed/2.webm")
+        main.page("Mixed/cover.png")
+        main.page("Mixed/.notes.png").writeText("mine")
+        chapters("Mixed").map { it.url } shouldBe listOf("Mixed/${LocalMangaUrl.LOOSE_PAGES}")
+
+        val before = files()
+        source.deleteChapter("Mixed/${LocalMangaUrl.LOOSE_PAGES}") shouldBe true
+        files() shouldBe before - setOf("main/Mixed/1.png", "main/Mixed/2.webm")
+    }
 }

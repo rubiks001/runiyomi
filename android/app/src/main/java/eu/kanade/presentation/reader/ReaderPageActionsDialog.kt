@@ -30,6 +30,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun ReaderPageActionsDialog(
     onDismissRequest: () -> Unit,
+    isVideo: Boolean,
     onSetAsCover: () -> Unit,
     onShare: (Boolean) -> Unit,
     onSave: () -> Unit,
@@ -43,21 +44,23 @@ fun ReaderPageActionsDialog(
             modifier = Modifier.padding(vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
         ) {
-            ActionButton(
-                modifier = Modifier.weight(1f),
-                title = stringResource(MR.strings.set_as_cover),
-                icon = MaterialSymbols.Rounded.Photo,
-                onClick = { showSetCoverDialog = true },
-            )
-            ActionButton(
-                modifier = Modifier.weight(1f),
-                title = stringResource(MR.strings.action_copy_to_clipboard),
-                icon = MaterialSymbols.Rounded.ContentCopy,
-                onClick = {
-                    onShare(true)
-                    onDismissRequest()
-                },
-            )
+            if (!isVideo) {
+                ActionButton(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(MR.strings.set_as_cover),
+                    icon = MaterialSymbols.Rounded.Photo,
+                    onClick = { showSetCoverDialog = true },
+                )
+                ActionButton(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(MR.strings.action_copy_to_clipboard),
+                    icon = MaterialSymbols.Rounded.ContentCopy,
+                    onClick = {
+                        onShare(true)
+                        onDismissRequest()
+                    },
+                )
+            }
             ActionButton(
                 modifier = Modifier.weight(1f),
                 title = stringResource(MR.strings.action_share),
@@ -67,15 +70,17 @@ fun ReaderPageActionsDialog(
                     onDismissRequest()
                 },
             )
-            ActionButton(
-                modifier = Modifier.weight(1f),
-                title = stringResource(MR.strings.action_save),
-                icon = MaterialSymbols.Rounded.Save,
-                onClick = {
-                    onSave()
-                    onDismissRequest()
-                },
-            )
+            if (!isVideo) {
+                ActionButton(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(MR.strings.action_save),
+                    icon = MaterialSymbols.Rounded.Save,
+                    onClick = {
+                        onSave()
+                        onDismissRequest()
+                    },
+                )
+            }
             if (onDelete != null) {
                 ActionButton(
                     modifier = Modifier.weight(1f),
@@ -89,7 +94,7 @@ fun ReaderPageActionsDialog(
 
     if (showDeleteDialog && onDelete != null) {
         DeleteLocalFilesDialog(
-            message = stringResource(MR.strings.local_delete_page),
+            message = stringResource(if (isVideo) MR.strings.local_delete_video else MR.strings.local_delete_page),
             onDismissRequest = { showDeleteDialog = false },
             onConfirm = {
                 onDelete()

@@ -359,6 +359,7 @@ class ReaderActivity : BaseActivity() {
             is ReaderViewModel.Dialog.PageActions -> {
                 ReaderPageActionsDialog(
                     onDismissRequest = onDismissRequest,
+                    isVideo = dialog.page.video != null,
                     onSetAsCover = viewModel::setAsCover,
                     onShare = viewModel::shareImage,
                     onSave = { saveImage(dialog.page) },
@@ -779,6 +780,7 @@ class ReaderActivity : BaseActivity() {
 
         val intent = uri.toShareIntent(
             context = applicationContext,
+            type = if (page.video != null) "video/*" else "image/*",
             message = stringResource(MR.strings.share_page_info, manga.title, chapter.name, page.number),
         )
         startActivity(intent)

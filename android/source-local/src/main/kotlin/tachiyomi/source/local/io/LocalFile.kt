@@ -32,7 +32,7 @@ class LocalFile(
 }
 
 /** Lists the folder with a single request where possible. */
-internal fun UniFile.listLocalFiles(context: Context): List<LocalFile> {
+fun UniFile.listLocalFiles(context: Context): List<LocalFile> {
     val folder: Uri? = uri
     if (folder?.scheme == ContentResolver.SCHEME_CONTENT) {
         try {

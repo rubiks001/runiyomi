@@ -31,8 +31,10 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   moved to the newer index is followed if the same key signs it.
 - Local source: folders are listed through `LocalFile` with one request instead of several per file, results come
   in pages, and `LocalFolderIndex` remembers covers and chapters without a ComicInfo.xml by their folder's date.
+- Videos are pages (`runiyomi.video`, `ReaderPage.video`) shown by `VideoPageView` inside `ReaderPageImageView`, played
+  with media3. A video in a manga's own folder is a chapter of its own unless there are images next to it.
 - Notifications tapped while Android restores the closed app are kept until the screens are there (`MainActivity`).
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
-above Mihon's 39, 0.3.0 is 41 and 0.3.1 is 42. When merging a newer Mihon, check `mihon/core/migration`
+above Mihon's 39, 0.3.0 is 41 0.3.1 is 42 and 0.4.0 is 43. When merging a newer Mihon, check `mihon/core/migration`
 before choosing the next number.

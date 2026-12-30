@@ -1,36 +1,50 @@
 package eu.kanade.tachiyomi.ui.reader.loader
 
+import android.content.Context
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
-import tachiyomi.core.common.storage.nameWithoutExtension
+import runiyomi.video.PageVideo
 import tachiyomi.core.common.util.system.ImageUtil
+import tachiyomi.core.common.util.system.VideoUtil
+import tachiyomi.source.local.io.LocalFile
+import tachiyomi.source.local.io.listLocalFiles
+import java.io.IOException
+import java.io.InputStream
 
 /**
  * Loader used to load a chapter from a directory given on [file].
  */
-internal class DirectoryPageLoader(val file: UniFile, private val canDeletePages: Boolean = false, private val skipCover: Boolean = false) : PageLoader() {
+internal class DirectoryPageLoader(
+    private val context: Context,
+    val file: UniFile,
+    private val canDeletePages: Boolean = false,
+    private val skipCover: Boolean = false,
+) : PageLoader() {
 
     override var isLocal: Boolean = true
 
     override suspend fun getPages(): List<ReaderPage> {
-        return file.listFiles()
-            ?.filter { !it.isDirectory && !it.isSeparateCover() && ImageUtil.isImage(it.name) { it.openInputStream() } }
-            ?.sortedWith { f1, f2 -> f1.name.orEmpty().compareToCaseInsensitiveNaturalOrder(f2.name.orEmpty()) }
-            ?.mapIndexed { i, file ->
-                val streamFn = { file.openInputStream() }
+        return file.listLocalFiles(context)
+            .filter { !it.isDirectory && !it.isSeparateCover() && it.isPage() }
+            .sortedWith { f1, f2 -> f1.name.compareToCaseInsensitiveNaturalOrder(f2.name) }
+            .mapIndexed { i, file ->
                 ReaderPage(i).apply {
-                    stream = streamFn
-                    if (canDeletePages) deleteFile = { file.delete() }
+                    stream = { file.open() }
+                    if (VideoUtil.isVideo(file.name)) video = PageVideo { file.uri }
+                    if (canDeletePages) deleteFile = { file.file?.delete() == true }
                     status = Page.State.Ready
                 }
             }
-            .orEmpty()
     }
 
+    private fun LocalFile.open(): InputStream = (file ?: throw IOException("$name is gone")).openInputStream()
+
+    private fun LocalFile.isPage() = VideoUtil.isVideo(name) || ImageUtil.isImage(name) { open() }
+
     /** In a manga's own folder, next to its chapters, "cover" is the cover rather than a page. */
-    private fun UniFile.isSeparateCover(): Boolean {
+    private fun LocalFile.isSeparateCover(): Boolean {
         return skipCover && nameWithoutExtension.equals("cover", ignoreCase = true)
     }
 }

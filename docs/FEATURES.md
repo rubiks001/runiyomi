@@ -27,7 +27,14 @@ Added in 0.3.1:
 - Local manga open much faster: folders are listed with one request, manga show 60 at a time, and covers
   and chapters without details are remembered until their folder changes
 
-Still to bring over: GIF and video, trash, merging and reordering pages.
+Added in 0.4.0:
+
+- Videos in chapter folders, archives or on their own as episodes, with play, position and sound controls.
+  They start without sound; reader settings can change that
+- Animated GIF and WebP keep moving when wide pages are split or rotated
+- Chapters with many pages and manga made of archives open faster
+
+Still to bring over: trash, merging and reordering pages.
 
 ## 1. Local source (top priority)
 

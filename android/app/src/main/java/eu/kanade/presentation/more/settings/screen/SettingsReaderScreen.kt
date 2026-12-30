@@ -69,10 +69,31 @@ object SettingsReaderScreen : SearchableSettings {
             getReadingGroup(readerPreferences = readerPref),
             getPagedGroup(readerPreferences = readerPref),
             getWebtoonGroup(readerPreferences = readerPref),
+            getVideoGroup(readerPreferences = readerPref),
             getNavigationGroup(readerPreferences = readerPref),
             getActionsGroup(readerPreferences = readerPref),
         )
     }
+
+    @Composable
+    private fun getVideoGroup(readerPreferences: ReaderPreferences) = Preference.PreferenceGroup(
+        title = stringResource(MR.strings.pref_category_video),
+        preferenceItems = listOf(
+            Preference.PreferenceItem.SwitchPreference(
+                preference = readerPreferences.videoAutoPlay,
+                title = stringResource(MR.strings.pref_video_auto_play),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = readerPreferences.videoWithSound,
+                title = stringResource(MR.strings.pref_video_with_sound),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = readerPreferences.videoRepeatShort,
+                title = stringResource(MR.strings.pref_video_repeat_short),
+                subtitle = stringResource(MR.strings.pref_video_repeat_short_summary),
+            ),
+        ),
+    )
 
     @Composable
     private fun getDisplayGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {

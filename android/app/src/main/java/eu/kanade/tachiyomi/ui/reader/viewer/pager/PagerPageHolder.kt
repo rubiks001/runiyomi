@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -23,6 +24,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
 import okio.BufferedSource
+import runiyomi.video.VideoPreview
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
@@ -71,6 +73,8 @@ class PagerPageHolder(
     @SuppressLint("ClickableViewAccessibility")
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        // The finger may still have been on a video's controls
+        viewer.pager.setGestureDetectorEnabled(true)
         loadJob?.cancel()
         loadJob = null
     }
@@ -146,14 +150,34 @@ class PagerPageHolder(
     private suspend fun setImage() {
         progressIndicator?.setProgress(0)
 
+        page.video?.let { video ->
+            try {
+                val (uri, preview) = withContext(Dispatchers.IO) {
+                    val uri = video.open()
+                    uri to (video.preview ?: VideoPreview.read(context, uri).also { video.preview = it })
+                }
+                setVideo(video, uri, preview, viewer.readerPreferences.videoConfig()) { isTouched ->
+                    viewer.pager.setGestureDetectorEnabled(!isTouched)
+                }
+                removeErrorLayout()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e)
+                setError(e)
+            }
+            return
+        }
+
         val streamFn = page.stream ?: return
 
         try {
             val buffer = withContext(Dispatchers.IO) { streamFn().use { Buffer().readFrom(it) } }
             // Splitting, merging and sampling the background decode the image, which is CPU work
             val (source, isAnimated, background) = withContext(Dispatchers.Default) {
-                val source = process(item, buffer)
-                val isAnimated = ImageUtil.isAnimatedAndSupported(source)
+                // Splitting or rotating a moving image would leave only its first frame
+                val isAnimated = ImageUtil.isAnimatedAndSupported(buffer)
+                val source = if (isAnimated) buffer else process(item, buffer)
                 val background = if (!isAnimated && viewer.config.automaticBackground) {
                     ImageUtil.chooseBackground(context, source.peek().inputStream())
                 } else {

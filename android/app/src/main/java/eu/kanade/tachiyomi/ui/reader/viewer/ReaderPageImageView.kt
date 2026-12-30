@@ -6,6 +6,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -41,7 +42,13 @@ import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonStripImageView
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
 import okio.BufferedSource
+import runiyomi.video.PageVideo
+import runiyomi.video.VideoPageView
+import runiyomi.video.VideoPreview
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.ImageUtil
+import tachiyomi.i18n.MR
+import java.io.IOException
 
 /**
  * A wrapper view for showing page image.
@@ -169,6 +176,30 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
     }
 
+    /** Shows a video in the image's place. */
+    fun setVideo(
+        video: PageVideo,
+        uri: Uri,
+        preview: VideoPreview,
+        config: VideoPageView.Config,
+        onControlsTouched: ((Boolean) -> Unit)? = null,
+    ) {
+        val view = pageView as? VideoPageView ?: VideoPageView(context, fillWidth = isWebtoon).also {
+            removeView(pageView)
+            pageView = it
+            addView(it, 0, LayoutParams(MATCH_PARENT, if (isWebtoon) WRAP_CONTENT else MATCH_PARENT))
+        }
+        view.onControlsTouched = onControlsTouched
+        view.onError = {
+            // Its controls would do nothing next to the message
+            view.isVisible = false
+            onImageLoadError(IOException(context.stringResource(MR.strings.video_failed), it))
+        }
+        view.isVisible = true
+        view.setVideo(video, uri, preview, config)
+        onImageLoaded()
+    }
+
     fun recycle() {
         stripRequest?.dispose()
         stripRequest = null
@@ -177,6 +208,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
                 is SubsamplingScaleImageView -> it.recycle()
                 is AppCompatImageView -> it.dispose()
                 is WebtoonStripImageView -> it.recycle()
+                is VideoPageView -> it.recycle()
             }
             it.isVisible = false
         }

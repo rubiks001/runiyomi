@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
 import eu.kanade.tachiyomi.source.model.Page
+import runiyomi.video.PageVideo
 import java.io.InputStream
 
 open class ReaderPage(
@@ -12,6 +13,9 @@ open class ReaderPage(
 
     /** Deletes the page's real file. Only set for pages of local chapters kept in a folder. */
     var deleteFile: (() -> Boolean)? = null
+
+    /** Set for pages that show a video instead of an image. */
+    var video: PageVideo? = null
 
     open lateinit var chapter: ReaderChapter
 }

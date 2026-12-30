@@ -6,6 +6,7 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import runiyomi.video.VideoPageView
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -112,6 +113,22 @@ class ReaderPreferences(
     val skipDupe: Preference<Boolean> = preferenceStore.getBoolean("skip_dupe", false)
 
     val webtoonDisableZoomOut: Preference<Boolean> = preferenceStore.getBoolean("webtoon_disable_zoom_out", false)
+
+    // endregion
+
+    // region Video
+
+    val videoAutoPlay: Preference<Boolean> = preferenceStore.getBoolean("pref_video_auto_play", true)
+
+    val videoWithSound: Preference<Boolean> = preferenceStore.getBoolean("pref_video_with_sound", false)
+
+    val videoRepeatShort: Preference<Boolean> = preferenceStore.getBoolean("pref_video_repeat_short", true)
+
+    fun videoConfig() = VideoPageView.Config(
+        autoPlay = videoAutoPlay.get(),
+        withSound = videoWithSound.get(),
+        repeatShort = videoRepeatShort.get(),
+    )
 
     // endregion
 

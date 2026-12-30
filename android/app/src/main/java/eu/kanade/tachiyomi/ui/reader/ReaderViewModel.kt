@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.reader
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toFile
 import androidx.annotation.IntRange
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -54,6 +55,7 @@ import eu.kanade.tachiyomi.util.editCover
 import eu.kanade.tachiyomi.util.lang.byteSize
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
+import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.activeNetworkState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -1029,6 +1031,13 @@ class ReaderViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                page.video?.let { video ->
+                    // Not copied, as videos can be too large for that
+                    val uri = video.open()
+                    val shared = if (uri.scheme == "file") uri.toFile().getUriCompat(context) else uri
+                    eventChannel.send(Event.ShareImage(shared, page))
+                    return@launch
+                }
                 destDir.deleteRecursively()
                 val uri = imageSaver.save(
                     image = Image.Page(

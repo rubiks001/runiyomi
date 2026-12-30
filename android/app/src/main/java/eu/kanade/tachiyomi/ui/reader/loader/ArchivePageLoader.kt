@@ -1,28 +1,44 @@
 package eu.kanade.tachiyomi.ui.reader.loader
 
+import androidx.core.net.toUri
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import mihon.core.archive.ArchiveReader
+import runiyomi.video.PageVideo
+import runiyomi.video.UnpackedVideos
 import tachiyomi.core.common.util.system.ImageUtil
+import tachiyomi.core.common.util.system.VideoUtil
+import java.io.File
 
 /**
  * Loader used to load a chapter from an archive file.
+ *
+ * @param videoDirectory where to unpack videos to while the chapter is open.
  */
-internal class ArchivePageLoader(private val reader: ArchiveReader) : PageLoader() {
+internal class ArchivePageLoader(private val reader: ArchiveReader, videoDirectory: File) : PageLoader() {
     override var isLocal: Boolean = true
+
+    private val videos = UnpackedVideos(videoDirectory)
 
     override suspend fun getPages(): List<ReaderPage> = reader.useEntries { entries ->
         entries
-            .filter { it.isFile && ImageUtil.isImage(it.name) { reader.getInputStream(it.name)!! } }
+            .filter { it.isFile && isPage(it.name) }
             .sortedWith { f1, f2 -> f1.name.compareToCaseInsensitiveNaturalOrder(f2.name) }
             .mapIndexed { i, entry ->
                 ReaderPage(i).apply {
                     stream = { reader.getInputStream(entry.name)!! }
+                    if (VideoUtil.isVideo(entry.name)) {
+                        video = PageVideo { videos.get(i) { reader.getInputStream(entry.name)!! }.toUri() }
+                    }
                     status = Page.State.Ready
                 }
             }
             .toList()
+    }
+
+    private fun isPage(name: String): Boolean {
+        return VideoUtil.isVideo(name) || ImageUtil.isImage(name) { reader.getInputStream(name)!! }
     }
 
     override suspend fun loadPage(page: ReaderPage) {
@@ -32,5 +48,6 @@ internal class ArchivePageLoader(private val reader: ArchiveReader) : PageLoader
     override fun recycle() {
         super.recycle()
         reader.close()
+        videos.close()
     }
 }

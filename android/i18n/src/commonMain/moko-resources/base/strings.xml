@@ -1102,6 +1102,7 @@
     <string name="local_delete_manga">%1$s and everything in its folder will be deleted.</string>
     <string name="local_delete_chapters">Chapters to delete: %1$d</string>
     <string name="local_delete_page">This page\'s image will be deleted from the chapter\'s folder.</string>
+    <string name="local_delete_video">This video will be deleted from the chapter\'s folder.</string>
     <string name="local_delete_files_option">Local files on this phone (can\'t be undone)</string>
     <string name="local_delete_failed">Some files couldn\'t be deleted</string>
     <string name="local_action_delete">Delete from phone</string>
@@ -1151,6 +1152,16 @@
     <string name="saved_pages_group">Group by manga</string>
     <string name="saved_pages_whole">Show whole pages</string>
     <string name="saved_pages_columns">Columns</string>
+    <string name="pref_category_video">Video</string>
+    <string name="pref_video_auto_play">Play videos by themselves</string>
+    <string name="pref_video_with_sound">Start with sound</string>
+    <string name="pref_video_repeat_short">Repeat short clips</string>
+    <string name="pref_video_repeat_short_summary">Clips under a minute start over when they end</string>
+    <string name="video_play">Play</string>
+    <string name="video_position">Position in the video</string>
+    <string name="video_sound_on">Turn sound on</string>
+    <string name="video_sound_off">Turn sound off</string>
+    <string name="video_failed">This video can\'t be played on this phone</string>
     <string name="channel_app_updates">New versions of Runiyomi</string>
     <string name="app_update_title">Runiyomi %1$s is out</string>
     <string name="app_update_open_website">Open the website</string>

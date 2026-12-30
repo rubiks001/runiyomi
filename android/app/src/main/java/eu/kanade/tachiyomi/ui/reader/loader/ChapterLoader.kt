@@ -13,6 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
+import runiyomi.video.VideoPageLoader
+import runiyomi.video.videoCacheDir
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.model.Manga
@@ -103,12 +105,14 @@ class ChapterLoader(
             source is LocalSource -> source.getFormat(chapter.chapter.toSChapter()).let { format ->
                 when (format) {
                     is Format.Directory -> DirectoryPageLoader(
+                        context = context,
                         file = format.file,
                         canDeletePages = true,
                         skipCover = chapter.chapter.url.endsWith("/${LocalMangaUrl.LOOSE_PAGES}"),
                     )
-                    is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context))
+                    is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context), context.videoCacheDir)
                     is Format.Epub -> EpubPageLoader(format.file.epubReader(context))
+                    is Format.Video -> VideoPageLoader(format.file)
                 }
             }
             source is HttpSource -> HttpPageLoader(chapter, source, chapterCache, appScope, canLoadAhead)

@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.dpToPx
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -27,6 +28,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
 import okio.BufferedSource
+import runiyomi.video.VideoPreview
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
@@ -184,14 +186,32 @@ class WebtoonPageHolder(
     private suspend fun setImage() {
         progressIndicator.setProgress(0)
 
+        page?.video?.let { video ->
+            try {
+                val (uri, preview) = withContext(Dispatchers.IO) {
+                    val uri = video.open()
+                    uri to (video.preview ?: VideoPreview.read(context, uri).also { video.preview = it })
+                }
+                frame.setVideo(video, uri, preview, viewer.readerPreferences.videoConfig())
+                removeErrorLayout()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e)
+                setError(e)
+            }
+            return
+        }
+
         val streamFn = page?.stream ?: return
 
         try {
             val buffer = withContext(Dispatchers.IO) { streamFn().use { Buffer().readFrom(it) } }
             // Splitting and merging decode the image, which is CPU work
             val (source, isAnimated) = withContext(Dispatchers.Default) {
-                val source = process(buffer)
-                val isAnimated = ImageUtil.isAnimatedAndSupported(source)
+                // Splitting or rotating a moving image would leave only its first frame
+                val isAnimated = ImageUtil.isAnimatedAndSupported(buffer)
+                val source = if (isAnimated) buffer else process(buffer)
                 Pair(source, isAnimated)
             }
             withContext(Dispatchers.Main) {

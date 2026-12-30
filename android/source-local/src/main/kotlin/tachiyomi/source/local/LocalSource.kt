@@ -1,6 +1,8 @@
 package tachiyomi.source.local
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -15,6 +17,7 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
@@ -38,6 +41,7 @@ import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.system.ImageUtil
+import tachiyomi.core.common.util.system.VideoUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.core.metadata.comicinfo.ComicInfo
@@ -289,11 +293,13 @@ class LocalSource(
         val mangaDir = fileSystem.getMangaDirectory(manga.url)
             ?: throw Exception(context.stringResource(MR.strings.local_folder_not_found))
         val mangaFiles = fileSystem.list(mangaDir)
+        val loosePages = getLoosePages(mangaFiles)
+        val episodes = mangaFiles.filter { !it.isDirectory && VideoUtil.isVideo(it.name) } - loosePages.toSet()
 
         val files = mangaFiles
             // Only keep supported formats
             .filterNot { it.isHidden }
-            .filter { it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) }
+            .filter { it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) || it in episodes }
             .map { chapterFile ->
                 val chapter = SChapter.create().apply {
                     url = "${manga.url}/${chapterFile.name}"
@@ -312,7 +318,7 @@ class LocalSource(
             readMetadata(file) { file.open().epubReader(context).use { epub -> epub.fillMetadata(manga, chapter) } }
         }
         val readers = Dispatchers.IO.limitedParallelism(4)
-        others
+        others.filterNot { (file, _) -> file in episodes }
             .map { (file, chapter) -> async(readers) { readMetadata(file) { readComicInfo(file, chapter) } } }
             .awaitAll()
 
@@ -320,7 +326,7 @@ class LocalSource(
             .sortedWith { c1, c2 ->
                 c2.name.compareToCaseInsensitiveNaturalOrder(c1.name)
             }
-            .plus(listOfNotNull(getLoosePagesChapter(manga, mangaFiles)))
+            .plus(listOfNotNull(getLoosePagesChapter(manga, loosePages)))
 
         // Copy the cover from the first chapter found if not available
         if (manga.thumbnail_url.isNullOrBlank()) {
@@ -371,8 +377,8 @@ class LocalSource(
         // Without its folder there's no telling a deleted chapter from storage that can't be reached
         val mangaDir = fileSystem.getMangaDirectory(mangaUrl) ?: return@withContext false
         if (chapterName == LocalMangaUrl.LOOSE_PAGES) {
-            // The other chapters are in the same folder, so only the images may go
-            return@withContext fileSystem.list(mangaDir).filter(::isLoosePage)
+            // The other chapters are in the same folder, so only the pages may go
+            return@withContext getLoosePages(fileSystem.list(mangaDir))
                 .map { it.file?.delete() == true }
                 .all { it }
         }
@@ -429,8 +435,7 @@ class LocalSource(
     }
 
     /** Images put directly in the manga's folder, without a chapter folder, are read as one chapter. */
-    private fun getLoosePagesChapter(manga: SManga, files: List<LocalFile>): SChapter? {
-        val pages = files.filter(::isLoosePage)
+    private fun getLoosePagesChapter(manga: SManga, pages: List<LocalFile>): SChapter? {
         if (pages.isEmpty()) return null
         return SChapter.create().apply {
             url = "${manga.url}/${LocalMangaUrl.LOOSE_PAGES}"
@@ -439,10 +444,24 @@ class LocalSource(
         }
     }
 
-    private fun isLoosePage(file: LocalFile): Boolean {
+    /**
+     * The images directly in the manga's folder, and the videos between them. Videos without any
+     * image next to them are episodes instead, and each one is a chapter.
+     */
+    private fun getLoosePages(files: List<LocalFile>): List<LocalFile> {
+        val images = files.filter(::isLooseImage)
+        if (images.isEmpty()) return emptyList()
+        return images + files.filter { !it.isDirectory && !it.isHidden && VideoUtil.isVideo(it.name) }
+    }
+
+    private fun isLooseImage(file: LocalFile): Boolean {
         return !file.isDirectory &&
             !file.isHidden &&
             !file.nameWithoutExtension.equals("cover", ignoreCase = true) &&
+            !VideoUtil.isVideo(file.name) &&
+            // Known by their names, so there's no need to open every chapter
+            !Archive.isSupported(file) &&
+            !file.extension.equals("epub", ignoreCase = true) &&
             ImageUtil.isImage(file.name) { file.open().openInputStream() }
     }
 
@@ -475,17 +494,31 @@ class LocalSource(
                             )
                         }
                         ?.find {
-                            !it.isDirectory && ImageUtil.isImage(it.name) { it.openInputStream() }
+                            !it.isDirectory && !VideoUtil.isVideo(it.name) &&
+                                ImageUtil.isImage(it.name) { it.openInputStream() }
                         }
 
-                    entry?.let { coverManager.update(manga, it.openInputStream()) }
+                    if (entry != null) {
+                        coverManager.update(manga, entry.openInputStream())
+                    } else {
+                        format.file.listFiles().orEmpty()
+                            .filter { !it.isDirectory && VideoUtil.isVideo(it.name) }
+                            .minWithOrNull { f1, f2 ->
+                                f1.name.orEmpty().compareToCaseInsensitiveNaturalOrder(f2.name.orEmpty())
+                            }
+                            ?.let(::getVideoFrame)
+                            ?.let { coverManager.update(manga, it) }
+                    }
                 }
                 is Format.Archive -> {
                     format.file.archiveReader(context).use { reader ->
                         val entry = reader.useEntries { entries ->
                             entries
                                 .sortedWith { f1, f2 -> f1.name.compareToCaseInsensitiveNaturalOrder(f2.name) }
-                                .find { it.isFile && ImageUtil.isImage(it.name) { reader.getInputStream(it.name)!! } }
+                                .find {
+                                    it.isFile && !VideoUtil.isVideo(it.name) &&
+                                        ImageUtil.isImage(it.name) { reader.getInputStream(it.name)!! }
+                                }
                         }
 
                         entry?.let { coverManager.update(manga, reader.getInputStream(it.name)!!) }
@@ -498,10 +531,29 @@ class LocalSource(
                         entry?.let { coverManager.update(manga, epub.getInputStream(it)!!) }
                     }
                 }
+                is Format.Video -> getVideoFrame(format.file)?.let { coverManager.update(manga, it) }
             }
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, e) { "Error updating cover for ${manga.title}" }
             null
+        }
+    }
+
+    /** An image from the start of the video, for when there's nothing else to use as the cover. */
+    private fun getVideoFrame(file: UniFile): InputStream? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(context, file.uri)
+            // The very first moment is often black
+            val frame = retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return null
+            val output = ByteArrayOutputStream()
+            frame.compress(Bitmap.CompressFormat.JPEG, 90, output)
+            output.toByteArray().inputStream()
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "No cover from ${file.name}" }
+            null
+        } finally {
+            retriever.release()
         }
     }
 
