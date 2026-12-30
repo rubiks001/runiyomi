@@ -1,4 +1,5 @@
 // To publish a build, add { "label", "arch", "url" } to that platform's "files" in releases.json.
+// "usual": true marks the one to offer when the device doesn't say which it needs.
 function detectPlatform() {
   const ua = navigator.userAgent;
   if (/android/i.test(ua)) return "android";
@@ -39,7 +40,9 @@ function showPrimary(platform, arch) {
     box.replaceChildren(make("p", "status", `Runiyomi for ${name} is in development`), link("See all platforms", "#downloads", "button"));
     return;
   }
-  const match = files.length === 1 ? files[0] : files.find((file) => file.arch === arch);
+  const match = files.length === 1
+    ? files[0]
+    : files.find((file) => file.arch === arch) ?? files.find((file) => file.usual);
   // With several builds and no certain match, let the visitor choose instead of guessing.
   box.replaceChildren(link(`Download for ${name}`, match ? match.url : "#downloads", "button"));
 }

@@ -6,6 +6,18 @@ local files you fully control, and speed with very large libraries.
 
 Status: `[ ]` planned, `[~]` in progress, `[x]` done and tested.
 
+Since 0.2.0 the Android app is built on Mihon, so everything Mihon 0.21.3 has is included. The marks
+below are for the earlier 0.1.0 app. What 0.2.0 adds to Mihon, not yet tested on a real phone:
+
+- Continuous top-to-bottom reading by default
+- Staggered grid, detailed list, and all categories on one page
+- New chapters are checked twice a day and when the app opens, also for manga with unread chapters
+- Any form of an extension repo's link works, including its GitHub page and outdated index links
+- Several local folders at once, and images without a chapter folder
+- Delete local manga, chapters and pages; rename chapters; edit details
+
+Still to bring over: saved pages gallery, GIF and video, trash, merging and reordering pages.
+
 ## 1. Local source (top priority)
 
 - [~] Pick one or more folders; Runiyomi reads and writes in them

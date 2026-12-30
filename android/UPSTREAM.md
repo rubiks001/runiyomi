@@ -1,0 +1,31 @@
+# Where this code comes from
+
+The Android app is built on [Mihon](https://github.com/mihonapp/mihon) v0.21.3,
+commit `feadad5e1e2bf638be6e2ca317d11657b09d4596`, which continues Tachiyomi.
+Mihon and Tachiyomi are licensed under Apache 2.0 (see `LICENSE`). Runiyomi is
+independent and is not affiliated with the Mihon team.
+
+## What was changed for the fork
+
+- Name, app ID (`website.rubiks.runiyomi`), icon and splash.
+- Mihon's donation prompts, support screen and social links are removed.
+- Tracker requests identify the app as Runiyomi.
+- Mihon's updater and analytics stay off. They are only enabled by the
+  `-Pdist=...`, `-Penable-updater` or `-Pinclude-telemetry` build flags. Do not use them.
+- Continuous top-to-bottom reading ("Long strip") is the default.
+
+## What was added
+
+New code lives in `runiyomi` packages where it can, to keep merging newer Mihon versions simple.
+
+- Library: staggered grid, detailed list, all categories on one page.
+- Local source: several folders (`LocalMangaUrl` explains how their manga are told apart), images
+  without a chapter folder, deleting and renaming real files, editing details.
+- Updates: on by default every 12 hours, also when the app opens, and no longer skipping manga
+  that are unread or not started.
+- Extension stores: any form of a repo's link is accepted (`ExtensionStoreLinks`), and a store that
+  moved to the newer index is followed if the same key signs it.
+
+Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
+above Mihon's 39. When merging a newer Mihon, check `mihon/core/migration`
+before choosing the next number.

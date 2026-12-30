@@ -1,35 +1,28 @@
 # Runiyomi
 
-A free, open-source manga reader, in early development. It focuses on local files you can
-read, edit and delete, and on staying fast with very large libraries.
+A free, open-source manga reader for Android, built on [Mihon](https://github.com/mihonapp/mihon)
+and Tachiyomi. It keeps what they do and adds more control over local files, more library
+layouts and automatic updates that work from the start. It is not run by the Mihon team.
 
-- `core/`: library database and local source (Kotlin Multiplatform)
-- `app/`: the app's screens (Compose Multiplatform), shared by every platform
-- `androidApp/`: the Android app
+- `android/`: the Android app. `android/UPSTREAM.md` says which Mihon version it is built on and what changed
 - `website/`: the project website, plain HTML, CSS and JavaScript
-- `docs/FEATURES.md`: planned features and platforms
+- `docs/`: feature list and plans
+- `core/`, `app/`, `androidApp/`: the earlier 0.1.0 app, kept as a base for computers and iPhone
 
-## Run the app and the tests
+## Build the Android app
 
-Requires JDK 21, and the Android SDK (platform 37.1) with its path in `local.properties`.
+Requires JDK 21 and Android SDK platform 37.2, with the SDK's path in `android/local.properties`.
 
-    ./gradlew :app:run
-    ./gradlew :core:jvmTest :app:jvmTest :androidApp:testDebugUnitTest
+    cd android
+    ./gradlew testDebugUnitTest
+    ./gradlew :app:assembleRelease
 
-To install a full-speed test build on a connected Android phone:
+Raise `versionCode` and `versionName` in `android/app/build.gradle.kts` for each release. Signing uses
+`~/.runiyomi-signing/signing.properties`, which is never part of this repository.
 
-    ./gradlew :androidApp:installPreview
+## Publish a version on the website
 
-## Publish a build on the website
-
-Add `{ "label", "arch", "url" }` to the platform's `files` list in `website/releases.json`.
-`arch` is `arm64` or `x8664`, and is only needed when a platform has more than one file.
-
-## Release an Android version
-
-Raise `versionCode` and `versionName` in `androidApp/build.gradle.kts`, then run
-`./gradlew :androidApp:assembleRelease`. Signing uses `~/.runiyomi-signing/signing.properties`, which is
-never part of this repository. Copy the APK to `website/downloads/` before running `npx wrangler deploy`.
+Copy the APK to `website/downloads/`, update `website/releases.json`, then run `npx wrangler deploy`.
 
 ## License
 

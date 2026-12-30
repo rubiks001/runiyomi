@@ -1,0 +1,70 @@
+package tachiyomi.source.local.io
+
+import android.content.Context
+import androidx.core.net.toUri
+import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.domain.storage.service.StoragePreferences
+
+/** A manga's own folder. [url] is what the library knows it by. */
+data class LocalMangaFolder(val url: String, val directory: UniFile)
+
+@Inject
+@SingleIn(AppScope::class)
+class LocalSourceFileSystem(
+    private val context: Context,
+    private val storageManager: StorageManager,
+    private val storagePreferences: StoragePreferences,
+) {
+
+    /** The "local" folder in the storage location. */
+    private fun getMainDirectory(): UniFile? {
+        return storageManager.getLocalSourceDirectory()
+    }
+
+    private fun getAddedDirectories(): Map<String, UniFile> {
+        return storagePreferences.localFolders.get()
+            .mapNotNull { uri ->
+                val directory = UniFile.fromUri(context, uri.toUri())?.takeIf { it.isDirectory }
+                directory?.let { LocalMangaUrl.folderId(uri) to it }
+            }
+            .toMap()
+    }
+
+    /** The manga in every folder. A folder that can't be reached is left out. */
+    fun getMangaFolders(): List<LocalMangaFolder> {
+        val main = getMainDirectory()
+        val added = getAddedDirectories().filterValues { it.filePath == null || it.filePath != main?.filePath }
+        return main.childDirectories(folderId = null) +
+            added.flatMap { (id, directory) -> directory.childDirectories(id) }
+    }
+
+    private fun UniFile?.childDirectories(folderId: String?): List<LocalMangaFolder> {
+        return this?.listFiles().orEmpty()
+            .filter { it.isDirectory && LocalMangaUrl.isPlainFileName(it.name.orEmpty()) }
+            .filterNot { it.name.orEmpty().startsWith('.') }
+            .distinctBy { it.name }
+            .map { LocalMangaFolder(LocalMangaUrl.create(folderId, it.name.orEmpty()), it) }
+    }
+
+    fun getMangaDirectory(mangaUrl: String): UniFile? {
+        val (folderId, name) = LocalMangaUrl.parse(mangaUrl) ?: return null
+        val parent = if (folderId == null) getMainDirectory() else getAddedDirectories()[folderId]
+        return parent
+            ?.findFile(name)
+            ?.takeIf { it.isDirectory }
+    }
+
+    fun getFilesInMangaDirectory(mangaUrl: String): List<UniFile> {
+        return getMangaDirectory(mangaUrl)?.listFiles().orEmpty().toList()
+    }
+
+    fun getChapterFile(chapterUrl: String): UniFile? {
+        val (mangaUrl, chapterName) = LocalMangaUrl.splitChapter(chapterUrl) ?: return null
+        val directory = getMangaDirectory(mangaUrl) ?: return null
+        return if (chapterName == LocalMangaUrl.LOOSE_PAGES) directory else directory.findFile(chapterName)
+    }
+}
