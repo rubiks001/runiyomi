@@ -126,6 +126,10 @@
     [
       "Was kostet es?",
       "Nichts, und es gibt keine Werbung. Der Code steht auf GitHub, für alle lesbar."
+    ],
+    [
+      "Weiß Runiyomi, was ich lese?",
+      "Nein. Die App hat kein Konto und schickt uns nicht, was du liest. Wir zählen nur, wie oft die App heruntergeladen wird: die Version, die Datei und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Namen und IP-Adressen werden nicht gespeichert."
     ]
   ],
   "source_title": "Quellcode",

@@ -3,6 +3,25 @@ import { Cube } from "./cube.js";
 
 const CLOSE = "M5 5L19 19M19 5L5 19";
 
+/**
+ * The file's address with what's needed to count a download once: the kind of device, and a random mark that is new for
+ * every version. See site/counts.js.
+ */
+function counted(url, version) {
+  let mark = crypto.randomUUID?.();
+  if (!mark) return url;
+  try {
+    const [of, kept] = localStorage.getItem("mark")?.split(" ") ?? [];
+    if (of === version) mark = kept;
+    else localStorage.setItem("mark", `${version} ${mark}`);
+  } catch { /* Private windows may not keep anything. */ }
+  const agent = navigator.userAgent, large = Math.min(screen.width, screen.height) >= 600;
+  // Tablets, and phones asking for the computer version of a page, say they are a computer. Their touch screen gives them away.
+  const hidden = navigator.maxTouchPoints > 1 && /Macintosh|X11; Linux/.test(agent);
+  const on = hidden ? (large ? "tablet" : "phone") : /iPad|Tablet|Android(?!.*Mobile)/i.test(agent) ? "tablet" : /Mobi/i.test(agent) ? "phone" : "computer";
+  return `${url}?${new URLSearchParams({ via: "website", on, mark })}`;
+}
+
 /** release() gives {version, files} once the list is there. Until then the links work as they are. */
 export function setUpGet(words, say, release, onPhone) {
   if (!window.HTMLDialogElement) return;
@@ -59,7 +78,12 @@ export function setUpGet(words, say, release, onPhone) {
       choice.append(input, about);
       return choice;
     }));
-    go.addEventListener("click", () => setTimeout(started));
+    go.addEventListener("click", () => {
+      // Only for this click, so that a copied link doesn't carry the mark along.
+      const { href } = go;
+      go.href = counted(href, version);
+      setTimeout(() => { go.href = href; started(); });
+    });
     const parts = [title(say(words.title, { v: version })), make("p", "", words.text), list, go];
     if (!onPhone) {
       const scan = make("div", "scan"), code = new Image(148, 148);

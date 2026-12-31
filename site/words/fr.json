@@ -126,6 +126,10 @@
     [
       "Combien ça coûte ?",
       "Rien, et il n’y a pas de publicité. Le code est sur GitHub, lisible par tous."
+    ],
+    [
+      "Runiyomi sait-il ce que je lis ?",
+      "Non. L’application n’a pas de compte et ne nous envoie pas ce que vous lisez. Nous comptons seulement les téléchargements de l’application : la version, le fichier, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Aucun nom ni aucune adresse IP n’est conservé."
     ]
   ],
   "source_title": "Code source",

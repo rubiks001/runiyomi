@@ -126,6 +126,10 @@
     [
       "¿Cuánto cuesta?",
       "Nada, y no hay anuncios. El código está en GitHub para que cualquiera lo lea."
+    ],
+    [
+      "¿Sabe Runiyomi lo que leo?",
+      "No. La aplicación no tiene cuentas y no nos envía lo que lees. Solo contamos las descargas de la aplicación: la versión, el archivo y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. No guardamos nombres ni direcciones IP."
     ]
   ],
   "source_title": "Código fuente",

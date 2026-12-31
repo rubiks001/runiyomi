@@ -126,6 +126,10 @@
     [
       "Berapa harganya?",
       "Gratis, dan tanpa iklan. Kodenya ada di GitHub dan bisa dibaca siapa saja."
+    ],
+    [
+      "Apakah Runiyomi tahu apa yang saya baca?",
+      "Tidak. Aplikasi ini tidak memakai akun dan tidak mengirimkan apa yang Anda baca kepada kami. Kami hanya menghitung unduhan aplikasi: versinya, berkasnya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Nama dan alamat IP tidak disimpan."
     ]
   ],
   "source_title": "Kode sumber",

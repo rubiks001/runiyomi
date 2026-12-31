@@ -1,3 +1,5 @@
+import { count, counts, download } from "./counts.js";
+
 // Sends a visit to the home page to the visitor's language. Every other address is served as it is.
 // The choice made in the language menu counts first, then the country, then the browser's languages, then English.
 export const PLACES = {
@@ -16,7 +18,7 @@ export const PLACES = {
 const LANGUAGES = Object.keys(PLACES);
 const byCountry = Object.fromEntries(LANGUAGES.flatMap((lang) => PLACES[lang].split(" ").map((country) => [country, lang])));
 // Search engines and link previews get the address they asked for.
-const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|embedly|lighthouse|headless/i;
+export const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|embedly|lighthouse|headless/i;
 
 const home = (lang) => (lang === "en" ? "/" : `/${lang}/`);
 
@@ -39,8 +41,14 @@ export function pick({ cookie, agent, country, languages }) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const url = new URL(request.url);
+    if (url.pathname === "/counts") return counts(request, env);
+    if (url.pathname.startsWith("/downloads/")) {
+      const file = await env.ASSETS.fetch(request), found = file.ok && download(request);
+      if (found) context.waitUntil(count(request, env, found));
+      return file;
+    }
     if (url.pathname !== "/") return env.ASSETS.fetch(request);
 
     const go = (lang, headers) => new Response(null, { status: 302, headers: { Location: home(lang) + url.search, "Cache-Control": "no-store", ...headers } });

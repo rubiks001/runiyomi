@@ -117,6 +117,10 @@
     [
       "What does it cost?",
       "Nothing, and there are no ads. The code is on GitHub for anyone to read."
+    ],
+    [
+      "Does Runiyomi know what I read?",
+      "No. The app has no account and doesn’t send us what you read. We only count downloads of the app: the version, the file, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. No names and no IP addresses are kept."
     ]
   ],
   "source_title": "Source code",
