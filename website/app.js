@@ -100,9 +100,9 @@ start().catch((error) => {
 });
 
 function setUpCube() {
-  const holder = document.getElementById("cube"), cube = new Cube(holder), begin = setUpHero(holder, cube);
-  setUpBox(document.getElementById("box"), (theme) => cube.use(theme), words);
-  arrive(() => cube.hop()).catch(console.error).finally(begin);
+  const holder = document.getElementById("cube"), cube = new Cube(holder), hero = setUpHero(holder, cube);
+  setUpBox(document.getElementById("box"), (theme) => { cube.use(theme); hero.draw(); }, words);
+  arrive(hero.land).catch(console.error).finally(hero.begin);
 }
 
 setUpCube();

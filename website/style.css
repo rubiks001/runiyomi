@@ -105,7 +105,8 @@ nav a::before, nav a::after { content: attr(data-text); content: attr(data-text)
 .hero p { font-size: 1.2rem; }
 #primary { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-block: 1.75rem 1rem; }
 .hero .note { font-size: 1rem; }
-.cube { display: block; width: min(100%, 21rem); margin-inline: auto; touch-action: manipulation; }
+.cube { display: block; width: min(100%, 21rem); margin-inline: auto; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.cube:active { cursor: grabbing; }
 .cube svg { display: block; width: 100%; overflow: visible; }
 .under { fill: var(--hero); }
 .w { fill: #fff; } .l { fill: #cdb8ff; } .p { fill: #7c3aed; }
