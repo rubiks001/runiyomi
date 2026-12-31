@@ -103,7 +103,9 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
+import runiyomi.player.PlayerActivity
 import runiyomi.trash.UndoMessages
+import runiyomi.video.PageVideo
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
@@ -147,6 +149,12 @@ class ReaderActivity : BaseActivity() {
         pageToSave = null
     }
 
+    private var watchedClip: PageVideo? = null
+    private val clipPlayer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.let { watchedClip?.position = PlayerActivity.getPosition(it) }
+        watchedClip = null
+    }
+
     private var menuToggleToast: Toast? = null
     private var readingModeToast: Toast? = null
     private val displayRefreshHost = DisplayRefreshHost()
@@ -157,6 +165,13 @@ class ReaderActivity : BaseActivity() {
 
     var isScrollingThroughPages = false
         private set
+
+    /** Shows a clip from between the pages on the whole screen. */
+    fun openClip(video: PageVideo, uri: Uri) {
+        watchedClip = video
+        val title = viewModel.state.value.currentChapter?.chapter?.name.orEmpty()
+        clipPlayer.launch(PlayerActivity.newClipIntent(this, uri, title, video.position))
+    }
 
     /** Before Android 10 saving to the shared pictures needs the user's permission. */
     private fun saveImage(page: ReaderPage) {
@@ -226,6 +241,16 @@ class ReaderActivity : BaseActivity() {
             .distinctUntilChanged()
             .filterNotNull()
             .onEach(::setInitialChapterError)
+            .launchIn(lifecycleScope)
+
+        viewModel.state
+            .map { it.chapterToWatch }
+            .distinctUntilChanged()
+            .filterNotNull()
+            .onEach {
+                startActivity(PlayerActivity.newIntent(this, viewModel.mangaId, it))
+                finish()
+            }
             .launchIn(lifecycleScope)
 
         viewModel.state

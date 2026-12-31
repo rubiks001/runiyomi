@@ -58,10 +58,14 @@ class VideoPageView(
     var onControlsTouched: ((Boolean) -> Unit)? = null
     var onError: ((Throwable) -> Unit)? = null
 
+    /** Shows the video in the player. */
+    var onOpen: ((PageVideo, Uri) -> Unit)? = null
+
     private val texture = TextureView(context)
     private val poster = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_XY }
     private val playButton = createButton { togglePlaying() }
     private val soundButton = createButton { toggleSound() }
+    private val openButton = createButton { openInPlayer() }
     private val seekBar = SeekBar(context)
 
     private var video: PageVideo? = null
@@ -92,8 +96,11 @@ class VideoPageView(
             addView(playButton, LinearLayout.LayoutParams(48.dpToPx, 48.dpToPx))
             addView(seekBar, LinearLayout.LayoutParams(0, 48.dpToPx, 1f))
             addView(soundButton, LinearLayout.LayoutParams(48.dpToPx, 48.dpToPx))
+            addView(openButton, LinearLayout.LayoutParams(48.dpToPx, 48.dpToPx))
         }
         addView(controls, LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+        openButton.setImageResource(R.drawable.ic_video_fullscreen_24dp)
+        openButton.contentDescription = context.stringResource(MR.strings.player_open)
         seekBar.contentDescription = context.stringResource(MR.strings.video_position)
         seekBar.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
@@ -244,6 +251,13 @@ class VideoPageView(
         video.isMuted = !isMuted
         applySound()
         showButtons()
+    }
+
+    private fun openInPlayer() {
+        // The position is only kept once the player here is gone
+        release()
+        val video = video ?: return
+        onOpen?.invoke(video, uri ?: return)
     }
 
     private fun applySound() {

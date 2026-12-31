@@ -21,6 +21,7 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 fun MissingChapterCountListItem(
     count: Int,
     modifier: Modifier = Modifier,
+    areEpisodes: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -34,7 +35,11 @@ fun MissingChapterCountListItem(
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
         Text(
-            text = pluralStringResource(MR.plurals.missing_chapters, count = count, count),
+            text = pluralStringResource(
+                if (areEpisodes) MR.plurals.player_missing_episodes else MR.plurals.missing_chapters,
+                count = count,
+                count,
+            ),
             style = MaterialTheme.typography.labelMedium,
         )
         HorizontalDivider(modifier = Modifier.weight(1f))

@@ -188,6 +188,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         uri: Uri,
         preview: VideoPreview,
         config: VideoPageView.Config,
+        onOpen: (PageVideo, Uri) -> Unit,
         onControlsTouched: ((Boolean) -> Unit)? = null,
     ) {
         val view = pageView as? VideoPageView ?: VideoPageView(context, fillWidth = isWebtoon).also {
@@ -196,6 +197,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
             addView(it, 0, LayoutParams(MATCH_PARENT, if (isWebtoon) WRAP_CONTENT else MATCH_PARENT))
         }
         view.onControlsTouched = onControlsTouched
+        view.onOpen = onOpen
         view.onError = {
             // Its controls would do nothing next to the message
             view.isVisible = false

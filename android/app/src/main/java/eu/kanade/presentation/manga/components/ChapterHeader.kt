@@ -21,6 +21,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun ChapterHeader(
     enabled: Boolean,
     chapterCount: Int?,
+    areEpisodes: Boolean,
     missingChapterCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -39,24 +40,32 @@ fun ChapterHeader(
             text = if (chapterCount == null) {
                 stringResource(MR.strings.chapters)
             } else {
-                pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
+                pluralStringResource(
+                    if (areEpisodes) MR.plurals.player_num_episodes else MR.plurals.manga_num_chapters,
+                    count = chapterCount,
+                    chapterCount,
+                )
             },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
 
-        MissingChaptersWarning(missingChapterCount)
+        MissingChaptersWarning(missingChapterCount, areEpisodes)
     }
 }
 
 @Composable
-private fun MissingChaptersWarning(count: Int) {
+private fun MissingChaptersWarning(count: Int, areEpisodes: Boolean) {
     if (count == 0) {
         return
     }
 
     Text(
-        text = pluralStringResource(MR.plurals.missing_chapters, count = count, count),
+        text = pluralStringResource(
+            if (areEpisodes) MR.plurals.player_missing_episodes else MR.plurals.missing_chapters,
+            count = count,
+            count,
+        ),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.bodySmall,

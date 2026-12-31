@@ -41,8 +41,8 @@ android {
     defaultConfig {
         applicationId = "website.rubiks.runiyomi"
 
-        versionCode = 46
-        versionName = "0.7.0"
+        versionCode = 47
+        versionName = "0.8.0"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
@@ -257,6 +257,7 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.coreSplashScreen)
     implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.recyclerView)
     implementation(libs.androidx.viewPager)
     implementation(libs.androidx.profileInstaller)

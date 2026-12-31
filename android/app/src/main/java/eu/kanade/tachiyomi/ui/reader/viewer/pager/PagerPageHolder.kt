@@ -186,7 +186,7 @@ class PagerPageHolder(
                     val uri = video.open()
                     uri to (video.preview ?: VideoPreview.read(context, uri).also { video.preview = it })
                 }
-                setVideo(video, uri, preview, viewer.readerPreferences.videoConfig()) { isTouched ->
+                setVideo(video, uri, preview, viewer.readerPreferences.videoConfig(), viewer.activity::openClip) { isTouched ->
                     viewer.pager.setGestureDetectorEnabled(!isTouched)
                 }
                 removeErrorLayout()

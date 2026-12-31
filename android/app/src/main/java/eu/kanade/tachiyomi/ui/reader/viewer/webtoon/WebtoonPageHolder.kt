@@ -192,7 +192,7 @@ class WebtoonPageHolder(
                     val uri = video.open()
                     uri to (video.preview ?: VideoPreview.read(context, uri).also { video.preview = it })
                 }
-                frame.setVideo(video, uri, preview, viewer.readerPreferences.videoConfig())
+                frame.setVideo(video, uri, preview, viewer.readerPreferences.videoConfig(), viewer.activity::openClip)
                 removeErrorLayout()
             } catch (e: CancellationException) {
                 throw e

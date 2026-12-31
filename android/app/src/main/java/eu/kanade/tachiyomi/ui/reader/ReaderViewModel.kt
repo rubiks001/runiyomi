@@ -2,9 +2,9 @@ package eu.kanade.tachiyomi.ui.reader
 
 import android.content.Context
 import android.net.Uri
-import androidx.core.net.toFile
 import androidx.annotation.IntRange
 import androidx.compose.runtime.Immutable
+import androidx.core.net.toFile
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
+import eu.kanade.tachiyomi.ui.reader.loader.DirectoryPageLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
 import eu.kanade.tachiyomi.ui.reader.loader.HttpPageLoader
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
@@ -85,6 +86,8 @@ import runiyomi.pages.JoinLayout
 import runiyomi.pages.PageOrders
 import runiyomi.pages.PagePair
 import runiyomi.pages.fileNames
+import runiyomi.player.getVideosToWatch
+import runiyomi.video.VideoPageLoader
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
@@ -393,8 +396,12 @@ class ReaderViewModel(
     private suspend fun loadChapter(
         loader: ChapterLoader,
         chapter: ReaderChapter,
-    ): ViewerChapters {
+    ) {
         loader.loadChapter(chapter)
+        if (isToWatch(chapter)) {
+            mutableState.update { it.copy(chapterToWatch = chapter.chapter.id) }
+            return
+        }
 
         val chapterPos = chapterList.indexOf(chapter)
         val newChapters = ViewerChapters(
@@ -418,7 +425,13 @@ class ReaderViewModel(
                 )
             }
         }
-        return newChapters
+    }
+
+    /** Whether the chapter only has videos, which have a player of their own. */
+    private fun isToWatch(chapter: ReaderChapter): Boolean {
+        if (chapter.pageLoader is VideoPageLoader) return true
+        if (chapter.pageLoader !is DirectoryPageLoader) return false
+        return getVideosToWatch(chapter.pages.orEmpty().flatMap { it.fileNames }) { it }.isNotEmpty()
     }
 
     /**
@@ -1167,6 +1180,8 @@ class ReaderViewModel(
         val manga: Manga? = null,
         val source: Source? = null,
         val initError: Throwable? = null,
+        /** Set if the player has to open the chapter instead. */
+        val chapterToWatch: Long? = null,
         val viewerChapters: ViewerChapters? = null,
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,

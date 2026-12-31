@@ -58,7 +58,16 @@ Added in 0.7.0:
 - Join pages of a local chapter that belong together, one above the other or side by side, from the page menu or
   "Rearrange pages". The files stay as they are and the pages can be separated again
 
-Next: a player of its own for videos, with episodes instead of pages.
+Added in 0.8.0:
+
+- A player for videos: episodes open on the whole screen with previous, next and a list of episodes, and the next one can
+  start by itself. The series shows how far each episode was watched. Season folders play one video after the other
+- Position bar with preview pictures, speed from 0.25x to 3x, a button to skip the intro, repeat, sleep timer, lock,
+  picture size, turning with the video, and a small window over other apps
+- Gestures: double tap to skip, swipe up or down for volume and brightness, swipe sideways to move through the video, hold
+  for double speed, pinch to fill the screen. Each one can be changed or turned off in the new Player settings
+- Subtitles and soundtracks inside a video, and subtitle files with the same name next to it (SRT, VTT, ASS, SSA, TTML)
+- Clips between pages have a button that opens them in the player
 
 ## 1. Local source (top priority)
 
