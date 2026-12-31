@@ -1,5 +1,5 @@
 // Arriving at the site: the intro on a first visit, the loading page on a refresh.
-// Both end by being cut into manga panels that fly apart. A tap, a key or a scroll goes straight to that cut.
+// Both end by being cut into manga panels that fly apart. A tap or a key makes them hurry, and so does a scroll during the intro.
 import { Cube, ease } from "./cube.js";
 
 const root = document.documentElement;
@@ -115,13 +115,20 @@ export async function arrive(landed) {
   document.body.append(scene);
   delete root.dataset.arrive;
 
+  // Hurrying runs the rest seven times as fast, so the number always gets to 100%. A refresh is too short to be hurried by a
+  // scroll, which may still be gliding on from before, or by the keys that refreshed the page.
   const skip = new AbortController();
-  let skipped = false;
-  for (const type of ["pointerdown", "wheel", "touchmove", "keydown"]) addEventListener(type, () => { skipped = true; }, { passive: true, signal: skip.signal });
+  let hurry = false, time = 0, before = 0;
+  const onInput = (event) => { if (!event.repeat && !event.metaKey && !event.ctrlKey && event.key !== "F5") hurry = true; };
+  for (const type of ["pointerdown", "keydown", ...(kind === "intro" ? ["wheel"] : [])]) addEventListener(type, onInput, { passive: true, signal: skip.signal });
   try {
-    await play((t) => skipped || step(t));
+    await play((t) => {
+      time += (t - before) * (hurry ? 7 : 1);
+      before = t;
+      return step(time);
+    });
     skip.abort();
-    const speed = skipped ? 2 : 1, gone = cut(scene, cover, speed);
+    const speed = hurry ? 2 : 1, gone = cut(scene, cover, speed);
     setTimeout(landed, 500 / speed);
     await gone;
   } finally {
