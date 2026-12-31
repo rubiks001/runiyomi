@@ -23,18 +23,54 @@
   "features_title": "In the app today",
   "features_lead": "It feels like Tachiyomi and Mihon from the start. Everything they do is here, and these are the parts we added or changed.",
   "features": [
-    ["Your files, under control", "Read from as many folders as you like, and CBZ, ZIP, CBR, 7Z or EPUB without unpacking. Rename, convert, merge and rearrange chapters, or delete single pages."],
-    ["A trash that gives back", "Deleted manga, chapters and pages wait 30 days before the real files go. Undo right away, or restore them later with your progress."],
-    ["Videos as episodes", "A player of its own, with an episode list, subtitles, double tap to skip, and swipes for volume and brightness."],
-    ["Extensions you choose", "Paste the link of a Tachiyomi or Mihon extension repo, then install the sources you want. None are included."],
-    ["Read your way", "One long strip from the start. Switch to pages in any direction, or two side by side, for everything or for one manga."],
-    ["Saved pages", "Keep the pages you love in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them."],
-    ["Seven layouts", "Keep the classic look, or switch to big covers, bookshelves, manga panels or frosted glass. Everything works the same in each one."],
-    ["One manga, many sources", "Combine the same manga from several sources into one entry. You see each chapter once, and your progress counts for all of them."],
-    ["A library that fits", "Categories, sorting and filters, an A–Z bar for long lists, and your last chapter one tap away. New chapters are checked twice a day."],
-    ["Tracking and backups", "Keep AniList, MyAnimeList and others up to date, and restore backups made in Mihon."],
-    ["Day and night", "A small box next to search switches to dark mode, and ink runs down the screen. Many colour themes are included."],
-    ["Updates in the app", "Runiyomi looks for new versions by itself, shows what changed, and downloads them for you to install."]
+    [
+      "Your files, under control",
+      "Read from as many folders as you like, and CBZ, ZIP, CBR, 7Z or EPUB without unpacking. Rename, convert, merge and rearrange chapters, or delete single pages."
+    ],
+    [
+      "A trash that gives back",
+      "Deleted manga, chapters and pages wait 30 days before the real files go. Undo right away, or restore them later with your progress."
+    ],
+    [
+      "Videos as episodes",
+      "Watch what’s in Downloads or any folder you link. A player of its own, with an episode list, subtitles, and swipes for volume and brightness."
+    ],
+    [
+      "Extensions you choose",
+      "Paste the link of a Tachiyomi or Mihon extension repo, then install the sources you want. None are included."
+    ],
+    [
+      "Read your way",
+      "One long strip from the start. Switch to pages in any direction, or two side by side, for everything or for one manga."
+    ],
+    [
+      "Saved pages",
+      "Keep the pages you love in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them."
+    ],
+    [
+      "Seven layouts",
+      "Keep the classic look, or switch to big covers, bookshelves, manga panels or frosted glass. Everything works the same in each one."
+    ],
+    [
+      "One manga, many sources",
+      "Combine the same manga from several sources into one entry. You see each chapter once, and your progress counts for all of them."
+    ],
+    [
+      "A library that fits",
+      "Categories, sorting and filters, an A–Z bar for long lists, and your last chapter one tap away. New chapters are checked twice a day."
+    ],
+    [
+      "Tracking and backups",
+      "Keep AniList, MyAnimeList and others up to date, and restore backups made in Mihon."
+    ],
+    [
+      "Day and night",
+      "A small box next to search switches to dark mode, and ink runs down the screen. Many colour themes are included."
+    ],
+    [
+      "Updates in the app",
+      "Runiyomi looks for new versions by itself, shows what changed, and downloads them for you to install."
+    ]
   ],
   "layouts_title": "Pick your layout",
   "layouts_lead": "Choose one when you first open the app, or skip it and keep Classic. You can switch at any time.",
@@ -52,19 +88,36 @@
   "credits": "In the pictures: {bj} by Shuho Sato, {pc} by {revoy} ({cc4}, cropped), {cam} by the Blender Foundation ({cc3}, cropped), and the classics {nemo}, {hok} and {tago}. None of them come with the app.",
   "planned_title": "Planned, not in the app yet",
   "planned": [
-    "Videos straight from Downloads or any other folder, and a choice of folders to leave out",
     "Uploads for creators, checked by a person before anyone sees them",
     "Computers and iPhone, once the Android app has what it needs"
   ],
   "downloads_title": "Downloads",
   "questions_title": "Questions",
   "questions": [
-    ["Is Runiyomi an alternative to Tachiyomi?", "Yes. Tachiyomi is no longer developed. Runiyomi builds on Mihon, which continues it, so the library, reader and settings are where you expect them. It adds more control over your own files, a trash and a video player."],
-    ["Can I bring my library from Mihon?", "Yes. Make a backup in Mihon, then restore it in Runiyomi under More, Data and storage. Both apps can stay on the phone side by side."],
-    ["Does it come with manga?", "No. Runiyomi has no manga and no extensions in it. You read files on your phone, or add the extension repos you choose."],
-    ["Which files can it read?", "Folders of images, and CBZ, ZIP, CBR, RAR, 7Z, TAR and EPUB files. GIFs and videos work too."],
-    ["How do I install the APK?", "Download it on your phone, open it, and let your browser install apps when Android asks. Android may warn you, because the app isn’t from Google Play. New versions are offered inside the app."],
-    ["What does it cost?", "Nothing, and there are no ads. The code is on GitHub for anyone to read."]
+    [
+      "Is Runiyomi an alternative to Tachiyomi?",
+      "Yes. Tachiyomi is no longer developed. Runiyomi builds on Mihon, which continues it, so the library, reader and settings are where you expect them. It adds more control over your own files, a trash and a video player."
+    ],
+    [
+      "Can I bring my library from Mihon?",
+      "Yes. Make a backup in Mihon, then restore it in Runiyomi under More, Data and storage. Both apps can stay on the phone side by side."
+    ],
+    [
+      "Does it come with manga?",
+      "No. Runiyomi has no manga and no extensions in it. You read files on your phone, or add the extension repos you choose."
+    ],
+    [
+      "Which files can it read?",
+      "Folders of images, and CBZ, ZIP, CBR, RAR, 7Z, TAR and EPUB files. GIFs and videos work too."
+    ],
+    [
+      "How do I install the APK?",
+      "Download it on your phone, open it, and let your browser install apps when Android asks. Android may warn you, because the app isn’t from Google Play. New versions are offered inside the app."
+    ],
+    [
+      "What does it cost?",
+      "Nothing, and there are no ads. The code is on GitHub for anyone to read."
+    ]
   ],
   "source_title": "Source code",
   "source": "Read it, change it or report a problem on {github}. Runiyomi is under the Apache License 2.0.",

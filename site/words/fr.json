@@ -20,31 +20,67 @@
   "download": "Télécharger",
   "early": "Runiyomi est une première version de test.",
   "new": "Nouveautés de la {v}",
-  "news_version": "0.11.0",
+  "news_version": "0.12.0",
   "news": [
-    "Sept présentations : Classic, Panels, Shelf, Poster, Index, Deck et Glass, avec une barre en verre dépoli qui flotte au-dessus de la bibliothèque. Choisissez-en une dans Paramètres, Apparence. Classic reste tant que vous ne changez pas",
-    "Barre A–Z au bord de la bibliothèque : glissez le doigt sur les lettres pour sauter. Active dans Index et Glass, disponible dans toutes les présentations",
-    "Combiner : sélectionnez dans la bibliothèque le même manga de plusieurs sources, puis touchez « Combine ». Chaque chapitre apparaît une fois, depuis la source que vous mettez en premier",
-    "Un chapitre lu dans une source compte aussi pour les autres. Vous pouvez les séparer à tout moment",
-    "Nouveau filtre de la bibliothèque : séries vidéo",
-    "Corrigé : les chapitres locaux nommés d’après une date, comme 1905-11-26, étaient numérotés 1905.11 et comptaient comme des copies les uns des autres",
-    "Corrigé : votre propre couverture dans le dossier d’un manga pouvait être remplacée après la restauration d’une sauvegarde"
+    "Associez un dossier, par exemple un dossier dans Téléchargements : les vidéos qui s’y trouvent directement apparaissent aussi",
+    "Afficher les vidéos du téléphone : une option qui trouve tous les dossiers contenant des vidéos. Désactivée tant que vous ne l’activez pas",
+    "Nouvelle vue des dossiers dans Parcourir, Local : voyez où vous en êtes dans chaque dossier, et maintenez-en un pour le masquer",
+    "Les filtres locaux restent jusqu’à ce que vous les changiez ou les retiriez",
+    "Les dossiers locaux sont lus tout seuls à l’ouverture de l’application, avec une barre de progression",
+    "Le cube vous accueille à l’ouverture et apparaît quand vous êtes hors ligne ou qu’une source ne répond pas",
+    "Les nouveautés après chaque mise à jour, et Runiyomi demande avant d’en télécharger une avec les données mobiles"
   ],
   "features_title": "Déjà dans l’application",
   "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",
   "features": [
-    ["Vos fichiers, sous contrôle", "Lisez depuis autant de dossiers que vous voulez, et des fichiers CBZ, ZIP, CBR, 7Z ou EPUB sans les décompresser. Renommez, convertissez, fusionnez et réorganisez les chapitres, ou supprimez une seule page."],
-    ["Une corbeille qui rend tout", "Les mangas, chapitres et pages supprimés attendent 30 jours avant que les vrais fichiers disparaissent. Annulez tout de suite, ou restaurez-les plus tard avec votre progression."],
-    ["Des vidéos en épisodes", "Un lecteur intégré, avec liste d’épisodes, sous-titres, double appui pour avancer et gestes pour le volume et la luminosité."],
-    ["Les extensions de votre choix", "Collez le lien d’un dépôt d’extensions Tachiyomi ou Mihon, puis installez les sources voulues. Aucune n’est incluse."],
-    ["Lisez à votre façon", "Une longue bande dès le départ. Passez aux pages dans n’importe quel sens, ou à deux côte à côte, pour tout ou pour un seul manga."],
-    ["Pages enregistrées", "Gardez au même endroit les pages que vous aimez, classées par manga. Zoomez, recadrez, tournez, renommez, partagez ou supprimez-les."],
-    ["Sept présentations", "Gardez l’aspect classique, ou passez aux grandes couvertures, aux étagères, aux cases de manga ou au verre dépoli. Tout fonctionne de la même façon."],
-    ["Un manga, plusieurs sources", "Réunissez le même manga de plusieurs sources en une seule entrée. Vous voyez chaque chapitre une fois, et votre progression compte pour toutes."],
-    ["Une bibliothèque à votre goût", "Catégories, tri et filtres, une barre A–Z pour les longues listes et votre dernier chapitre à portée de doigt. Les nouveaux chapitres sont recherchés deux fois par jour."],
-    ["Suivi et sauvegardes", "Gardez AniList, MyAnimeList et d’autres à jour, et restaurez les sauvegardes faites dans Mihon."],
-    ["Jour et nuit", "Une petite boîte à côté de la recherche active le mode sombre, et l’encre coule sur l’écran. De nombreux thèmes de couleur sont inclus."],
-    ["Mises à jour dans l’application", "Runiyomi cherche les nouvelles versions tout seul, montre ce qui a changé et les télécharge pour vous."]
+    [
+      "Vos fichiers, sous contrôle",
+      "Lisez depuis autant de dossiers que vous voulez, et des fichiers CBZ, ZIP, CBR, 7Z ou EPUB sans les décompresser. Renommez, convertissez, fusionnez et réorganisez les chapitres, ou supprimez une seule page."
+    ],
+    [
+      "Une corbeille qui rend tout",
+      "Les mangas, chapitres et pages supprimés attendent 30 jours avant que les vrais fichiers disparaissent. Annulez tout de suite, ou restaurez-les plus tard avec votre progression."
+    ],
+    [
+      "Des vidéos en épisodes",
+      "Regardez les vidéos de Téléchargements ou de tout dossier associé. Un lecteur intégré avec liste d’épisodes, sous-titres et gestes pour le volume et la luminosité."
+    ],
+    [
+      "Les extensions de votre choix",
+      "Collez le lien d’un dépôt d’extensions Tachiyomi ou Mihon, puis installez les sources voulues. Aucune n’est incluse."
+    ],
+    [
+      "Lisez à votre façon",
+      "Une longue bande dès le départ. Passez aux pages dans n’importe quel sens, ou à deux côte à côte, pour tout ou pour un seul manga."
+    ],
+    [
+      "Pages enregistrées",
+      "Gardez au même endroit les pages que vous aimez, classées par manga. Zoomez, recadrez, tournez, renommez, partagez ou supprimez-les."
+    ],
+    [
+      "Sept présentations",
+      "Gardez l’aspect classique, ou passez aux grandes couvertures, aux étagères, aux cases de manga ou au verre dépoli. Tout fonctionne de la même façon."
+    ],
+    [
+      "Un manga, plusieurs sources",
+      "Réunissez le même manga de plusieurs sources en une seule entrée. Vous voyez chaque chapitre une fois, et votre progression compte pour toutes."
+    ],
+    [
+      "Une bibliothèque à votre goût",
+      "Catégories, tri et filtres, une barre A–Z pour les longues listes et votre dernier chapitre à portée de doigt. Les nouveaux chapitres sont recherchés deux fois par jour."
+    ],
+    [
+      "Suivi et sauvegardes",
+      "Gardez AniList, MyAnimeList et d’autres à jour, et restaurez les sauvegardes faites dans Mihon."
+    ],
+    [
+      "Jour et nuit",
+      "Une petite boîte à côté de la recherche active le mode sombre, et l’encre coule sur l’écran. De nombreux thèmes de couleur sont inclus."
+    ],
+    [
+      "Mises à jour dans l’application",
+      "Runiyomi cherche les nouvelles versions tout seul, montre ce qui a changé et les télécharge pour vous."
+    ]
   ],
   "layouts_title": "Choisissez votre présentation",
   "layouts_lead": "Choisissez-en une à la première ouverture, ou passez l’étape et gardez Classic. Vous pouvez changer à tout moment.",
@@ -62,19 +98,36 @@
   "credits": "Sur les images : {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recadré), {cam} de la Blender Foundation ({cc3}, recadré), et les classiques {nemo}, {hok} et {tago}. Aucun n’est fourni avec l’application.",
   "planned_title": "Prévu, pas encore dans l’application",
   "planned": [
-    "Les vidéos directement depuis Téléchargements ou tout autre dossier, et le choix des dossiers à ignorer",
     "L’envoi d’œuvres par leurs auteurs, vérifiées par une personne avant d’être visibles",
     "Les ordinateurs et l’iPhone, quand l’application Android aura ce qu’il lui faut"
   ],
   "downloads_title": "Téléchargements",
   "questions_title": "Questions",
   "questions": [
-    ["Runiyomi est-il une alternative à Tachiyomi ?", "Oui. Tachiyomi n’est plus développé. Runiyomi s’appuie sur Mihon, qui en est la suite : la bibliothèque, le lecteur et les paramètres sont là où vous les attendez. Il ajoute plus de contrôle sur vos fichiers, une corbeille et un lecteur vidéo."],
-    ["Puis-je importer ma bibliothèque de Mihon ?", "Oui. Faites une sauvegarde dans Mihon, puis restaurez-la dans Runiyomi sous Plus, Données et stockage. Les deux applications peuvent rester côte à côte sur le téléphone."],
-    ["Des mangas sont-ils fournis ?", "Non. Runiyomi ne contient ni manga ni extension. Vous lisez les fichiers de votre téléphone, ou ajoutez les dépôts d’extensions de votre choix."],
-    ["Quels fichiers peut-il lire ?", "Les dossiers d’images et les fichiers CBZ, ZIP, CBR, RAR, 7Z, TAR et EPUB. Les GIF et les vidéos aussi."],
-    ["Comment installer l’APK ?", "Téléchargez-le sur votre téléphone, ouvrez-le et autorisez le navigateur à installer des applications quand Android le demande. Android peut afficher un avertissement, car l’application ne vient pas de Google Play. Les nouvelles versions sont proposées dans l’application."],
-    ["Combien ça coûte ?", "Rien, et il n’y a pas de publicité. Le code est sur GitHub, lisible par tous."]
+    [
+      "Runiyomi est-il une alternative à Tachiyomi ?",
+      "Oui. Tachiyomi n’est plus développé. Runiyomi s’appuie sur Mihon, qui en est la suite : la bibliothèque, le lecteur et les paramètres sont là où vous les attendez. Il ajoute plus de contrôle sur vos fichiers, une corbeille et un lecteur vidéo."
+    ],
+    [
+      "Puis-je importer ma bibliothèque de Mihon ?",
+      "Oui. Faites une sauvegarde dans Mihon, puis restaurez-la dans Runiyomi sous Plus, Données et stockage. Les deux applications peuvent rester côte à côte sur le téléphone."
+    ],
+    [
+      "Des mangas sont-ils fournis ?",
+      "Non. Runiyomi ne contient ni manga ni extension. Vous lisez les fichiers de votre téléphone, ou ajoutez les dépôts d’extensions de votre choix."
+    ],
+    [
+      "Quels fichiers peut-il lire ?",
+      "Les dossiers d’images et les fichiers CBZ, ZIP, CBR, RAR, 7Z, TAR et EPUB. Les GIF et les vidéos aussi."
+    ],
+    [
+      "Comment installer l’APK ?",
+      "Téléchargez-le sur votre téléphone, ouvrez-le et autorisez le navigateur à installer des applications quand Android le demande. Android peut afficher un avertissement, car l’application ne vient pas de Google Play. Les nouvelles versions sont proposées dans l’application."
+    ],
+    [
+      "Combien ça coûte ?",
+      "Rien, et il n’y a pas de publicité. Le code est sur GitHub, lisible par tous."
+    ]
   ],
   "source_title": "Code source",
   "source": "Lisez-le, modifiez-le ou signalez un problème sur {github}. Runiyomi est sous licence Apache 2.0.",

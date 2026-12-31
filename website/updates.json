@@ -1,19 +1,19 @@
 {
   "android": {
-    "version": "0.11.0",
-    "news": "Pick how the app looks, and show the same manga from several sources as one.",
+    "version": "0.12.0",
+    "news": "Watch the videos you already have on your phone, and see the cube turn when the app opens.",
     "notes": [
-      "Seven layouts: Classic, Panels, Shelf, Poster, Index, Deck and Glass, with a frosted bar that floats over your library. Choose one under Settings, Appearance. Classic stays until you switch",
-      "A\u2013Z bar at the edge of the library: slide your finger over the letters to jump. On in Index and Glass, and available in every layout",
-      "Combine: select the same manga from several sources in the library and tap Combine. Each chapter shows once, from the source you put first",
-      "Read a chapter from one source and it counts for the others too. Take them apart again at any time",
-      "New library filter: Video series",
-      "Fixed: local chapters named after a date, such as 1905-11-26, were numbered 1905.11 and counted as copies of each other",
-      "Fixed: your own cover image in a manga's folder could be replaced after restoring a backup"
+      "Link a folder, such as one inside Downloads, and the videos lying directly in it show up too",
+      "Show videos from my phone: an option that finds every folder with videos. Off until you turn it on",
+      "New Folders view under Browse, Local: see how far you watched each folder, and hold one to hide it",
+      "Local filters stay until you change or remove them",
+      "Local folders are read by themselves when the app opens, with a progress bar",
+      "The cube greets you when the app opens, and shows when you\u2019re offline or a source doesn\u2019t answer",
+      "What\u2019s new after each update, and Runiyomi asks before it downloads one on mobile data"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.11.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.11.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.12.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.12.0-arm32.apk"
     }
   }
 }
