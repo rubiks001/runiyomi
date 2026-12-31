@@ -184,4 +184,54 @@
         <item quantity="many">فشل %1$d تحديث</item>
         <item quantity="other">فشل %1$d تحديث</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="zero">%1$d فصل جديد</item>
+        <item quantity="one">فصل جديد واحد (%1$d)</item>
+        <item quantity="two">فصلان جديدان (%1$d)</item>
+        <item quantity="few">%1$d فصول جديدة</item>
+        <item quantity="many">%1$d فصلًا جديدًا</item>
+        <item quantity="other">%1$d فصل جديد</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="zero">يمكنك استعادته من سلة المحذوفات ضمن «المزيد» خلال %1$d يوم.</item>
+        <item quantity="one">يمكنك استعادته من سلة المحذوفات ضمن «المزيد» خلال يوم واحد (%1$d).</item>
+        <item quantity="two">يمكنك استعادته من سلة المحذوفات ضمن «المزيد» خلال يومين (%1$d).</item>
+        <item quantity="few">يمكنك استعادته من سلة المحذوفات ضمن «المزيد» خلال %1$d أيام.</item>
+        <item quantity="many">يمكنك استعادته من سلة المحذوفات ضمن «المزيد» خلال %1$d يومًا.</item>
+        <item quantity="other">يمكنك استعادته من سلة المحذوفات ضمن «المزيد» خلال %1$d يوم.</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="zero">تبقى الملفات المحذوفة هنا %1$d يوم ثم تختفي نهائيًا.</item>
+        <item quantity="one">تبقى الملفات المحذوفة هنا يومًا واحدًا (%1$d) ثم تختفي نهائيًا.</item>
+        <item quantity="two">تبقى الملفات المحذوفة هنا يومين (%1$d) ثم تختفي نهائيًا.</item>
+        <item quantity="few">تبقى الملفات المحذوفة هنا %1$d أيام ثم تختفي نهائيًا.</item>
+        <item quantity="many">تبقى الملفات المحذوفة هنا %1$d يومًا ثم تختفي نهائيًا.</item>
+        <item quantity="other">تبقى الملفات المحذوفة هنا %1$d يوم ثم تختفي نهائيًا.</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="zero">لا حلقات</item>
+        <item quantity="one">حلقة واحدة</item>
+        <item quantity="two">حلقتان</item>
+        <item quantity="few">%1$s حلقات</item>
+        <item quantity="many">%1$s حلقة</item>
+        <item quantity="other">%1$s حلقة</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="zero">لا توجد حلقات مفقودة</item>
+        <item quantity="one">حلقة واحدة مفقودة</item>
+        <item quantity="two">حلقتان مفقودتان</item>
+        <item quantity="few">%1$s حلقات مفقودة</item>
+        <item quantity="many">%1$s حلقة مفقودة</item>
+        <item quantity="other">%1$s حلقة مفقودة</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="zero">لا توجد حلقات جديدة</item>
+        <item quantity="one">حلقة جديدة</item>
+        <item quantity="two">حلقتان جديدتان</item>
+        <item quantity="few">%1$d حلقات جديدة</item>
+        <item quantity="many">%1$d حلقة جديدة</item>
+        <item quantity="other">%1$d حلقة جديدة</item>
+    </plurals>
 </resources>

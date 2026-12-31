@@ -62,6 +62,7 @@ import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.Image
 import mihon.icons.materialsymbols.rounded.SelectAll
 import mihon.icons.materialsymbols.rounded.Share
+import runiyomi.brand.CubeScene
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
@@ -179,6 +180,7 @@ fun SavedPagesGrid(
             state.pages.isEmpty() -> EmptyScreen(
                 stringRes = MR.strings.no_results_found,
                 modifier = Modifier.padding(contentPadding),
+                scene = CubeScene.LOST,
             )
             else -> FastScrollLazyVerticalGrid(
                 columns = if (columns == 0) GridCells.Adaptive(112.dp) else GridCells.Fixed(columns),

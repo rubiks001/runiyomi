@@ -30,7 +30,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
+import runiyomi.brand.CubeScene
 import runiyomi.local.DeleteLocalFilesDialog
+import runiyomi.moment.CubeMoments
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -71,6 +73,8 @@ class SavedPagesScreen : Screen() {
             viewModel.events.collect { event ->
                 when (event) {
                     is SavedPagesViewModel.Event.Message -> context.toast(event.text)
+                    is SavedPagesViewModel.Event.Edited ->
+                        CubeMoments.showOrToast(context, CubeScene.CROP, event.text)
                     is SavedPagesViewModel.Event.AskForAccess ->
                         askForAccess.launch(IntentSenderRequest.Builder(event.request).build())
                 }

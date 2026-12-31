@@ -69,4 +69,24 @@
     <plurals name="notification_update_error">
         <item quantity="other">%1$d 更新失败</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="other">%1$d 个新章节</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="other">你可以在 %1$d 天内从“更多”中的回收站还原。</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="other">已删除的文件会在这里保留 %1$d 天，然后永久消失。</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="other">共 %1$s 集</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="other">缺少 %1$s 集</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="other">%1$d 个新剧集</item>
+    </plurals>
 </resources>

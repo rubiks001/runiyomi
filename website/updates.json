@@ -1,18 +1,15 @@
 {
   "android": {
-    "version": "0.13.0",
-    "news": "History and Browse get a look of their own in every layout, and glass that floats.",
+    "version": "0.14.0",
+    "news": "The cube shows what’s going on, and what Runiyomi adds is in 11 languages.",
     "notes": [
-      "History looks different in every layout, from comic panels to large covers. Classic stays as it was",
-      "Sources and extensions under Browse do too",
-      "In the Glass layout, bars and buttons float above the page and cast a shadow",
-      "The bar at the bottom rises under your finger, and its lens glows where you touch it",
-      "The scroll bar swells while you hold it, and the button to keep reading goes down when you press it",
-      "New versions you download are counted, without your name or anything else about you"
+      "The cube shows what’s going on: when a page is saved, new chapters are found, a source is added and more. You can turn this off under Settings, Appearance",
+      "What Runiyomi adds is now in 11 languages",
+      "Something not working? Tap “Report a problem” under More, About"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.13.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.13.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.14.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.14.0-arm32.apk"
     }
   }
 }

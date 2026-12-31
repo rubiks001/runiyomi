@@ -138,4 +138,42 @@
         <item quantity="many">%1$d ошибок обновлений</item>
         <item quantity="other">%1$d ошибок обновлений</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="one">%1$d новая глава</item>
+        <item quantity="few">%1$d новые главы</item>
+        <item quantity="many">%1$d новых глав</item>
+        <item quantity="other">%1$d новых глав</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="one">Восстановить можно из корзины в разделе «Больше» в течение %1$d дня.</item>
+        <item quantity="few">Восстановить можно из корзины в разделе «Больше» в течение %1$d дней.</item>
+        <item quantity="many">Восстановить можно из корзины в разделе «Больше» в течение %1$d дней.</item>
+        <item quantity="other">Восстановить можно из корзины в разделе «Больше» в течение %1$d дней.</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="one">Удалённые файлы хранятся здесь %1$d день, а затем исчезают навсегда.</item>
+        <item quantity="few">Удалённые файлы хранятся здесь %1$d дня, а затем исчезают навсегда.</item>
+        <item quantity="many">Удалённые файлы хранятся здесь %1$d дней, а затем исчезают навсегда.</item>
+        <item quantity="other">Удалённые файлы хранятся здесь %1$d дня, а затем исчезают навсегда.</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="one">%1$s серия</item>
+        <item quantity="few">%1$s серии</item>
+        <item quantity="many">%1$s серий</item>
+        <item quantity="other">%1$s серий</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="one">Отсутствует %1$s серия</item>
+        <item quantity="few">Отсутствуют %1$s серии</item>
+        <item quantity="many">Отсутствуют %1$s серий</item>
+        <item quantity="other">Отсутствуют %1$s серий</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="one">%1$d новая серия</item>
+        <item quantity="few">%1$d новые серии</item>
+        <item quantity="many">%1$d новых серий</item>
+        <item quantity="other">%1$d новых серий</item>
+    </plurals>
 </resources>

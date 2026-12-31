@@ -69,4 +69,24 @@
     <plurals name="notification_update_error">
         <item quantity="other">%1$d update gagal</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="other">%1$d bab baru</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="other">Kamu bisa memulihkannya dari tempat sampah, di Lainnya, selama %1$d hari.</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="other">File yang dihapus tetap di sini selama %1$d hari, lalu hilang selamanya.</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="other">%1$s episode</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="other">%1$s episode hilang</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="other">%1$d episode baru</item>
+    </plurals>
 </resources>

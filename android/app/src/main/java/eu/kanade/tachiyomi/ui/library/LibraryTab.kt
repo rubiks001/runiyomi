@@ -60,10 +60,12 @@ import mihon.app.di.appGraph
 import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import runiyomi.brand.CubeScene
 import runiyomi.combine.CombineSheet
 import runiyomi.layout.AppLayout
 import runiyomi.layout.KeepReadingPanel
 import runiyomi.layout.LocalAppLayout
+import runiyomi.moment.CubeMoments
 import runiyomi.player.chapterIntent
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
@@ -116,7 +118,9 @@ data object LibraryTab : Tab {
                     category != null -> MR.strings.updating_category
                     else -> MR.strings.updating_library
                 }
-                snackbarHostState.showSnackbar(context.stringResource(msgRes))
+                if (!started || !CubeMoments.show(context, CubeScene.CHECKING, msgRes)) {
+                    snackbarHostState.showSnackbar(context.stringResource(msgRes))
+                }
             }
             started
         }

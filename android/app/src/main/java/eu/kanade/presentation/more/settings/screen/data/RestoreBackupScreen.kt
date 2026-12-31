@@ -14,6 +14,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +45,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.LazyColumnWithAction
@@ -58,6 +61,7 @@ class RestoreBackupScreen(
 
     @Composable
     override fun Content() {
+        val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
         val viewModel =
             assistedMetroViewModel<RestoreBackupViewModel, RestoreBackupViewModel.Factory> { create(uri = uri) }
@@ -78,6 +82,7 @@ class RestoreBackupScreen(
                 actionEnabled = state.canRestore && state.options.canRestore(),
                 onClickAction = {
                     viewModel.startRestore()
+                    CubeMoments.show(context, CubeScene.RESTORE, MR.strings.restoring_backup)
                     navigator.pop()
                 },
             ) {

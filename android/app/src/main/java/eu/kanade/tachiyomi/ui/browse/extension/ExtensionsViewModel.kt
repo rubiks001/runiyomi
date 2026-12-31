@@ -36,6 +36,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -177,7 +180,10 @@ class ExtensionsViewModel(
 
     fun installExtension(extension: Extension.Available) {
         viewModelScope.launch(Dispatchers.IO) {
-            extensionManager.installExtension(extension).collectToInstallUpdate(extension)
+            if (extensionManager.installExtension(extension).collectToInstallUpdate(extension)) {
+                val text = context.stringResource(MR.strings.moment_extension_added, extension.name)
+                CubeMoments.show(context, CubeScene.NEW_SOURCE, text)
+            }
         }
     }
 
@@ -200,12 +206,19 @@ class ExtensionsViewModel(
         currentDownloads.update { it - extension.pkgName }
     }
 
-    private suspend fun Flow<InstallStep>.collectToInstallUpdate(extension: Extension) =
+    /** @return whether it is installed now. */
+    private suspend fun Flow<InstallStep>.collectToInstallUpdate(extension: Extension): Boolean {
+        var isInstalled = false
         this
-            .onEach { installStep -> addDownloadState(extension, installStep) }
+            .onEach { installStep ->
+                addDownloadState(extension, installStep)
+                isInstalled = installStep == InstallStep.Installed
+            }
             .takeWhile { installStep -> installStep != InstallStep.Installed }
             .onCompletion { removeDownloadState(extension) }
             .collect()
+        return isInstalled
+    }
 
     fun uninstallExtension(extension: Extension.Installed) {
         extensionManager.uninstallExtension(extension)

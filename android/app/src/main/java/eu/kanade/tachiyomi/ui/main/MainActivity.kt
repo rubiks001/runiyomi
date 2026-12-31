@@ -114,6 +114,7 @@ import runiyomi.brand.OpeningAnimation
 import runiyomi.local.FolderShelfScreen
 import runiyomi.local.LocalReader
 import runiyomi.local.SlimReaderProgress
+import runiyomi.moment.CubeMoments
 import runiyomi.theme.InkTransition
 import runiyomi.theme.OpeningMode
 import runiyomi.trash.UndoMessages
@@ -286,6 +287,8 @@ class MainActivity : BaseActivity() {
                         )
 
                         UndoMessages(Modifier.align(Alignment.BottomCenter))
+
+                        CubeMoments.Host(Modifier.align(Alignment.BottomCenter))
 
                         val reading by localReader.progress.collectAsState()
                         // These show more than this themselves

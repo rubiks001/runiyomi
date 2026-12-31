@@ -17,7 +17,7 @@ CODE = "https://github.com/rubiks001/runiyomi"
 LANGUAGES = {"en": "en_GB", "es": "es_ES", "pt": "pt_BR", "fr": "fr_FR", "de": "de_DE", "id": "id_ID",
              "ru": "ru_RU", "ar": "ar_AR", "ja": "ja_JP", "ko": "ko_KR", "zh": "zh_CN"}
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
-SHOTS = ["classic", "panels", "shelf", "poster", "index", "deck", "glass", "page"]
+SHOTS = ["classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 WORKS = {"bj": "Give My Regards to Black Jack", "pc": "Pepper&Carrot", "cam": "Caminandes", "nemo": "Little Nemo",
          "hok": "Hokusai Manga", "tago": "Tagosaku to Mokube"}
 WORKS_IN = {"ja": {"bj": "『ブラックジャックによろしく』", "pc": "『Pepper&Carrot』", "cam": "『Caminandes』", "nemo": "『リトル・ニモ』",
@@ -101,7 +101,8 @@ def page(lang, words, android, files, everyone):
     articles = lambda items: "\n".join(f'    <article class="{act}"><svg viewBox="0 0 48 48" aria-hidden="true">{drawing}</svg><div><h3>{safe(head)}</h3><p>{safe(text)}</p></div></article>'
                                        for (act, drawing), (head, text) in zip(ACTS.items(), items))
     questions = lambda items: "\n".join(f'    <details class="ask" name="ask"><summary><h3>{safe(head)}</h3>{CUBE}</summary><p>{safe(text)}</p></details>' for head, text in items)
-    captions = [name.capitalize() for name in SHOTS[:-1]] + [words["layouts_page"]]
+    captions = [words["layouts_page"] if shot == "page" else words["layouts_history"].replace("{n}", shot[8:].capitalize()) if shot.startswith("history-") else shot.capitalize()
+                for shot in SHOTS]
     alternates = [(code(other), SITE + home(other)) for other in LANGUAGES] + [("x-default", SITE + "/")]
     search = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f"{SITE}/#site", "url": f"{SITE}/", "name": "Runiyomi", "inLanguage": [code(other) for other in LANGUAGES]},
@@ -124,7 +125,7 @@ def page(lang, words, android, files, everyone):
         "languages": "".join(f'<a href="/?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
         "new": texts["new"].replace("{v}", version), "news": lines(news or android["notes"], marked),
         "features": articles(words["features"]), "questions": questions(words["questions"]), "planned": lines(words["planned"]),
-        "shots": "\n".join(f'    <figure><a class="shot {shot}" href="/brand/layout-{shot}.webp"><img src="/brand/layout-{shot}.webp" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
+        "shots": "\n".join(f'    <figure><a class="shot {shot.replace("-", " ")}" href="/brand/layout-{shot}.webp"><img src="/brand/layout-{shot}.webp" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
                            for shot, alt, name in zip(SHOTS, texts["layouts_alt"], captions)),
         "credits": safe(words["credits"]).format(**credits), "source": safe(words["source"]).format(github=link(CODE, "GitHub")),
         # The form on the Rubiks website, with Runiyomi already chosen.

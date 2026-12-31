@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,9 @@ import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
+import runiyomi.brand.CubeAnimation
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
 import runiyomi.update.AppUpdateWorker
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
@@ -113,9 +117,9 @@ object AboutScreen : Screen() {
                             title = stringResource(MR.strings.check_for_updates),
                             widget = {
                                 AnimatedVisibility(visible = isCheckingUpdates) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(28.dp),
-                                        strokeWidth = 3.dp,
+                                    CubeAnimation(
+                                        scene = CubeScene.CHECKING,
+                                        modifier = Modifier.height(32.dp).progressSemantics(),
                                     )
                                 }
                             },
@@ -221,7 +225,11 @@ object AboutScreen : Screen() {
                         onAvailableUpdate(result)
                     }
                     is GetApplicationRelease.Result.NoNewUpdate -> {
-                        context.toast(MR.strings.update_check_no_new_updates)
+                        CubeMoments.showOrToast(
+                            context,
+                            CubeScene.NOTHING_NEW,
+                            MR.strings.update_check_no_new_updates,
+                        )
                     }
                     is GetApplicationRelease.Result.OsTooOld -> {
                         context.toast(MR.strings.update_check_eol)

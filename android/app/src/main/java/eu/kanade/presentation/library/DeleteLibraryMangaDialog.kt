@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import dev.icerock.moko.resources.StringResource
 import mihon.app.di.appGraph
+import runiyomi.moment.CubeMoments
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LabeledCheckbox
@@ -68,6 +69,7 @@ fun DeleteLibraryMangaDialog(
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },
+        icon = CubeMoments.warningIcon(),
         title = {
             Text(text = stringResource(MR.strings.action_remove))
         },

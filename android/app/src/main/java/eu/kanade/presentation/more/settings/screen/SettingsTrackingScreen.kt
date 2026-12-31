@@ -62,6 +62,8 @@ import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.roundedfilled.Visibility
 import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -312,7 +314,9 @@ object SettingsTrackingScreen : SearchableSettings {
     ): Boolean {
         return try {
             tracker.login(username, password)
-            withContext(Dispatchers.Main) { context.toast(MR.strings.login_success) }
+            withContext(Dispatchers.Main) {
+                CubeMoments.showOrToast(context, CubeScene.SYNC, MR.strings.login_success)
+            }
             true
         } catch (e: Throwable) {
             tracker.logout()

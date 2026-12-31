@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,8 +33,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 internal class LayoutTab(
     val title: String,
@@ -64,6 +69,8 @@ internal fun LayoutNavigationBar(layout: AppLayout, tabs: List<LayoutTab>) {
                 modifier = Modifier
                     .clip(Slanted)
                     .background(if (tab.isSelected) colors.ink else Color.Transparent),
+                // In the middle of the slanted shape at this height, and clear of its edges
+                labelMargin = PaddingValues(start = 4.dp, end = 13.dp),
             )
         }
 
@@ -169,14 +176,19 @@ private fun Modifier.tab(tab: LayoutTab) =
     selectable(selected = tab.isSelected, role = Role.Tab, onClick = tab.onClick)
 
 @Composable
-private fun TabColumn(tab: LayoutTab, color: Color, modifier: Modifier = Modifier) {
+private fun TabColumn(
+    tab: LayoutTab,
+    color: Color,
+    modifier: Modifier = Modifier,
+    labelMargin: PaddingValues = PaddingValues(horizontal = 3.dp),
+) {
     Column(
         modifier = modifier.fillMaxWidth().fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TabIcon(tab, color)
-        TabLabel(tab, color, Modifier.padding(horizontal = 6.dp))
+        TabLabel(tab, color, Modifier.padding(labelMargin))
     }
 }
 
@@ -188,13 +200,18 @@ internal fun TabIcon(tab: LayoutTab, color: Color) {
 }
 
 @Composable
-internal fun TabLabel(tab: LayoutTab, color: Color, modifier: Modifier = Modifier) {
+internal fun TabLabel(tab: LayoutTab, color: Color, modifier: Modifier = Modifier, smallest: TextUnit = 9.sp) {
     Text(
         text = tab.title,
         modifier = modifier,
         color = color,
+        autoSize = tabLabelSize(MaterialTheme.typography.labelMedium, smallest),
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
 }
+
+/** Long words, as in French and Russian, get a little smaller before they are cut off. */
+fun tabLabelSize(style: TextStyle, smallest: TextUnit = 9.sp) =
+    TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp)

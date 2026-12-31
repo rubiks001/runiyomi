@@ -20,14 +20,11 @@
   "download": "Unduh",
   "early": "Runiyomi masih versi uji awal.",
   "new": "Baru di {v}",
-  "news_version": "0.13.0",
+  "news_version": "0.14.0",
   "news": [
-    "Riwayat tampil berbeda di setiap tata letak, dari panel komik hingga sampul besar. Classic tetap seperti semula",
-    "Sumber dan ekstensi di Jelajah juga ikut berubah",
-    "Di tata letak Glass, bilah dan tombol melayang di atas halaman dan memberi bayangan",
-    "Bilah bawah terangkat di bawah jari Anda, dan lensanya bercahaya di tempat Anda menyentuhnya",
-    "Bilah gulir membesar selama ditahan, dan tombol lanjut membaca turun saat ditekan",
-    "Versi baru yang Anda unduh dihitung, tanpa nama atau keterangan lain tentang Anda"
+    "Kubus kini menunjukkan apa yang terjadi: saat halaman disimpan, ada bab baru, sumber ditambahkan, dan lainnya. Kamu bisa mematikannya di Pengaturan, Tampilan",
+    "Yang ditambahkan Runiyomi kini tersedia dalam 11 bahasa",
+    "Ada yang tidak berfungsi? Ketuk \"Laporkan masalah\" di Lainnya, Tentang"
   ],
   "features_title": "Sudah ada di aplikasi",
   "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",
@@ -84,6 +81,7 @@
   "layouts_title": "Pilih tata letakmu",
   "layouts_lead": "Pilih saat pertama kali membuka aplikasi, atau lewati dan tetap memakai Classic. Kamu bisa mengganti kapan saja.",
   "layouts_page": "Sebuah manga di Poster",
+  "layouts_history": "Riwayat di {n}",
   "layouts_alt": [
     "Tata letak Classic: kisi sampul di pustaka",
     "Tata letak Panels: garis hitam tebal dan sudut miring, dengan bab terakhir di atas",
@@ -92,7 +90,11 @@
     "Tata letak Index: daftar judul dengan progres baca",
     "Tata letak Deck: satu sampul besar setiap kali",
     "Tata letak Glass: bab baru di balik bilah kaca buram",
-    "Halaman sebuah manga dengan warna sampulnya"
+    "Halaman sebuah manga dengan warna sampulnya",
+    "Riwayat di Panels: panel komik dengan label miring",
+    "Riwayat di Poster: sampul lebar dengan tombol untuk lanjut membaca",
+    "Riwayat di Deck: kartu dengan warna sampulnya",
+    "Riwayat di Glass: kartu kaca buram yang melayang di atas halaman"
   ],
   "credits": "Di gambar: {bj} karya Shuho Sato, {pc} karya {revoy} ({cc4}, dipotong), {cam} karya Blender Foundation ({cc3}, dipotong), serta karya klasik {nemo}, {hok}, dan {tago}. Tidak ada yang disertakan dalam aplikasi.",
   "planned_title": "Yang akan datang",
@@ -118,6 +120,10 @@
     [
       "File apa saja yang bisa dibaca?",
       "Folder berisi gambar, serta file CBZ, ZIP, CBR, RAR, 7Z, TAR, dan EPUB. GIF dan video juga bisa."
+    ],
+    [
+      "Runiyomi tersedia dalam bahasa apa saja?",
+      "Inggris, Spanyol, Portugis, Prancis, Jerman, Indonesia, Rusia, Arab, Jepang, Korea, dan Tionghoa. Aplikasi mengikuti bahasa ponselmu, dan kamu bisa memilih yang lain di Pengaturan, Tampilan, Bahasa aplikasi."
     ],
     [
       "Bagaimana cara memasang APK?",

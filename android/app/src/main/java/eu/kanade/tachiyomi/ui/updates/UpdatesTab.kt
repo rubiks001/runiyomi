@@ -27,6 +27,8 @@ import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.updates.UpdatesViewModel.Event
 import kotlinx.coroutines.flow.collectLatest
 import mihon.feature.upcoming.UpcomingScreen
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
 import runiyomi.player.chapterIntent
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
@@ -109,7 +111,9 @@ data object UpdatesTab : Tab {
                         } else {
                             MR.strings.update_already_running
                         }
-                        viewModel.snackbarHostState.showSnackbar(context.stringResource(msg))
+                        if (!event.started || !CubeMoments.show(context, CubeScene.CHECKING, msg)) {
+                            viewModel.snackbarHostState.showSnackbar(context.stringResource(msg))
+                        }
                     }
                 }
             }

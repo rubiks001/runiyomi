@@ -20,14 +20,11 @@
   "download": "Baixar",
   "early": "O Runiyomi é uma versão de teste inicial.",
   "new": "Novidades da {v}",
-  "news_version": "0.13.0",
+  "news_version": "0.14.0",
   "news": [
-    "O histórico é diferente em cada layout, de quadros de quadrinhos a capas grandes. O Classic continua igual",
-    "As fontes e extensões em Explorar também mudam com cada layout",
-    "No layout Glass, as barras e os botões flutuam sobre a página e projetam sombra",
-    "A barra inferior se eleva sob o dedo, e a lente brilha onde você toca",
-    "A barra de rolagem cresce enquanto você a segura, e o botão de continuar lendo afunda ao ser pressionado",
-    "As novas versões que você baixa são contadas, sem o seu nome nem qualquer outro dado sobre você"
+    "O cubo agora mostra o que está acontecendo: quando uma página é salva, há capítulos novos, uma fonte é adicionada e mais. Você pode desligar isso em Configurações, Aparência",
+    "O que o Runiyomi acrescenta agora está em 11 idiomas",
+    "Algo não funciona? Toque em \"Relatar um problema\" em Mais, Sobre"
   ],
   "features_title": "Já no aplicativo",
   "features_lead": "Parece o Tachiyomi e o Mihon desde o começo. Tudo o que eles fazem está aqui, e estas são as partes que adicionamos ou mudamos.",
@@ -84,6 +81,7 @@
   "layouts_title": "Escolha o seu layout",
   "layouts_lead": "Escolha um ao abrir o aplicativo pela primeira vez, ou pule e fique com o Classic. Dá para trocar quando quiser.",
   "layouts_page": "Um mangá no Poster",
+  "layouts_history": "Histórico no {n}",
   "layouts_alt": [
     "Layout Classic: uma grade de capas na biblioteca",
     "Layout Panels: linhas pretas e cantos inclinados, com o último capítulo no topo",
@@ -92,7 +90,11 @@
     "Layout Index: uma lista de títulos com o progresso de leitura",
     "Layout Deck: uma capa grande por vez",
     "Layout Glass: novos capítulos atrás de uma barra fosca",
-    "A página de um mangá nas cores da sua capa"
+    "A página de um mangá nas cores da sua capa",
+    "Histórico no Panels: quadros com etiquetas inclinadas",
+    "Histórico no Poster: capas largas com um botão para continuar lendo",
+    "Histórico no Deck: cartões nas cores das capas",
+    "Histórico no Glass: cartões foscos que flutuam sobre a página"
   ],
   "credits": "Nas imagens: {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, cortado), {cam} da Blender Foundation ({cc3}, cortado) e os clássicos {nemo}, {hok} e {tago}. Nenhum deles vem com o aplicativo.",
   "planned_title": "O que vem a seguir",
@@ -118,6 +120,10 @@
     [
       "Quais arquivos ele lê?",
       "Pastas de imagens e arquivos CBZ, ZIP, CBR, RAR, 7Z, TAR e EPUB. GIFs e vídeos também funcionam."
+    ],
+    [
+      "Em quais idiomas o Runiyomi está?",
+      "Inglês, espanhol, português, francês, alemão, indonésio, russo, árabe, japonês, coreano e chinês. Ele segue o idioma do celular, e você pode escolher outro em Configurações, Aparência, Idioma do aplicativo."
     ],
     [
       "Como instalo o APK?",

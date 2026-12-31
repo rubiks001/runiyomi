@@ -76,6 +76,7 @@ import runiyomi.layout.LocalAppLayout
 import runiyomi.layout.glassBarSpace
 import runiyomi.layout.rememberBackdrop
 import runiyomi.layout.seenThrough
+import runiyomi.layout.tabLabelSize
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
@@ -291,6 +292,7 @@ object HomeScreen : Screen() {
             label = {
                 Text(
                     text = item.title,
+                    autoSize = tabLabelSize(MaterialTheme.typography.labelLarge),
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

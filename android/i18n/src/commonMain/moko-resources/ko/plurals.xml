@@ -69,4 +69,24 @@
     <plurals name="notification_update_error">
         <item quantity="other">%1$d개 업데이트 실패</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="other">새 회차 %1$d개</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="other">더 보기의 휴지통에서 %1$d일 동안 복원할 수 있습니다.</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="other">삭제한 파일은 여기에 %1$d일 동안 남아 있다가 영구히 사라집니다.</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="other">에피소드 %1$s개</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="other">누락된 에피소드 %1$s개</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="other">새 에피소드 %1$d개</item>
+    </plurals>
 </resources>

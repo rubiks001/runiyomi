@@ -40,6 +40,7 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.SelectAll
+import runiyomi.brand.CubeScene
 import runiyomi.layout.LocalAppLayout
 import runiyomi.layout.foldUpdates
 import runiyomi.layout.layoutUpdates
@@ -136,6 +137,7 @@ fun UpdateScreen(
                                     MR.strings.information_no_recent
                                 },
                                 modifier = Modifier.weight(1f),
+                                scene = if (hasActiveFilters) CubeScene.SORT else CubeScene.NOTHING_NEW,
                             )
                         }
                     } else {

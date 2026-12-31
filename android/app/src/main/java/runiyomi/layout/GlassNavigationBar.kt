@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.absoluteValue
 
 private val BarHeight = 66.dp
@@ -205,15 +206,18 @@ internal fun GlassNavigationBar(tabs: List<LayoutTab>, backdrop: Backdrop, modif
                             role = Role.Tab,
                             onClick = tab.onClick,
                         )
-                        .graphicsLayer {
-                            scaleX = 1f + (0.1f + 0.08f * held.value) * cover
-                            scaleY = 1f + (0.1f + 0.08f * held.value) * cover
-                        },
+                        // A little higher, where the round lens is wider
+                        .padding(bottom = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    TabIcon(tab, color)
-                    TabLabel(tab, color, Modifier.padding(horizontal = 4.dp))
+                    Box(
+                        Modifier.graphicsLayer {
+                            scaleX = 1f + (0.12f + 0.1f * held.value) * cover
+                            scaleY = 1f + (0.12f + 0.1f * held.value) * cover
+                        },
+                    ) { TabIcon(tab, color) }
+                    TabLabel(tab, color, Modifier.padding(horizontal = 6.dp), smallest = 8.sp)
                 }
             }
         }

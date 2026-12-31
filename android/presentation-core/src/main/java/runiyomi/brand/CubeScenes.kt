@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -33,12 +34,22 @@ import kotlin.math.round
 import kotlin.math.sin
 
 /** What appears on top of the cube. */
-enum class CubeSign(internal val data: String, internal val comesFromTheSide: Boolean = false) {
+enum class CubeSign(
+    internal val data: String,
+    internal val comesFromTheSide: Boolean = false,
+    internal val isFilled: Boolean = false,
+) {
     TICK("M20 52L42 74L82 28", comesFromTheSide = true),
     ASK("M32 34C32 10 70 10 70 34C70 50 50 50 50 64M50 82V83"),
     BANG("M50 14V58M50 80V81"),
     SLEEP("M28 24H72L28 76H72"),
     UP("M50 86V22M24 46L50 20L76 46"),
+    RIBBON("M32 16H68V84L50 68L32 84Z", isFilled = true),
+    PLAY("M34 20L78 50L34 80Z"),
+    GRID("M22 22H42V42H22ZM58 22H78V42H58ZM22 58H42V78H22ZM58 58H78V78H58Z"),
+    LIST("M20 26H80M20 50H80M20 74H80"),
+    COVER("M30 16H70V84H30Z"),
+    CROP("M14 38V14H38M62 14H86V38M86 62V86H62M38 86H14V62"),
     ;
 
     internal val path: Path by lazy { PathParser().parsePathString(data).toPath() }
@@ -53,6 +64,10 @@ enum class CubeSign(internal val data: String, internal val comesFromTheSide: Bo
  * @param dim how much of its colour is gone.
  * @param drawn how much of the [sign] is there.
  * @param sheets the heights of the pages between the layers.
+ * @param shift how far the whole cube is from its place.
+ * @param topRoll how many characters the sides of the upper layer went up.
+ * @param isFromTheLeft whether the next character comes from the left, as the next page of a manga does.
+ * @param flying a page that left the cube.
  */
 class CubePose(
     val top: Float = 0f,
@@ -66,18 +81,31 @@ class CubePose(
     val drawn: Float = 1f,
     val signAlpha: Float = 1f,
     val sheets: List<Float> = emptyList(),
+    val shift: Offset = Offset.Zero,
+    val zoom: Float = 1f,
+    val topRoll: Float = 0f,
+    val bottomRoll: Float = 0f,
+    val isFromTheLeft: Boolean = false,
+    val flying: FlyingPage? = null,
 )
+
+/** A page outside of the cube, [turn] being in degrees. */
+class FlyingPage(val shift: Offset, val turn: Float, val alpha: Float)
 
 /**
  * The movements that tell what is going on. Each starts and ends with the cube as in the logo.
  *
+ * @param seconds how long it takes until it starts again.
  * @param still the moment that says the most, for phones that ask for less movement.
  */
-enum class CubeScene(internal val still: Float, internal val pose: (Float) -> CubePose) {
+enum class CubeScene(
+    val seconds: Float,
+    internal val still: Float,
+    private val pose: (t: Float, run: Int) -> CubePose,
+) {
 
     /** It falls asleep until the connection is back. */
-    OFFLINE(3f, { time ->
-        val t = time % 7f
+    OFFLINE(7f, 3f, { t, _ ->
         val dim = part(t, 0.4f, 1.6f) - part(t, 5.9f, 6.5f)
         CubePose(
             top = 16 * dim,
@@ -89,8 +117,7 @@ enum class CubeScene(internal val still: Float, internal val pose: (Float) -> Cu
     }),
 
     /** The top looks around for what can't be found. */
-    LOST(3f, { time ->
-        val t = time % 4.6f
+    LOST(4.6f, 3f, { t, _ ->
         CubePose(
             top = -90 * part(t, 0.4f, 0.95f) + 180 * part(t, 1.4f, 2.2f) - 90 * part(t, 3.5f, 4.1f),
             sign = CubeSign.ASK.takeIf { t > 2.2f && t < 3.6f },
@@ -100,8 +127,7 @@ enum class CubeScene(internal val still: Float, internal val pose: (Float) -> Cu
     }),
 
     /** The top is stuck. */
-    BROKEN(2.8f, { time ->
-        val t = time % 3.8f
+    BROKEN(3.8f, 2.8f, { t, _ ->
         val shakes = (t > 0.6f && t < 0.95f) || (t > 1.7f && t < 2.2f)
         CubePose(
             top = 24 * (part(t, 0.3f, 0.6f) - part(t, 1f, 1.2f)) + 24 * (part(t, 1.45f, 1.7f) - part(t, 2.3f, 2.7f)) +
@@ -113,8 +139,7 @@ enum class CubeScene(internal val still: Float, internal val pose: (Float) -> Cu
     }),
 
     /** Pages fall into it. */
-    DOWNLOADING(1.9f, { time ->
-        val t = time % 3.6f
+    DOWNLOADING(3.6f, 1.9f, { t, _ ->
         val sheets = if (t > 0.75f && t < 2.5f) {
             listOf(0.8f, 1.2f, 1.6f).filter { t > it }.mapIndexed { i, start ->
                 val height = 1 - 0.95f * ((t - start) / 0.45f).coerceIn(0f, 1f).pow(2)
@@ -130,12 +155,10 @@ enum class CubeScene(internal val still: Float, internal val pose: (Float) -> Cu
         )
     }),
 
-    DONE(2.5f, { time ->
-        val round = floor(time / 3.8f)
-        val t = time - round * 3.8f
+    DONE(3.8f, 2.5f, { t, run ->
         CubePose(
-            top = 90 * (round % 4) + 90 * part(t, 0.3f, 0.85f),
-            bottom = 90 * (round % 4) + 90 * part(t, 0.95f, 1.5f),
+            top = 90 * (run % 4) + 90 * part(t, 0.3f, 0.85f),
+            bottom = 90 * (run % 4) + 90 * part(t, 0.95f, 1.5f),
             squash = 0.05f * bump(t, 1.5f, 1.8f),
             sign = CubeSign.TICK.takeIf { t > 1.5f && t < 3.4f },
             drawn = (t - 1.55f) / 0.35f,
@@ -144,8 +167,7 @@ enum class CubeScene(internal val still: Float, internal val pose: (Float) -> Cu
     }),
 
     /** The old top flies off and a new one lands. */
-    UPDATE(2.5f, { time ->
-        val t = time % 3.8f
+    UPDATE(3.8f, 2.5f, { t, _ ->
         val isLeaving = t < 1.1f
         CubePose(
             topShift = Offset(
@@ -158,28 +180,210 @@ enum class CubeScene(internal val still: Float, internal val pose: (Float) -> Cu
             signAlpha = 1 - (t - 3.1f) / 0.25f,
         )
     }),
+
+    /** It turns the other way, so that the next characters come from the left. */
+    PAGE_TURN(1.9f, 0f, { t, run ->
+        val turned = -90 * (run % 4) - 90 * part(t, 0.8f, 1.7f)
+        CubePose(top = turned, bottom = turned, isFromTheLeft = true)
+    }),
+
+    /** The characters go up the sides, as a chapter does that is read from top to bottom. */
+    STRIP(1.5f, 0f, { t, run ->
+        val gone = run % 4 + part(t, 0.4f, 1.3f)
+        CubePose(topRoll = gone, bottomRoll = gone)
+    }),
+
+    /** A hop, and a bookmark is on top. */
+    SAVED(3.4f, 1.6f, { t, _ ->
+        CubePose(
+            shift = Offset(0f, -16 * bump(t, 0.5f, 0.95f)),
+            squash = 0.06f * bump(t, 0.35f, 0.55f) + 0.07f * bump(t, 0.93f, 1.2f),
+            sign = CubeSign.RIBBON.takeIf { t > 0.7f && t < 3.1f },
+            signAlpha = ((t - 0.7f) / 0.2f).coerceIn(0f, 1f) * (1 - ((t - 2.8f) / 0.25f).coerceIn(0f, 1f)),
+        )
+    }),
+
+    /** Something inside pushes the lid up to be let out. */
+    NEW_CHAPTER(3.4f, 1.6f, { t, _ ->
+        CubePose(
+            lift = 0.32f * bump(t, 0.4f, 0.95f) + 0.5f * bump(t, 1.1f, 2.1f),
+            shift = Offset(0f, -5 * bump(t, 1.1f, 2.1f)),
+            sheets = if (t > 1.15f && t < 2.05f) listOf(0.05f, 0.12f) else emptyList(),
+            squash = 0.04f * bump(t, 2.1f, 2.4f),
+        )
+    }),
+
+    /** Only the top goes round, once. */
+    CHECKING(2.8f, 0f, { t, _ -> CubePose(top = 360 * part(t, 0.4f, 1.8f)) }),
+
+    /** A look to one side, a look to the other, and back to rest. */
+    NOTHING_NEW(3.8f, 2.1f, { t, _ ->
+        CubePose(
+            top = -20 * part(t, 0.5f, 0.95f) + 38 * part(t, 1.3f, 1.85f) - 18 * part(t, 2.3f, 2.8f),
+            shift = Offset(0f, -4 * bump(t, 1.3f, 1.85f)),
+        )
+    }),
+
+    /** The old top slides off to the side and a new one clicks on. */
+    NEW_SOURCE(3.8f, 0f, { t, _ ->
+        val back = 1 - part(t, 0.9f, 1.5f)
+        val out = part(t, 0.2f, 0.6f) * back
+        CubePose(
+            topShift = Offset(95 * out, -46 * out),
+            topAlpha = if (t < 0.75f) 1 - (t - 0.35f) / 0.25f else (t - 0.8f) / 0.2f,
+            top = if (t > 0.75f) 90 * back else 0f,
+            squash = 0.06f * bump(t, 1.5f, 1.8f),
+        )
+    }),
+
+    /** Every turn has another way to show the library on top. */
+    LAYOUT(1.4f, 0.4f, { t, run ->
+        val turned = 90 * (run % 4) + 90 * part(t, 0.9f, 1.35f)
+        CubePose(
+            top = turned,
+            bottom = turned,
+            sign = listOf(CubeSign.GRID, CubeSign.LIST, CubeSign.COVER)[run % 3],
+            signAlpha = min(t / 0.15f, 1 - (t - 0.85f) / 0.15f),
+        )
+    }),
+
+    /** Crop marks appear and it grows to fill them. */
+    CROP(3.6f, 1.8f, { t, _ ->
+        CubePose(
+            zoom = 1 + 0.16f * (part(t, 0.8f, 1.4f) - part(t, 2.6f, 3.1f)),
+            sign = CubeSign.CROP.takeIf { t > 0.2f && t < 3.4f },
+            signAlpha = min((t - 0.25f) / 0.2f, 1 - (t - 3.1f) / 0.25f),
+        )
+    }),
+
+    /** The layers turn opposite ways and meet, as the app and the website that tracks the reading do. */
+    SYNC(3.2f, 0f, { t, _ ->
+        val turned = 360 * part(t, 0.4f, 1.9f)
+        CubePose(top = turned, bottom = -turned, squash = 0.05f * bump(t, 1.9f, 2.2f))
+    }),
+
+    /** Grey and apart, it winds backwards until the colour is back. */
+    RESTORE(4f, 0f, { t, _ ->
+        val back = 1 - part(t, 0.9f, 2.2f)
+        val gone = if (t < 0.9f) part(t, 0.2f, 0.7f) else back
+        CubePose(
+            top = if (t < 0.9f) 0f else -360 * (1 - back),
+            lift = 0.5f * gone,
+            dim = gone,
+            squash = 0.05f * bump(t, 2.2f, 2.5f),
+        )
+    }),
+
+    /** The lid snaps shut on the page, and it asks. */
+    WARNING(3.6f, 2.2f, { t, _ ->
+        CubePose(
+            lift = 0.4f * (part(t, 0.4f, 0.8f) - ((t - 1.1f) / 0.1f).coerceIn(0f, 1f)),
+            sheets = if (t > 0.5f && t < 1.2f) listOf(0.05f) else emptyList(),
+            squash = 0.07f * bump(t, 1.18f, 1.5f),
+            sign = CubeSign.ASK.takeIf { t > 1.25f && t < 3.2f },
+            drawn = (t - 1.3f) / 0.3f,
+            signAlpha = 1 - (t - 2.9f) / 0.25f,
+        )
+    }),
+
+    /** The whole name in one spin. */
+    FAST(2.8f, 0f, { t, _ ->
+        CubePose(
+            top = 360 * part(t, 0.3f, 1.5f),
+            bottom = 360 * part(t, 0.42f, 1.62f),
+            shift = Offset(-7 * bump(t, 0.3f, 1f) + 5 * bump(t, 1.4f, 1.8f), 0f),
+            squash = 0.04f * bump(t, 1.6f, 1.85f),
+        )
+    }),
+
+    /** Jumpy, like a flipbook. */
+    VIDEO(3.2f, 0.9f, { t, _ ->
+        val jump = if (t > 0.5f && t < 2.7f) listOf(0f, 7f, 0f, -7f)[(t / 0.16f).toInt() % 4] else 0f
+        CubePose(
+            top = jump,
+            bottom = -jump,
+            sign = CubeSign.PLAY.takeIf { t > 0.2f && t < 3f },
+            signAlpha = min((t - 0.25f) / 0.15f, 1 - (t - 2.75f) / 0.2f),
+        )
+    }),
+
+    /** The layers roll at their own speed and stop where they match. */
+    SORT(3.4f, 0f, { t, _ ->
+        CubePose(
+            topRoll = 8 * part(t, 0.3f, 1.7f),
+            bottomRoll = 12 * part(t, 0.3f, 2.4f),
+            squash = 0.04f * bump(t, 2.35f, 2.65f),
+        )
+    }),
+
+    /** The page flies out and winds back in. */
+    TRASH(4.4f, 1.2f, { t, _ ->
+        val away = part(t, 0.5f, 1.3f) - part(t, 2.2f, 3f)
+        CubePose(
+            top = if (t > 1.4f) -360 * part(t, 1.9f, 3f) else 0f,
+            lift = 0.45f * (part(t, 0.2f, 0.5f) - part(t, 1f, 1.4f) + part(t, 1.8f, 2.2f) - part(t, 3f, 3.35f)),
+            squash = 0.05f * bump(t, 3.3f, 3.6f),
+            flying = FlyingPage(
+                shift = Offset(118 * away, 60 * away - 60 * sin(PI.toFloat() * away)),
+                turn = 200 * away,
+                alpha = 1 - 0.35f * ((away - 0.8f) / 0.2f).coerceIn(0f, 1f),
+            ).takeIf { t > 0.4f && t < 3.2f },
+        )
+    }),
+
+    /** The lid is pushed down, but there are too many pages for it. */
+    FULL(2.6f, 0f, { t, _ ->
+        CubePose(
+            lift = 0.55f - 0.2f * bump(t, 0.4f, 0.8f) - 0.2f * bump(t, 0.85f, 1.25f),
+            sheets = listOf(0.02f, 0.09f, 0.16f, 0.23f),
+            squash = 0.03f * bump(t, 0.5f, 0.75f) + 0.03f * bump(t, 0.95f, 1.2f),
+        )
+    }),
+    ;
+
+    /** How the cube stands [time] seconds after the start. */
+    fun poseAt(time: Float): CubePose {
+        val run = floor(time / seconds)
+        return pose(time - run * seconds, run.toInt())
+    }
 }
 
-/** Plays the [scene] over and over, for as long as it is on screen. */
+/**
+ * Plays the [scene] over and over, for as long as it is on screen.
+ *
+ * @param runs how often it plays before the cube stays as in the logo.
+ * @param after for how many seconds nothing shows, for waits that are often too short to notice.
+ * @param isOnDark whether it is on something dark, where that isn't up to the theme.
+ */
 @Composable
-fun CubeAnimation(scene: CubeScene, modifier: Modifier = Modifier) {
-    var time by remember(scene) { mutableFloatStateOf(0f) }
+fun CubeAnimation(
+    scene: CubeScene,
+    modifier: Modifier = Modifier,
+    runs: Int = Int.MAX_VALUE,
+    after: Float = 0f,
+    isOnDark: Boolean? = null,
+) {
+    var time by remember(scene) { mutableFloatStateOf(-after) }
     LaunchedEffect(scene) {
         if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
+            delay((after * 1000).toLong())
             time = scene.still
             return@LaunchedEffect
         }
         val start = withFrameNanos { it }
-        while (true) withFrameNanos { time = (it - start) / 1e9f }
+        val end = runs * scene.seconds
+        while (time < end) withFrameNanos { time = (it - start) / 1e9f - after }
+        time = end
     }
-    val palette = cubePalette()
+    val palette = if (isOnDark == null) cubePalette() else CubePalette.on(isOnDark)
     Canvas(modifier.aspectRatio(CUBE_WIDTH / CUBE_HEIGHT)) {
+        if (time < 0) return@Canvas
         val scale = min(size.width / CUBE_WIDTH, size.height / CUBE_HEIGHT)
         withTransform({
             scale(scale, scale, Offset.Zero)
             translate(-CUBE_LEFT, -CUBE_TOP)
         }) {
-            drawPose(scene.pose(time), CubeSkin(palette.left, palette.onLeft, Purple, Color.White, inkOnLid = Ink))
+            drawPose(scene.poseAt(time), CubeSkin(palette.left, palette.onLeft, Purple, Color.White, inkOnLid = Ink))
         }
     }
 }
@@ -201,7 +405,10 @@ class CubeSkin(
 
 /** Draws the cube in the logo's space, where it is 172 wide and 196 high. */
 fun DrawScope.drawPose(pose: CubePose, skin: CubeSkin) {
-    withTransform({ scale(1 + pose.squash * 0.6f, 1 - pose.squash, Offset(100f, 192f)) }) {
+    withTransform({
+        translate(pose.shift.x, pose.shift.y)
+        scale((1 + pose.squash * 0.6f) * pose.zoom, (1 - pose.squash) * pose.zoom, Offset(100f, 192f))
+    }) {
         val top = pose.top / 90
         val bottom = pose.bottom / 90
         val up = pose.lift * LAYER_HEIGHT
@@ -212,6 +419,13 @@ fun DrawScope.drawPose(pose: CubePose, skin: CubeSkin) {
             val sheet = lid(bottom, 59f, 100f - height * LAYER_HEIGHT)
             drawPath(sheet, Color.White)
             drawPath(sheet, Shadow, style = Stroke(1.5f, join = StrokeJoin.Round))
+        }
+        pose.flying?.let { page ->
+            val sheet = lid(page.turn / 90, 59f, 100f - 0.12f * LAYER_HEIGHT)
+            withTransform({ translate(page.shift.x, page.shift.y) }) {
+                drawPath(sheet, Color.White, page.alpha)
+                drawPath(sheet, Shadow, page.alpha, style = Stroke(1.5f, join = StrokeJoin.Round))
+            }
         }
         val alpha = pose.topAlpha.coerceIn(0f, 1f)
         if (alpha == 0f) return@withTransform
@@ -254,11 +468,19 @@ private fun DrawScope.drawSides(
             drawPath(BrandShapes.halves[half], color.dimmed(pose.dim), alpha)
             val edge = if (half == 0) 3.5f else 52f
             clipRect(3.5f, edge, 96.5f, edge + 44.5f) {
-                withTransform({
-                    translate(13f, 13f)
-                    scale(0.74f, 0.74f, Offset.Zero)
-                }) {
-                    drawPath(BrandShapes.characters[side], lerp(skin.onRight, skin.onLeft, part), alpha)
+                val rolled = if (half == 0) pose.topRoll else pose.bottomRoll
+                val gone = floor(rolled)
+                // The next one follows from below
+                for (next in 0..if (rolled - gone > 0.001f) 1 else 0) {
+                    val place = (side + gone.toInt() + next) % SIDES
+                    withTransform({
+                        translate(13f, 13f + 100 * (next - (rolled - gone)))
+                        scale(0.74f, 0.74f, Offset.Zero)
+                    }) {
+                        // Swapped in twos, the name is still in order when they come from the left
+                        val character = BrandShapes.characters[if (pose.isFromTheLeft) place xor 1 else place]
+                        drawPath(character, lerp(skin.onRight, skin.onLeft, part), alpha)
+                    }
                 }
             }
         }
@@ -290,7 +512,9 @@ private fun DrawScope.drawSign(sign: CubeSign, top: Float, pose: CubePose, color
     withTransform({ transform(matrix) }) {
         val end = -10 + 120 * drawn
         clipRect(-10f, -10f, if (sign.comesFromTheSide) end else 110f, if (sign.comesFromTheSide) 110f else end) {
-            drawPath(sign.path, color, visible, Stroke(13f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val ink = if (sign.isFilled) Purple else color
+            if (sign.isFilled) drawPath(sign.path, ink, visible)
+            drawPath(sign.path, ink, visible, Stroke(13f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

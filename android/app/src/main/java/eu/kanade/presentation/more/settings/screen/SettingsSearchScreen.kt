@@ -52,6 +52,7 @@ import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.collectLatest
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Close
+import runiyomi.brand.CubeScene
 import runiyomi.player.SettingsPlayerScreen
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -180,7 +181,7 @@ private fun SearchResult(
         when {
             it == null -> {}
             it.isEmpty() -> {
-                EmptyScreen(stringResource(MR.strings.no_results_found))
+                EmptyScreen(stringResource(MR.strings.no_results_found), scene = CubeScene.LOST)
             }
             else -> {
                 LazyColumn(

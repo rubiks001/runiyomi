@@ -58,6 +58,8 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.SelectAll
 import mihon.icons.materialsymbols.rounded.Undo
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
 import runiyomi.trash.TrashedItem.Kind
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
@@ -139,7 +141,11 @@ class TrashScreen : Screen() {
             when {
                 state.items == null -> LoadingScreen(Modifier.padding(contentPadding))
                 state.items!!.isEmpty() ->
-                    EmptyScreen(MR.strings.trash_nothing, modifier = Modifier.padding(contentPadding))
+                    EmptyScreen(
+                        stringRes = MR.strings.trash_nothing,
+                        modifier = Modifier.padding(contentPadding),
+                        scene = CubeScene.TRASH,
+                    )
                 else -> ScrollbarLazyColumn(contentPadding = contentPadding) {
                     if (state.isWorking) item(key = "working") { LinearProgressIndicator(Modifier.fillParentMaxWidth()) }
                     item(key = "info") {
@@ -308,6 +314,7 @@ private fun TrashedRow(
 private fun ForeverDialog(title: String, text: String, onDismissRequest: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        icon = CubeMoments.warningIcon(),
         title = { Text(title) },
         text = { Text(text) },
         dismissButton = {

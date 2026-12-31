@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -27,9 +28,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -72,6 +73,8 @@ import mihon.icons.materialsymbols.rounded.FastRewind
 import mihon.icons.materialsymbols.rounded.LockOpen
 import mihon.icons.materialsymbols.rounded.VolumeOff
 import mihon.icons.materialsymbols.rounded.VolumeUp
+import runiyomi.brand.CubeAnimation
+import runiyomi.brand.CubeScene
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -389,7 +392,12 @@ private fun BoxWithConstraintsScope.PlayerOverlay(
         }
 
         if (state.isLoading && !areControlsShown) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = Color.White)
+            CubeAnimation(
+                scene = CubeScene.VIDEO,
+                modifier = Modifier.align(Alignment.Center).height(72.dp).progressSemantics(),
+                after = 0.3f,
+                isOnDark = true,
+            )
         }
 
         val target = seekTarget

@@ -27,6 +27,7 @@ import kotlinx.datetime.LocalDate
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DeleteSweep
+import runiyomi.brand.CubeScene
 import runiyomi.layout.DayHeader
 import runiyomi.layout.LayoutHistoryItem
 import runiyomi.layout.LocalAppLayout
@@ -85,6 +86,7 @@ fun HistoryScreen(
                 EmptyScreen(
                     stringRes = msg,
                     modifier = Modifier.padding(contentPadding),
+                    scene = CubeScene.LOST.takeIf { !state.searchQuery.isNullOrEmpty() },
                 )
             } else {
                 HistoryScreenContent(

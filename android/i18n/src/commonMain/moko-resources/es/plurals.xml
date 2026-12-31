@@ -115,4 +115,33 @@
         <item quantity="many">No se han podido actualizar %1$d elementos</item>
         <item quantity="other">No se han podido actualizar %1$d elementos</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="one">%1$d capítulo nuevo</item>
+        <item quantity="other">%1$d capítulos nuevos</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="one">Puedes restaurarlo desde la papelera, en Más, durante %1$d día.</item>
+        <item quantity="other">Puedes restaurarlo desde la papelera, en Más, durante %1$d días.</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="one">Los archivos borrados se quedan aquí %1$d día y luego desaparecen para siempre.</item>
+        <item quantity="other">Los archivos borrados se quedan aquí %1$d días y luego desaparecen para siempre.</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="one">%1$s episodio</item>
+        <item quantity="many">%1$s episodios</item>
+        <item quantity="other">%1$s episodios</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="one">Falta %1$s episodio</item>
+        <item quantity="many">Faltan %1$s episodios</item>
+        <item quantity="other">Faltan %1$s episodios</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="one">%1$d nuevo episodio</item>
+        <item quantity="many">%1$d nuevos episodios</item>
+        <item quantity="other">%1$d nuevos episodios</item>
+    </plurals>
 </resources>

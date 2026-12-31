@@ -171,6 +171,7 @@ figure { margin: 0; }
   .shot img, .shot::before, .shot::after { transition: transform var(--time) var(--ease); }
   .shot:is(.panels, .poster, .deck)::before, .shot:is(.panels, .deck)::after { content: ""; position: absolute; inset: 0; background: var(--raised) var(--shot) center / 100% 100% no-repeat; }
   .panels { --shot: url(/brand/layout-panels.webp); } .poster { --shot: url(/brand/layout-poster.webp); } .deck { --shot: url(/brand/layout-deck.webp); }
+  .history.panels { --shot: url(/brand/layout-history-panels.webp); } .history.poster { --shot: url(/brand/layout-history-poster.webp); } .history.deck { --shot: url(/brand/layout-history-deck.webp); }
   /* Classic hops, as the cube does. */
   .classic img { transform: translateY(calc(var(--on) * -.9rem)); box-shadow: 0 calc(var(--on) * .9rem) 0 #7c3aed; transition: transform var(--time) var(--ease), box-shadow var(--time) var(--ease); }
   /* Panels comes apart along a cut. */

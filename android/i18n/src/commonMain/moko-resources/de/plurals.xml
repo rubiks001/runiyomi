@@ -92,4 +92,30 @@
         <item quantity="one">%1$d Aktualisierung ist fehlgeschlagen</item>
         <item quantity="other">%1$d Aktualisierungen sind fehlgeschlagen</item>
     </plurals>
+
+    <!-- Runiyomi -->
+    <plurals name="moment_new_chapters">
+        <item quantity="one">%1$d neues Kapitel</item>
+        <item quantity="other">%1$d neue Kapitel</item>
+    </plurals>
+    <plurals name="local_delete_to_trash">
+        <item quantity="one">Du kannst es %1$d Tag lang aus dem Papierkorb unter Mehr wiederherstellen.</item>
+        <item quantity="other">Du kannst es %1$d Tage lang aus dem Papierkorb unter Mehr wiederherstellen.</item>
+    </plurals>
+    <plurals name="trash_info">
+        <item quantity="one">Gelöschte Dateien bleiben %1$d Tag hier, dann sind sie endgültig weg.</item>
+        <item quantity="other">Gelöschte Dateien bleiben %1$d Tage hier, dann sind sie endgültig weg.</item>
+    </plurals>
+    <plurals name="player_num_episodes">
+        <item quantity="one">%1$s Folge</item>
+        <item quantity="other">%1$s Folgen</item>
+    </plurals>
+    <plurals name="player_missing_episodes">
+        <item quantity="one">%1$s Folge fehlt</item>
+        <item quantity="other">%1$s Folgen fehlen</item>
+    </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="one">%1$d neue Folge</item>
+        <item quantity="other">%1$d neue Folgen</item>
+    </plurals>
 </resources>

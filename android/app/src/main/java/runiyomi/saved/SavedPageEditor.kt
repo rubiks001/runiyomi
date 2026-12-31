@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,6 +57,8 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.RotateLeft
 import mihon.icons.materialsymbols.rounded.RotateRight
+import runiyomi.brand.CubeAnimation
+import runiyomi.brand.CubeScene
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -164,7 +168,8 @@ fun SavedPageEditor(
             val preview = editable?.preview
             when {
                 error != null -> Text(stringResource(error!!))
-                preview == null || isSaving -> CircularProgressIndicator()
+                isSaving -> CubeAnimation(CubeScene.CROP, Modifier.height(96.dp).progressSemantics())
+                preview == null -> CircularProgressIndicator()
                 else -> {
                     val image = remember(preview, edit.quarterTurns) { preview.turned(edit.quarterTurns) }
                     CropPreview(

@@ -75,6 +75,7 @@
   "layouts_title": "Pick your layout",
   "layouts_lead": "Choose one when you first open the app, or skip it and keep Classic. You can switch at any time.",
   "layouts_page": "A manga in Poster",
+  "layouts_history": "History in {n}",
   "layouts_alt": [
     "Classic layout: a grid of covers in the library",
     "Panels layout: bold black lines and slanted corners, with the last chapter on top",
@@ -83,7 +84,11 @@
     "Index layout: a list of titles with their reading progress",
     "Deck layout: one large cover at a time",
     "Glass layout: new chapters behind a frosted bar",
-    "A manga’s page in the colours of its cover"
+    "A manga’s page in the colours of its cover",
+    "History in Panels: comic panels with slanted labels",
+    "History in Poster: wide covers with a button to go on reading",
+    "History in Deck: cards in the colours of their covers",
+    "History in Glass: frosted cards that float above the page"
   ],
   "credits": "In the pictures: {bj} by Shuho Sato, {pc} by {revoy} ({cc4}, cropped), {cam} by the Blender Foundation ({cc3}, cropped), and the classics {nemo}, {hok} and {tago}. None of them come with the app.",
   "planned_title": "What’s coming next",
@@ -109,6 +114,10 @@
     [
       "Which files can it read?",
       "Folders of images, and CBZ, ZIP, CBR, RAR, 7Z, TAR and EPUB files. GIFs and videos work too."
+    ],
+    [
+      "Which languages is Runiyomi in?",
+      "English, Spanish, Portuguese, French, German, Indonesian, Russian, Arabic, Japanese, Korean and Chinese. It follows your phone’s language, and you can choose another under Settings, Appearance, App language."
     ],
     [
       "How do I install the APK?",

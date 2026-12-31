@@ -27,9 +27,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import mihon.app.di.appGraph
+import runiyomi.brand.CubeScene
 import runiyomi.layout.AppLayout
 import runiyomi.layout.ByLayout
 import runiyomi.layout.LayoutPicker
+import runiyomi.moment.CubeMoments
 import runiyomi.theme.OpeningMode
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -55,6 +57,7 @@ object SettingsAppearanceScreen : SearchableSettings {
 
     @Composable
     private fun getLayoutGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
+        val context = LocalContext.current
         val layout by uiPreferences.appLayout.collectAsState()
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_layout),
@@ -62,7 +65,13 @@ object SettingsAppearanceScreen : SearchableSettings {
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(MR.strings.pref_category_layout),
                 ) {
-                    LayoutPicker(value = layout, onItemClick = uiPreferences.appLayout::set)
+                    LayoutPicker(
+                        value = layout,
+                        onItemClick = {
+                            uiPreferences.appLayout.set(it)
+                            if (it != layout) CubeMoments.show(context, CubeScene.LAYOUT, it.titleRes)
+                        },
+                    )
                 },
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.keepReading,
@@ -166,6 +175,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.openingAnimation,
                     entries = OpeningMode.entries.associateWith { stringResource(it.titleRes) },
                     title = stringResource(MR.strings.pref_opening_animation),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.smallAnimations,
+                    title = stringResource(MR.strings.pref_small_animations),
+                    subtitle = stringResource(MR.strings.pref_small_animations_summary),
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),

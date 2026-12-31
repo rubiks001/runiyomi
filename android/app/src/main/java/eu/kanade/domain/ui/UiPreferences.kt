@@ -39,6 +39,9 @@ class UiPreferences(
     val openingAnimation: Preference<OpeningMode> =
         preferenceStore.getEnum("pref_opening_animation", OpeningMode.SHORT)
 
+    /** A cube that shows for a moment what just happened. */
+    val smallAnimations: Preference<Boolean> = preferenceStore.getBoolean("pref_small_animations", true)
+
     /** Whether the long opening was seen, which only plays once. */
     val shownLongOpening: Preference<Boolean> =
         preferenceStore.getBoolean(Preference.appStateKey("shown_long_opening"), false)

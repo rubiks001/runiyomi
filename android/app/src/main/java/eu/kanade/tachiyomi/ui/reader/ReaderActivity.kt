@@ -81,6 +81,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.L2RPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.VerticalPagerViewer
@@ -103,6 +104,8 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
 import runiyomi.player.PlayerActivity
 import runiyomi.trash.UndoMessages
 import runiyomi.video.PageVideo
@@ -342,6 +345,8 @@ class ReaderActivity : BaseActivity() {
             ContentOverlay(state = state)
 
             AppBars(state = state)
+
+            CubeMoments.Host(Modifier.align(Alignment.BottomCenter))
 
             UndoMessages(
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -649,7 +654,16 @@ class ReaderActivity : BaseActivity() {
             showReadingModeToast(viewModel.getMangaReadingMode())
         }
 
-        loadingIndicator = ReaderProgressIndicator(this)
+        loadingIndicator = ReaderProgressIndicator(this).apply {
+            // It moves the way the pages will
+            showCube(
+                when (newViewer) {
+                    is R2LPagerViewer -> CubeScene.PAGE_TURN
+                    is L2RPagerViewer -> CubeScene.FAST
+                    else -> CubeScene.STRIP
+                },
+            )
+        }
         binding.readerContainer.addView(loadingIndicator)
 
         startPostponedEnterTransition()
@@ -851,7 +865,7 @@ class ReaderActivity : BaseActivity() {
     private fun onSaveImageResult(result: ReaderViewModel.SaveImageResult) {
         when (result) {
             is ReaderViewModel.SaveImageResult.Success -> {
-                toast(MR.strings.picture_saved)
+                CubeMoments.showOrToast(this, CubeScene.SAVED, MR.strings.picture_saved)
             }
             is ReaderViewModel.SaveImageResult.Error -> {
                 logcat(LogPriority.ERROR, result.error)

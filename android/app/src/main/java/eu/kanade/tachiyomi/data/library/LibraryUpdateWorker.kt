@@ -60,6 +60,9 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import runiyomi.brand.CubeScene
+import runiyomi.moment.CubeMoments
+import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
@@ -326,9 +329,19 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
         if (newUpdates.isNotEmpty()) {
             notifier.showUpdateNotifications(newUpdates)
+            val count = newUpdates.sumOf { it.second.size }
+            CubeMoments.show(
+                context,
+                CubeScene.NEW_CHAPTER,
+                context.pluralStringResource(MR.plurals.moment_new_chapters, count, count),
+            )
             if (hasDownloads.load()) {
                 downloadManager.startDownloads()
             }
+        }
+
+        if (newUpdates.isEmpty() && failedUpdates.isEmpty() && tags.contains(WORK_NAME_MANUAL)) {
+            CubeMoments.show(context, CubeScene.NOTHING_NEW, MR.strings.moment_no_new_chapters)
         }
 
         if (failedUpdates.isNotEmpty()) {

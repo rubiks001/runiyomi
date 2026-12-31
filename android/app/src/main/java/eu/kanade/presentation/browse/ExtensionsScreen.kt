@@ -61,6 +61,7 @@ import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
+import runiyomi.brand.CubeScene
 import runiyomi.layout.BrowseHeader
 import runiyomi.layout.LocalAppLayout
 import tachiyomi.core.common.i18n.stringResource
@@ -110,6 +111,7 @@ fun ExtensionScreen(
                 EmptyScreen(
                     stringRes = msg,
                     modifier = Modifier.padding(contentPadding),
+                    scene = CubeScene.LOST.takeIf { !searchQuery.isNullOrEmpty() },
                     actions = listOf(
                         EmptyScreenAction(
                             stringRes = MR.strings.extensionStores,

@@ -181,18 +181,20 @@ fun MadeByRubiks(modifier: Modifier = Modifier) {
 }
 
 /** The colours of the sides for the background they're on. They never follow the chosen theme. */
-internal class CubePalette(val left: Color, val onLeft: Color, val name: Color)
+internal class CubePalette(val left: Color, val onLeft: Color, val name: Color) {
+    companion object {
+        private val onLight = CubePalette(Ink, Color.White, Ink)
+        private val onDark = CubePalette(Color.White, Ink, Color.White)
+
+        fun on(isDark: Boolean) = if (isDark) onDark else onLight
+    }
+}
 
 @Composable
 private fun isDarkSurface() = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
 @Composable
-internal fun cubePalette(): CubePalette {
-    val isDark = isDarkSurface()
-    return remember(isDark) {
-        if (isDark) CubePalette(Color.White, Ink, Color.White) else CubePalette(Ink, Color.White, Ink)
-    }
-}
+internal fun cubePalette(): CubePalette = CubePalette.on(isDarkSurface())
 
 private fun DrawScope.drawCube(state: CubeState, palette: CubePalette) {
     val scale = min(size.width / CUBE_WIDTH, size.height / CUBE_HEIGHT)

@@ -76,6 +76,7 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
+import runiyomi.brand.CubeScene
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -207,6 +208,7 @@ fun TrackerSearch(
                     EmptyScreen(
                         modifier = Modifier.padding(innerPadding),
                         stringRes = MR.strings.no_results_found,
+                        scene = CubeScene.LOST,
                     )
                 } else {
                     ScrollbarLazyColumn(

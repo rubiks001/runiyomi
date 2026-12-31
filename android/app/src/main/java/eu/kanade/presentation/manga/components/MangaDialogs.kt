@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
+import runiyomi.moment.CubeMoments
 import tachiyomi.domain.manga.interactor.FetchInterval
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.WheelTextPicker
@@ -54,6 +55,7 @@ fun DeleteChaptersDialog(
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },
+        icon = CubeMoments.warningIcon(),
         title = {
             Text(text = stringResource(MR.strings.are_you_sure))
         },

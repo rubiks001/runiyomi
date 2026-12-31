@@ -104,6 +104,16 @@ Added in 0.11.0:
 - Fixed: a cover you put in a manga's folder is no longer replaced by the first page when the manga comes from a backup
 - Covers made from a video skip black frames, and the library of a new install starts at A
 
+Added in 0.14.0:
+
+- The cube shows what is going on, in small cards that don't get in the way: a page was saved, new chapters were found or
+  not, a source was added, a layout was chosen, a backup is being restored, progress is being sent to a tracker, storage is
+  full. It also moves while a chapter or video loads, in delete questions and on empty screens. One switch turns them off
+- Everything Runiyomi adds to Mihon is translated into 10 languages besides English: Spanish, Portuguese, French, German,
+  Indonesian, Russian, Arabic, Japanese, Korean and Chinese
+- "Report a problem" under More, About opens the form on the Rubiks website with the version filled in
+- Long names in the bar at the bottom get smaller before they are cut off
+
 Added in 0.13.0:
 
 - History looks different in every layout: comic panels, a shelf, large covers, a timeline, a deck or glass. Classic stays

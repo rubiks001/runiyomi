@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.tachiyomi.ui.library.LibraryItem
+import runiyomi.brand.CubeScene
 import runiyomi.layout.LocalAppLayout
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -190,6 +191,11 @@ internal fun LibraryPagerEmptyScreen(
         EmptyScreen(
             stringRes = msg,
             modifier = Modifier.weight(1f),
+            scene = when {
+                !searchQuery.isNullOrEmpty() -> CubeScene.LOST
+                hasActiveFilters -> CubeScene.SORT
+                else -> null
+            },
         )
     }
 }

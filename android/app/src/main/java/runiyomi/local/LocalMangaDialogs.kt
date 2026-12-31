@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import mihon.app.di.appGraph
+import runiyomi.moment.CubeMoments
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -36,6 +37,7 @@ fun DeleteLocalFilesDialog(
     val trashPreferences = remember { context.appGraph.trashPreferences }
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        icon = CubeMoments.warningIcon(),
         title = { Text(stringResource(MR.strings.local_delete_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

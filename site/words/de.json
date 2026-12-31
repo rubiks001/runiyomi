@@ -20,14 +20,11 @@
   "download": "Herunterladen",
   "early": "Runiyomi ist eine frühe Testversion.",
   "new": "Neu in {v}",
-  "news_version": "0.13.0",
+  "news_version": "0.14.0",
   "news": [
-    "Der Verlauf sieht in jedem Layout anders aus, von Manga-Panels bis zu großen Titelbildern. Classic bleibt, wie es war",
-    "Auch Quellen und Erweiterungen unter Entdecken passen sich dem Layout an",
-    "Im Layout Glass schweben Leisten und Knöpfe über der Seite und werfen Schatten",
-    "Die untere Leiste hebt sich unter deinem Finger, und ihre Linse leuchtet, wo du sie berührst",
-    "Die Bildlaufleiste wächst, solange du sie hältst, und der Knopf zum Weiterlesen gibt beim Drücken nach",
-    "Neue Versionen, die du herunterlädst, werden gezählt, ohne deinen Namen oder andere Angaben über dich"
+    "Der Würfel zeigt jetzt, was gerade passiert: wenn eine Seite gespeichert wird, es neue Kapitel gibt, eine Quelle dazukommt und mehr. Abschalten kannst du das unter Einstellungen, Erscheinungsbild",
+    "Was Runiyomi ergänzt, gibt es jetzt in 11 Sprachen",
+    "Etwas geht nicht? Tippe unter Mehr, Über auf „Problem melden“"
   ],
   "features_title": "Schon in der App",
   "features_lead": "Es fühlt sich von Anfang an wie Tachiyomi und Mihon an. Alles, was sie können, ist da. Das hier haben wir ergänzt oder verändert.",
@@ -84,6 +81,7 @@
   "layouts_title": "Wähle dein Layout",
   "layouts_lead": "Wähle beim ersten Öffnen eins aus oder überspringe es und behalte Classic. Du kannst jederzeit wechseln.",
   "layouts_page": "Ein Manga in Poster",
+  "layouts_history": "Verlauf in {n}",
   "layouts_alt": [
     "Layout Classic: ein Raster aus Titelbildern in der Bibliothek",
     "Layout Panels: kräftige schwarze Linien und schräge Ecken, das letzte Kapitel oben",
@@ -92,7 +90,11 @@
     "Layout Index: eine Liste der Titel mit Lesefortschritt",
     "Layout Deck: ein großes Titelbild nach dem anderen",
     "Layout Glass: neue Kapitel hinter einer Milchglasleiste",
-    "Die Seite eines Mangas in den Farben seines Titelbilds"
+    "Die Seite eines Mangas in den Farben seines Titelbilds",
+    "Verlauf in Panels: Manga-Panels mit schrägen Schildern",
+    "Verlauf in Poster: breite Titelbilder mit einem Knopf zum Weiterlesen",
+    "Verlauf in Deck: Karten in den Farben ihrer Titelbilder",
+    "Verlauf in Glass: Karten aus Milchglas, die über der Seite schweben"
   ],
   "credits": "Auf den Bildern: {bj} von Shuho Sato, {pc} von {revoy} ({cc4}, zugeschnitten), {cam} von der Blender Foundation ({cc3}, zugeschnitten) und die Klassiker {nemo}, {hok} und {tago}. Keiner davon ist in der App enthalten.",
   "planned_title": "Als Nächstes geplant",
@@ -118,6 +120,10 @@
     [
       "Welche Dateien kann es lesen?",
       "Ordner mit Bildern und CBZ-, ZIP-, CBR-, RAR-, 7Z-, TAR- und EPUB-Dateien. GIFs und Videos gehen auch."
+    ],
+    [
+      "In welchen Sprachen gibt es Runiyomi?",
+      "Englisch, Spanisch, Portugiesisch, Französisch, Deutsch, Indonesisch, Russisch, Arabisch, Japanisch, Koreanisch und Chinesisch. Die App richtet sich nach deinem Handy. Eine andere Sprache wählst du unter Einstellungen, Erscheinungsbild, App-Sprache."
     ],
     [
       "Wie installiere ich die APK?",

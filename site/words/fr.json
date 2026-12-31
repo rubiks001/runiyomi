@@ -20,14 +20,11 @@
   "download": "Télécharger",
   "early": "Runiyomi est une première version de test.",
   "new": "Nouveautés de la {v}",
-  "news_version": "0.13.0",
+  "news_version": "0.14.0",
   "news": [
-    "L’historique change dans chaque présentation, des cases de manga aux grandes couvertures. Classic reste comme avant",
-    "Les sources et les extensions de Parcourir changent aussi",
-    "Dans la présentation Glass, les barres et les boutons flottent au-dessus de la page et projettent une ombre",
-    "La barre du bas se soulève sous le doigt, et sa lentille brille là où vous la touchez",
-    "La barre de défilement grossit tant que vous la tenez, et le bouton de reprise s’enfonce quand vous appuyez",
-    "Les nouvelles versions que vous téléchargez sont comptées, sans votre nom ni aucune autre information sur vous"
+    "Le cube montre maintenant ce qui se passe : une page enregistrée, de nouveaux chapitres, une source ajoutée et plus encore. Vous pouvez le désactiver dans Paramètres, Apparence",
+    "Ce que Runiyomi ajoute est maintenant disponible en 11 langues",
+    "Quelque chose ne marche pas ? Appuyez sur « Signaler un problème » sous Plus, À propos"
   ],
   "features_title": "Déjà dans l’application",
   "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",
@@ -84,6 +81,7 @@
   "layouts_title": "Choisissez votre présentation",
   "layouts_lead": "Choisissez-en une à la première ouverture, ou passez l’étape et gardez Classic. Vous pouvez changer à tout moment.",
   "layouts_page": "Un manga dans Poster",
+  "layouts_history": "Historique dans {n}",
   "layouts_alt": [
     "Présentation Classic : une grille de couvertures dans la bibliothèque",
     "Présentation Panels : traits noirs et coins inclinés, avec le dernier chapitre en haut",
@@ -92,7 +90,11 @@
     "Présentation Index : une liste de titres avec leur progression",
     "Présentation Deck : une grande couverture à la fois",
     "Présentation Glass : les nouveaux chapitres derrière une barre en verre dépoli",
-    "La page d’un manga aux couleurs de sa couverture"
+    "La page d’un manga aux couleurs de sa couverture",
+    "Historique dans Panels : des cases avec des étiquettes inclinées",
+    "Historique dans Poster : de larges couvertures avec un bouton pour reprendre la lecture",
+    "Historique dans Deck : des cartes aux couleurs de leurs couvertures",
+    "Historique dans Glass : des cartes en verre dépoli qui flottent au-dessus de la page"
   ],
   "credits": "Sur les images : {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recadré), {cam} de la Blender Foundation ({cc3}, recadré), et les classiques {nemo}, {hok} et {tago}. Aucun n’est fourni avec l’application.",
   "planned_title": "Prochainement",
@@ -118,6 +120,10 @@
     [
       "Quels fichiers peut-il lire ?",
       "Les dossiers d’images et les fichiers CBZ, ZIP, CBR, RAR, 7Z, TAR et EPUB. Les GIF et les vidéos aussi."
+    ],
+    [
+      "En quelles langues existe Runiyomi ?",
+      "Anglais, espagnol, portugais, français, allemand, indonésien, russe, arabe, japonais, coréen et chinois. L’application suit la langue du téléphone, et vous pouvez en choisir une autre dans Paramètres, Apparence, Langue de l'application."
     ],
     [
       "Comment installer l’APK ?",

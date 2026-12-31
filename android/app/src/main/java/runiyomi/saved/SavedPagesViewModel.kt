@@ -217,12 +217,13 @@ class SavedPagesViewModel(
     fun replace(page: SavedPage, edit: PageEdit) = change(page, MR.strings.saved_pages_edit_failed) {
         savedPages.replace(page, edit)
         closeEditor()
+        eventChannel.send(Event.Edited(MR.strings.saved_pages_replaced))
     }
 
     fun saveCopy(page: SavedPage, edit: PageEdit) = change(page, MR.strings.saved_pages_edit_failed) {
         savedPages.saveCopy(page, edit)
         closeEditor()
-        eventChannel.send(Event.Message(MR.strings.saved_pages_copy_saved))
+        eventChannel.send(Event.Edited(MR.strings.saved_pages_copy_saved))
     }
 
     private fun change(
@@ -288,6 +289,9 @@ class SavedPagesViewModel(
 
     sealed interface Event {
         data class Message(val text: StringResource) : Event
+
+        data class Edited(val text: StringResource) : Event
+
         data class AskForAccess(val request: IntentSender) : Event
     }
 
