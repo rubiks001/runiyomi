@@ -1,6 +1,7 @@
 package mihon.domain.chapter.interactor
 
 import dev.zacsweers.metro.Inject
+import runiyomi.combine.CombinedEntries
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
@@ -13,12 +14,14 @@ import tachiyomi.domain.manga.model.Manga
  * @property getChaptersByMangaId Interactor for retrieving chapters by manga ID.
  * @property downloadPreferences User preferences related to chapter downloads.
  * @property getCategories Interactor for retrieving categories associated with a manga.
+ * @property combinedEntries Knows which other sources have the same chapters.
  */
 @Inject
 class FilterChaptersForDownload(
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val downloadPreferences: DownloadPreferences,
     private val getCategories: GetCategories,
+    private val combinedEntries: CombinedEntries,
 ) {
 
     /**
@@ -37,15 +40,17 @@ class FilterChaptersForDownload(
             return emptyList()
         }
 
-        if (!downloadPreferences.downloadNewUnreadChaptersOnly.get()) return newChapters
+        val chapters = combinedEntries.withoutCopies(manga, newChapters)
+        if (!downloadPreferences.downloadNewUnreadChaptersOnly.get()) return chapters
 
-        val readChapterNumbers = getChaptersByMangaId.await(manga.id)
+        val readChapterNumbers = combinedEntries.getMembers(manga.id)
+            .flatMap { getChaptersByMangaId.await(it.id) }
             .asSequence()
             .filter { it.read && it.isRecognizedNumber }
             .map { it.chapterNumber }
             .toSet()
 
-        return newChapters.filterNot { it.chapterNumber in readChapterNumbers }
+        return chapters.filterNot { it.chapterNumber in readChapterNumbers }
     }
 
     /**

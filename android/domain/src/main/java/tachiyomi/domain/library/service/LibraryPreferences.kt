@@ -95,6 +95,11 @@ class LibraryPreferences(
         TriState.DISABLED,
     )
 
+    val filterVideos: Preference<TriState> = preferenceStore.getEnum(
+        "pref_filter_library_videos",
+        TriState.DISABLED,
+    )
+
     val filterIntervalCustom: Preference<TriState> = preferenceStore.getEnum(
         "pref_filter_library_interval_custom",
         TriState.DISABLED,
@@ -116,6 +121,12 @@ class LibraryPreferences(
     val localBadge: Preference<Boolean> = preferenceStore.getBoolean("display_local_badge", true)
 
     val languageBadge: Preference<Boolean> = preferenceStore.getBoolean("display_language_badge", false)
+
+    /** On manga that are combined from several sources. */
+    val combinedBadge: Preference<Boolean> = preferenceStore.getBoolean("display_combined_badge", true)
+
+    /** Whether a chapter that several sources of a combined manga have is only shown from the preferred one. */
+    val combinedChaptersOnce: Preference<Boolean> = preferenceStore.getBoolean("combined_chapters_once", true)
 
     val newShowUpdatesCount: Preference<Boolean> = preferenceStore.getBoolean("library_show_updates_count", true)
     val newUpdatesCount: Preference<Int> = preferenceStore.getInt(

@@ -8,9 +8,15 @@ import tachiyomi.domain.manga.model.Manga
 
 /**
  * Gets next unread chapter with filters and sorting applied
+ *
+ * @param ownerOf the manga a chapter is from, if [manga] is combined with others.
  */
-fun List<Chapter>.getNextUnread(manga: Manga, downloadManager: DownloadManager): Chapter? {
-    return applyFilters(manga, downloadManager).let { chapters ->
+fun List<Chapter>.getNextUnread(
+    manga: Manga,
+    downloadManager: DownloadManager,
+    ownerOf: (Chapter) -> Manga = { manga },
+): Chapter? {
+    return applyFilters(manga, downloadManager, ownerOf).let { chapters ->
         if (manga.sortDescending()) {
             chapters.findLast { !it.read }
         } else {

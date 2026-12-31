@@ -248,7 +248,7 @@ class ReaderActivity : BaseActivity() {
             .distinctUntilChanged()
             .filterNotNull()
             .onEach {
-                startActivity(PlayerActivity.newIntent(this, viewModel.mangaId, it))
+                startActivity(PlayerActivity.newIntent(this, it.mangaId, it.id))
                 finish()
             }
             .launchIn(lifecycleScope)

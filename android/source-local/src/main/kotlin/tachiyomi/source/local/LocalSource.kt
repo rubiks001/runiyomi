@@ -2,6 +2,7 @@ package tachiyomi.source.local
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.media.MediaMetadataRetriever
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
@@ -28,10 +29,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -45,6 +46,7 @@ import nl.adaptivity.xmlutil.core.AndroidXmlReader
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.extension
+import tachiyomi.core.common.storage.openEmptiedOutputStream
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.VideoUtil
 import tachiyomi.core.common.util.system.logcat
@@ -53,7 +55,6 @@ import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.copyFromComicInfo
 import tachiyomi.core.metadata.comicinfo.getComicInfo
 import tachiyomi.core.metadata.tachiyomi.MangaDetails
-import tachiyomi.domain.chapter.service.ChapterRecognition
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.Source as DomainSource
 import tachiyomi.domain.storage.service.StoragePreferences
@@ -77,6 +78,7 @@ import tachiyomi.source.local.io.LocalMangaFolder
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.io.arrangeBy
+import tachiyomi.source.local.io.localChapterNumber
 import tachiyomi.source.local.metadata.fillMetadata
 import uy.kohesive.injekt.injectLazy
 
@@ -93,7 +95,11 @@ class LocalSource(
     private var lastSnapshot: Snapshot? = null
 
     private val addedDates by lazy { LocalAddedDates(File(context.filesDir, "local-added.txt")) }
-    private val contentsIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-contents.jsonl")) }
+    private val contentsIndex by lazy {
+        // Didn't know about episodes yet
+        File(context.filesDir, "local-contents.jsonl").delete()
+        LocalFolderIndex(File(context.filesDir, "local-contents-2.jsonl"))
+    }
     private val chapterIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-chapters.jsonl")) }
 
     /** The orders the user gave to the chapters of some manga. */
@@ -201,7 +207,7 @@ class LocalSource(
                     val comicInfo = manga.getComicInfo()
                     mangaDir
                         .createFile(COMIC_INFO_FILE)
-                        ?.openOutputStream()
+                        ?.openEmptiedOutputStream()
                         ?.use {
                             val comicInfoString = xml.encodeToString(ComicInfo.serializer(), comicInfo)
                             it.write(comicInfoString.toByteArray())
@@ -251,7 +257,7 @@ class LocalSource(
 
     private fun copyComicInfoFile(comicInfoFileStream: InputStream, folder: UniFile): UniFile? {
         return folder.createFile(COMIC_INFO_FILE)?.apply {
-            openOutputStream().use { outputStream ->
+            openEmptiedOutputStream().use { outputStream ->
                 comicInfoFileStream.use { it.copyTo(outputStream) }
             }
         }
@@ -307,9 +313,7 @@ class LocalSource(
                     url = "${manga.url}/${chapterFile.name}"
                     name = if (chapterFile.isDirectory) chapterFile.name else chapterFile.nameWithoutExtension
                     date_upload = chapterFile.lastModified
-                    chapter_number = ChapterRecognition
-                        .parseChapterNumber(manga.title, this.name, this.chapter_number.toDouble())
-                        .toFloat()
+                    chapter_number = localChapterNumber(manga.title, name).toFloat()
                 }
                 chapterFile to chapter
             }
@@ -335,10 +339,14 @@ class LocalSource(
                 arrangeBy(order, usual.reversed()) { it.url.substringAfter('/') }.reversed()
             }
 
-        // Copy the cover from the first chapter found if not available
+        // Copy the cover from the first chapter found if not available. The address can also be missing for a manga
+        // that has a cover, such as after restoring a backup.
         if (manga.thumbnail_url.isNullOrBlank()) {
-            chapters.lastOrNull()?.let { chapter ->
-                updateCover(chapter, manga)
+            val cover = coverManager.find(manga.url)
+            if (cover != null) {
+                manga.thumbnail_url = cover.uri.toString()
+            } else {
+                chapters.lastOrNull()?.let { chapter -> addCover(chapter, manga) }
             }
         }
 
@@ -420,6 +428,15 @@ class LocalSource(
         folder.findFile(name)?.delete() == true
     }
 
+    /** Whether the manga is a series of videos to watch, or has some next to its chapters. */
+    fun hasEpisodes(mangaUrl: String): Boolean {
+        val folder = fileSystem.getMangaDirectory(mangaUrl) ?: return false
+        val contents = LocalContents.read(fileSystem.list(folder), contentsIndex) {
+            it.file?.let(fileSystem::list).orEmpty()
+        }
+        return contents.hasEpisodes
+    }
+
     /** The manga deleted since the app started, so that a list that is still open can leave them out. */
     val deletedManga: StateFlow<Set<String>>
         field = MutableStateFlow<Set<String>>(emptySet())
@@ -471,7 +488,7 @@ class LocalSource(
         // Encoded before the file is opened, so a failure can't leave it empty
         val bytes = xml.encodeToString(ComicInfo.serializer(), comicInfo).toByteArray()
         val target = file ?: mangaDir.createFile(COMIC_INFO_FILE) ?: return@withContext false
-        target.openOutputStream().use { it.write(bytes) }
+        target.openEmptiedOutputStream().use { it.write(bytes) }
         mangaDir.findFile(".noxml")?.delete()
         true
     }
@@ -557,7 +574,8 @@ class LocalSource(
             val order = filters.firstInstanceOrNull<OrderBy>()?.state ?: OrderBy.DEFAULT
             if (content != ContentFilter.Content.ANY || order.index == OrderBy.SIZE) {
                 found.readAll(contents) { manga ->
-                    LocalContents.read(manga.directory, contentsIndex) { it.file?.let(fileSystem::list).orEmpty() }
+                    val files = manga.directory.file?.let(fileSystem::list).orEmpty()
+                    LocalContents.read(files, contentsIndex) { it.file?.let(fileSystem::list).orEmpty() }
                 }
                 found = found.filter { contents[it.url]?.matches(content) != false }
             }
@@ -606,7 +624,7 @@ class LocalSource(
         }
     }
 
-    private fun updateCover(chapter: SChapter, manga: SManga): UniFile? {
+    private fun addCover(chapter: SChapter, manga: SManga): UniFile? {
         return try {
             when (val format = getFormat(chapter)) {
                 is Format.Directory -> {
@@ -622,7 +640,7 @@ class LocalSource(
                         }
 
                     if (entry != null) {
-                        coverManager.update(manga, entry.openInputStream())
+                        coverManager.add(manga, entry.openInputStream())
                     } else {
                         format.file.listFiles().orEmpty()
                             .filter { !it.isDirectory && VideoUtil.isVideo(it.name) }
@@ -630,7 +648,7 @@ class LocalSource(
                                 f1.name.orEmpty().compareToCaseInsensitiveNaturalOrder(f2.name.orEmpty())
                             }
                             ?.let(::getVideoFrame)
-                            ?.let { coverManager.update(manga, it) }
+                            ?.let { coverManager.add(manga, it) }
                     }
                 }
                 is Format.Archive -> {
@@ -644,20 +662,20 @@ class LocalSource(
                                 }
                         }
 
-                        entry?.let { coverManager.update(manga, reader.getInputStream(it.name)!!) }
+                        entry?.let { coverManager.add(manga, reader.getInputStream(it.name)!!) }
                     }
                 }
                 is Format.Epub -> {
                     format.file.epubReader(context).use { epub ->
                         val entry = epub.getImagesFromPages().firstOrNull()
 
-                        entry?.let { coverManager.update(manga, epub.getInputStream(it)!!) }
+                        entry?.let { coverManager.add(manga, epub.getInputStream(it)!!) }
                     }
                 }
-                is Format.Video -> getVideoFrame(format.file)?.let { coverManager.update(manga, it) }
+                is Format.Video -> getVideoFrame(format.file)?.let { coverManager.add(manga, it) }
             }
         } catch (e: Throwable) {
-            logcat(LogPriority.ERROR, e) { "Error updating cover for ${manga.title}" }
+            logcat(LogPriority.ERROR, e) { "Error adding a cover for ${manga.title}" }
             null
         }
     }
@@ -667,8 +685,16 @@ class LocalSource(
         val retriever = MediaMetadataRetriever()
         return try {
             retriever.setDataSource(context, file.uri)
-            // The very first moment is often black
-            val frame = retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return null
+            val length = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            // Videos often start in black, so later moments are tried until there's something to see
+            val frame = listOf(1_000L, length / 10, length / 4, length / 2)
+                .distinct()
+                .firstNotNullOfOrNull { moment ->
+                    retriever.getFrameAtTime(moment * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                        ?.takeUnless { it.isNearlyBlack() }
+                }
+                ?: retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                ?: return null
             val output = ByteArrayOutputStream()
             frame.compress(Bitmap.CompressFormat.JPEG, 90, output)
             output.toByteArray().inputStream()
@@ -678,6 +704,15 @@ class LocalSource(
         } finally {
             retriever.release()
         }
+    }
+
+    private fun Bitmap.isNearlyBlack(): Boolean {
+        val small = Bitmap.createScaledBitmap(this, 16, 16, true)
+        val brightness = (0 until 256).sumOf { i ->
+            val color = small.getPixel(i % 16, i / 16)
+            maxOf(Color.red(color), Color.green(color), Color.blue(color))
+        } / 256
+        return brightness < 24
     }
 
     companion object {

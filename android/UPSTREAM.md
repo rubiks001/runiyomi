@@ -63,8 +63,19 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   `AppTheme.TACHIYOMI`. `RuniyomiColorScheme` and `colors_runiyomi.xml` hold the same colours. `LoadingScreen` and
   `EmptyScreen` show the cube. `ThemeBox` in the library switches light and dark; Android starts the activity again for
   that, so `InkTransition` lays a picture of the old screen on top and lets the ink take it away.
+- Combined manga (`runiyomi.combine` in `domain`): every source's manga stays a library entry of its own, and the app's
+  `combined-manga.json` holds which ones are shown as one. `CombinedEntries` puts their chapters together for the library,
+  the manga screen, the reader and `GetNextChapters`. A chapter keeps the `mangaId` of its own manga, so anything about
+  files, downloads or the source must use `MangaEntry.ownerOf`. In backups it's field 7300 of `Backup`.
+- Video series in the library's filters: `LocalSource.hasEpisodes`. `LocalContents` remembers it in the app's
+  `local-contents-2.jsonl`.
+- Layouts (`runiyomi.layout`): `AppLayout` comes with the theme as `LocalAppLayout`, together with its corner shapes.
+  `CLASSIC` runs Mihon's own code everywhere, so check that one first after merging. The others branch off in
+  `LibrarySections` (cells, shelf and deck), `LibraryToolbar`, `HomeScreen` (bar at the bottom), `MangaInfoBox`,
+  `sharedChapterItems` and `UpdatesScreen`. Glass draws its bar over the screens: `HomeScreen` records them for the blur
+  and `Scaffold` adds the bar's height through `LocalBarOverContent`. The A–Z bar is set up in `LibrarySections`. Tablets keep Mihon's rail and two-pane manga page in every layout.
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
-0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48 and 0.10.0 is 49. When merging a newer Mihon, check
+0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49 and 0.11.0 is 50. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

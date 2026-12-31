@@ -3,6 +3,7 @@ package eu.kanade.presentation.library.components
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,31 +23,45 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.presentation.category.visualName
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import kotlinx.coroutines.flow.distinctUntilChanged
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
+import runiyomi.layout.AlphabetBar
+import runiyomi.layout.AlphabetBarWidth
+import runiyomi.layout.AppLayout
+import runiyomi.layout.DeckLibrary
+import runiyomi.layout.IndexCell
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.PanelCell
+import runiyomi.layout.PosterCell
+import runiyomi.layout.ShelfLibrary
+import runiyomi.layout.coverData
+import runiyomi.layout.findLetters
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
-import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.plus
 
 internal data class LibrarySection(
@@ -59,10 +74,13 @@ internal data class LibrarySection(
 }
 
 /** Index of the section holding the item at [itemIndex], given one header per section. */
-internal fun List<LibrarySection>.sectionIndexAt(itemIndex: Int): Int {
+internal fun List<LibrarySection>.sectionIndexAt(
+    itemIndex: Int,
+    itemCount: (LibrarySection) -> Int = { 1 + it.visibleItems.size },
+): Int {
     var end = 0
     forEachIndexed { index, section ->
-        end += 1 + section.visibleItems.size
+        end += itemCount(section)
         if (itemIndex < end) return index
     }
     return lastIndex.coerceAtLeast(0)
@@ -86,6 +104,8 @@ internal fun LibraryAllCategories(
     onClickManga: (Category, LibraryManga) -> Unit,
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
+    onContinueReading: (LibraryManga) -> Unit,
+    keepReading: (@Composable () -> Unit)?,
 ) {
     var collapsedIds by rememberSaveable { mutableStateOf(longArrayOf()) }
     val isSearching = !searchQuery.isNullOrEmpty()
@@ -108,6 +128,42 @@ internal fun LibraryAllCategories(
     val displayMode by remember { getDisplayMode(0) }
     val columns by remember(isLandscape) { getColumnsForOrientation(isLandscape) }
 
+    val onCategoryVisible: (Category) -> Unit = { category ->
+        val index = categories.indexOfFirst { it.id == category.id }
+        if (index != -1) onChangeCurrentPage(index)
+    }
+
+    val layout = LocalAppLayout.current
+    if (layout == AppLayout.SHELF && !displayMode.isList) {
+        ShelfLibrary(
+            sections = sections,
+            columns = columns,
+            showTitles = displayMode != LibraryDisplayMode.CoverOnlyGrid,
+            contentPadding = contentPadding,
+            selection = selection,
+            onClick = onClickManga,
+            onLongClick = onLongClickManga,
+            onClickContinueReading = onClickContinueReading,
+            searchQuery = searchQuery,
+            onGlobalSearchClicked = onGlobalSearchClicked,
+            keepReading = keepReading,
+            onCategoryVisible = onCategoryVisible,
+        )
+        return
+    }
+    if (layout == AppLayout.DECK && !isSearching) {
+        DeckLibrary(
+            sections = sections,
+            contentPadding = contentPadding,
+            selection = selection,
+            onClick = onClickManga,
+            onLongClick = onLongClickManga,
+            onContinue = onContinueReading,
+            onCategoryVisible = onCategoryVisible,
+        )
+        return
+    }
+
     LibrarySections(
         sections = sections,
         showHeaders = true,
@@ -127,10 +183,8 @@ internal fun LibraryAllCategories(
                 collapsedIds + category.id
             }
         },
-        onCategoryVisible = { category ->
-            val index = categories.indexOfFirst { it.id == category.id }
-            if (index != -1) onChangeCurrentPage(index)
-        },
+        onCategoryVisible = onCategoryVisible,
+        keepReading = keepReading,
     )
 }
 
@@ -149,30 +203,116 @@ internal fun LibrarySections(
     onGlobalSearchClicked: () -> Unit,
     onHeaderClick: (Category) -> Unit = {},
     onCategoryVisible: (Category) -> Unit = {},
+    keepReading: (@Composable () -> Unit)? = null,
 ) {
     val showSearchItem = !searchQuery.isNullOrEmpty()
+    val leadingItems = listOf(showSearchItem, keepReading != null).count { it }
+    val layout = LocalAppLayout.current
+    val isList = displayMode.isList || layout == AppLayout.INDEX
+    // The room for the letters comes off the covers, so every category has the same number next to each other
+    val coverWidth = { hasAlphabet: Boolean ->
+        val width = when (layout) {
+            AppLayout.PANELS -> 108.dp
+            AppLayout.POSTER -> 160.dp
+            else -> 128.dp
+        }
+        if (hasAlphabet) width - 8.dp else width
+    }
 
-    if (displayMode == LibraryDisplayMode.StaggeredGrid) {
+    val showAlphabet = showsAlphabet()
+
+    if (!isList && (displayMode == LibraryDisplayMode.StaggeredGrid || layout == AppLayout.POSTER)) {
         val state = rememberLazyStaggeredGridState()
         if (showHeaders) {
-            ReportVisibleCategory(sections, showSearchItem, { state.firstVisibleItemIndex }, onCategoryVisible)
+            ReportVisibleCategory(sections, leadingItems, { state.firstVisibleItemIndex }, onCategoryVisible)
         }
-        LazyVerticalStaggeredGrid(
+        WithAlphabet(
+            sections = sections,
+            enabled = showAlphabet,
+            leadingItems = leadingItems,
+            showHeaders = showHeaders,
+            contentPadding = contentPadding,
+            firstVisibleItemIndex = { state.firstVisibleItemIndex },
+            isScrolling = { state.isScrollInProgress },
+            onScrollTo = { state.requestScrollToItem(it) },
+        ) { contentPadding, hasAlphabet ->
+            LazyVerticalStaggeredGrid(
+                state = state,
+                columns = if (columns == 0) StaggeredGridCells.Adaptive(coverWidth(hasAlphabet)) else StaggeredGridCells.Fixed(columns),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = contentPadding + PaddingValues(8.dp),
+                verticalItemSpacing = CommonMangaItemDefaults.GridVerticalSpacer,
+                horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
+            ) {
+                if (showSearchItem) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        GlobalSearchItem(searchQuery = searchQuery.orEmpty(), onClick = onGlobalSearchClicked)
+                    }
+                }
+                if (keepReading != null) {
+                    item(span = StaggeredGridItemSpan.FullLine, contentType = "keep_reading") { keepReading() }
+                }
+                sections.forEach { section ->
+                    if (showHeaders) {
+                        item(span = StaggeredGridItemSpan.FullLine, contentType = "library_header") {
+                            LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
+                        }
+                    }
+                    items(items = section.visibleItems, contentType = { displayMode }) { item ->
+                        LibraryCell(
+                            displayMode = displayMode,
+                            item = item,
+                            isSelected = item.id in selection,
+                            onClick = { onClick(section.category, item.libraryManga) },
+                            onLongClick = { onLongClick(section.category, item.libraryManga) },
+                            onClickContinueReading = onClickContinueReading,
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    val state = rememberLazyGridState()
+    if (showHeaders) {
+        ReportVisibleCategory(sections, leadingItems, { state.firstVisibleItemIndex }, onCategoryVisible)
+    }
+    WithAlphabet(
+        sections = sections,
+        enabled = showAlphabet,
+        leadingItems = leadingItems,
+        showHeaders = showHeaders,
+        contentPadding = contentPadding,
+        firstVisibleItemIndex = { state.firstVisibleItemIndex },
+        isScrolling = { state.isScrollInProgress },
+        onScrollTo = { state.requestScrollToItem(it) },
+    ) { contentPadding, hasAlphabet ->
+        FastScrollLazyVerticalGrid(
             state = state,
-            columns = if (columns == 0) StaggeredGridCells.Adaptive(128.dp) else StaggeredGridCells.Fixed(columns),
+            thumbAllowed = { !hasAlphabet },
+            columns = when {
+                layout == AppLayout.INDEX -> GridCells.Adaptive(360.dp)
+                isList -> GridCells.Fixed(1)
+                columns == 0 -> GridCells.Adaptive(coverWidth(hasAlphabet))
+                else -> GridCells.Fixed(columns)
+            },
             modifier = Modifier.fillMaxSize(),
-            contentPadding = contentPadding + PaddingValues(8.dp),
-            verticalItemSpacing = CommonMangaItemDefaults.GridVerticalSpacer,
+            contentPadding = contentPadding + if (isList) PaddingValues(vertical = 8.dp) else PaddingValues(8.dp),
+            verticalArrangement = Arrangement.spacedBy(
+                if (isList) 0.dp else CommonMangaItemDefaults.GridVerticalSpacer,
+            ),
             horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
         ) {
-            if (showSearchItem) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    GlobalSearchItem(searchQuery = searchQuery.orEmpty(), onClick = onGlobalSearchClicked)
+            globalSearchItem(searchQuery, onGlobalSearchClicked)
+            if (keepReading != null) {
+                item(span = { GridItemSpan(maxLineSpan) }, contentType = "keep_reading") {
+                    Box(Modifier.padding(horizontal = if (isList) 12.dp else 0.dp)) { keepReading() }
                 }
             }
             sections.forEach { section ->
                 if (showHeaders) {
-                    item(span = StaggeredGridItemSpan.FullLine, contentType = "library_header") {
+                    item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_header") {
                         LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
                     }
                 }
@@ -188,63 +328,75 @@ internal fun LibrarySections(
                 }
             }
         }
-        return
     }
+}
 
-    val state = rememberLazyGridState()
-    if (showHeaders) {
-        ReportVisibleCategory(sections, showSearchItem, { state.firstVisibleItemIndex }, onCategoryVisible)
-    }
-    FastScrollLazyVerticalGrid(
-        state = state,
-        columns = when {
-            displayMode.isList -> GridCells.Fixed(1)
-            columns == 0 -> GridCells.Adaptive(128.dp)
-            else -> GridCells.Fixed(columns)
-        },
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding + if (displayMode.isList) PaddingValues(vertical = 8.dp) else PaddingValues(8.dp),
-        verticalArrangement = Arrangement.spacedBy(
-            if (displayMode.isList) 0.dp else CommonMangaItemDefaults.GridVerticalSpacer,
-        ),
-        horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
-    ) {
-        globalSearchItem(searchQuery, onGlobalSearchClicked)
-        sections.forEach { section ->
-            if (showHeaders) {
-                item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_header") {
-                    LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
-                }
-            }
-            items(items = section.visibleItems, contentType = { displayMode }) { item ->
-                LibraryCell(
-                    displayMode = displayMode,
-                    item = item,
-                    isSelected = item.id in selection,
-                    onClick = { onClick(section.category, item.libraryManga) },
-                    onLongClick = { onLongClick(section.category, item.libraryManga) },
-                    onClickContinueReading = onClickContinueReading,
-                )
-            }
+@Composable
+internal fun showsAlphabet(): Boolean {
+    val context = LocalContext.current
+    val mode by remember { context.appGraph.uiPreferences.alphabetBar }.collectAsState()
+    return mode.resolve(inLayout = LocalAppLayout.current.showsAlphabet)
+}
+
+/** Puts letters next to the category that is on the screen, if it is sorted by title. */
+@Composable
+private fun WithAlphabet(
+    sections: List<LibrarySection>,
+    enabled: Boolean,
+    leadingItems: Int,
+    showHeaders: Boolean,
+    contentPadding: PaddingValues,
+    firstVisibleItemIndex: () -> Int,
+    isScrolling: () -> Boolean,
+    onScrollTo: (Int) -> Unit,
+    content: @Composable (contentPadding: PaddingValues, hasAlphabet: Boolean) -> Unit,
+) {
+    val headerSize = if (showHeaders) 1 else 0
+    val current by remember(sections, leadingItems, headerSize) {
+        derivedStateOf {
+            sections.sectionIndexAt(firstVisibleItemIndex() - leadingItems) { headerSize + it.visibleItems.size }
         }
+    }
+    val marks = remember(sections, enabled) {
+        sections.map { section ->
+            if (enabled) findLetters(section.visibleItems.map { it.libraryManga.manga.title }) else emptyList()
+        }
+    }
+    val hasAlphabet = marks.any { it.isNotEmpty() }
+    Box {
+        content(if (hasAlphabet) contentPadding + PaddingValues(end = AlphabetBarWidth - 6.dp) else contentPadding, hasAlphabet)
+        val letters = marks.getOrNull(current).orEmpty()
+        if (letters.isEmpty()) return@Box
+        // The first title of this category
+        val start = leadingItems + headerSize +
+            sections.take(current).sumOf { headerSize + it.visibleItems.size }
+        AlphabetBar(
+            marks = letters,
+            currentIndex = { firstVisibleItemIndex() - start },
+            isScrolling = isScrolling,
+            onLetter = { onScrollTo(start + it.index) },
+            modifier = Modifier.align(Alignment.CenterEnd).padding(contentPadding).padding(vertical = 12.dp),
+        )
     }
 }
 
 /** Keeps the active category, which "select all" and sorting act on, in step with scrolling. */
 @Composable
-private fun ReportVisibleCategory(
+internal fun ReportVisibleCategory(
     sections: List<LibrarySection>,
-    hasSearchItem: Boolean,
+    leadingItems: Int,
     firstVisibleItemIndex: () -> Int,
     onCategoryVisible: (Category) -> Unit,
+    itemCount: (LibrarySection) -> Int = { 1 + it.visibleItems.size },
 ) {
     val currentSections by rememberUpdatedState(sections)
-    val currentHasSearchItem by rememberUpdatedState(hasSearchItem)
+    val currentLeadingItems by rememberUpdatedState(leadingItems)
+    val currentItemCount by rememberUpdatedState(itemCount)
     val currentOnCategoryVisible by rememberUpdatedState(onCategoryVisible)
     LaunchedEffect(Unit) {
         snapshotFlow {
-            val index = firstVisibleItemIndex() - (if (currentHasSearchItem) 1 else 0)
-            currentSections.getOrNull(currentSections.sectionIndexAt(index))?.category
+            val index = firstVisibleItemIndex() - currentLeadingItems
+            currentSections.getOrNull(currentSections.sectionIndexAt(index, currentItemCount))?.category
         }
             .distinctUntilChanged()
             .collect { if (it != null) currentOnCategoryVisible(it) }
@@ -296,17 +448,39 @@ private fun LibraryCell(
     onClickContinueReading: ((LibraryManga) -> Unit)?,
 ) {
     val manga = item.libraryManga.manga
-    val coverData = MangaCover(
-        mangaId = manga.id,
-        sourceId = manga.source,
-        isMangaFavorite = manga.favorite,
-        url = manga.thumbnailUrl,
-        lastModified = manga.coverLastModified,
-    )
+    val coverData = item.coverData()
     val onContinue: (() -> Unit)? = if (onClickContinueReading != null && item.unreadCount > 0) {
         { onClickContinueReading(item.libraryManga) }
     } else {
         null
+    }
+
+    when (LocalAppLayout.current) {
+        AppLayout.INDEX -> return IndexCell(item, coverData, isSelected, onClick, onLongClick, onContinue)
+        AppLayout.PANELS -> if (!displayMode.isList) {
+            return PanelCell(
+                item = item,
+                coverData = coverData,
+                showTitle = displayMode != LibraryDisplayMode.CoverOnlyGrid,
+                ownRatio = displayMode == LibraryDisplayMode.StaggeredGrid,
+                isSelected = isSelected,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onContinue = onContinue,
+            )
+        }
+        AppLayout.POSTER -> if (!displayMode.isList) {
+            return PosterCell(
+                item = item,
+                coverData = coverData,
+                showTitle = displayMode != LibraryDisplayMode.CoverOnlyGrid,
+                isSelected = isSelected,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onContinue = onContinue,
+            )
+        }
+        else -> {}
     }
 
     when (displayMode) {
@@ -317,6 +491,7 @@ private fun LibraryCell(
             badge = {
                 DownloadsBadge(count = item.badges.downloadCount)
                 UnreadBadge(count = item.badges.unreadCount)
+                CombinedBadge(isCombined = item.badges.isCombined)
                 LanguageBadge(isLocal = item.badges.isLocal, sourceLanguage = item.badges.sourceLanguage)
             },
             onClick = onClick,
@@ -336,6 +511,7 @@ private fun LibraryCell(
             badge = {
                 DownloadsBadge(count = item.badges.downloadCount)
                 UnreadBadge(count = item.badges.unreadCount)
+                CombinedBadge(isCombined = item.badges.isCombined)
                 LanguageBadge(isLocal = item.badges.isLocal, sourceLanguage = item.badges.sourceLanguage)
             },
             onClick = onClick,
@@ -351,6 +527,7 @@ private fun LibraryCell(
                 UnreadBadge(count = item.badges.unreadCount)
             },
             coverBadgeEnd = {
+                CombinedBadge(isCombined = item.badges.isCombined)
                 LanguageBadge(isLocal = item.badges.isLocal, sourceLanguage = item.badges.sourceLanguage)
             },
             onClick = onClick,
@@ -366,6 +543,7 @@ private fun LibraryCell(
                 UnreadBadge(count = item.badges.unreadCount)
             },
             coverBadgeEnd = {
+                CombinedBadge(isCombined = item.badges.isCombined)
                 LanguageBadge(isLocal = item.badges.isLocal, sourceLanguage = item.badges.sourceLanguage)
             },
             onClick = onClick,
@@ -381,6 +559,7 @@ private fun LibraryCell(
                 UnreadBadge(count = item.badges.unreadCount)
             },
             coverBadgeEnd = {
+                CombinedBadge(isCombined = item.badges.isCombined)
                 LanguageBadge(isLocal = item.badges.isLocal, sourceLanguage = item.badges.sourceLanguage)
             },
             onClick = onClick,

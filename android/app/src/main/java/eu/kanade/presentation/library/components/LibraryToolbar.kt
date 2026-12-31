@@ -2,6 +2,7 @@ package eu.kanade.presentation.library.components
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +24,9 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.SearchFieldBar
+import runiyomi.layout.SelectionBar
 import runiyomi.theme.ThemeBox
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Pill
@@ -46,6 +50,12 @@ fun LibraryToolbar(
     onSearchQueryChange: (String?) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior?,
 ) = when {
+    selectedCount > 0 && LocalAppLayout.current.hasBarAtBottom -> SelectionBar(
+        selectedCount = selectedCount,
+        onClickUnselectAll = onClickUnselectAll,
+        onClickSelectAll = onClickSelectAll,
+        onClickInvertSelection = onClickInvertSelection,
+    )
     selectedCount > 0 -> LibrarySelectionToolbar(
         selectedCount = selectedCount,
         onClickUnselectAll = onClickUnselectAll,
@@ -79,6 +89,37 @@ private fun LibraryRegularToolbar(
 ) {
     val context = LocalContext.current
     val showThemeBox by remember { context.appGraph.uiPreferences.libraryThemeBox }.collectAsState()
+    val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
+    val actions: @Composable RowScope.() -> Unit = {
+        if (showThemeBox) ThemeBox()
+        AppBarActions(
+            listOf(
+                AppBar.Action(
+                    title = stringResource(MR.strings.action_filter),
+                    icon = MaterialSymbols.Rounded.FilterList,
+                    iconTint = filterTint,
+                    onClick = onClickFilter,
+                ),
+                AppBar.OverflowAction(
+                    title = stringResource(MR.strings.action_update_library),
+                    onClick = onClickGlobalUpdate,
+                ),
+                AppBar.OverflowAction(
+                    title = stringResource(MR.strings.action_update_category),
+                    onClick = onClickRefresh,
+                ),
+                AppBar.OverflowAction(
+                    title = stringResource(MR.strings.action_open_random_manga),
+                    onClick = onClickOpenRandomManga,
+                ),
+            ),
+        )
+    }
+    if (LocalAppLayout.current.hasSearchField) {
+        SearchFieldBar(query = searchQuery, onQueryChange = onSearchQueryChange, actions = actions)
+        return
+    }
+
     val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
     SearchToolbar(
         titleContent = {
@@ -100,32 +141,7 @@ private fun LibraryRegularToolbar(
         },
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
-        actions = {
-            if (showThemeBox) ThemeBox()
-            val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
-            AppBarActions(
-                listOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_filter),
-                        icon = MaterialSymbols.Rounded.FilterList,
-                        iconTint = filterTint,
-                        onClick = onClickFilter,
-                    ),
-                    AppBar.OverflowAction(
-                        title = stringResource(MR.strings.action_update_library),
-                        onClick = onClickGlobalUpdate,
-                    ),
-                    AppBar.OverflowAction(
-                        title = stringResource(MR.strings.action_update_category),
-                        onClick = onClickRefresh,
-                    ),
-                    AppBar.OverflowAction(
-                        title = stringResource(MR.strings.action_open_random_manga),
-                        onClick = onClickOpenRandomManga,
-                    ),
-                ),
-            )
-        },
+        actions = actions,
         scrollBehavior = scrollBehavior,
     )
 }

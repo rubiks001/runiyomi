@@ -1,17 +1,18 @@
 package tachiyomi.domain.history.interactor
 
 import dev.zacsweers.metro.Inject
-import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
+import kotlinx.coroutines.CancellationException
+import logcat.LogPriority
+import runiyomi.combine.CombinedEntries
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.history.repository.HistoryRepository
-import tachiyomi.domain.manga.interactor.GetManga
 import kotlin.math.max
 
 @Inject
 class GetNextChapters(
-    private val getChaptersByMangaId: GetChaptersByMangaId,
-    private val getManga: GetManga,
+    private val combinedEntries: CombinedEntries,
     private val historyRepository: HistoryRepository,
 ) {
 
@@ -21,9 +22,18 @@ class GetNextChapters(
     }
 
     suspend fun await(mangaId: Long, onlyUnread: Boolean = true): List<Chapter> {
-        val manga = getManga.await(mangaId) ?: return emptyList()
-        val chapters = getChaptersByMangaId.await(mangaId, applyScanlatorFilter = true)
-            .sortedWith(getChapterSort(manga, sortDescending = false))
+        return getChapters(mangaId, onlyUnread, keepChapterId = null)
+    }
+
+    private suspend fun getChapters(mangaId: Long, onlyUnread: Boolean, keepChapterId: Long?): List<Chapter> {
+        val entry = try {
+            combinedEntries.await(mangaId, applyScanlatorFilter = true, keepChapterId = keepChapterId)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.ERROR, e)
+            return emptyList()
+        }
+        val chapters = entry.chapters.sortedWith(getChapterSort(entry.main, sortDescending = false))
 
         return if (onlyUnread) {
             chapters.filterNot { it.read }
@@ -37,7 +47,7 @@ class GetNextChapters(
         fromChapterId: Long,
         onlyUnread: Boolean = true,
     ): List<Chapter> {
-        val chapters = await(mangaId, onlyUnread)
+        val chapters = getChapters(mangaId, onlyUnread, keepChapterId = fromChapterId)
         val currChapterIndex = chapters.indexOfFirst { it.id == fromChapterId }
         val nextChapters = chapters.subList(max(0, currChapterIndex), chapters.size)
 

@@ -86,6 +86,24 @@ Added in 0.10.0:
 - A small box next to search switches between day and night, and ink runs down the screen. It can be hidden in Appearance
 - The cube turns while something loads. When there is nothing to show its halves don't match, and tapping puts them right
 
+Added in 0.11.0:
+
+- The same manga from several sources as one entry: select them in the library and tap Combine. Each chapter is shown once,
+  from the source you put first, and is read if you read any copy of it. Choose which one gives the title and cover, open
+  one source on its own, or take them apart again at any time with all progress kept
+- Seven layouts to choose from: Classic, which stays the default, Panels, Shelf, Poster, Index, Deck and Glass. They change the
+  library, a manga's page, Updates and the bar at the bottom. Tapping, holding, swiping and the reader stay the same. Pick
+  one in the first setup or skip it, and switch at any time under Settings, Appearance or in the library's display sheet
+- "Keep reading" at the top of the library, and several new chapters of a manga folded into one entry in Updates. Some
+  layouts have them, and both can be turned on or off for any layout
+- An A–Z bar at the edge of the library jumps to a letter while you slide a finger over it. It shows with ten or more
+  titles sorted by name. On in Index and Glass, and it can be turned on or off for any layout
+- Combined manga are in backups. Mihon skips that part when it restores one
+- A library filter for video series, next to the other filters
+- Fixed: local chapters named after a date, such as "1905-11-26", no longer count as chapter 1905.11
+- Fixed: a cover you put in a manga's folder is no longer replaced by the first page when the manga comes from a backup
+- Covers made from a video skip black frames, and the library of a new install starts at A
+
 ## 1. Local source (top priority)
 
 - [~] Pick one or more folders; Runiyomi reads and writes in them
@@ -124,7 +142,7 @@ Added in 0.10.0:
 
 - [~] Stays smooth with 10,000 manga and 500,000 chapters
 - [ ] Categories, search, filters, sorting, grid and list views
-- [ ] Bulk actions; merge the same manga from several sources
+- [~] Bulk actions; merge the same manga from several sources
 - [~] Remember the page in each chapter, and continue reading
 - [ ] History, recents and reading statistics
 - [ ] Automatic library updates with rules for schedule, network and charging

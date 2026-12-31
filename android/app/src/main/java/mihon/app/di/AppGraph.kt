@@ -46,6 +46,8 @@ import mihon.core.metro.IsDebugBuild
 import mihon.domain.extension.interactor.GetExtensionStoreCountAsFlow
 import mihon.domain.extension.repository.ExtensionStoreRepository
 import nl.adaptivity.xmlutil.serialization.XML
+import runiyomi.combine.CombinedEntries
+import runiyomi.combine.CombinedManga
 import runiyomi.player.PlayerPreferences
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
@@ -112,6 +114,8 @@ interface AppGraph : ViewModelGraph {
     val extensionStoreRepository: ExtensionStoreRepository
 
     val sourceManager: SourceManager
+    val combinedManga: CombinedManga
+    val combinedEntries: CombinedEntries
     val trackerManager: TrackerManager
     val extensionManager: ExtensionManager
     val chapterCache: ChapterCache

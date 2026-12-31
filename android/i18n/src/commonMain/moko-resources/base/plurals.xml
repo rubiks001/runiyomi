@@ -87,6 +87,10 @@
         <item quantity="one">%1$d new chapter</item>
         <item quantity="other">%1$d new chapters</item>
     </plurals>
+    <plurals name="layout_new_episodes">
+        <item quantity="one">%1$d new episode</item>
+        <item quantity="other">%1$d new episodes</item>
+    </plurals>
 
     <plurals name="notification_chapters_multiple_and_more">
         <item quantity="one">Chapters %1$s and 1 more</item>

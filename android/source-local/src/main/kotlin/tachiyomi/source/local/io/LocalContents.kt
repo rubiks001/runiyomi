@@ -3,12 +3,17 @@ package tachiyomi.source.local.io
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.VideoUtil
 
-/** What is in a manga's folder, counting everything in its chapters too. */
+/**
+ * What is in a manga's folder, counting everything in its chapters too.
+ *
+ * @param hasEpisodes whether there are videos to watch, not only videos between the pages of a chapter.
+ */
 data class LocalContents(
     val size: Long,
     val hasFolders: Boolean,
     val hasArchives: Boolean,
     val hasVideos: Boolean,
+    val hasEpisodes: Boolean,
     val hasLoosePages: Boolean,
 ) {
     companion object {
@@ -17,19 +22,21 @@ data class LocalContents(
          * Looks through the whole manga. Its chapters are remembered in [index] until their folder changes, so
          * only the first time takes long.
          */
-        fun read(manga: LocalFile, index: LocalFolderIndex, list: (LocalFile) -> List<LocalFile>): LocalContents {
-            val files = list(manga).filterNot { it.isHidden }
+        fun read(all: List<LocalFile>, index: LocalFolderIndex, list: (LocalFile) -> List<LocalFile>): LocalContents {
+            val files = all.filterNot { it.isHidden }
             val (folders, others) = files.partition { it.isDirectory }
             val chapters = folders.map { folder ->
                 index.get(folder.uri.toString(), folder.lastModified) { Chapter.read(folder, list).save() }
                     .let(Chapter::restore)
             }
             val hasImages = others.any { !it.isCover && it.isImage }
+            val hasLooseVideos = others.any { VideoUtil.isVideo(it.name) }
             return LocalContents(
                 size = others.sumOf { it.size } + chapters.sumOf { it.size },
                 hasFolders = folders.isNotEmpty(),
                 hasArchives = others.any { Archive.isSupported(it) || it.extension.equals("epub", ignoreCase = true) },
-                hasVideos = others.any { VideoUtil.isVideo(it.name) } || chapters.any { it.hasVideos },
+                hasVideos = hasLooseVideos || chapters.any { it.hasVideos },
+                hasEpisodes = (hasLooseVideos && !hasImages) || chapters.any { it.hasEpisodes },
                 hasLoosePages = hasImages,
             )
         }
@@ -40,22 +47,28 @@ data class LocalContents(
         private val LocalFile.isImage get() = ImageUtil.isImage(name.lowercase().replace(".jpeg", ".jpg"))
     }
 
-    private class Chapter(val size: Long, val hasVideos: Boolean) {
+    private class Chapter(val size: Long, val hasVideos: Boolean, val hasEpisodes: Boolean) {
 
-        fun save() = "$size $hasVideos"
+        fun save() = "$size $hasVideos $hasEpisodes"
 
         companion object {
             fun restore(saved: String?): Chapter {
-                val size = saved?.substringBefore(' ')?.toLongOrNull() ?: 0
-                return Chapter(size, saved?.endsWith(" true") == true)
+                val parts = saved?.split(' ').orEmpty()
+                return Chapter(
+                    size = parts.getOrNull(0)?.toLongOrNull() ?: 0,
+                    hasVideos = parts.getOrNull(1) == "true",
+                    hasEpisodes = parts.getOrNull(2) == "true",
+                )
             }
 
             fun read(folder: LocalFile, list: (LocalFile) -> List<LocalFile>): Chapter {
                 val (folders, files) = list(folder).partition { it.isDirectory }
                 val inside = folders.map { read(it, list) }
+                val hasVideos = files.any { VideoUtil.isVideo(it.name) }
                 return Chapter(
                     size = files.sumOf { it.size } + inside.sumOf { it.size },
-                    hasVideos = files.any { VideoUtil.isVideo(it.name) } || inside.any { it.hasVideos },
+                    hasVideos = hasVideos || inside.any { it.hasVideos },
+                    hasEpisodes = hasVideos && !hasPages(files.map { it.name }),
                 )
             }
         }

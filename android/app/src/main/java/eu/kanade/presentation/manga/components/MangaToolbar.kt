@@ -16,12 +16,15 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.DownloadDropdownMenu
 import eu.kanade.presentation.manga.DownloadAction
+import eu.kanade.presentation.util.isTabletUi
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.onCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
@@ -45,6 +48,7 @@ fun MangaToolbar(
     onClickConvertChapters: (() -> Unit)?,
     onClickMergeChapters: (() -> Unit)?,
     onClickRearrangeChapters: (() -> Unit)?,
+    onClickCombine: (() -> Unit)?,
 
     // For action mode
     actionModeCounter: Int,
@@ -66,6 +70,11 @@ fun MangaToolbar(
             }
         },
         modifier = modifier,
+        buttonModifier = if (isActionMode || isTabletUi()) {
+            Modifier
+        } else {
+            Modifier.onCover(LocalAppLayout.current) { 1f - backgroundAlphaProvider() }
+        },
         backgroundColor = MaterialTheme.colorScheme
             .surfaceColorAtElevation(3.dp)
             .copy(alpha = if (isActionMode) 1f else backgroundAlphaProvider()),
@@ -162,6 +171,14 @@ fun MangaToolbar(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.action_edit_categories),
                                 onClick = onClickEditCategory,
+                            ),
+                        )
+                    }
+                    if (onClickCombine != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.combined_sources),
+                                onClick = onClickCombine,
                             ),
                         )
                     }

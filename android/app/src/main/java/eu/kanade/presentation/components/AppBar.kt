@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
@@ -28,7 +29,9 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -57,12 +60,15 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
+import runiyomi.layout.LocalAppLayout
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import tachiyomi.presentation.core.util.showSoftKeyboard
+
+private val LocalBarButtonModifier = compositionLocalOf<Modifier> { Modifier }
 
 @Composable
 fun AppBar(
@@ -120,6 +126,8 @@ fun AppBar(
 
     modifier: Modifier = Modifier,
     backgroundColor: Color? = null,
+    // For bars on top of a picture
+    buttonModifier: Modifier = Modifier,
     // Up button
     navigateUp: (() -> Unit)? = null,
     navigationIcon: ImageVector? = null,
@@ -134,32 +142,41 @@ fun AppBar(
     Column(
         modifier = modifier,
     ) {
-        TopAppBar(
-            navigationIcon = {
-                if (isActionMode) {
-                    IconButton(onClick = onCancelActionMode) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Close,
-                            contentDescription = stringResource(MR.strings.action_cancel),
-                        )
-                    }
-                } else {
-                    navigateUp?.let {
-                        IconButton(onClick = it) {
-                            UpIcon(navigationIcon = navigationIcon)
+        CompositionLocalProvider(LocalBarButtonModifier provides buttonModifier) {
+            TopAppBar(
+                navigationIcon = {
+                    if (isActionMode) {
+                        IconButton(onClick = onCancelActionMode, modifier = LocalBarButtonModifier.current) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Close,
+                                contentDescription = stringResource(MR.strings.action_cancel),
+                            )
+                        }
+                    } else {
+                        navigateUp?.let {
+                            IconButton(onClick = it, modifier = LocalBarButtonModifier.current) {
+                                UpIcon(navigationIcon = navigationIcon)
+                            }
                         }
                     }
-                }
-            },
-            title = titleContent,
-            actions = actions,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
+                },
+                title = {
+                    // Pages of their own have long titles, those of the tabs have room for big ones
+                    if (navigateUp == null && !isActionMode && !LocalAppLayout.current.isClassic) {
+                        ProvideTextStyle(MaterialTheme.typography.headlineMedium, titleContent)
+                    } else {
+                        titleContent()
+                    }
+                },
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
+                        elevation = if (isActionMode) 3.dp else 0.dp,
+                    ),
                 ),
-            ),
-            scrollBehavior = scrollBehavior,
-        )
+                scrollBehavior = scrollBehavior,
+            )
+        }
     }
 }
 
@@ -209,6 +226,7 @@ fun AppBarActions(
             focusable = false,
         ) {
             IconButton(
+                modifier = LocalBarButtonModifier.current,
                 onClick = it.onClick,
                 enabled = it.enabled,
             ) {
@@ -234,6 +252,7 @@ fun AppBarActions(
             focusable = false,
         ) {
             IconButton(
+                modifier = LocalBarButtonModifier.current,
                 onClick = { showMenu = !showMenu },
             ) {
                 Icon(

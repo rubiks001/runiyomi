@@ -2,15 +2,27 @@ package eu.kanade.tachiyomi.ui.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
@@ -19,9 +31,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -31,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.util.fastMap
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
@@ -51,9 +66,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
+import runiyomi.layout.AppLayout
+import runiyomi.layout.GlassNavigationBar
+import runiyomi.layout.LayoutNavigationBar
+import runiyomi.layout.LayoutTab
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.glassBarSpace
+import runiyomi.layout.rememberBackdrop
+import runiyomi.layout.seenThrough
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.LocalBarOverContent
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -108,46 +132,97 @@ object HomeScreen : Screen() {
                     }
                 }
 
-                val showsLine = isBrandTheme && !tabletUi &&
+                val layout = LocalAppLayout.current
+                val hasOwnBar = !layout.isClassic && !tabletUi
+                val showsLine = isBrandTheme && !tabletUi && !hasOwnBar &&
                     navigationSuiteState.targetValue == NavigationSuiteScaffoldValue.Visible
                 val lineColor = MaterialTheme.colorScheme.outlineVariant
-                NavigationSuiteScaffold(
-                    navigationSuiteType = navigationSuiteType,
-                    state = navigationSuiteState,
-                    navigationSuiteColors = NavigationSuiteDefaults.colors(
-                        navigationBarContainerColor = if (isBrandTheme) {
-                            MaterialTheme.colorScheme.surface
-                        } else {
-                            NavigationSuiteDefaults.colors().navigationBarContainerColor
-                        },
-                        navigationRailContainerColor = MaterialTheme.colorScheme
-                            .surfaceColorAtElevation(3.dp),
-                    ),
-                    navigationItemVerticalArrangement = Arrangement.Center,
-                    navigationItems = {
-                        TABS.fastForEach { NavigationSuiteItem(it, navigationSuiteType) }
-                    },
-                ) {
-                    AnimatedContent(
-                        modifier = Modifier.drawWithContent {
+                // Movable, so an open tab stays as it is when another layout puts it elsewhere
+                val movableTabs = remember(tabNavigator) {
+                    movableContentOf { modifier: Modifier ->
+                        AnimatedContent(
+                            modifier = modifier,
+                            targetState = tabNavigator.current,
+                            transitionSpec = {
+                                materialFadeThroughIn(
+                                    initialScale = 1f,
+                                    durationMillis = TabFadeDuration,
+                                ) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
+                            },
+                            label = "tabContent",
+                        ) {
+                            tabNavigator.saveableState(key = "currentTab", it) {
+                                it.Content()
+                            }
+                        }
+                    }
+                }
+                val tabContent = @Composable {
+                    movableTabs(
+                        Modifier.drawWithContent {
                             drawContent()
                             if (showsLine) {
                                 drawLine(lineColor, Offset(0f, size.height), Offset(size.width, size.height), 2.dp.toPx())
                             }
                         },
-                        targetState = tabNavigator.current,
-                        transitionSpec = {
-                            materialFadeThroughIn(
-                                initialScale = 1f,
-                                durationMillis = TabFadeDuration,
-                            ) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
-                        },
-                        label = "tabContent",
-                    ) {
-                        tabNavigator.saveableState(key = "currentTab", it) {
-                            it.Content()
+                    )
+                }
+
+                if (hasOwnBar && layout == AppLayout.GLASS) {
+                    val backdrop = rememberBackdrop()
+                    val isBarShown = navigationSuiteState.targetValue == NavigationSuiteScaffoldValue.Visible
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Box(Modifier.seenThrough(backdrop)) {
+                            CompositionLocalProvider(
+                                LocalBarOverContent provides if (isBarShown) glassBarSpace else 0.dp,
+                                content = tabContent,
+                            )
+                        }
+                        Box(contentAlignment = Alignment.BottomCenter) {
+                            AnimatedVisibility(
+                                visible = isBarShown,
+                                enter = slideInVertically { it },
+                                exit = slideOutVertically { it },
+                            ) { GlassNavigationBar(TABS.fastMap { layoutTab(it) }, backdrop) }
                         }
                     }
+                } else if (hasOwnBar) {
+                    NavigationSuiteScaffoldLayout(
+                        navigationSuite = { LayoutNavigationBar(layout, TABS.fastMap { layoutTab(it) }) },
+                        navigationSuiteType = navigationSuiteType,
+                        state = navigationSuiteState,
+                    ) {
+                        val isBarGone = !navigationSuiteState.isAnimating &&
+                            navigationSuiteState.currentValue == NavigationSuiteScaffoldValue.Hidden
+                        Box(
+                            Modifier.consumeWindowInsets(
+                                if (isBarGone) {
+                                    WindowInsets()
+                                } else {
+                                    NavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom)
+                                },
+                            ),
+                        ) { tabContent() }
+                    }
+                } else {
+                    NavigationSuiteScaffold(
+                        navigationSuiteType = navigationSuiteType,
+                        state = navigationSuiteState,
+                        navigationSuiteColors = NavigationSuiteDefaults.colors(
+                            navigationBarContainerColor = if (isBrandTheme) {
+                                MaterialTheme.colorScheme.surface
+                            } else {
+                                NavigationSuiteDefaults.colors().navigationBarContainerColor
+                            },
+                            navigationRailContainerColor = MaterialTheme.colorScheme
+                                .surfaceColorAtElevation(3.dp),
+                        ),
+                        navigationItemVerticalArrangement = Arrangement.Center,
+                        navigationItems = {
+                            TABS.fastForEach { NavigationSuiteItem(it, navigationSuiteType) }
+                        },
+                        content = tabContent,
+                    )
                 }
             }
 
@@ -194,33 +269,46 @@ object HomeScreen : Screen() {
         tab: eu.kanade.presentation.util.Tab,
         navigationSuiteType: NavigationSuiteType,
     ) {
+        val item = layoutTab(tab)
+        NavigationSuiteItem(
+            navigationSuiteType = navigationSuiteType,
+            selected = item.isSelected,
+            onClick = item.onClick,
+            icon = {
+                Icon(
+                    painter = item.icon,
+                    contentDescription = item.title,
+                )
+            },
+            label = {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            badge = item.badge,
+        )
+    }
+
+    @Composable
+    private fun layoutTab(tab: eu.kanade.presentation.util.Tab): LayoutTab {
         val tabNavigator = LocalTabNavigator.current
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
         val selected = tabNavigator.current::class == tab::class
-        NavigationSuiteItem(
-            navigationSuiteType = navigationSuiteType,
-            selected = selected,
+        val options = tab.options
+        return LayoutTab(
+            title = options.title,
+            icon = options.icon!!,
+            isSelected = selected,
             onClick = {
                 if (!selected) {
                     tabNavigator.current = tab
                 } else {
                     scope.launch { tab.onReselect(navigator) }
                 }
-            },
-            icon = {
-                Icon(
-                    painter = tab.options.icon!!,
-                    contentDescription = tab.options.title,
-                )
-            },
-            label = {
-                Text(
-                    text = tab.options.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             },
             badge = tabBadge(tab),
         )

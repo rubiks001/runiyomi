@@ -7,6 +7,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
+import mihon.icons.materialsymbols.rounded.Link
 import tachiyomi.presentation.core.components.Badge
 
 @Composable
@@ -43,6 +44,18 @@ internal fun LanguageBadge(
             text = sourceLanguage.uppercase(),
             color = MaterialTheme.colorScheme.tertiary,
             textColor = MaterialTheme.colorScheme.onTertiary,
+        )
+    }
+}
+
+/** On manga that are combined from several sources. */
+@Composable
+internal fun CombinedBadge(isCombined: Boolean) {
+    if (isCombined) {
+        Badge(
+            imageVector = MaterialSymbols.Rounded.Link,
+            color = MaterialTheme.colorScheme.tertiary,
+            iconColor = MaterialTheme.colorScheme.onTertiary,
         )
     }
 }

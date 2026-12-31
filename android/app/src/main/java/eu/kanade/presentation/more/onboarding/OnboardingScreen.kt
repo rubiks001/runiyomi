@@ -15,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.RocketLaunch
 import soup.compose.material.motion.animation.materialSharedAxisX
@@ -34,6 +36,7 @@ fun OnboardingScreen(
     var currentStep by rememberSaveable { mutableIntStateOf(0) }
     val steps = remember {
         listOf(
+            LayoutStep(),
             ThemeStep(),
             StorageStep(),
             PermissionStep(),
@@ -41,6 +44,10 @@ fun OnboardingScreen(
         )
     }
     val isLastStep = currentStep == steps.lastIndex
+    val context = LocalContext.current
+    val appLayout = remember { context.appGraph.uiPreferences.appLayout }
+    // Classic, unless the user goes through the setup again later
+    val previousLayout = rememberSaveable { appLayout.get() }
 
     BackHandler(enabled = currentStep != 0) {
         currentStep--
@@ -64,6 +71,11 @@ fun OnboardingScreen(
             } else {
                 currentStep++
             }
+        },
+        rejectText = stringResource(MR.strings.onboarding_action_skip).takeIf { steps[currentStep] is LayoutStep },
+        onRejectClick = {
+            appLayout.set(previousLayout)
+            currentStep++
         },
     ) {
         Box(

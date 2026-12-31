@@ -61,6 +61,7 @@ import mihon.icons.materialsymbols.rounded.Block
 import mihon.icons.materialsymbols.rounded.Check
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.DoneAll
+import mihon.icons.materialsymbols.rounded.Link
 import mihon.icons.materialsymbols.rounded.Person
 import mihon.icons.materialsymbols.rounded.Schedule
 import mihon.icons.materialsymbols.roundedfilled.Brush
@@ -85,6 +86,7 @@ fun DuplicateMangaDialog(
     onOpenManga: (manga: Manga) -> Unit,
     onMigrate: (manga: Manga) -> Unit,
     modifier: Modifier = Modifier,
+    onCombine: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val sourceManager = remember { context.appGraph.sourceManager }
@@ -148,6 +150,14 @@ fun DuplicateMangaDialog(
                     },
                     modifier = Modifier.clip(CircleShape),
                 )
+                if (onCombine != null) {
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.combine_add),
+                        icon = MaterialSymbols.Rounded.Link,
+                        onPreferenceClick = onCombine,
+                        modifier = Modifier.clip(CircleShape),
+                    )
+                }
             }
 
             OutlinedButton(

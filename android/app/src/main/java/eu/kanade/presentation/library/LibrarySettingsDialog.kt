@@ -15,12 +15,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.tachiyomi.ui.library.LibrarySettingsViewModel
 import eu.kanade.tachiyomi.util.system.isReleaseBuildType
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Refresh
+import runiyomi.layout.AppLayout
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -114,6 +117,12 @@ private fun ColumnScope.FilterPage(
         label = stringResource(MR.strings.completed),
         state = filterCompleted,
         onClick = { viewModel.toggleFilter(LibraryPreferences::filterCompleted) },
+    )
+    val filterVideos by viewModel.libraryPreferences.filterVideos.collectAsState()
+    TriStateItem(
+        label = stringResource(MR.strings.filter_video_series),
+        state = filterVideos,
+        onClick = { viewModel.toggleFilter(LibraryPreferences::filterVideos) },
     )
     // TODO: re-enable when custom intervals are ready for stable
     if ((!isReleaseBuildType) && LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in autoUpdateMangaRestrictions) {
@@ -230,8 +239,21 @@ private val displayModes = listOf(
 private fun ColumnScope.DisplayPage(
     viewModel: LibrarySettingsViewModel,
 ) {
+    val context = LocalContext.current
+    val layoutPreference = remember { context.appGraph.uiPreferences.appLayout }
+    val layout by layoutPreference.collectAsState()
+    SettingsChipRow(MR.strings.pref_category_layout) {
+        AppLayout.entries.map {
+            FilterChip(
+                selected = layout == it,
+                onClick = { layoutPreference.set(it) },
+                label = { Text(stringResource(it.titleRes)) },
+            )
+        }
+    }
+
     val displayMode by viewModel.libraryPreferences.displayMode.collectAsState()
-    SettingsChipRow(MR.strings.action_display_mode) {
+    if (!layout.ignoresDisplayMode) SettingsChipRow(MR.strings.action_display_mode) {
         displayModes.map { (titleRes, mode) ->
             FilterChip(
                 selected = displayMode == mode,
@@ -241,7 +263,7 @@ private fun ColumnScope.DisplayPage(
         }
     }
 
-    if (!displayMode.isList) {
+    if (!displayMode.isList && !layout.ignoresDisplayMode) {
         val configuration = LocalConfiguration.current
         val columnPreference = remember {
             if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -282,6 +304,10 @@ private fun ColumnScope.DisplayPage(
     CheckboxItem(
         label = stringResource(MR.strings.action_display_language_badge),
         pref = viewModel.libraryPreferences.languageBadge,
+    )
+    CheckboxItem(
+        label = stringResource(MR.strings.combined_badge),
+        pref = viewModel.libraryPreferences.combinedBadge,
     )
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_continue_reading_button),

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -55,8 +56,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import mihon.app.di.appGraph
 import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.dialog.MigrateMangaDialog
+import runiyomi.combine.CombineSheet
 import runiyomi.local.ConvertChaptersDialog
 import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.local.EditLocalMangaDialog
@@ -77,6 +80,8 @@ import tachiyomi.source.local.isLocal
 class MangaScreen(
     private val mangaId: Long,
     val fromSource: Boolean = false,
+    /** Whether to leave out the manga it's combined with. */
+    private val alone: Boolean = false,
 ) : Screen(), AssistContentScreen {
 
     private var assistUrl: String? = null
@@ -89,9 +94,14 @@ class MangaScreen(
         val context = LocalContext.current
         val haptic = LocalHapticFeedback.current
         val scope = rememberCoroutineScope()
+        val mainId = if (alone) mangaId else rememberMainId(mangaId)
+        if (mainId == null) {
+            LoadingScreen()
+            return
+        }
         val viewModel =
-            assistedMetroViewModel<MangaViewModel, MangaViewModel.Factory> {
-                create(mangaId = mangaId, isFromSource = fromSource)
+            assistedMetroViewModel<MangaViewModel, MangaViewModel.Factory>(key = "manga-$mainId") {
+                create(mangaId = mainId, isFromSource = fromSource, isAlone = alone)
             }
 
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -104,6 +114,11 @@ class MangaScreen(
         val successState = state as MangaViewModel.State.Success
         val isHttpSource = remember { successState.source is HttpSource }
         val isLocal = successState.manga.isLocal()
+        val isOnline = successState.sources.values.any { !it.isLocalOrStub() }
+        // Only the files of one manga can be changed together
+        val isOneLocalSelected = successState.selectedChapters.let { selected ->
+            selected.isNotEmpty() && selected.all { it.isLocal } && selected.distinctBy { it.chapter.mangaId }.size == 1
+        }
 
         LaunchedEffect(successState.manga, viewModel.source) {
             if (isHttpSource) {
@@ -126,7 +141,7 @@ class MangaScreen(
             chapterSwipeEndAction = viewModel.chapterSwipeEndAction,
             navigateUp = navigator::pop,
             onChapterClicked = { openChapter(context, it) },
-            onDownloadChapter = viewModel::runChapterDownloadActions.takeIf { !successState.source.isLocalOrStub() },
+            onDownloadChapter = viewModel::runChapterDownloadActions.takeIf { isOnline },
             downloadProgressProvider = viewModel::getDownloadProgress,
             onAddToLibraryClicked = {
                 if (successState.manga.favorite) {
@@ -164,7 +179,7 @@ class MangaScreen(
             onSearch = { query, global -> scope.launch { performSearch(navigator, query, global) } },
             onCoverClicked = viewModel::showCoverDialog,
             onShareClicked = { shareManga(context, viewModel.manga, viewModel.source) }.takeIf { isHttpSource },
-            onDownloadActionClicked = viewModel::runDownloadAction.takeIf { !successState.source.isLocalOrStub() },
+            onDownloadActionClicked = viewModel::runDownloadAction.takeIf { isOnline },
             onEditCategoryClicked = viewModel::showChangeCategoryDialog.takeIf { successState.manga.favorite },
             onEditFetchIntervalClicked = viewModel::showSetFetchIntervalDialog.takeIf {
                 successState.manga.favorite
@@ -175,15 +190,16 @@ class MangaScreen(
             onEditNotesClicked = { navigator.push(MangaNotesScreen(manga = successState.manga)) },
             onEditLocalClicked = viewModel::showEditLocalDialog.takeIf { isLocal },
             onDeleteLocalClicked = viewModel::showDeleteLocalDialog.takeIf { isLocal },
-            onRenameChapterClicked = viewModel::showRenameLocalChapterDialog.takeIf { isLocal },
+            onRenameChapterClicked = viewModel::showRenameLocalChapterDialog.takeIf { isOneLocalSelected },
             onRearrangePagesClicked = { chapter: Chapter ->
                 viewModel.toggleAllSelection(false)
                 navigator.push(RearrangePagesScreen(chapter.url, chapter.name))
-            }.takeIf { isLocal },
-            onConvertChaptersClicked = viewModel::showConvertLocalChaptersDialog.takeIf { isLocal },
-            onMergeChaptersClicked = viewModel::showMergeLocalChaptersDialog.takeIf { isLocal },
+            }.takeIf { isOneLocalSelected },
+            onConvertChaptersClicked = viewModel::showConvertLocalChaptersDialog.takeIf { isOneLocalSelected },
+            onMergeChaptersClicked = viewModel::showMergeLocalChaptersDialog.takeIf { isOneLocalSelected },
             onRearrangeChaptersClicked = { navigator.push(RearrangeChaptersScreen(successState.manga.id)) }
-                .takeIf { isLocal },
+                .takeIf { isLocal && !successState.entry.isCombined },
+            onCombineClicked = { viewModel.showCombineDialog() }.takeIf { successState.entry.isCombined },
             onMultiBookmarkClicked = viewModel::bookmarkChapters,
             onMultiMarkAsReadClicked = viewModel::markChaptersRead,
             onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -266,13 +282,29 @@ class MangaScreen(
                 val progress by dialog.progress.collectAsStateWithLifecycle()
                 WritingChaptersDialog(progress = progress, onDismissRequest = onDismissRequest)
             }
-            is MangaViewModel.Dialog.DeleteChapters if isLocal -> {
+            is MangaViewModel.Dialog.Combine -> {
+                CombineSheet(
+                    members = dialog.members,
+                    main = dialog.main,
+                    onDismissRequest = onDismissRequest,
+                    onConfirm = viewModel::combine,
+                    onOpen = { navigator.push(MangaScreen(it.id, alone = true)) },
+                )
+            }
+            is MangaViewModel.Dialog.DeleteChapters if dialog.chapters.any { successState.entry.ownerOf(it).isLocal() } -> {
+                val files = dialog.chapters.count { successState.entry.ownerOf(it).isLocal() }
                 DeleteLocalFilesDialog(
-                    message = stringResource(MR.strings.local_delete_chapters, dialog.chapters.size),
+                    message = stringResource(MR.strings.local_delete_chapters, files) +
+                        if (files < dialog.chapters.size) {
+                            "\n" + stringResource(MR.strings.combined_delete_downloads, dialog.chapters.size - files)
+                        } else {
+                            ""
+                        },
                     onDismissRequest = onDismissRequest,
                     onConfirm = {
                         viewModel.toggleAllSelection(false)
                         viewModel.deleteLocalChapters(dialog.chapters)
+                        viewModel.deleteChapters(dialog.chapters)
                     },
                 )
             }
@@ -293,6 +325,7 @@ class MangaScreen(
                     onConfirm = { viewModel.toggleFavorite(onRemoved = {}, checkDuplicate = false) },
                     onOpenManga = { navigator.push(MangaScreen(it.id)) },
                     onMigrate = { viewModel.showMigrateDialog(it) },
+                    onCombine = { viewModel.showCombineDialog(dialog.duplicates.map { it.manga }) },
                 )
             }
 
@@ -332,7 +365,7 @@ class MangaScreen(
             MangaViewModel.Dialog.FullCover -> {
                 val vm =
                     assistedMetroViewModel<MangaCoverViewModel, MangaCoverViewModel.Factory> {
-                        create(mangaId = mangaId)
+                        create(mangaId = successState.manga.id)
                     }
                 val manga by vm.state.collectAsStateWithLifecycle()
                 if (manga != null) {
@@ -378,6 +411,16 @@ class MangaScreen(
                 onConfirm = viewModel::setExcludedScanlators,
             )
         }
+    }
+
+    /** The manga to show for [mangaId], which is another one if they are combined. Null until it's known. */
+    @Composable
+    private fun rememberMainId(mangaId: Long): Long? {
+        val combinedEntries = LocalContext.current.appGraph.combinedEntries
+        val hasCombined = LocalContext.current.appGraph.combinedManga.groups.value.isNotEmpty()
+        var mainId by rememberSaveable { mutableStateOf(if (hasCombined) null else mangaId) }
+        LaunchedEffect(mangaId) { combinedEntries.getMainIdAsFlow(mangaId).collect { mainId = it } }
+        return mainId
     }
 
     private fun continueReading(context: Context, unreadChapter: Chapter?) {

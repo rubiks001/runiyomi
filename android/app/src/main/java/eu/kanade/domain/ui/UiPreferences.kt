@@ -9,6 +9,8 @@ import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
 import logcat.LogPriority
+import runiyomi.layout.AppLayout
+import runiyomi.layout.ByLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -30,6 +32,14 @@ class UiPreferences(
         "pref_app_theme",
         AppTheme.DEFAULT,
     )
+
+    val appLayout: Preference<AppLayout> = preferenceStore.getEnum("pref_app_layout", AppLayout.CLASSIC)
+
+    val keepReading: Preference<ByLayout> = preferenceStore.getEnum("pref_keep_reading", ByLayout.AS_LAYOUT)
+
+    val alphabetBar: Preference<ByLayout> = preferenceStore.getEnum("pref_alphabet_bar", ByLayout.AS_LAYOUT)
+
+    val foldUpdates: Preference<ByLayout> = preferenceStore.getEnum("pref_fold_updates", ByLayout.AS_LAYOUT)
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 

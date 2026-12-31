@@ -16,6 +16,7 @@ import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.source.local.io.LocalFile
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.io.hasPages
 import java.util.Locale
 
 /** A subtitle file next to a video. */
@@ -102,18 +103,10 @@ class Episodes(private val fileSystem: LocalSourceFileSystem) {
     }
 }
 
-private val pictureTypes = setOf("jpg", "jpeg", "png", "webp", "gif", "avif", "heif", "heic", "jxl", "bmp")
-private val coverNames = setOf("cover", "poster", "folder", "thumb", "thumbnail", "fanart", "banner")
-
 /** The videos of a folder in order, or none if it has pages too, as the videos are part of those then. */
 internal fun <T> getVideosToWatch(files: List<T>, getName: (T) -> String): List<T> {
-    val shown = files.filterNot { getName(it).startsWith('.') }
-    val hasPages = shown.any { file ->
-        val name = getName(file).lowercase()
-        name.substringAfterLast('.', "") in pictureTypes && name.substringBeforeLast('.') !in coverNames
-    }
-    if (hasPages) return emptyList()
-    return shown.filter { VideoUtil.isVideo(getName(it)) }
+    if (hasPages(files.map(getName))) return emptyList()
+    return files.filter { !getName(it).startsWith('.') && VideoUtil.isVideo(getName(it)) }
         .sortedWith { a, b -> getName(a).compareToCaseInsensitiveNaturalOrder(getName(b)) }
 }
 

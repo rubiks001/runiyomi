@@ -37,7 +37,9 @@ fun LibraryContent(
     showAllCategories: Boolean,
     onChangeCurrentPage: (Int) -> Unit,
     onClickManga: (Long) -> Unit,
-    onContinueReadingClicked: ((LibraryManga) -> Unit)?,
+    showContinueButton: Boolean,
+    onContinueReadingClicked: (LibraryManga) -> Unit,
+    keepReading: (@Composable () -> Unit)?,
     onToggleSelection: (Category, LibraryManga) -> Unit,
     onToggleRangeSelection: (Category, LibraryManga) -> Unit,
     onRefresh: suspend () -> Boolean,
@@ -112,7 +114,9 @@ fun LibraryContent(
                         }
                     },
                     onLongClickManga = onToggleRangeSelection,
-                    onClickContinueReading = onContinueReadingClicked,
+                    onClickContinueReading = onContinueReadingClicked.takeIf { showContinueButton },
+                    onContinueReading = onContinueReadingClicked,
+                    keepReading = keepReading,
                 )
                 return@PullRefresh
             }
@@ -136,7 +140,8 @@ fun LibraryContent(
                     }
                 },
                 onLongClickManga = onToggleRangeSelection,
-                onClickContinueReading = onContinueReadingClicked,
+                onClickContinueReading = onContinueReadingClicked.takeIf { showContinueButton },
+                keepReading = keepReading,
             )
         }
 

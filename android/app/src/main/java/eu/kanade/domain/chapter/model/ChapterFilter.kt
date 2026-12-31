@@ -13,8 +13,11 @@ import tachiyomi.source.local.isLocal
  * Applies the view filters to the list of chapters obtained from the database.
  * @return an observable of the list of chapters filtered and sorted.
  */
-fun List<Chapter>.applyFilters(manga: Manga, downloadManager: DownloadManager): List<Chapter> {
-    val isLocalManga = manga.isLocal()
+fun List<Chapter>.applyFilters(
+    manga: Manga,
+    downloadManager: DownloadManager,
+    ownerOf: (Chapter) -> Manga = { manga },
+): List<Chapter> {
     val unreadFilter = manga.unreadFilter
     val downloadedFilter = manga.downloadedFilter
     val bookmarkedFilter = manga.bookmarkedFilter
@@ -23,14 +26,15 @@ fun List<Chapter>.applyFilters(manga: Manga, downloadManager: DownloadManager): 
         .filter { chapter -> applyFilter(bookmarkedFilter) { chapter.bookmark } }
         .filter { chapter ->
             applyFilter(downloadedFilter) {
+                val owner = ownerOf(chapter)
                 val downloaded = downloadManager.isChapterDownloaded(
                     chapter.name,
                     chapter.scanlator,
                     chapter.url,
-                    manga.title,
-                    manga.source,
+                    owner.title,
+                    owner.source,
                 )
-                downloaded || isLocalManga
+                downloaded || owner.isLocal()
             }
         }
         .sortedWith(getChapterSort(manga))

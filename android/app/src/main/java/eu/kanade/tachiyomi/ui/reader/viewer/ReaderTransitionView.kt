@@ -17,6 +17,7 @@ import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
+import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.source.local.isLocal
 
@@ -29,37 +30,34 @@ class ReaderTransitionView @JvmOverloads constructor(context: Context, attrs: At
         layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
     }
 
-    fun bind(transition: ChapterTransition, downloadManager: DownloadManager, manga: Manga?, source: Source?) {
-        data = if (manga != null && source != null) {
-            val goingToChapter = transition.to?.chapter.takeUnless { manga.isLocal() }
-            Data(
-                transition = transition,
-                currChapterDownloaded = transition.from.pageLoader?.isLocal == true,
-                goingToChapterDownloaded = manga.isLocal() ||
-                    goingToChapter?.let {
-                        downloadManager.isChapterDownloaded(
-                            chapterName = it.name,
-                            chapterScanlator = it.scanlator,
-                            chapterUrl = it.url,
-                            mangaTitle = manga.title,
-                            sourceId = manga.source,
-                        )
-                    } ?: false,
-                isGoingToChapterOnDisk = goingToChapter?.let {
-                    {
-                        downloadManager.isChapterDownloadedOnDisk(
-                            chapterName = it.name,
-                            chapterScanlator = it.scanlator,
-                            chapterUrl = it.url,
-                            mangaTitle = manga.title,
-                            source = source,
-                        )
-                    }
-                },
-            )
-        } else {
-            null
-        }
+    fun bind(transition: ChapterTransition, downloadManager: DownloadManager, getOwner: (Chapter) -> Pair<Manga, Source>) {
+        val (manga, source) = getOwner((transition.to ?: transition.from).chapter)
+        val goingToChapter = transition.to?.chapter.takeUnless { manga.isLocal() }
+        data = Data(
+            transition = transition,
+            currChapterDownloaded = transition.from.pageLoader?.isLocal == true,
+            goingToChapterDownloaded = manga.isLocal() ||
+                goingToChapter?.let {
+                    downloadManager.isChapterDownloaded(
+                        chapterName = it.name,
+                        chapterScanlator = it.scanlator,
+                        chapterUrl = it.url,
+                        mangaTitle = manga.title,
+                        sourceId = manga.source,
+                    )
+                } ?: false,
+            isGoingToChapterOnDisk = goingToChapter?.let {
+                {
+                    downloadManager.isChapterDownloadedOnDisk(
+                        chapterName = it.name,
+                        chapterScanlator = it.scanlator,
+                        chapterUrl = it.url,
+                        mangaTitle = manga.title,
+                        source = source,
+                    )
+                }
+            },
+        )
     }
 
     @Composable

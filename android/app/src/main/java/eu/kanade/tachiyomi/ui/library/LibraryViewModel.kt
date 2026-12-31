@@ -27,17 +27,23 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.removeCovers
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -52,6 +58,10 @@ import mihon.core.common.utils.mutate
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.library.model.search.QueryNode
 import mihon.feature.library.matches
+import runiyomi.combine.CombineChoice
+import runiyomi.combine.CombinedEntries
+import runiyomi.combine.MangaEntry
+import runiyomi.layout.KeepReading
 import runiyomi.local.ManageLocalManga
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -62,10 +72,10 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
-import tachiyomi.domain.chapter.interactor.GetBookmarkedChaptersByMangaId
-import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.history.interactor.GetNextChapters
+import tachiyomi.domain.history.model.HistoryWithRelations
+import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.model.LibrarySort
@@ -78,6 +88,7 @@ import tachiyomi.domain.manga.model.applyFilter
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
+import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 
 @Inject
@@ -89,8 +100,7 @@ class LibraryViewModel(
     private val getCategories: GetCategories,
     private val getTracksPerManga: GetTracksPerManga,
     private val getNextChapters: GetNextChapters,
-    private val getChaptersByMangaId: GetChaptersByMangaId,
-    private val getBookmarkedChaptersByMangaId: GetBookmarkedChaptersByMangaId,
+    private val historyRepository: HistoryRepository,
     private val setReadStatus: SetReadStatus,
     private val updateManga: UpdateManga,
     private val setMangaCategories: SetMangaCategories,
@@ -102,6 +112,8 @@ class LibraryViewModel(
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
     private val manageLocalManga: ManageLocalManga,
+    private val combinedEntries: CombinedEntries,
+    private val localSource: LocalSource,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -132,6 +144,7 @@ class LibraryViewModel(
             prefs.filterStarted,
             prefs.filterBookmarked,
             prefs.filterCompleted,
+            prefs.filterVideos,
             prefs.filterIntervalCustom,
             *trackFilters.values.toTypedArray(),
         )
@@ -236,6 +249,7 @@ class LibraryViewModel(
         val filterStarted = preferences.filterStarted
         val filterBookmarked = preferences.filterBookmarked
         val filterCompleted = preferences.filterCompleted
+        val filterVideos = preferences.filterVideos
         val filterIntervalCustom = preferences.filterIntervalCustom
 
         val isNotLoggedInAnyTrack = trackingFilter.isEmpty()
@@ -264,6 +278,10 @@ class LibraryViewModel(
             applyFilter(filterCompleted) { it.libraryManga.manga.status.toInt() == SManga.COMPLETED }
         }
 
+        val filterFnVideos: (LibraryItem) -> Boolean = {
+            applyFilter(filterVideos) { it.hasEpisodes }
+        }
+
         val filterFnIntervalCustom: (LibraryItem) -> Boolean = {
             if (skipOutsideReleasePeriod) {
                 applyFilter(filterIntervalCustom) { it.libraryManga.manga.fetchInterval < 0 }
@@ -289,6 +307,7 @@ class LibraryViewModel(
                 filterFnStarted(it) &&
                 filterFnBookmarked(it) &&
                 filterFnCompleted(it) &&
+                filterFnVideos(it) &&
                 filterFnIntervalCustom(it) &&
                 filterFnTracking(it)
         }
@@ -403,6 +422,8 @@ class LibraryViewModel(
             libraryPreferences.filterBookmarked.changes(),
             libraryPreferences.filterCompleted.changes(),
             libraryPreferences.filterIntervalCustom.changes(),
+            libraryPreferences.filterVideos.changes(),
+            libraryPreferences.combinedBadge.changes(),
         ) {
             ItemPreferences(
                 downloadBadge = it[0] as Boolean,
@@ -417,30 +438,39 @@ class LibraryViewModel(
                 filterBookmarked = it[9] as TriState,
                 filterCompleted = it[10] as TriState,
                 filterIntervalCustom = it[11] as TriState,
+                filterVideos = it[12] as TriState,
+                combinedBadge = it[13] as Boolean,
             )
         }
     }
 
     private fun getFavoritesFlow(): Flow<List<LibraryItem>> {
         return combine(
-            getLibraryManga.subscribe(),
+            combinedEntries.subscribeLibrary(getLibraryManga.subscribe()),
             getLibraryItemPreferencesFlow(),
             downloadCache.changes.pausedWhileUnsubscribed(),
-        ) { libraryManga, preferences, _ ->
+            videoSeries,
+        ) { entries, preferences, _, videoSeries ->
+            val libraryManga = entries.flatMap { it.members }
             val sources = libraryManga
                 .mapTo(mutableSetOf()) { it.manga.source }
                 .associateWith { sourceManager.getOrStub(it) }
             val downloadCounts = downloadManager.getDownloadCounts(libraryManga.map { it.manga })
-            libraryManga.map { manga ->
+            entries.map { (manga, members) ->
                 val source = sources.getValue(manga.manga.source)
-                val downloadCount = downloadCounts.getValue(manga.id)
+                val downloadCount = members.sumOf { downloadCounts.getValue(it.id) }
+                val isLocal = members.fastAny { it.manga.isLocal() }
                 LibraryItem(
                     libraryManga = manga,
+                    members = members,
                     downloadCount = downloadCount,
                     unreadCount = manga.unreadCount,
-                    isLocal = manga.manga.isLocal(),
-                    sourceName = source.name.lowercase(),
+                    isLocal = isLocal,
+                    // Found by the name of any of its sources
+                    sourceName = members.map { sources.getValue(it.manga.source).name.lowercase() }.distinct()
+                        .joinToString(),
                     sourceLanguage = source.lang,
+                    hasEpisodes = members.fastAny { it.id in videoSeries },
                     badges = LibraryItem.Badges(
                         downloadCount = if (preferences.downloadBadge) {
                             downloadCount
@@ -452,20 +482,51 @@ class LibraryViewModel(
                         } else {
                             0
                         },
-                        isLocal = if (preferences.localBadge) {
-                            manga.manga.isLocal()
-                        } else {
-                            false
-                        },
+                        isLocal = preferences.localBadge && isLocal,
                         sourceLanguage = if (preferences.languageBadge) {
                             source.lang
                         } else {
                             ""
                         },
+                        isCombined = preferences.combinedBadge && members.size > 1,
+                        showsUnread = preferences.unreadBadge,
                     ),
                 )
             }
         }
+    }
+
+    private val knownVideoSeries = ConcurrentHashMap<Pair<String, Long>, Boolean>()
+
+    // Every folder has to be looked at once for this, so only when the filter is used
+    private val videoSeries: Flow<Set<Long>>
+        get() = libraryPreferences.filterVideos.changes()
+            .map { it != TriState.DISABLED }
+            .distinctUntilChanged()
+            .flatMapLatest { isNeeded ->
+                if (isNeeded) getLibraryManga.subscribe().map(::findVideoSeries) else flowOf(emptySet())
+            }
+            .distinctUntilChanged()
+
+    private suspend fun findVideoSeries(library: List<LibraryManga>): Set<Long> = coroutineScope {
+        val readers = Dispatchers.IO.limitedParallelism(8)
+        library.filter { it.manga.isLocal() }
+            .map { manga ->
+                async(readers) {
+                    // Looked at again once it has more or fewer chapters
+                    val hasEpisodes = knownVideoSeries.getOrPut(manga.manga.url to manga.totalChapters) {
+                        try {
+                            localSource.hasEpisodes(manga.manga.url)
+                        } catch (e: Exception) {
+                            logcat(LogPriority.ERROR, e)
+                            false
+                        }
+                    }
+                    manga.id.takeIf { hasEpisodes }
+                }
+            }
+            .awaitAll()
+            .filterNotNullTo(mutableSetOf())
     }
 
     /**
@@ -496,8 +557,31 @@ class LibraryViewModel(
     }
 
     suspend fun getNextUnreadChapter(manga: Manga): Chapter? {
-        val chapters = getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
-        return withContext(Dispatchers.Default) { chapters.getNextUnread(manga, downloadManager) }
+        val entry = combinedEntries.await(manga.id, applyScanlatorFilter = true)
+        return withContext(Dispatchers.Default) {
+            entry.chapters.getNextUnread(entry.main, downloadManager, entry::ownerOf)
+        }
+    }
+
+    private val _keepReading = MutableStateFlow<KeepReading?>(null)
+    val keepReading = _keepReading.asStateFlow()
+
+    /** Looks up what the user read last, or the most recent manga that still has something to read. */
+    suspend fun refreshKeepReading() {
+        val last = historyRepository.getLastHistory()
+        _keepReading.value = last?.let { getKeepReading(it) }
+            ?: historyRepository.getHistory("").first()
+                .distinctBy { it.mangaId }
+                .take(KEEP_READING_LOOKBACK)
+                .firstNotNullOfOrNull { getKeepReading(it) }
+    }
+
+    private suspend fun getKeepReading(history: HistoryWithRelations): KeepReading? {
+        val manga = combinedEntries.getMain(history.mangaId)
+        if (!manga.favorite) return null
+        val chapter = getNextChapters.await(history.mangaId, history.chapterId, onlyUnread = false)
+            .firstOrNull { !it.read }
+        return chapter?.let { KeepReading(manga, it) }
     }
 
     /**
@@ -516,30 +600,36 @@ class LibraryViewModel(
     }
 
     private fun downloadNextChapters(amount: Int?) {
-        val mangas = selectedManga
-        appScope.launch {
-            mangas.forEach { manga ->
-                val chapters = getNextChapters.await(manga.id)
-                    .filterNotQueuedOrDownloaded(manga)
-                    .let { if (amount != null) it.take(amount) else it }
-
-                downloadManager.downloadChapters(manga, chapters)
-            }
+        download { manga ->
+            val entry = combinedEntries.await(manga.id)
+            val chapters = getNextChapters.await(manga.id)
+            val missing = entry.byOwner(chapters)
+                .flatMap { (owner, chapters) -> chapters.filterNotQueuedOrDownloaded(owner) }
+                .mapTo(HashSet()) { it.id }
+            entry to chapters.filter { it.id in missing }.let { if (amount != null) it.take(amount) else it }
         }
     }
 
     private fun downloadBookmarkedChapters() {
+        download { manga ->
+            val entry = combinedEntries.await(manga.id)
+            entry to entry.byOwner(entry.chapters.filter { it.bookmark })
+                .flatMap { (owner, chapters) -> chapters.filterNotQueuedOrDownloaded(owner) }
+        }
+    }
+
+    private fun download(getChapters: suspend (Manga) -> Pair<MangaEntry, List<Chapter>>) {
         val mangas = selectedManga
         appScope.launch {
             mangas.forEach { manga ->
-                val chapters = getBookmarkedChaptersByMangaId.await(manga.id)
-                    .filterNotQueuedOrDownloaded(manga)
-                downloadManager.downloadChapters(manga, chapters)
+                val (entry, chapters) = getChapters(manga)
+                entry.byOwner(chapters).forEach { (owner, chapters) -> downloadManager.downloadChapters(owner, chapters) }
             }
         }
     }
 
     private fun List<Chapter>.filterNotQueuedOrDownloaded(manga: Manga): List<Chapter> {
+        if (manga.isLocal()) return emptyList()
         val queuedDownloads = downloadManager.getQueuedDownloadsByChapterId()
         val downloadedChapterIds = downloadManager.getDownloadedChapterIds(this, manga)
         return fastFilterNot { it.id in queuedDownloads || it.id in downloadedChapterIds }
@@ -549,7 +639,7 @@ class LibraryViewModel(
      * Marks mangas' chapters read status.
      */
     fun markReadSelection(read: Boolean) {
-        val selection = selectedManga
+        val selection = selectedMembers
         appScope.launch {
             selection.forEach { manga ->
                 setReadStatus.await(
@@ -579,6 +669,7 @@ class LibraryViewModel(
                     }
                 }
                 updateManga.awaitAll(toDelete)
+                combinedEntries.forget(mangas)
             }
 
             if (deleteLocalFiles) {
@@ -650,6 +741,13 @@ class LibraryViewModel(
         get() {
             val favoritesById = state.value.libraryData.favoritesById
             return selection.value.mapNotNull { favoritesById[it]?.libraryManga?.manga }
+        }
+
+    /** Also those that are combined with the selected ones. */
+    private val selectedMembers: List<Manga>
+        get() {
+            val favoritesById = state.value.libraryData.favoritesById
+            return selection.value.flatMap { favoritesById[it]?.members.orEmpty() }.map { it.manga }
         }
 
     fun clearSelection() {
@@ -735,7 +833,7 @@ class LibraryViewModel(
     fun openChangeCategoryDialog() {
         viewModelScope.launch {
             // Create a copy of selected manga
-            val mangaList = selectedManga
+            val mangaList = selectedMembers
 
             // Hide the default category because it has a different behavior than the ones from db.
             val categories = state.value.displayedCategories.filter { it.id != 0L }
@@ -757,7 +855,25 @@ class LibraryViewModel(
     }
 
     fun openDeleteMangaDialog() {
-        dialog.update { Dialog.DeleteManga(selectedManga) }
+        dialog.update { Dialog.DeleteManga(selectedMembers) }
+    }
+
+    fun openCombineDialog() {
+        val items = selection.value.mapNotNull { state.value.libraryData.favoritesById[it] }
+        val members = items.flatMap { it.members }.map { it.manga }
+        // What was already combined keeps its title and cover
+        val main = items.maxByOrNull { it.members.size }?.libraryManga?.manga ?: return
+        dialog.update { Dialog.Combine(members, main) }
+    }
+
+    fun combine(choice: CombineChoice) {
+        appScope.launch {
+            try {
+                combinedEntries.save(choice)
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Failed to combine" }
+            }
+        }
     }
 
     fun closeDialog() {
@@ -772,6 +888,8 @@ class LibraryViewModel(
         ) : Dialog
 
         data class DeleteManga(val manga: List<Manga>) : Dialog
+
+        data class Combine(val members: List<Manga>, val main: Manga) : Dialog
     }
 
     @Immutable
@@ -780,6 +898,7 @@ class LibraryViewModel(
         val unreadBadge: Boolean,
         val localBadge: Boolean,
         val languageBadge: Boolean,
+        val combinedBadge: Boolean,
         val skipOutsideReleasePeriod: Boolean,
 
         val globalFilterDownloaded: Boolean,
@@ -789,6 +908,7 @@ class LibraryViewModel(
         val filterBookmarked: TriState,
         val filterCompleted: TriState,
         val filterIntervalCustom: TriState,
+        val filterVideos: TriState,
     )
 
     @Immutable
@@ -868,3 +988,5 @@ class LibraryViewModel(
         }
     }
 }
+
+private const val KEEP_READING_LOOKBACK = 10

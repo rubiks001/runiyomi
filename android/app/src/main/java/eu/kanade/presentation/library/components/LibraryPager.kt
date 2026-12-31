@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.tachiyomi.ui.library.LibraryItem
+import runiyomi.layout.LocalAppLayout
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
@@ -42,7 +43,9 @@ fun LibraryPager(
     onClickManga: (Category, LibraryManga) -> Unit,
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
+    keepReading: (@Composable () -> Unit)?,
 ) {
+    val isClassic = LocalAppLayout.current.isClassic
     HorizontalPager(
         modifier = Modifier.fillMaxSize(),
         state = state,
@@ -77,6 +80,24 @@ fun LibraryPager(
 
         val onClickManga: (LibraryManga) -> Unit = { onClickManga(category, it) }
         val onLongClickManga: (LibraryManga) -> Unit = { onLongClickManga(category, it) }
+
+        if (!isClassic || keepReading != null || showsAlphabet()) {
+            LibrarySections(
+                sections = listOf(LibrarySection(category, items)),
+                showHeaders = false,
+                displayMode = displayMode,
+                columns = columns,
+                contentPadding = contentPadding,
+                selection = selection,
+                onClick = { _, manga -> onClickManga(manga) },
+                onLongClick = { _, manga -> onLongClickManga(manga) },
+                onClickContinueReading = onClickContinueReading,
+                searchQuery = searchQuery,
+                onGlobalSearchClicked = onGlobalSearchClicked,
+                keepReading = keepReading,
+            )
+            return@HorizontalPager
+        }
 
         when (displayMode) {
             LibraryDisplayMode.List -> {

@@ -4,6 +4,7 @@ import android.view.ViewConfiguration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
@@ -31,8 +33,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
@@ -46,17 +50,17 @@ import androidx.compose.ui.util.fastFirstOrNull
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastLastOrNull
 import androidx.compose.ui.util.fastMaxBy
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.sample
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Draws vertical fast scroller to a lazy list
@@ -219,9 +223,8 @@ fun VerticalFastScroller(
                     .height(ThumbLength)
                     .padding(horizontal = 8.dp)
                     .padding(end = endContentPadding)
-                    .width(ThumbThickness)
                     .alpha(alpha.value)
-                    .background(color = thumbColor, shape = ThumbShape),
+                    .thumb(thumbColor, LocalGlassThumb.current),
             )
         }.map { it.measure(scrollerConstraints) }
         val scrollerWidth = scrollerPlaceable.fastMaxBy { it.width }?.width ?: 0
@@ -408,9 +411,8 @@ fun VerticalGridFastScroller(
                     )
                     .height(ThumbLength)
                     .padding(end = endContentPadding)
-                    .width(ThumbThickness)
                     .alpha(alpha.value)
-                    .background(color = thumbColor, shape = ThumbShape),
+                    .thumb(thumbColor, LocalGlassThumb.current),
             )
         }.map { it.measure(scrollerConstraints) }
         val scrollerWidth = scrollerPlaceable.fastMaxBy { it.width }?.width ?: 0
@@ -474,3 +476,19 @@ private val LazyListItemInfo.top: Int
 
 private val LazyListItemInfo.bottom: Int
     get() = offset + size
+
+/** Whether the thumb looks like a piece of glass. */
+val LocalGlassThumb = staticCompositionLocalOf { false }
+
+private fun Modifier.thumb(color: Color, isGlass: Boolean): Modifier {
+    if (!isGlass) return width(ThumbThickness).background(color = color, shape = ThumbShape)
+    val shine = Brush.horizontalGradient(
+        0f to Color.White.copy(alpha = 0.7f),
+        0.5f to Color.White.copy(alpha = 0.1f),
+        1f to Color.White.copy(alpha = 0.35f),
+    )
+    return width(16.dp)
+        .background(color.copy(alpha = 0.45f), CircleShape)
+        .background(shine, CircleShape)
+        .border(1.dp, Color.White.copy(alpha = 0.75f), CircleShape)
+}

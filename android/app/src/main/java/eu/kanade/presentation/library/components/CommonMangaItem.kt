@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import eu.kanade.presentation.manga.components.CoverPlaceholderColor
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.rememberResourceBitmapPainter
@@ -140,7 +142,7 @@ private fun BoxScope.CoverTextOverlay(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+            .clip(MaterialTheme.shapes.extraSmall.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize))
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
@@ -255,8 +257,7 @@ fun MangaStaggeredGridItem(
     coverBadgeEnd: (@Composable RowScope.() -> Unit)? = null,
     onClickContinueReading: (() -> Unit)? = null,
 ) {
-    val ratioKey = "${coverData.mangaId};${coverData.url};${coverData.lastModified}"
-    var ratio by remember(ratioKey) { mutableFloatStateOf(coverRatios[ratioKey] ?: MangaCover.Book.ratio) }
+    val ratio = rememberCoverRatio(coverData)
 
     GridItemSelectable(
         isSelected = isSelected,
@@ -265,20 +266,14 @@ fun MangaStaggeredGridItem(
     ) {
         Column {
             MangaGridCover(
-                ratio = ratio,
+                ratio = ratio.value,
                 cover = {
                     AsyncImage(
                         model = coverData,
                         placeholder = ColorPainter(CoverPlaceholderColor),
                         error = rememberResourceBitmapPainter(id = R.drawable.cover_error),
                         contentDescription = null,
-                        onSuccess = {
-                            val image = it.result.image
-                            if (image.width > 0 && image.height > 0) {
-                                ratio = (image.width.toFloat() / image.height).coerceIn(CoverRatioRange)
-                                coverRatios.put(ratioKey, ratio)
-                            }
-                        },
+                        onSuccess = ratio::onSuccess,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
@@ -308,6 +303,26 @@ fun MangaStaggeredGridItem(
                 minLines = 1,
             )
         }
+    }
+}
+
+/** The shape of the cover itself, which is only known once it is loaded. */
+@Composable
+internal fun rememberCoverRatio(coverData: MangaCoverModel): CoverRatio {
+    val key = "${coverData.mangaId};${coverData.url};${coverData.lastModified}"
+    return remember(key) { CoverRatio(key) }
+}
+
+@Stable
+internal class CoverRatio(private val key: String) {
+    var value by mutableFloatStateOf(coverRatios[key] ?: MangaCover.Book.ratio)
+        private set
+
+    fun onSuccess(state: AsyncImagePainter.State.Success) {
+        val image = state.result.image
+        if (image.width <= 0 || image.height <= 0) return
+        value = (image.width.toFloat() / image.height).coerceIn(CoverRatioRange)
+        coverRatios.put(key, value)
     }
 }
 
@@ -448,7 +463,7 @@ private fun GridItemTitle(
  * Wrapper for grid items to handle selection state, click and long click.
  */
 @Composable
-private fun GridItemSelectable(
+internal fun GridItemSelectable(
     isSelected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -537,7 +552,7 @@ fun MangaListItem(
 }
 
 @Composable
-private fun ContinueReadingButton(
+internal fun ContinueReadingButton(
     size: Dp,
     iconSize: Dp,
     onClick: () -> Unit,

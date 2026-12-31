@@ -11,8 +11,8 @@ import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import runiyomi.combine.CombinedEntries
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.track.interactor.UpsertTrack
@@ -22,14 +22,14 @@ import kotlin.time.Instant
 class AddTracks(
     private val upsertTrack: UpsertTrack,
     private val syncChapterProgressWithTrack: SyncChapterProgressWithTrack,
-    private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val combinedEntries: CombinedEntries,
     private val trackerManager: TrackerManager,
     private val getHistory: GetHistory,
 ) {
 
     // TODO: update all trackers based on common data
     suspend fun bind(tracker: Tracker, item: Track, mangaId: Long) = withContext(Dispatchers.IO) {
-        val allChapters = getChaptersByMangaId.await(mangaId)
+        val allChapters = combinedEntries.await(mangaId).chapters
         val hasReadChapters = allChapters.any { it.read }
         tracker.bind(item, hasReadChapters)
 

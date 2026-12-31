@@ -15,8 +15,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
@@ -26,15 +28,21 @@ import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import eu.kanade.tachiyomi.ui.updates.UpdatesViewModel
+import eu.kanade.tachiyomi.util.lang.toLocalDate
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CalendarMonth
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.SelectAll
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.foldUpdates
+import runiyomi.layout.layoutUpdates
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -43,7 +51,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.active
-import kotlin.time.Duration.Companion.seconds
+import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
 fun UpdateScreen(
@@ -131,19 +139,47 @@ fun UpdateScreen(
                             )
                         }
                     } else {
+                        val context = LocalContext.current
+                        val layout = LocalAppLayout.current
+                        val foldMode by remember { context.appGraph.uiPreferences.foldUpdates }.collectAsState()
+                        val fold = foldMode.resolve(inLayout = !layout.isClassic)
+                        var openGroups by rememberSaveable { mutableStateOf(listOf<String>()) }
+                        val entries = remember(state.items, fold, openGroups) {
+                            foldUpdates(
+                                items = state.items,
+                                fold = fold,
+                                openKeys = openGroups,
+                                date = { it.update.dateFetch.toLocalDate() },
+                                mangaId = { it.update.mangaId },
+                                chapterId = { it.update.chapterId },
+                            )
+                        }
                         FastScrollLazyColumn(
                             contentPadding = contentPadding,
                         ) {
                             updatesLastUpdatedItem(lastUpdated)
 
-                            updatesUiItems(
-                                uiModels = state.getUiModel(),
-                                selectionMode = state.selectionMode,
-                                onUpdateSelected = onUpdateSelected,
-                                onClickCover = onClickCover,
-                                onClickUpdate = onOpenChapter,
-                                onDownloadChapter = onDownloadChapter,
-                            )
+                            if (layout.isClassic && !fold) {
+                                updatesUiItems(
+                                    uiModels = state.getUiModel(),
+                                    selectionMode = state.selectionMode,
+                                    onUpdateSelected = onUpdateSelected,
+                                    onClickCover = onClickCover,
+                                    onClickUpdate = onOpenChapter,
+                                    onDownloadChapter = onDownloadChapter,
+                                )
+                            } else {
+                                layoutUpdates(
+                                    layout = layout,
+                                    entries = entries,
+                                    selectionMode = state.selectionMode,
+                                    onToggleGroup = { openGroups = if (it in openGroups) openGroups - it else openGroups + it },
+                                    onUpdateSelected = onUpdateSelected,
+                                    onClickCover = onClickCover,
+                                    onClickUpdate = onOpenChapter,
+                                    onDownloadChapter = onDownloadChapter,
+                                )
+                            }
                         }
                     }
                 }

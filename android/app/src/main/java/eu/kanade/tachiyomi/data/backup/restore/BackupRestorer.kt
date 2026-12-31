@@ -25,6 +25,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.chunked
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import runiyomi.combine.CombinedManga
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.repository.StubSourceRepository
@@ -53,6 +54,7 @@ class BackupRestorer(
     private val backupDecoder: BackupDecoder,
     private val sourceManager: SourceManager,
     private val stubSourceRepository: StubSourceRepository,
+    private val combinedManga: CombinedManga,
 ) {
 
     @AssistedFactory
@@ -149,6 +151,8 @@ class BackupRestorer(
 
             // TODO: optionally trigger online library + tracker update
         }
+
+        if (options.libraryEntries) combinedManga.addAll(backup.backupCombinedManga.mapNotNull { it.toGroup() })
     }
 
     // Without a stub, a source that isn't installed has no name for the next backup to write

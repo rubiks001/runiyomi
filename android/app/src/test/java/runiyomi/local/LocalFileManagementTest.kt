@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.storage.openEmptiedOutputStream
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.LocalSource
@@ -32,6 +33,8 @@ import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import java.io.File
+import java.io.FileOutputStream
+import java.io.RandomAccessFile
 
 /** Runs the local source against real files, as mistakes here would delete the user's manga. */
 class LocalFileManagementTest {
@@ -242,6 +245,44 @@ class LocalFileManagementTest {
             thumbnail_url = "none needed"
         }
         source.getMangaUpdate(manga, emptyList<SChapter>(), fetchDetails = false, fetchChapters = true).chapters
+    }
+
+    private fun listChapters(address: String) = runBlocking {
+        // Without an address for the cover, like a manga that comes from a backup
+        val manga = SManga.create().apply {
+            url = address
+            title = LocalMangaUrl.parse(address)!!.second
+        }
+        source.getMangaUpdate(manga, emptyList<SChapter>(), fetchDetails = false, fetchChapters = true).manga
+    }
+
+    @Test
+    fun `the user's own cover is never replaced`() {
+        val cover = added.resolve("Pages/cover.png").apply { writeBytes(png + 7) }
+        main.page("Bleach/Cover.jpg").writeText("mine")
+        listChapters(addedUrl("Pages")).thumbnail_url shouldBe cover.path
+        listChapters("Bleach").thumbnail_url shouldBe main.resolve("Bleach/Cover.jpg").path
+        cover.readBytes() shouldBe png + 7
+        main.resolve("Bleach/Cover.jpg").readText() shouldBe "mine"
+        added.resolve("Pages/cover.jpg").exists() shouldBe false
+    }
+
+    @Test
+    fun `a manga without a cover gets the first page`() {
+        main.resolve("Naruto/.nomedia").createNewFile()
+        listChapters("Naruto").thumbnail_url shouldBe main.resolve("Naruto/cover.jpg").path
+        main.resolve("Naruto/cover.jpg").readBytes() shouldBe png
+    }
+
+    @Test
+    fun `nothing of a longer old file stays behind`() {
+        val file = root.resolve("cover.jpg").apply { writeText("a long old cover") }
+        // Like Android's folders, which don't empty a file that is opened for writing
+        val opened = mockk<UniFile> {
+            every { openOutputStream() } answers { FileOutputStream(RandomAccessFile(file, "rw").fd) }
+        }
+        opened.openEmptiedOutputStream().use { it.write("new".toByteArray()) }
+        file.readText() shouldBe "new"
     }
 
     @Test

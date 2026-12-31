@@ -22,14 +22,17 @@ import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.util.system.toast
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import mihon.app.di.appGraph
+import runiyomi.layout.AppLayout
+import runiyomi.layout.ByLayout
+import runiyomi.layout.LayoutPicker
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import kotlin.time.Clock
 
 object SettingsAppearanceScreen : SearchableSettings {
 
@@ -43,8 +46,44 @@ object SettingsAppearanceScreen : SearchableSettings {
         val uiPreferences = remember { context.appGraph.uiPreferences }
 
         return listOf(
+            getLayoutGroup(uiPreferences = uiPreferences),
             getThemeGroup(uiPreferences = uiPreferences),
             getDisplayGroup(uiPreferences = uiPreferences),
+        )
+    }
+
+    @Composable
+    private fun getLayoutGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
+        val layout by uiPreferences.appLayout.collectAsState()
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.pref_category_layout),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(MR.strings.pref_category_layout),
+                ) {
+                    LayoutPicker(value = layout, onItemClick = uiPreferences.appLayout::set)
+                },
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.keepReading,
+                    entries = ByLayout.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_keep_reading),
+                    // Has a button for it on every cover
+                    visible = layout != AppLayout.DECK,
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.alphabetBar,
+                    entries = ByLayout.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_alphabet_bar),
+                    // One shelf is moved sideways
+                    visible = layout != AppLayout.DECK && layout != AppLayout.SHELF,
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.foldUpdates,
+                    entries = ByLayout.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_fold_updates),
+                ),
+                Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_layout_summary)),
+            ),
         )
     }
 

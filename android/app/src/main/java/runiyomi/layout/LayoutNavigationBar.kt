@@ -1,0 +1,200 @@
+package runiyomi.layout
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+internal class LayoutTab(
+    val title: String,
+    val icon: Painter,
+    val isSelected: Boolean,
+    val onClick: () -> Unit,
+    val badge: (@Composable () -> Unit)?,
+)
+
+/** The bar at the bottom in every layout but Classic, which has Material's, and Glass. */
+@Composable
+internal fun LayoutNavigationBar(layout: AppLayout, tabs: List<LayoutTab>) {
+    val colors = MaterialTheme.colorScheme
+    val line = lineColor
+    val bar = Modifier.fillMaxWidth().background(colors.background)
+    when (layout) {
+        AppLayout.CLASSIC, AppLayout.GLASS, AppLayout.PANELS -> TabRow(
+            modifier = bar
+                .drawBehind { drawRect(line, size = size.copy(height = panelLine.toPx())) }
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .padding(horizontal = 4.dp, vertical = 8.dp)
+                .height(60.dp),
+            tabs = tabs,
+        ) { tab ->
+            val color = if (tab.isSelected) colors.onInk else colors.onBackground
+            TabColumn(
+                tab = tab,
+                color = color,
+                modifier = Modifier
+                    .clip(Slanted)
+                    .background(if (tab.isSelected) colors.ink else Color.Transparent),
+            )
+        }
+
+        AppLayout.SHELF -> TabRow(
+            modifier = bar
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
+                .shadow(6.dp, MaterialTheme.shapes.large)
+                .background(colors.card)
+                .height(64.dp),
+            tabs = tabs,
+        ) { tab -> TabColumn(tab, if (tab.isSelected) colors.primary else colors.onSurfaceVariant) }
+
+        AppLayout.POSTER -> Row(
+            modifier = bar
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
+                .clip(CircleShape)
+                .background(colors.surfaceContainer)
+                .padding(6.dp)
+                .height(48.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEach { tab ->
+                val color = if (tab.isSelected) colors.onPrimaryContainer else colors.onSurface
+                Row(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(if (tab.isSelected) colors.primaryContainer else Color.Transparent)
+                        .tab(tab)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TabIcon(tab, color)
+                    AnimatedVisibility(tab.isSelected) { TabLabel(tab, color, Modifier.padding(start = 8.dp)) }
+                }
+            }
+        }
+
+        AppLayout.INDEX -> TabRow(
+            modifier = bar
+                .drawBehind { drawRect(colors.outlineVariant, size = size.copy(height = 1.dp.toPx())) }
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .height(52.dp),
+            tabs = tabs,
+        ) { tab ->
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth()
+                    .drawBehind {
+                        if (tab.isSelected) drawRect(colors.primary, size = size.copy(height = 4.dp.toPx()))
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                BadgedBox(badge = { tab.badge?.invoke() }) {
+                    TabLabel(tab, if (tab.isSelected) colors.onBackground else colors.onSurfaceVariant)
+                }
+            }
+        }
+
+        AppLayout.DECK -> TabRow(
+            modifier = bar.windowInsetsPadding(NavigationBarDefaults.windowInsets).height(56.dp),
+            tabs = tabs,
+        ) { tab ->
+            Column(
+                modifier = Modifier.fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                TabIcon(tab, if (tab.isSelected) colors.primary else colors.onSurfaceVariant)
+                Box(
+                    Modifier
+                        .width(18.dp)
+                        .height(4.dp)
+                        .background(if (tab.isSelected) colors.primary else Color.Transparent, CircleShape),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabRow(
+    tabs: List<LayoutTab>,
+    modifier: Modifier,
+    content: @Composable RowScope.(LayoutTab) -> Unit,
+) {
+    Row(modifier.selectableGroup()) {
+        tabs.forEach { tab ->
+            Box(
+                modifier = Modifier.weight(1f).fillMaxHeight().tab(tab),
+                contentAlignment = Alignment.Center,
+            ) { this@Row.content(tab) }
+        }
+    }
+}
+
+private fun Modifier.tab(tab: LayoutTab) =
+    selectable(selected = tab.isSelected, role = Role.Tab, onClick = tab.onClick)
+
+@Composable
+private fun TabColumn(tab: LayoutTab, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth().fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TabIcon(tab, color)
+        TabLabel(tab, color, Modifier.padding(horizontal = 6.dp))
+    }
+}
+
+@Composable
+internal fun TabIcon(tab: LayoutTab, color: Color) {
+    BadgedBox(badge = { tab.badge?.invoke() }) {
+        Icon(tab.icon, contentDescription = tab.title, modifier = Modifier.size(24.dp), tint = color)
+    }
+}
+
+@Composable
+internal fun TabLabel(tab: LayoutTab, color: Color, modifier: Modifier = Modifier) {
+    Text(
+        text = tab.title,
+        modifier = modifier,
+        color = color,
+        style = MaterialTheme.typography.labelMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}

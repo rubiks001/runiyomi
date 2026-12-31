@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import tachiyomi.core.common.storage.openEmptiedOutputStream
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.source.local.io.LocalFile
 import tachiyomi.source.local.io.LocalFolderIndex
@@ -47,6 +48,23 @@ class LocalCoverManager(
             }
     }
 
+    /** Saves a cover that was taken from a chapter, unless the folder has one, which may be the user's own. */
+    fun add(manga: SManga, inputStream: InputStream): UniFile? = inputStream.use { input ->
+        if (find(manga.url) != null) return null
+        val directory = fileSystem.getMangaDirectory(manga.url) ?: return null
+        // Gives the existing file if there's one after all
+        val file = directory.createFile(DEFAULT_COVER_NAME)?.takeIf { it.length() == 0L } ?: return null
+        try {
+            write(file, input)
+        } catch (e: Exception) {
+            // Half an image would count as the cover from now on
+            file.delete()
+            throw e
+        }
+        use(manga, directory, file)
+    }
+
+    /** Replaces the cover with the one the user chose. */
     fun update(
         manga: SManga,
         inputStream: InputStream,
@@ -59,15 +77,17 @@ class LocalCoverManager(
 
         val targetFile = find(manga.url) ?: directory.createFile(DEFAULT_COVER_NAME)!!
 
-        inputStream.use { input ->
-            targetFile.openOutputStream().use { output ->
-                input.copyTo(output)
-            }
-        }
+        inputStream.use { write(targetFile, it) }
+        return use(manga, directory, targetFile)
+    }
 
+    private fun write(file: UniFile, input: InputStream) {
+        file.openEmptiedOutputStream().use { input.copyTo(it) }
+    }
+
+    private fun use(manga: SManga, directory: UniFile, file: UniFile): UniFile {
+        manga.thumbnail_url = file.uri.toString()
         DiskUtil.createNoMediaFile(directory, context)
-
-        manga.thumbnail_url = targetFile.uri.toString()
-        return targetFile
+        return file
     }
 }

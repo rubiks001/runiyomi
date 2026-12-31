@@ -5,6 +5,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
@@ -27,6 +29,10 @@ import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
 import runiyomi.brand.RuniyomiTypography
+import runiyomi.layout.AppLayout
+import runiyomi.layout.LocalAppLayout
+import tachiyomi.presentation.core.components.LocalGlassThumb
+import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
 fun TachiyomiTheme(
@@ -36,7 +42,9 @@ fun TachiyomiTheme(
 ) {
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
+    val layout by uiPreferences.appLayout.collectAsState()
     BaseTachiyomiTheme(
+        layout = layout,
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
         content = content,
@@ -47,11 +55,13 @@ fun TachiyomiTheme(
 fun TachiyomiPreviewTheme(
     appTheme: AppTheme = AppTheme.DEFAULT,
     isAmoled: Boolean = false,
+    layout: AppLayout = AppLayout.CLASSIC,
     content: @Composable () -> Unit,
-) = BaseTachiyomiTheme(appTheme, isAmoled, content)
+) = BaseTachiyomiTheme(layout, appTheme, isAmoled, content)
 
 @Composable
 private fun BaseTachiyomiTheme(
+    layout: AppLayout,
     appTheme: AppTheme,
     isAmoled: Boolean,
     content: @Composable () -> Unit,
@@ -59,17 +69,23 @@ private fun BaseTachiyomiTheme(
     val context = LocalContext.current
     val isDark = isSystemInDarkTheme()
     MaterialExpressiveTheme(
-        colorScheme = remember(appTheme, isDark, isAmoled) {
+        colorScheme = remember(layout, appTheme, isDark, isAmoled) {
             getThemeColorScheme(
                 context = context,
                 appTheme = appTheme,
                 isDark = isDark,
                 isAmoled = isAmoled,
-            )
+            ).let(layout::adjust)
         },
+        shapes = remember(layout) { layout.shapes },
         typography = RuniyomiTypography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalAppLayout provides layout,
+            LocalGlassThumb provides (layout == AppLayout.GLASS),
+            content = content,
+        )
+    }
 }
 
 private fun getThemeColorScheme(

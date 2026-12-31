@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.backup
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupCombinedManga
 import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
@@ -13,6 +14,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupTracking
 import eu.kanade.tachiyomi.data.backup.models.BooleanPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringSetPreferenceValue
+import eu.kanade.tachiyomi.data.backup.models.toBackup
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import runiyomi.combine.CombinedGroup
+import runiyomi.combine.MangaKey
 import java.io.IOException
 
 @Execution(ExecutionMode.CONCURRENT)
@@ -47,6 +51,14 @@ class BackupStreamTest {
 
         entries.map(::encode) shouldBe backup.backupManga.map(::encode)
         encode(metadata) shouldBe encode(backup.copy(backupManga = emptyList()))
+    }
+
+    @Test
+    fun `combined manga come back as they were`() {
+        val (_, metadata) = read(write(backup()))
+
+        metadata.backupCombinedManga.map { it.toGroup() } shouldBe listOf(combined)
+        BackupCombinedManga().toGroup() shouldBe null
     }
 
     @Test
@@ -94,6 +106,7 @@ class BackupStreamTest {
             .write(encode(Backup(emptyList(), backupPreferences = backup.backupPreferences)))
             .write(encode(Backup(listOf(third), backupExtensionStores = backup.backupExtensionStores)))
             .write(encode(Backup(emptyList(), backupSourcePreferences = backup.backupSourcePreferences)))
+            .write(encode(Backup(emptyList(), backupCombinedManga = backup.backupCombinedManga)))
             .readByteArray()
 
         val (entries, metadata) = read(input)
@@ -224,5 +237,9 @@ class BackupStreamTest {
                 extensionListUrl = null,
             ),
         ),
+        backupCombinedManga = listOf(combined.toBackup()),
     )
+
+    private val combined
+        get() = CombinedGroup(listOf(MangaKey(1L, "/manga/1"), MangaKey(2L, "/manga/2")), main = MangaKey(2L, "/manga/2"))
 }

@@ -81,6 +81,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.combine.CombinedEntries
+import runiyomi.combine.MangaEntry
 import runiyomi.local.ManageLocalManga
 import runiyomi.pages.JoinLayout
 import runiyomi.pages.PageOrders
@@ -90,7 +92,6 @@ import runiyomi.player.getVideosToWatch
 import runiyomi.video.VideoPageLoader
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
@@ -128,7 +129,7 @@ class ReaderViewModel(
     private val trackPreferences: TrackPreferences,
     private val trackChapter: TrackChapter,
     private val getManga: GetManga,
-    private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val combinedEntries: CombinedEntries,
     private val getNextChapters: GetNextChapters,
     private val upsertHistory: UpsertHistory,
     private val updateChapter: UpdateChapter,
@@ -175,7 +176,7 @@ class ReaderViewModel(
         get() = state.value.manga
 
     /**
-     * The source of the manga loaded in the reader. Null until it has been resolved.
+     * The source of the chapter loaded in the reader. Null until it has been resolved.
      */
     val source: Source?
         get() = state.value.source
@@ -218,11 +219,27 @@ class ReaderViewModel(
 
     private var chapterToDownload: Download? = null
 
+    // The manga, and those it's combined with. Its chapters can be from any of them
+    private lateinit var entry: MangaEntry
+    private var sources = emptyMap</* Manga */ Long, Source>()
+
+    /** The manga the chapter belongs to and its source, which can be another than [manga] if several are combined. */
+    fun getOwner(chapter: Chapter): Pair<Manga, Source> {
+        val owner = entry.ownerOf(chapter)
+        return owner to sources.getValue(owner.id)
+    }
+
+    private fun isDownloaded(chapter: Chapter): Boolean {
+        val owner = entry.ownerOf(chapter)
+        return downloadManager.isChapterDownloaded(chapter.name, chapter.scanlator, chapter.url, owner.title, owner.source)
+    }
+
     private var unfilteredChapterList: List<Chapter>? = null
 
     private suspend fun getUnfilteredChapterList(): List<Chapter> {
         return unfilteredChapterList
-            ?: getChaptersByMangaId.await(manga!!.id, applyScanlatorFilter = false)
+            ?: combinedEntries.await(mangaId, applyScanlatorFilter = false)
+                .let { it.withCopies(it.chapters) }
                 .also { unfilteredChapterList = it }
     }
 
@@ -233,7 +250,7 @@ class ReaderViewModel(
 
     private suspend fun loadChapterList(): List<ReaderChapter> {
         val manga = manga!!
-        val chapters = getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
+        val chapters = entry.chapters
             .let { filtered ->
                 if (filtered.any { it.id == chapterId }) {
                     filtered
@@ -255,23 +272,11 @@ class ReaderViewModel(
                                 (manga.unreadFilterRaw == Manga.CHAPTER_SHOW_UNREAD && it.read) ||
                                 (
                                     manga.downloadedFilterRaw == Manga.CHAPTER_SHOW_DOWNLOADED &&
-                                        !downloadManager.isChapterDownloaded(
-                                            it.name,
-                                            it.scanlator,
-                                            it.url,
-                                            manga.title,
-                                            manga.source,
-                                        )
+                                        !isDownloaded(it)
                                     ) ||
                                 (
                                     manga.downloadedFilterRaw == Manga.CHAPTER_SHOW_NOT_DOWNLOADED &&
-                                        downloadManager.isChapterDownloaded(
-                                            it.name,
-                                            it.scanlator,
-                                            it.url,
-                                            manga.title,
-                                            manga.source,
-                                        )
+                                        isDownloaded(it)
                                     ) ||
                                 (manga.bookmarkedFilterRaw == Manga.CHAPTER_SHOW_BOOKMARKED && !it.bookmark) ||
                                 (manga.bookmarkedFilterRaw == Manga.CHAPTER_SHOW_NOT_BOOKMARKED && it.bookmark)
@@ -300,7 +305,9 @@ class ReaderViewModel(
             }
             .run {
                 if (basePreferences.downloadedOnly.get()) {
-                    filterDownloaded(manga, downloadCache)
+                    val downloaded = entry.byOwner(this)
+                        .flatMapTo(HashSet()) { (owner, chapters) -> chapters.filterDownloaded(owner, downloadCache) }
+                    filter { it in downloaded }
                 } else {
                     this
                 }
@@ -308,7 +315,9 @@ class ReaderViewModel(
             .map(::ReaderChapter)
     }
 
-    private var incognitoMode: Boolean = false
+    // Can be different for each source
+    private var incognitoMangaIds = emptySet<Long>()
+    private val incognitoMode get() = (getCurrentChapter()?.chapter?.mangaId ?: mangaId) in incognitoMangaIds
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
     init {
@@ -359,11 +368,12 @@ class ReaderViewModel(
     private suspend fun init() {
         withContext(Dispatchers.IO) {
             try {
-                val manga = getManga.await(mangaId) ?: error("Requested manga of id $mangaId not found")
-                val source = sourceManager.getOrStub(manga.source)
-                incognitoMode = getIncognitoState.await(manga.source)
-                mutableState.update { it.copy(manga = manga, source = source) }
+                getManga.await(mangaId) ?: error("Requested manga of id $mangaId not found")
                 if (chapterId == -1L) chapterId = initialChapterId
+                entry = combinedEntries.await(mangaId, applyScanlatorFilter = true, keepChapterId = chapterId)
+                sources = entry.members.associate { it.id to sourceManager.getOrStub(it.source) }
+                incognitoMangaIds = entry.members.filter { getIncognitoState.await(it.source) }.mapTo(HashSet()) { it.id }
+                mutableState.update { it.copy(manga = entry.main, source = sources.getValue(entry.main.id)) }
 
                 loader = ChapterLoader(
                     context,
@@ -372,8 +382,7 @@ class ReaderViewModel(
                     chapterCache,
                     appScope,
                     ::canLoadAhead,
-                    manga,
-                    source,
+                    ::getOwner,
                     getArranger = { readerPreferences.pageArranger(pageOrders.get(it)) },
                     getJoins = pageOrders::getJoins,
                 )
@@ -399,7 +408,7 @@ class ReaderViewModel(
     ) {
         loader.loadChapter(chapter)
         if (isToWatch(chapter)) {
-            mutableState.update { it.copy(chapterToWatch = chapter.chapter.id) }
+            mutableState.update { it.copy(chapterToWatch = chapter.chapter) }
             return
         }
 
@@ -421,6 +430,7 @@ class ReaderViewModel(
                 chapterToDownload = toDownload
                 it.copy(
                     viewerChapters = newChapters,
+                    source = getOwner(newChapters.currChapter.chapter).second,
                     bookmarked = newChapters.currChapter.chapter.bookmark,
                 )
             }
@@ -519,9 +529,8 @@ class ReaderViewModel(
         }
 
         if (chapter.pageLoader?.isLocal == false) {
-            val manga = manga ?: return
             val dbChapter = chapter.chapter
-            val source = state.value.source ?: return
+            val (manga, source) = getOwner(dbChapter)
             val isDownloaded = downloadManager.isChapterDownloadedOnDisk(
                 dbChapter.name,
                 dbChapter.scanlator,
@@ -596,14 +605,7 @@ class ReaderViewModel(
         val nextChapter = state.value.viewerChapters?.nextChapter?.chapter ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
-            val isNextChapterDownloaded = downloadManager.isChapterDownloaded(
-                nextChapter.name,
-                nextChapter.scanlator,
-                nextChapter.url,
-                manga.title,
-                manga.source,
-            )
-            if (!isNextChapterDownloaded) return@launch
+            if (!isDownloaded(nextChapter)) return@launch
 
             val chaptersToDownload = getNextChapters.await(manga.id, nextChapter.id).run {
                 if (readerPreferences.skipDupe.get()) {
@@ -613,10 +615,9 @@ class ReaderViewModel(
                 }
             }.take(downloadAheadAmount)
 
-            downloadManager.downloadChapters(
-                manga,
-                chaptersToDownload,
-            )
+            entry.byOwner(chaptersToDownload).filterKeys { !it.isLocal() }.forEach { (owner, chapters) ->
+                downloadManager.downloadChapters(owner, chapters)
+            }
         }
     }
 
@@ -829,10 +830,9 @@ class ReaderViewModel(
 
         // On Main so quick toggles are saved in order
         viewModelScope.launch {
-            updateChapter.await(
-                ChapterUpdate(readerChapter.chapter.id) {
-                    bookmark = bookmarked
-                },
+            updateChapter.awaitAll(
+                // Shown as bookmarked as long as any copy is
+                entry.withCopies(listOf(readerChapter.chapter)).map { ChapterUpdate(it.id) { bookmark = bookmarked } },
             )
         }
 
@@ -1022,7 +1022,7 @@ class ReaderViewModel(
     fun deletePage() {
         val page = (state.value.dialog as? Dialog.PageActions)?.page ?: return
         val name = page.fileName?.takeIf { page.canDelete } ?: return
-        val manga = manga ?: return
+        val manga = entry.ownerOf(page.chapter.chapter)
         viewModelScope.launch {
             val deleted = appScope.async(Dispatchers.IO) {
                 try {
@@ -1159,8 +1159,9 @@ class ReaderViewModel(
      * manager handles persisting them across process deaths.
      */
     private suspend fun enqueueDeleteChapters(chapters: List<Chapter>) {
-        val manga = manga ?: return
-        downloadManager.enqueueChaptersToDelete(chapters, manga)
+        entry.byOwner(chapters).filterKeys { !it.isLocal() }.forEach { (owner, chapters) ->
+            downloadManager.enqueueChaptersToDelete(chapters, owner)
+        }
     }
 
     /**
@@ -1181,7 +1182,7 @@ class ReaderViewModel(
         val source: Source? = null,
         val initError: Throwable? = null,
         /** Set if the player has to open the chapter instead. */
-        val chapterToWatch: Long? = null,
+        val chapterToWatch: Chapter? = null,
         val viewerChapters: ViewerChapters? = null,
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,

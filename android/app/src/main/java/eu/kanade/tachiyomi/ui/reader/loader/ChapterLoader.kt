@@ -21,6 +21,7 @@ import runiyomi.video.VideoPageLoader
 import runiyomi.video.videoCacheDir
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
@@ -38,8 +39,7 @@ class ChapterLoader(
     private val chapterCache: ChapterCache,
     private val appScope: CoroutineScope,
     private val canLoadAhead: () -> Boolean,
-    private val manga: Manga,
-    private val source: Source,
+    private val getOwner: (Chapter) -> Pair<Manga, Source>,
     private val getArranger: (chapterUrl: String) -> PageArranger,
     private val getJoins: (chapterUrl: String) -> List<PageJoin>,
 ) {
@@ -97,6 +97,7 @@ class ChapterLoader(
      */
     private suspend fun getPageLoader(chapter: ReaderChapter): PageLoader {
         val dbChapter = chapter.chapter
+        val (manga, source) = getOwner(dbChapter)
         val isDownloaded = downloadManager.isChapterDownloadedOnDisk(
             dbChapter.name,
             dbChapter.scanlator,

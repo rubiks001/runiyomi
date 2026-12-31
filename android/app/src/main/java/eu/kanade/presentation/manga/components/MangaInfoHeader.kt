@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
@@ -76,6 +77,9 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.system.copyToClipboard
+import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import mihon.app.di.appGraph
@@ -98,6 +102,9 @@ import mihon.icons.materialsymbols.roundedfilled.Warning
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.findChildOfType
+import runiyomi.layout.LayoutMangaHeader
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.actionRow
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
@@ -107,9 +114,6 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.secondaryItemAlpha
-import kotlin.math.roundToInt
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @Composable
 fun MangaInfoBox(
@@ -118,10 +122,35 @@ fun MangaInfoBox(
     manga: Manga,
     source: Source,
     isStubSource: Boolean,
+    otherSources: Int,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val layout = LocalAppLayout.current
+    if (!isTabletUi && !layout.isClassic) {
+        LayoutMangaHeader(
+            layout = layout,
+            manga = manga,
+            appBarPadding = appBarPadding,
+            onCoverClick = onCoverClick,
+        ) { titleStyle, textAlign ->
+            MangaContentInfo(
+                title = manga.title,
+                author = manga.author,
+                artist = manga.artist,
+                status = manga.status,
+                source = source,
+                isStubSource = isStubSource,
+                otherSources = otherSources,
+                doSearch = doSearch,
+                textAlign = textAlign,
+                titleStyle = titleStyle,
+            )
+        }
+        return
+    }
+
     Box(modifier = modifier) {
         // Backdrop
         val backdropGradientColors = listOf(
@@ -155,6 +184,7 @@ fun MangaInfoBox(
                     manga = manga,
                     source = source,
                     isStubSource = isStubSource,
+                    otherSources = otherSources,
                     onCoverClick = onCoverClick,
                     doSearch = doSearch,
                 )
@@ -164,6 +194,7 @@ fun MangaInfoBox(
                     manga = manga,
                     source = source,
                     isStubSource = isStubSource,
+                    otherSources = otherSources,
                     onCoverClick = onCoverClick,
                     doSearch = doSearch,
                 )
@@ -198,7 +229,8 @@ fun MangaActionRow(
         }
     }
 
-    Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)) {
+    val layout = LocalAppLayout.current
+    Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp).actionRow(layout)) {
         MangaActionButton(
             title = if (favorite) {
                 stringResource(MR.strings.in_library)
@@ -348,6 +380,7 @@ private fun MangaAndSourceTitlesLarge(
     manga: Manga,
     source: Source,
     isStubSource: Boolean,
+    otherSources: Int,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
@@ -374,6 +407,7 @@ private fun MangaAndSourceTitlesLarge(
             status = manga.status,
             source = source,
             isStubSource = isStubSource,
+            otherSources = otherSources,
             doSearch = doSearch,
             textAlign = TextAlign.Center,
         )
@@ -386,6 +420,7 @@ private fun MangaAndSourceTitlesSmall(
     manga: Manga,
     source: Source,
     isStubSource: Boolean,
+    otherSources: Int,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
@@ -417,6 +452,7 @@ private fun MangaAndSourceTitlesSmall(
                 status = manga.status,
                 source = source,
                 isStubSource = isStubSource,
+                otherSources = otherSources,
                 doSearch = doSearch,
             )
         }
@@ -431,13 +467,15 @@ private fun ColumnScope.MangaContentInfo(
     status: Long,
     source: Source,
     isStubSource: Boolean,
+    otherSources: Int,
     doSearch: (query: String, global: Boolean) -> Unit,
     textAlign: TextAlign? = LocalTextStyle.current.textAlign,
+    titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
 ) {
     val context = LocalContext.current
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
-        style = MaterialTheme.typography.titleLarge,
+        style = titleStyle,
         modifier = Modifier.clickableNoIndication(
             onLongClick = {
                 if (title.isNotBlank()) {
@@ -555,7 +593,7 @@ private fun ColumnScope.MangaContentInfo(
                 )
             }
             Text(
-                text = source.getNameForMangaInfo(),
+                text = source.getNameForMangaInfo() + if (otherSources > 0) " +$otherSources" else "",
                 modifier = Modifier.clickableNoIndication {
                     doSearch(source.query(), false)
                 },
