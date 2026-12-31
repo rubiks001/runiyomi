@@ -164,6 +164,16 @@ object AboutScreen : Screen() {
 
                 item {
                     TextPreferenceWidget(
+                        title = stringResource(MR.strings.report_problem),
+                        subtitle = stringResource(MR.strings.report_problem_summary),
+                        onPreferenceClick = {
+                            uriHandler.openUri("${Constants.URL_REPORT}&v=${BuildConfig.VERSION_NAME}")
+                        },
+                    )
+                }
+
+                item {
+                    TextPreferenceWidget(
                         title = stringResource(MR.strings.licenses),
                         onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
                     )

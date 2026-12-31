@@ -4,6 +4,7 @@ object Constants {
     const val URL_HELP = "https://mihon.app/docs/guides/troubleshooting/"
     const val URL_HELP_UPCOMING = "https://mihon.app/docs/faq/updates/upcoming"
     const val URL_WEBSITE = "https://runiyomi.rubiks.website"
+    const val URL_REPORT = "https://rubiks.website/contact?app=runiyomi"
     const val URL_UPSTREAM = "https://github.com/mihonapp/mihon"
 
     const val MANGA_EXTRA = "manga"

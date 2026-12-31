@@ -235,6 +235,7 @@ html:has(.viewer[open]) { overflow: hidden; }
 
 /* The questions stay closed until someone wants to know. The cube opens with the answer. */
 .asks { margin-top: 1.5rem; }
+.report { margin-top: 1.5rem; }
 .ask { border-bottom: 1px solid var(--line); interpolate-size: allow-keywords; }
 .ask:last-child { border: 0; }
 .ask summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 1.1rem; list-style: none; cursor: pointer; }
@@ -270,6 +271,7 @@ cite { font-style: normal; }
 .files .button { padding: .65rem 1.4rem; font-size: 1.05rem; }
 footer { background: var(--raised); padding-block: 2.5rem 3rem; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1rem; font-weight: 700; }
+.foot .name { margin-inline-end: auto; }
 .maker { display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: none; margin-top: 2.5rem; font: 500 .8rem "JetBrains Mono", monospace; letter-spacing: .2em; }
 .rights { margin: .75rem auto 0; font-size: .9rem; text-align: center; }
 .maker-logo { width: 3.25rem; height: 2.5rem; background: var(--maker) center / contain no-repeat; }

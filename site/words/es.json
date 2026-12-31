@@ -133,7 +133,11 @@
     ]
   ],
   "source_title": "Código fuente",
-  "source": "Léelo, cámbialo o informa de un problema en {github}. Runiyomi usa la licencia Apache 2.0.",
+  "source": "Léelo o cámbialo en {github}. Runiyomi usa la licencia Apache 2.0.",
+  "report": [
+    "¿Algo no funciona?",
+    "Informa de un problema"
+  ],
   "disclaimer": "Runiyomi no aloja ni ofrece mangas ni extensiones. Se basa en {mihon} y no lo gestiona el equipo de Mihon.",
   "js": {
     "version": "Versión {v}, una versión de prueba temprana.",

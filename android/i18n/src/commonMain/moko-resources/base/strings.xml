@@ -1226,6 +1226,8 @@
     <string name="action_display_detailed_list">Detailed list</string>
     <string name="action_display_all_categories">Show all categories on one page</string>
     <string name="library_read_progress">%1$d of %2$d read</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="report_problem_summary">Opens a form in your browser, with this version filled in</string>
     <string name="about_based_on">Based on Mihon and Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi is an independent project and is not run by the Mihon team</string>
     <string name="saved_pages">Saved pages</string>

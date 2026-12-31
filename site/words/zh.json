@@ -133,7 +133,11 @@
     ]
   ],
   "source_title": "源代码",
-  "source": "在 {github} 上阅读代码、修改代码或报告问题。Runiyomi 采用 Apache License 2.0 许可证。",
+  "source": "在 {github} 上阅读或修改代码。Runiyomi 采用 Apache License 2.0 许可证。",
+  "report": [
+    "遇到问题了？",
+    "报告问题"
+  ],
   "disclaimer": "Runiyomi 不托管也不提供任何漫画或扩展。它基于 {mihon}，但并非由 Mihon 团队运营。",
   "js": {
     "version": "版本 {v}，早期测试版。",

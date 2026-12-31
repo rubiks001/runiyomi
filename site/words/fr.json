@@ -133,7 +133,11 @@
     ]
   ],
   "source_title": "Code source",
-  "source": "Lisez-le, modifiez-le ou signalez un problème sur {github}. Runiyomi est sous licence Apache 2.0.",
+  "source": "Lisez-le ou modifiez-le sur {github}. Runiyomi est sous licence Apache 2.0.",
+  "report": [
+    "Quelque chose ne marche pas ?",
+    "Signaler un problème"
+  ],
   "disclaimer": "Runiyomi n’héberge et ne fournit ni manga ni extension. Il est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
   "js": {
     "version": "Version {v}, une première version de test.",

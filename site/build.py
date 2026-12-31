@@ -127,6 +127,8 @@ def page(lang, words, android, files, everyone):
         "shots": "\n".join(f'    <figure><a class="shot {shot}" href="/brand/layout-{shot}.webp"><img src="/brand/layout-{shot}.webp" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
                            for shot, alt, name in zip(SHOTS, texts["layouts_alt"], captions)),
         "credits": safe(words["credits"]).format(**credits), "source": safe(words["source"]).format(github=link(CODE, "GitHub")),
+        # The form on the Rubiks website, with Runiyomi already chosen.
+        "report_link": "https://rubiks.website/contact?app=runiyomi",
         "disclaimer": safe(words["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
         "plain_downloads": "".join(f'<p><a href="{file["url"]}">{texts["js"][file["arch"]].replace("{mb}", file["mb"])}</a></p>' for file in files),
     }

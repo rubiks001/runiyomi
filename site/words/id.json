@@ -133,7 +133,11 @@
     ]
   ],
   "source_title": "Kode sumber",
-  "source": "Baca, ubah, atau laporkan masalah di {github}. Runiyomi memakai Lisensi Apache 2.0.",
+  "source": "Baca atau ubah di {github}. Runiyomi memakai Lisensi Apache 2.0.",
+  "report": [
+    "Ada yang tidak berfungsi?",
+    "Laporkan masalah"
+  ],
   "disclaimer": "Runiyomi tidak menyimpan atau menyediakan manga maupun ekstensi. Aplikasi ini berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
   "js": {
     "version": "Versi {v}, masih versi uji awal.",
