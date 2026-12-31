@@ -1,3 +1,6 @@
+import { calm, Cube } from "./cube.js";
+import { setUpBox } from "./box.js";
+
 // To publish a build, add { "label", "arch", "url" } to that platform's "files" in releases.json.
 // "usual": true marks the one to offer when the device doesn't say which it needs.
 function detectPlatform() {
@@ -33,18 +36,19 @@ function link(text, href, className) {
   return node;
 }
 
-function showPrimary(platform, arch) {
-  const box = document.getElementById("primary");
+function showPrimary(platform, android, arch) {
   const { name, files } = platform;
   if (!files.length) {
-    box.replaceChildren(make("p", "status", `Runiyomi for ${name} is in development`), link("See all platforms", "#downloads", "button"));
+    // There is one app so far, so say what it's for and that this device's version is planned.
+    const parts = android?.files.length ? [link(`Download for ${android.name}`, "#downloads", "button")] : [];
+    document.getElementById("primary").replaceChildren(...parts, make("p", "note", `Planned for ${name}.`));
     return;
   }
   const match = files.length === 1
     ? files[0]
     : files.find((file) => file.arch === arch) ?? files.find((file) => file.usual);
   // With several builds and no certain match, let the visitor choose instead of guessing.
-  box.replaceChildren(link(`Download for ${name}`, match ? match.url : "#downloads", "button"));
+  document.getElementById("primary").replaceChildren(link("Download", match ? match.url : "#downloads", "button"));
 }
 
 function showAll(platforms, current) {
@@ -56,7 +60,7 @@ function showAll(platforms, current) {
     const files = make("div", "files");
     files.append(...(platform.files.length
       ? platform.files.map((file) => link(file.label, file.url))
-      : [make("span", "note", "In development")]));
+      : [make("span", "note", "Planned")]));
     row.append(about, files);
     return row;
   }));
@@ -68,12 +72,45 @@ async function start() {
   const { version, platforms } = await response.json();
   const id = detectPlatform();
   const current = platforms.find((platform) => platform.id === id);
-  if (version) document.getElementById("version").textContent = `Latest version: ${version}`;
+  if (version) {
+    document.getElementById("version").textContent = `Latest version: ${version}.`;
+    document.getElementById("early").textContent = `Version ${version}.`;
+  }
   showAll(platforms, id);
-  if (current) showPrimary(current, await detectArch());
+  if (current) showPrimary(current, platforms.find((platform) => platform.id === "android"), await detectArch());
 }
 
 start().catch((error) => {
   console.error(error);
   document.getElementById("version").textContent = "The download list couldn't be loaded. Refresh the page to try again.";
 });
+
+function setUpCube() {
+  const holder = document.getElementById("cube"), cube = new Cube(holder);
+  holder.addEventListener("click", () => cube.turnBoth());
+  setUpBox(document.getElementById("box"), (theme) => cube.use(theme));
+  if (calm.matches) return;
+
+  if (matchMedia("(hover: hover)").matches) {
+    // It leans towards the pointer.
+    let target = 0, moving = false;
+    const follow = () => {
+      cube.sway += (target - cube.sway) * 0.12;
+      moving = Math.abs(target - cube.sway) > 0.002;
+      cube.draw();
+      if (moving) requestAnimationFrame(follow);
+    };
+    document.querySelector(".hero-area").addEventListener("pointermove", (event) => {
+      const { left, width } = holder.getBoundingClientRect();
+      target = -Math.max(-1, Math.min(1, (event.clientX - left - width / 2) / innerWidth * 1.6)) * 0.3;
+      if (!moving) { moving = true; requestAnimationFrame(follow); }
+    });
+    return;
+  }
+  // Without a pointer it turns by itself now and then, but only while it's on the screen.
+  let seen = false;
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(holder);
+  setInterval(() => { if (seen && !document.hidden) cube.turnBoth(); }, 5000);
+}
+
+setUpCube();

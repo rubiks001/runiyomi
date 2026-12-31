@@ -4,43 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Runiyomi: free, open-source manga reader</title>
-<meta name="description" content="Runiyomi is a free, open-source manga reader for Android, built on Mihon and Tachiyomi, with extensions and full control of local files.">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<meta name="description" content="Runiyomi is a free, open-source manga reader for Android 8 and up, based on Mihon and Tachiyomi, with extensions and full control of local files.">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:title" content="Runiyomi">
+<meta property="og:description" content="The manga reader you know, upgraded. Free and open source, for Android 8 and up.">
+<meta property="og:image" content="https://runiyomi.rubiks.website/brand/share.png">
+<meta property="og:url" content="https://runiyomi.rubiks.website/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script src="/app.js" type="module"></script>
 </head>
 <body>
-<header class="wrap bar">
-  <a class="name" href="/">Runiyomi</a>
-  <nav aria-label="Main"><a href="#features">Features</a><a href="#downloads">Downloads</a></nav>
-</header>
-<main>
-  <section class="wrap hero">
-    <h1>The manga reader you know, upgraded</h1>
-    <p>Runiyomi builds on Mihon and Tachiyomi. Add an extension repo by pasting its link, sort your library your way, and manage the manga files on your own phone. It is free and open source.</p>
-    <div id="primary" aria-live="polite"><a class="button" href="#downloads">See all platforms</a></div>
-  </section>
-  <section class="wrap" id="features">
-    <h2>What it does</h2>
-    <p class="lead">This is an early test version for Android. Other devices come later.</p>
-    <div class="grid">
-      <article><h3>Works with extensions</h3><p>Paste the link of a Tachiyomi or Mihon extension repo, then install the sources you want. You choose which repos to add.</p></article>
-      <article><h3>New chapters by themselves</h3><p>Your library is checked twice a day and when you open the app, and you get a notification for new chapters. You can change how often.</p></article>
-      <article><h3>Your own categories</h3><p>Group manga into sections like comedy, action or shonen. Online and local manga can share one.</p></article>
-      <article><h3>Six library layouts</h3><p>Compact, comfortable, cover-only or staggered grid, a plain list or a detailed one. See one category at a time, or all of them on one page.</p></article>
-      <article><h3>Several local folders</h3><p>Read from as many folders as you like: chapter folders, ZIP and CBZ files without unzipping, or loose images. Edit, rename or delete them, with a warning before any real file is removed.</p></article>
-      <article><h3>Saved pages gallery</h3><p>Save the pages you love and find them all in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them.</p></article>
-      <article><h3>Read your way</h3><p>Continuous top to bottom from the start. Switch to paged reading in any direction, for everything or for one manga.</p></article>
-      <article><h3>Tracking and backups</h3><p>Keep services like AniList and MyAnimeList up to date, and restore backups made in Mihon.</p></article>
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/" aria-label="Runiyomi, home"></a>
+    <nav aria-label="Main"><a href="#features">Features</a><a href="#downloads">Downloads</a></nav>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+  </header>
+  <main class="wrap hero">
+    <div>
+      <h1>The manga reader you know, upgraded</h1>
+      <p>Free and open source, for Android 8 and up.</p>
+      <div id="primary" aria-live="polite"><a class="button" href="#downloads">Download</a></div>
+      <p class="note" id="early">Runiyomi is an early test version.</p>
     </div>
-  </section>
-  <section class="wrap" id="downloads">
-    <h2>Downloads</h2>
-    <p class="lead" id="version">No version has been released yet.</p>
-    <ul id="platforms"></ul>
-    <noscript><p>Runiyomi is planned for Android, iPhone and iPad, Mac, Windows and Linux.</p></noscript>
-  </section>
-</main>
-<footer class="wrap"><p>Runiyomi is free and open source. It does not host or provide any manga or extensions. It is based on <a href="https://github.com/mihonapp/mihon">Mihon</a> and is not run by the Mihon team.</p></footer>
+    <button class="cube" id="cube" type="button" aria-label="Turn the cube"></button>
+  </main>
+</div>
+<section class="wrap" id="features">
+  <h2>In the app today</h2>
+  <p class="lead">It feels like Tachiyomi and Mihon from the start. Everything they do is here, and these are the parts we added or changed.</p>
+  <div class="grid">
+    <article><h3>Your files, under control</h3><p>Read from as many folders as you like, and CBZ, ZIP, CBR, 7Z or EPUB without unpacking. Rename, convert, merge and rearrange chapters, or delete single pages.</p></article>
+    <article><h3>A trash that gives back</h3><p>Deleted manga, chapters and pages wait 30 days before the real files go. Undo right away, or restore them later with your progress.</p></article>
+    <article><h3>Videos as episodes</h3><p>A player of its own, with an episode list, subtitles, double tap to skip, and swipes for volume and brightness.</p></article>
+    <article><h3>Extensions you choose</h3><p>Paste the link of a Tachiyomi or Mihon extension repo, then install the sources you want. None are included.</p></article>
+    <article><h3>Read your way</h3><p>One long strip from the start. Switch to pages in any direction, or two side by side, for everything or for one manga.</p></article>
+    <article><h3>Saved pages</h3><p>Keep the pages you love in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them.</p></article>
+    <article><h3>A library that fits</h3><p>Six layouts, your own categories, and sorting and filtering. New chapters are checked twice a day, or as often as you say.</p></article>
+    <article><h3>Tracking and backups</h3><p>Keep AniList, MyAnimeList and others up to date, and restore backups made in Mihon.</p></article>
+  </div>
+</section>
+<section class="wrap" id="screens" aria-label="Screenshots">
+  <h2>See it</h2>
+  <p class="lead">The covers and pages in these pictures were drawn for Runiyomi.</p>
+  <div class="shots">
+    <figure><img src="/brand/shot-library.webp" width="540" height="1140" loading="lazy" alt="The library with four manga covers in a grid"><figcaption>Library</figcaption></figure>
+    <figure><img src="/brand/shot-dark.webp" width="540" height="1140" loading="lazy" alt="The same library in dark mode"><figcaption>Library, dark</figcaption></figure>
+    <figure><img src="/brand/shot-manga.webp" width="540" height="1140" loading="lazy" alt="A manga with its chapters"><figcaption>A manga</figcaption></figure>
+    <figure><img src="/brand/shot-reader.webp" width="540" height="1140" loading="lazy" alt="A page open in the reader"><figcaption>Reading</figcaption></figure>
+  </div>
+</section>
+<section class="wrap" id="planned">
+  <h2>Planned, not in the app yet</h2>
+  <ul class="plain">
+    <li>The same manga from several sources as one entry</li>
+    <li>A library filter for video series</li>
+    <li>Mac, Windows and Linux, then iPhone and iPad</li>
+    <li>Uploads for creators, checked by a person before anyone sees them</li>
+  </ul>
+</section>
+<section class="wrap" id="downloads">
+  <h2>Downloads</h2>
+  <p class="lead" id="version">Runiyomi is an early test version.</p>
+  <ul id="platforms"></ul>
+  <noscript><p><a href="/downloads/runiyomi-0.10.0-arm64.apk">Download for Android, 64-bit</a></p></noscript>
+</section>
+<section class="wrap" id="source">
+  <h2>Source code</h2>
+  <p class="lead">Read it, change it or report a problem on <a href="https://github.com/rubiks001/runiyomi">GitHub</a>. Runiyomi is under the Apache License 2.0.</p>
+</section>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="https://github.com/rubiks001/runiyomi">Source code</a></div>
+    <p>Runiyomi does not host or provide any manga or extensions. It is based on <a href="https://github.com/mihonapp/mihon">Mihon</a> and is not run by the Mihon team.</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+  </div>
+</footer>
 </body>
 </html>

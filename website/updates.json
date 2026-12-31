@@ -1,17 +1,16 @@
 {
   "android": {
-    "version": "0.9.0",
-    "news": "Change your local chapters: convert, merge and rearrange them, and delete pages inside CBZ files.",
+    "version": "0.10.0",
+    "news": "Runiyomi has its own look: a cube that spells its name, in black, white and purple.",
     "notes": [
-      "Delete pages inside CBZ and ZIP files, one in the reader or several under Rearrange pages",
-      "Convert chapters to CBZ or to a folder with images, from CBR, 7Z, EPUB and more",
-      "Merge several chapters into one. Your reading progress is kept",
-      "Put chapters in your own order: open a local manga, then Rearrange chapters in the menu",
-      "Old files go to the trash, so you can get them back"
+      "New icon, colours and letters, in light and dark",
+      "Liked the old colours? Pick Tachiyomi or any other theme under Settings, Appearance",
+      "The small box next to search switches between day and night. You can hide it in Appearance",
+      "The cube turns while something loads. If you find it broken, tap it until it reads again"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.9.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.9.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.10.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.10.0-arm32.apk"
     }
   }
 }
