@@ -40,10 +40,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* The cube's own move, for everything with a name on it: two halves that part and fit again. */
 @keyframes part-top { 40% { transform: translateX(-.4em); } }
 @keyframes part-bottom { 40% { transform: translateX(.4em); } }
-/* The button is a box too: under the pointer, pages peep out from behind it. */
+/* Under the pointer, the cube peeps out from behind the button. */
 .button { position: relative; isolation: isolate; background: none; text-align: center; }
 .button::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--button); transition: background .2s; }
-.button::after { content: ""; position: absolute; z-index: -2; left: calc(50% - 3.5rem); bottom: 45%; width: 7rem; height: 3.2rem; background: url(/brand/peek.svg) center top / contain no-repeat; transform: translateY(80%); visibility: hidden; transition: transform .3s cubic-bezier(.3, 1.7, .5, 1), visibility 0s .2s; }
+.button::after { content: ""; position: absolute; z-index: -2; left: calc(50% - 2.1rem); bottom: 68%; width: 4.2rem; height: 2.86rem; background: url(/brand/peek.svg) center top / contain no-repeat; transform: translateY(100%); visibility: hidden; transition: transform .3s cubic-bezier(.3, 1.7, .5, 1), visibility 0s .2s; }
 .button:is(:hover, :focus-visible)::before { background: #4c1d95; }
 @media (hover: hover) { .button:hover::after { transform: none; visibility: visible; transition-delay: 0s; } }
 
@@ -107,8 +107,8 @@ nav a::before, nav a::after { content: attr(data-text); content: attr(data-text)
 .hero .note { font-size: 1rem; }
 .cube { display: block; width: min(100%, 21rem); margin-inline: auto; touch-action: manipulation; }
 .cube svg { display: block; width: 100%; overflow: visible; }
-.sheets { stroke: #111; stroke-width: 1.8; stroke-linejoin: round; }
-.w { fill: #fff; } .l { fill: #cdb8ff; } .p { fill: #7c3aed; } .k { fill: #111; }
+.under { fill: var(--hero); }
+.w { fill: #fff; } .l { fill: #cdb8ff; } .p { fill: #7c3aed; }
 
 /* The features' drawings. Each acts out its feature under the pointer, or in passing on a phone (app.js). */
 .acts article { --on: 0; }
