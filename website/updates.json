@@ -1,17 +1,17 @@
 {
   "android": {
-    "version": "0.8.0",
-    "news": "Videos now have their own player, with episodes, gestures and subtitles.",
+    "version": "0.9.0",
+    "news": "Change your local chapters: convert, merge and rearrange them, and delete pages inside CBZ files.",
     "notes": [
-      "Video series open as episodes: next, previous, a list, and the next one starts by itself",
-      "Double tap a side to skip 10 seconds. Swipe up or down for brightness on the left and volume on the right. Hold for double speed",
-      "Drag the bar to find a scene, change the speed, skip the intro, set a sleep timer or keep watching in a small window",
-      "Subtitles work from inside the video or from a file with the same name next to it",
-      "Change or turn off any gesture under More, Settings, Player"
+      "Delete pages inside CBZ and ZIP files, one in the reader or several under Rearrange pages",
+      "Convert chapters to CBZ or to a folder with images, from CBR, 7Z, EPUB and more",
+      "Merge several chapters into one. Your reading progress is kept",
+      "Put chapters in your own order: open a local manga, then Rearrange chapters in the menu",
+      "Old files go to the trash, so you can get them back"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.8.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.8.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.9.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.9.0-arm32.apk"
     }
   }
 }
