@@ -266,7 +266,7 @@ cite { font-style: normal; }
 [dir="rtl"] #platforms li::before { scale: -1 1; }
 @media (hover: hover) { #platforms li:hover::before { opacity: 1; transform: none; } }
 #platforms .files { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-weight: 700; }
-.files a { padding-block: .6rem; }
+.files .button { padding: .65rem 1.4rem; font-size: 1.05rem; }
 footer { background: var(--raised); padding-block: 2.5rem 3rem; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1rem; font-weight: 700; }
 .maker { display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: none; margin-top: 2.5rem; font: 500 .8rem "JetBrains Mono", monospace; letter-spacing: .2em; }
@@ -334,14 +334,22 @@ html:has(.get[open]) { overflow: hidden; }
 .get-close { position: absolute; inset-inline-end: 1rem; top: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
 .get-close svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .choices { display: grid; gap: .75rem; margin-block: 1.25rem; }
-.choice { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding: .9rem 1.1rem; border: 2px solid var(--line); border-radius: var(--radius); color: inherit; text-decoration: none; }
+.choice { --mark: var(--link); display: flex; align-items: center; gap: .9rem; padding: .8rem 1.1rem; border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.choice input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--mark); }
+.choice span { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 .choice b { font-weight: 700; font-size: 1.1rem; }
-.choice span { color: var(--quiet); }
-.choice:hover { border-color: var(--link); }
-.choice.usual { background: var(--button); border-color: var(--button); color: #fff; }
-.choice.usual span { color: #fff; }
-.choice.usual:hover { background: #4c1d95; border-color: #4c1d95; }
-.scan { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.25rem; }
+.choice small { color: var(--quiet); font-size: 1rem; }
+.choice:hover, .choice:has(:checked) { border-color: var(--mark); }
+.choice:has(:checked) { background: var(--raised); }
+.choice:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 3px; }
+.choice input:focus-visible { outline: 0; }
+/* The file for old phones is grey, so nobody takes it by accident. */
+.choice.old { --mark: #77727d; background: #ecebee; border-color: #ecebee; color: #5c5763; }
+.choice.old small { color: inherit; }
+.choice.old:is(:hover, :has(:checked)) { border-color: var(--mark); }
+:root[data-theme="dark"] .choice.old { --mark: #9a95a1; background: #2b2a2e; border-color: #2b2a2e; color: #aeaab4; }
+.get-go { display: block; margin-bottom: .75rem; }
+.scan { display: flex; align-items: center; gap: 1.1rem; margin-block: 1.25rem; }
 .scan img { flex: none; width: 7rem; height: 7rem; border-radius: 8px; }
 .steps { margin: .5rem 0 1.5rem; padding: 0; list-style: none; counter-reset: step; }
 .steps li { display: flex; gap: .9rem; align-items: baseline; padding-block: .6rem; counter-increment: step; }

@@ -69,7 +69,7 @@ function showAll(platforms, current) {
     about.append(make("h3", "", nameOf(platform)), make("p", "note", words.notes[platform.id]));
     const files = make("div", "files");
     files.append(...(platform.files.length
-      ? platform.files.map((file) => link(say(words[file.arch], file), file.url))
+      ? [link(words.download, (platform.files.find((file) => file.usual) ?? platform.files[0]).url, "button")]
       : [make("span", "note", words.planned)]));
     row.append(about, files);
     return row;

@@ -118,7 +118,7 @@ def page(lang, words, android, files, everyone):
         "search": data(search),
         # Fetched at once instead of one after the other.
         "modules": "\n".join(f'<link rel="modulepreload" href="/{name}.js" fetchpriority="low">' for name in MODULES),
-        "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}, "get": words["get"] | {"close": words["close"]}}),
+        "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}, "get": words["get"] | {"close": words["close"], "download": words["js"]["download"]}}),
         "lost_words": data(words["lost"]),
         # The address with ?lang= also remembers the choice, see worker.js.
         "languages": "".join(f'<a href="/?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),

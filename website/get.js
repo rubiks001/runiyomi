@@ -45,15 +45,22 @@ export function setUpGet(words, say, release, onPhone) {
   }
 
   function choose({ version, files }) {
-    const list = make("div", "choices");
+    // One file is chosen from the start: the one most phones need. The other is there for the few that can't use it.
+    const list = make("div", "choices"), go = make("a", "button get-go", words.download);
+    list.setAttribute("role", "radiogroup");
+    list.setAttribute("aria-labelledby", "get-title");
     list.append(...files.map((file) => {
-      const [name, size] = words[file.arch], choice = make("a", file.usual ? "choice usual" : "choice");
-      choice.href = file.url;
-      choice.append(make("b", "", name), make("span", "", say(size, file)));
-      choice.addEventListener("click", () => setTimeout(started));
+      const [name, size] = words[file.arch], choice = make("label", file.usual ? "choice" : "choice old"), input = make("input");
+      Object.assign(input, { type: "radio", name: "file", checked: Boolean(file.usual) });
+      input.addEventListener("change", () => { go.href = file.url; });
+      if (input.checked) go.href = file.url;
+      const about = make("span");
+      about.append(make("b", "", name), make("small", "", say(size, file)));
+      choice.append(input, about);
       return choice;
     }));
-    const parts = [title(say(words.title, { v: version })), make("p", "", words.text), list];
+    go.addEventListener("click", () => setTimeout(started));
+    const parts = [title(say(words.title, { v: version })), make("p", "", words.text), list, go];
     if (!onPhone) {
       const scan = make("div", "scan"), code = new Image(148, 148);
       code.src = "/brand/scan.svg";
