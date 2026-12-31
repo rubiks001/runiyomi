@@ -1,16 +1,17 @@
 {
   "android": {
-    "version": "0.7.0",
-    "news": "See two pages side by side, and join pages that belong together.",
+    "version": "0.8.0",
+    "news": "Videos now have their own player, with episodes, gestures and subtitles.",
     "notes": [
-      "Show two pages side by side, always or only when your phone is sideways. Turn it on under Reading mode in the reader settings",
-      "Wide pages stay on their own. If two pages don't match, the arrows button moves them by one",
-      "A drawing cut in two? Hold a page of a local chapter and tap Join with next page. Your files are not changed",
-      "Rearrange pages can join several pages at once, and separate them again"
+      "Video series open as episodes: next, previous, a list, and the next one starts by itself",
+      "Double tap a side to skip 10 seconds. Swipe up or down for brightness on the left and volume on the right. Hold for double speed",
+      "Drag the bar to find a scene, change the speed, skip the intro, set a sleep timer or keep watching in a small window",
+      "Subtitles work from inside the video or from a file with the same name next to it",
+      "Change or turn off any gesture under More, Settings, Player"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.7.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.7.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.8.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.8.0-arm32.apk"
     }
   }
 }
