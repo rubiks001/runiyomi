@@ -94,6 +94,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                         true
                     },
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.libraryThemeBox,
+                    title = stringResource(MR.strings.pref_library_theme_box),
+                    subtitle = stringResource(MR.strings.pref_library_theme_box_summary),
+                ),
             ),
         )
     }

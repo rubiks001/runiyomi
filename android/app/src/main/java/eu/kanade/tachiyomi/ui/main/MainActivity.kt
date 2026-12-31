@@ -104,6 +104,7 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
+import runiyomi.theme.InkTransition
 import runiyomi.trash.UndoMessages
 import runiyomi.update.AppUpdateWorker
 import tachiyomi.core.common.Constants
@@ -297,6 +298,8 @@ class MainActivity : BaseActivity() {
                 }
             }
         }
+
+        InkTransition.continueIn(this)
 
         val startTime = System.currentTimeMillis()
         splashScreen?.setKeepOnScreenCondition {

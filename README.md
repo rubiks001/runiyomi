@@ -1,4 +1,9 @@
-# Runiyomi
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.svg">
+    <img src="docs/brand/lockup-light.svg" alt="Runiyomi" width="330">
+  </picture>
+</h1>
 
 Runiyomi is a free, open-source manga reader for Android 8 and later. It is
 based on [Mihon](https://github.com/mihonapp/mihon), which continues Tachiyomi,
@@ -30,7 +35,7 @@ Most phones need the 64-bit file.
 - `android/`: the Android app. [android/UPSTREAM.md](android/UPSTREAM.md) says which Mihon
   version it is built on and what changed
 - `website/`: the project website, plain HTML, CSS and JavaScript
-- `docs/`: feature list and plans
+- `docs/`: feature list, plans and the logo files (`docs/brand/`)
 - `core/`, `app/`, `androidApp/`: the earlier 0.1.0 app, kept as a base for computers and iPhone
 
 ## Build the Android app
@@ -54,3 +59,17 @@ Runiyomi is built on the work of the Mihon and Tachiyomi contributors. It is a
 separate project and is not affiliated with either of them.
 
 Apache License 2.0, see [LICENSE](LICENSE).
+
+## Logo and fonts
+
+The Runiyomi name and logo stand for this project. If you publish your own version of the app, give it another
+name and icon. The fonts Archivo, JetBrains Mono, Dela Gothic One and Zen Maru Gothic are under the
+[SIL Open Font License](docs/brand/FONTS-LICENSE.txt).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/brand/rubiks-light.png">
+    <img src="website/brand/rubiks.png" alt="" width="56">
+  </picture><br>
+  <code>MADE BY RUBIKS</code>
+</p>

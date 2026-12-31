@@ -58,7 +58,13 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   to the app's `noBackupFilesDir` instead, as Android decides where those are.
 - Notifications tapped while Android restores the closed app are kept until the screens are there (`MainActivity`).
 
+- Brand (`runiyomi.brand` in `presentation-core`, `runiyomi.theme` in the app): `AppTheme.DEFAULT` is now Runiyomi's own
+  theme and the default on every phone, also where Mihon starts with the wallpaper's colours. Mihon's default is
+  `AppTheme.TACHIYOMI`. `RuniyomiColorScheme` and `colors_runiyomi.xml` hold the same colours. `LoadingScreen` and
+  `EmptyScreen` show the cube. `ThemeBox` in the library switches light and dark; Android starts the activity again for
+  that, so `InkTransition` lays a picture of the old screen on top and lets the ink take it away.
+
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
-0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47 and 0.9.0 is 48. When merging a newer Mihon, check
+0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48 and 0.10.0 is 49. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

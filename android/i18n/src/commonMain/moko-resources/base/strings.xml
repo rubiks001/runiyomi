@@ -178,7 +178,7 @@
 
     <!-- Onboarding -->
     <string name="pref_onboarding_guide">Onboarding guide</string>
-    <string name="onboarding_heading">Welcome!</string>
+    <string name="onboarding_heading">Welcome</string>
     <string name="onboarding_description">Let\'s set some things up first. You can always change these in the settings later too.</string>
     <string name="onboarding_action_next">Next</string>
     <string name="onboarding_action_finish">Get started</string>
@@ -922,7 +922,7 @@
     <string name="track_delete_remote_text">Also remove from %s</string>
 
     <!-- Category activity -->
-    <string name="error_category_exists">A category with this name already exists!</string>
+    <string name="error_category_exists">A category with this name already exists</string>
     <!-- missing undo feature after Compose rewrite #7454 -->
     <string name="snack_categories_deleted">Categories deleted</string>
 
@@ -996,7 +996,7 @@
     <string name="not_installed">Not installed</string>
 
     <!-- Crash screen -->
-    <string name="crash_screen_title">Whoops!</string>
+    <string name="crash_screen_title">The app stopped</string>
     <string name="crash_screen_description">%s ran into an unexpected error. We suggest you share the crash logs in our support channel on Discord.</string>
     <string name="crash_screen_restart_application">Restart the application</string>
 
@@ -1058,7 +1058,7 @@
     <string name="update_check_no_new_updates">No new updates available</string>
 
     <!--UpdateCheck Notifications-->
-    <string name="update_check_notification_update_available">New version available!</string>
+    <string name="update_check_notification_update_available">A new version is ready</string>
 
     <!-- Information Text -->
     <string name="information_no_downloads">No downloads</string>
@@ -1338,4 +1338,11 @@
     <string name="pref_trash_enabled">Move deleted files to the trash</string>
     <string name="pref_trash_enabled_summary">When off, manga, chapters, pages and saved pictures you delete are gone right away</string>
     <string name="pref_trash_keep">Keep deleted files for</string>
+    <string name="theme_runiyomi">Runiyomi</string>
+    <string name="theme_tachiyomi">Tachiyomi</string>
+    <string name="action_switch_to_dark">Switch to dark mode</string>
+    <string name="action_switch_to_light">Switch to light mode</string>
+    <string name="action_turn_cube">Turn the cube</string>
+    <string name="pref_library_theme_box">Day and night switch in the library</string>
+    <string name="pref_library_theme_box_summary">The small box next to search. It sets light or dark for the whole app</string>
 </resources>

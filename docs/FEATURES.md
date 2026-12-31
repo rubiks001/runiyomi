@@ -79,6 +79,13 @@ Added in 0.9.0:
 - Rearrange chapters by dragging, or by name or date. The files stay as they are
 - Every new file is read back before the old one is touched, and old files go to the trash
 
+Added in 0.10.0:
+
+- A look of its own: the cube with る and に, black, white and purple, and the Archivo font. The new Runiyomi theme is
+  the default, in light and dark. Tachiyomi's blue is still there under App theme, next to all the others
+- A small box next to search switches between day and night, and ink runs down the screen. It can be hidden in Appearance
+- The cube turns while something loads. When there is nothing to show its halves don't match, and tapping puts them right
+
 ## 1. Local source (top priority)
 
 - [~] Pick one or more folders; Runiyomi reads and writes in them

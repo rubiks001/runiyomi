@@ -11,39 +11,39 @@
         <item name="android:forceDarkAllowed" tools:targetApi="Q">false</item>
 
         <!-- Theme Colors -->
-        <item name="colorPrimary">@color/tachiyomi_primary</item>
-        <item name="colorOnPrimary">@color/tachiyomi_onPrimary</item>
-        <item name="colorPrimaryContainer">@color/tachiyomi_primaryContainer</item>
-        <item name="colorOnPrimaryContainer">@color/tachiyomi_onPrimaryContainer</item>
-        <item name="colorPrimaryInverse">@color/tachiyomi_inversePrimary</item>
-        <item name="colorSecondary">@color/tachiyomi_secondary</item>
-        <item name="colorOnSecondary">@color/tachiyomi_onSecondary</item>
-        <item name="colorSecondaryContainer">@color/tachiyomi_secondaryContainer</item>
-        <item name="colorOnSecondaryContainer">@color/tachiyomi_onSecondaryContainer</item>
-        <item name="colorTertiary">@color/tachiyomi_tertiary</item>
-        <item name="colorOnTertiary">@color/tachiyomi_onTertiary</item>
-        <item name="colorTertiaryContainer">@color/tachiyomi_tertiaryContainer</item>
-        <item name="colorOnTertiaryContainer">@color/tachiyomi_onTertiaryContainer</item>
-        <item name="android:colorBackground">@color/tachiyomi_background</item>
-        <item name="colorOnBackground">@color/tachiyomi_onBackground</item>
-        <item name="colorSurface">@color/tachiyomi_surface</item>
-        <item name="colorOnSurface">@color/tachiyomi_onSurface</item>
-        <item name="colorSurfaceVariant">@color/tachiyomi_surfaceVariant</item>
-        <item name="colorOnSurfaceVariant">@color/tachiyomi_onSurfaceVariant</item>
-        <item name="elevationOverlayColor">@color/tachiyomi_surfaceTint</item>
-        <item name="colorSurfaceInverse">@color/tachiyomi_inverseSurface</item>
-        <item name="colorOnSurfaceInverse">@color/tachiyomi_inverseOnSurface</item>
-        <item name="colorError">@color/tachiyomi_error</item>
-        <item name="colorOnError">@color/tachiyomi_onError</item>
-        <item name="colorErrorContainer">@color/tachiyomi_errorContainer</item>
-        <item name="colorOnErrorContainer">@color/tachiyomi_onErrorContainer</item>
-        <item name="colorOutline">@color/tachiyomi_outline</item>
-        <item name="colorOutlineVariant">@color/tachiyomi_outlineVariant</item>
-        <item name="colorSurfaceContainer">@color/tachiyomi_surfaceContainer</item>
-        <item name="colorSurfaceContainerHigh">@color/tachiyomi_surfaceContainerHigh</item>
-        <item name="colorSurfaceContainerHighest">@color/tachiyomi_surfaceContainerHighest</item>
-        <item name="colorSurfaceContainerLow">@color/tachiyomi_surfaceContainerLow</item>
-        <item name="colorSurfaceContainerLowest">@color/tachiyomi_surfaceContainerLowest</item>
+        <item name="colorPrimary">@color/runiyomi_primary</item>
+        <item name="colorOnPrimary">@color/runiyomi_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/runiyomi_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/runiyomi_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/runiyomi_inversePrimary</item>
+        <item name="colorSecondary">@color/runiyomi_secondary</item>
+        <item name="colorOnSecondary">@color/runiyomi_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/runiyomi_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/runiyomi_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/runiyomi_tertiary</item>
+        <item name="colorOnTertiary">@color/runiyomi_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/runiyomi_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/runiyomi_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/runiyomi_background</item>
+        <item name="colorOnBackground">@color/runiyomi_onBackground</item>
+        <item name="colorSurface">@color/runiyomi_surface</item>
+        <item name="colorOnSurface">@color/runiyomi_onSurface</item>
+        <item name="colorSurfaceVariant">@color/runiyomi_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/runiyomi_onSurfaceVariant</item>
+        <item name="elevationOverlayColor">@color/runiyomi_surfaceTint</item>
+        <item name="colorSurfaceInverse">@color/runiyomi_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/runiyomi_inverseOnSurface</item>
+        <item name="colorError">@color/runiyomi_error</item>
+        <item name="colorOnError">@color/runiyomi_onError</item>
+        <item name="colorErrorContainer">@color/runiyomi_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/runiyomi_onErrorContainer</item>
+        <item name="colorOutline">@color/runiyomi_outline</item>
+        <item name="colorOutlineVariant">@color/runiyomi_outlineVariant</item>
+        <item name="colorSurfaceContainer">@color/runiyomi_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/runiyomi_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/runiyomi_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/runiyomi_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/runiyomi_surfaceContainerLowest</item>
 
         <item name="android:divider">@color/divider_default</item>
         <item name="android:listDivider">@drawable/line_divider</item>
@@ -563,6 +563,44 @@
         <item name="colorSurfaceContainer">@color/monochrome_surfaceContainer</item>
         <item name="colorSurfaceContainerHigh">@color/monochrome_surfaceContainerHigh</item>
         <item name="colorSurfaceContainerHighest">@color/monochrome_surfaceContainerHighest</item>
+    </style>
+
+    <!--== Tachiyomi Theme ==-->
+    <style name="Theme.Tachiyomi.Classic">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/tachiyomi_primary</item>
+        <item name="colorOnPrimary">@color/tachiyomi_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/tachiyomi_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/tachiyomi_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/tachiyomi_inversePrimary</item>
+        <item name="colorSecondary">@color/tachiyomi_secondary</item>
+        <item name="colorOnSecondary">@color/tachiyomi_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/tachiyomi_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/tachiyomi_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/tachiyomi_tertiary</item>
+        <item name="colorOnTertiary">@color/tachiyomi_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/tachiyomi_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/tachiyomi_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/tachiyomi_background</item>
+        <item name="colorOnBackground">@color/tachiyomi_onBackground</item>
+        <item name="colorSurface">@color/tachiyomi_surface</item>
+        <item name="colorOnSurface">@color/tachiyomi_onSurface</item>
+        <item name="colorSurfaceVariant">@color/tachiyomi_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/tachiyomi_onSurfaceVariant</item>
+        <item name="elevationOverlayColor">@color/tachiyomi_surfaceTint</item>
+        <item name="colorSurfaceInverse">@color/tachiyomi_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/tachiyomi_inverseOnSurface</item>
+        <item name="colorError">@color/tachiyomi_error</item>
+        <item name="colorOnError">@color/tachiyomi_onError</item>
+        <item name="colorErrorContainer">@color/tachiyomi_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/tachiyomi_onErrorContainer</item>
+        <item name="colorOutline">@color/tachiyomi_outline</item>
+        <item name="colorOutlineVariant">@color/tachiyomi_outlineVariant</item>
+        <item name="colorSurfaceContainer">@color/tachiyomi_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/tachiyomi_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/tachiyomi_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/tachiyomi_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/tachiyomi_surfaceContainerLowest</item>
     </style>
 
     <!--== AMOLED Mode Overlay ==-->

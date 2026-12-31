@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors for the Runiyomi theme, the same as in RuniyomiColorScheme -->
+<resources>
+    <color name="runiyomi_primary">#A47BFF</color>
+    <color name="runiyomi_onPrimary">#111111</color>
+    <color name="runiyomi_primaryContainer">#7C3AED</color>
+    <color name="runiyomi_onPrimaryContainer">#FFFFFF</color>
+    <color name="runiyomi_inversePrimary">#7C3AED</color>
+    <color name="runiyomi_secondary">#A47BFF</color>
+    <color name="runiyomi_onSecondary">#111111</color>
+    <color name="runiyomi_secondaryContainer">#4C1D95</color>
+    <color name="runiyomi_onSecondaryContainer">#FFFFFF</color>
+    <color name="runiyomi_tertiary">#CDB8FF</color>
+    <color name="runiyomi_onTertiary">#111111</color>
+    <color name="runiyomi_tertiaryContainer">#2A2236</color>
+    <color name="runiyomi_onTertiaryContainer">#FFFFFF</color>
+    <color name="runiyomi_background">#1B1523</color>
+    <color name="runiyomi_onBackground">#FFFFFF</color>
+    <color name="runiyomi_surface">#1B1523</color>
+    <color name="runiyomi_onSurface">#FFFFFF</color>
+    <color name="runiyomi_surfaceVariant">#2A2236</color>
+    <color name="runiyomi_onSurfaceVariant">#B9B0C8</color>
+    <color name="runiyomi_surfaceTint">#A47BFF</color>
+    <color name="runiyomi_inverseSurface">#F1EDFB</color>
+    <color name="runiyomi_inverseOnSurface">#111111</color>
+    <color name="runiyomi_error">#CDB8FF</color>
+    <color name="runiyomi_onError">#111111</color>
+    <color name="runiyomi_errorContainer">#2A2236</color>
+    <color name="runiyomi_onErrorContainer">#FFFFFF</color>
+    <color name="runiyomi_outline">#857A99</color>
+    <color name="runiyomi_outlineVariant">#3B3346</color>
+    <color name="runiyomi_surfaceContainerLowest">#17121E</color>
+    <color name="runiyomi_surfaceContainerLow">#221B2C</color>
+    <color name="runiyomi_surfaceContainer">#2A2236</color>
+    <color name="runiyomi_surfaceContainerHigh">#2A2236</color>
+    <color name="runiyomi_surfaceContainerHighest">#352B44</color>
+</resources>
