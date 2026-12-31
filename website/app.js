@@ -114,3 +114,15 @@ function setUpCube() {
 }
 
 setUpCube();
+
+// The menus close when something in them is chosen, or with a tap next to them or Escape.
+const menus = [...document.querySelectorAll("details")];
+document.addEventListener("click", (event) => {
+  for (const menu of menus) if (!menu.contains(event.target) || event.target.closest(".drop a")) menu.open = false;
+});
+document.addEventListener("keydown", (event) => {
+  const open = menus.find((menu) => menu.open);
+  if (event.key !== "Escape" || !open) return;
+  open.open = false;
+  open.querySelector("summary").focus();
+});
