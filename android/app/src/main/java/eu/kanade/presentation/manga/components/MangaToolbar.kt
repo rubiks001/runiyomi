@@ -42,6 +42,9 @@ fun MangaToolbar(
     onClickDeleteLocal: (() -> Unit)?,
     onClickRenameChapter: (() -> Unit)?,
     onClickRearrangePages: (() -> Unit)?,
+    onClickConvertChapters: (() -> Unit)?,
+    onClickMergeChapters: (() -> Unit)?,
+    onClickRearrangeChapters: (() -> Unit)?,
 
     // For action mode
     actionModeCounter: Int,
@@ -113,6 +116,22 @@ fun MangaToolbar(
                                 ),
                             )
                         }
+                        if (onClickMergeChapters != null) {
+                            add(
+                                AppBar.OverflowAction(
+                                    title = stringResource(MR.strings.merge_chapters),
+                                    onClick = onClickMergeChapters,
+                                ),
+                            )
+                        }
+                        if (onClickConvertChapters != null) {
+                            add(
+                                AppBar.OverflowAction(
+                                    title = stringResource(MR.strings.convert_chapters),
+                                    onClick = onClickConvertChapters,
+                                ),
+                            )
+                        }
                         return@buildList
                     }
                     if (onClickDownload != null) {
@@ -168,6 +187,14 @@ fun MangaToolbar(
                             onClick = onClickEditNotes,
                         ),
                     )
+                    if (onClickRearrangeChapters != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.rearrange_chapters),
+                                onClick = onClickRearrangeChapters,
+                            ),
+                        )
+                    }
                     if (onClickEditLocal != null) {
                         add(
                             AppBar.OverflowAction(

@@ -37,6 +37,9 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   `chapterIntent`. A folder of videos is one chapter; `Episodes` lists what's in it, and the reader hands it over once it
   has seen its files (`ReaderViewModel.isToWatch`). For a video that is a chapter itself `lastPageRead` holds seconds. For
   a folder it's the number of the video, and `EpisodePositions` keeps the seconds in the app's `episode-positions.json`.
+- Changing chapter files (`runiyomi.local.ChapterEditor`): converts and merges chapters and takes pages out of archives.
+  New files are written under a hidden name, read back and compared, and only then replace the old one (`FileSwap`), which
+  `LocalSource` finishes or takes back if the app was stopped halfway. `ChapterOrders` keeps the user's order of chapters.
 - Sorting and filtering local manga (`OrderBy`, `LocalFilters`): `LocalContents` adds up sizes and remembers them,
   `LocalAddedDates` keeps when a manga was first seen, as Android has no date for that. Title stays the default.
 - Page order (`runiyomi.pages`): `PageArranger` sorts the pages when a chapter loads. Orders set by hand are kept in the
@@ -45,6 +48,9 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   is too wide for that is only known once it's loaded, so `PagerViewer.onWidePagesFound` pairs them again.
 - Joined pages (`PageJoin`): `ChapterLoader` turns them into one `ReaderPage` whose image `PageJoiner` puts together when
   it's shown. Kept in the app's `page-joins.json`.
+- File names in archives that aren't UTF-8 are read as Shift JIS, or with a letter for every byte (`decodeEntryName` in
+  `core/archive`). Mihon's put the same sign for all of them, so different pages could have the same name.
+- `ChapterSanitizer` leaves a chapter that's called like its manga its name.
 - `ArchiveInputStream` (`core/archive`) reads no more than it was asked for. Mihon's fills the whole array, which
   crashes Android's own image decoder.
 - Trash (`runiyomi.trash`): deleted local files are moved with one request to a hidden `.runiyomi-trash` folder in the
@@ -54,5 +60,5 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
-0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46 and 0.8.0 is 47. When merging a newer Mihon, check
+0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47 and 0.9.0 is 48. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

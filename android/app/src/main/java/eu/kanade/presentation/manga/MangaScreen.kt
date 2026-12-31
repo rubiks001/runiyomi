@@ -118,6 +118,9 @@ fun MangaScreen(
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
     onRearrangePagesClicked: ((Chapter) -> Unit)?,
+    onConvertChaptersClicked: ((List<Chapter>) -> Unit)?,
+    onMergeChaptersClicked: ((List<Chapter>) -> Unit)?,
+    onRearrangeChaptersClicked: (() -> Unit)?,
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -172,6 +175,9 @@ fun MangaScreen(
             onDeleteLocalClicked = onDeleteLocalClicked,
             onRenameChapterClicked = onRenameChapterClicked,
             onRearrangePagesClicked = onRearrangePagesClicked,
+            onConvertChaptersClicked = onConvertChaptersClicked,
+            onMergeChaptersClicked = onMergeChaptersClicked,
+            onRearrangeChaptersClicked = onRearrangeChaptersClicked,
             onMultiBookmarkClicked = onMultiBookmarkClicked,
             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
             onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
@@ -213,6 +219,9 @@ fun MangaScreen(
             onDeleteLocalClicked = onDeleteLocalClicked,
             onRenameChapterClicked = onRenameChapterClicked,
             onRearrangePagesClicked = onRearrangePagesClicked,
+            onConvertChaptersClicked = onConvertChaptersClicked,
+            onMergeChaptersClicked = onMergeChaptersClicked,
+            onRearrangeChaptersClicked = onRearrangeChaptersClicked,
             onMultiBookmarkClicked = onMultiBookmarkClicked,
             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
             onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
@@ -264,6 +273,9 @@ private fun MangaScreenSmallImpl(
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
     onRearrangePagesClicked: ((Chapter) -> Unit)?,
+    onConvertChaptersClicked: ((List<Chapter>) -> Unit)?,
+    onMergeChaptersClicked: ((List<Chapter>) -> Unit)?,
+    onRearrangeChaptersClicked: (() -> Unit)?,
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -328,6 +340,10 @@ private fun MangaScreenSmallImpl(
                 onClickRearrangePages = state.selectedChapters.singleOrNull()?.let { selected ->
                     onRearrangePagesClicked?.let { rearrange -> { rearrange(selected.chapter) } }
                 },
+                onClickConvertChapters = onConvertChaptersClicked?.forPages(state.selectedChapters),
+                onClickMergeChapters = onMergeChaptersClicked?.takeIf { state.selectedChapters.size > 1 }
+                    ?.forPages(state.selectedChapters),
+                onClickRearrangeChapters = onRearrangeChaptersClicked.takeIf { state.chapters.size > 1 },
                 actionModeCounter = state.selectedChapters.size,
                 onCancelActionMode = { onAllChapterSelected(false) },
                 onSelectAll = { onAllChapterSelected(true) },
@@ -509,6 +525,9 @@ fun MangaScreenLargeImpl(
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
     onRearrangePagesClicked: ((Chapter) -> Unit)?,
+    onConvertChaptersClicked: ((List<Chapter>) -> Unit)?,
+    onMergeChaptersClicked: ((List<Chapter>) -> Unit)?,
+    onRearrangeChaptersClicked: (() -> Unit)?,
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -566,6 +585,10 @@ fun MangaScreenLargeImpl(
                 onClickRearrangePages = state.selectedChapters.singleOrNull()?.let { selected ->
                     onRearrangePagesClicked?.let { rearrange -> { rearrange(selected.chapter) } }
                 },
+                onClickConvertChapters = onConvertChaptersClicked?.forPages(state.selectedChapters),
+                onClickMergeChapters = onMergeChaptersClicked?.takeIf { state.selectedChapters.size > 1 }
+                    ?.forPages(state.selectedChapters),
+                onClickRearrangeChapters = onRearrangeChaptersClicked.takeIf { state.chapters.size > 1 },
                 onCancelActionMode = { onAllChapterSelected(false) },
                 actionModeCounter = state.selectedChapters.size,
                 onSelectAll = { onAllChapterSelected(true) },
@@ -708,6 +731,12 @@ fun MangaScreenLargeImpl(
             )
         }
     }
+}
+
+/** Videos stay as they are. */
+private fun ((List<Chapter>) -> Unit).forPages(selected: List<ChapterList.Item>): (() -> Unit)? {
+    if (selected.isEmpty() || selected.fastAny { it.chapter.isEpisode }) return null
+    return { this(selected.fastMap { it.chapter }) }
 }
 
 @Composable

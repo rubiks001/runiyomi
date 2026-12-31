@@ -69,6 +69,16 @@ Added in 0.8.0:
 - Subtitles and soundtracks inside a video, and subtitle files with the same name next to it (SRT, VTT, ASS, SSA, TTML)
 - Clips between pages have a button that opens them in the player
 
+Added in 0.9.0:
+
+- Pages inside CBZ and ZIP files can be deleted, in the reader or several at once under "Rearrange pages". They go to the
+  trash and can be put back
+- Convert chapters to CBZ or to a folder with images, from CBR, RAR, 7Z, CB7, TAR, CBT, ZIP and EPUB
+- Pages in archives with Japanese file names from older computers are told apart, and the names can be read
+- Merge chapters into one. Reading progress, page order and joined pages are kept
+- Rearrange chapters by dragging, or by name or date. The files stay as they are
+- Every new file is read back before the old one is touched, and old files go to the trash
+
 ## 1. Local source (top priority)
 
 - [~] Pick one or more folders; Runiyomi reads and writes in them
@@ -84,7 +94,7 @@ Added in 0.8.0:
 - [~] Pages: delete one or many, reorder, set as cover
 - [x] Every delete warns that the real file on the device will be deleted
 - [x] Trash with restore, plus a permanent delete option
-- [ ] Archive edits write a new file, verify it, then swap it in
+- [~] Archive edits write a new file, verify it, then swap it in
 - [~] Indexed scanning: only changed folders are read again
 
 ## 2. Saved pages

@@ -145,6 +145,8 @@ class TrashTest {
             source,
             savedPages,
             library,
+            mockk(),
+            mockk(),
             preferences,
             CoroutineScope(Dispatchers.Default),
         )
@@ -263,16 +265,16 @@ class TrashTest {
     @Test
     fun `a page goes back into its chapter, even if that is gone`() = runBlocking<Unit> {
         val before = files()
-        trash.putPage(manga("Naruto"), "Naruto/Chapter 1", "2.png") shouldBe true
+        trash.putPages(manga("Naruto"), "Naruto/Chapter 1", listOf("2.png")) shouldBe 1
         files().keys shouldBe before.keys - "main/Naruto/Chapter 1/2.png"
         trash.restore(trash.list())
         files() shouldBe before
 
-        trash.putPage(manga("Naruto"), "Naruto/Chapter 1", "2.png") shouldBe true
+        trash.putPages(manga("Naruto"), "Naruto/Chapter 1", listOf("2.png")) shouldBe 1
         main.resolve("Naruto").deleteRecursively()
         trash.restore(trash.list()) shouldBe true
         main.resolve("Naruto/Chapter 1/2.png").readText() shouldBe "content of Naruto/Chapter 1/2.png"
-        trash.putPage(manga("Naruto"), "Naruto/Chapter 1", "../../Bleach") shouldBe false
+        trash.putPages(manga("Naruto"), "Naruto/Chapter 1", listOf("../../Bleach")) shouldBe 0
     }
 
     @Test

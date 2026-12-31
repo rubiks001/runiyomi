@@ -1026,7 +1026,7 @@ class ReaderViewModel(
         viewModelScope.launch {
             val deleted = appScope.async(Dispatchers.IO) {
                 try {
-                    manageLocalManga.deletePage(manga, page.chapter.chapter.url, name)
+                    manageLocalManga.deletePages(manga, page.chapter.chapter.url, listOf(name))
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e)
                     false

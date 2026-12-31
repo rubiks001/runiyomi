@@ -66,6 +66,8 @@ import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.RememberOrder
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
+import tachiyomi.source.local.io.ChapterOrders
+import tachiyomi.source.local.io.FileSwap
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalAddedDates
 import tachiyomi.source.local.io.LocalContents
@@ -74,6 +76,7 @@ import tachiyomi.source.local.io.LocalFolderIndex
 import tachiyomi.source.local.io.LocalMangaFolder
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.io.arrangeBy
 import tachiyomi.source.local.metadata.fillMetadata
 import uy.kohesive.injekt.injectLazy
 
@@ -92,6 +95,9 @@ class LocalSource(
     private val addedDates by lazy { LocalAddedDates(File(context.filesDir, "local-added.txt")) }
     private val contentsIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-contents.jsonl")) }
     private val chapterIndex by lazy { LocalFolderIndex(File(context.filesDir, "local-chapters.jsonl")) }
+
+    /** The orders the user gave to the chapters of some manga. */
+    val chapterOrders by lazy { ChapterOrders(File(context.filesDir, "chapter-orders.json")) }
 
     private val json: Json by injectLazy()
     private val xml: XML by injectLazy()
@@ -288,7 +294,7 @@ class LocalSource(
         // whose folder or memory card is only out of reach for now
         val mangaDir = fileSystem.getMangaDirectory(manga.url)
             ?: throw Exception(context.stringResource(MR.strings.local_folder_not_found))
-        val mangaFiles = fileSystem.list(mangaDir)
+        val mangaFiles = FileSwap.list(mangaDir, context)
         val loosePages = getLoosePages(mangaFiles)
         val episodes = mangaFiles.filter { !it.isDirectory && VideoUtil.isVideo(it.name) } - loosePages.toSet()
 
@@ -323,6 +329,11 @@ class LocalSource(
                 c2.name.compareToCaseInsensitiveNaturalOrder(c1.name)
             }
             .plus(listOfNotNull(getLoosePagesChapter(manga, loosePages)))
+            .let { usual ->
+                val order = chapterOrders.get(manga.url) ?: return@let usual
+                // The newest comes first here, but the user's order starts with the first chapter
+                arrangeBy(order, usual.reversed()) { it.url.substringAfter('/') }.reversed()
+            }
 
         // Copy the cover from the first chapter found if not available
         if (manga.thumbnail_url.isNullOrBlank()) {
@@ -391,6 +402,15 @@ class LocalSource(
         val (_, chapterName) = LocalMangaUrl.splitChapter(chapterUrl) ?: return emptyList()
         if (chapterName == LocalMangaUrl.LOOSE_PAGES) return getLoosePages(files)
         return files.filter { it.name == chapterName }
+    }
+
+    /** Whether the chapter is a single file, such as an archive. */
+    fun isFile(chapterUrl: String): Boolean = fileSystem.getChapterFile(chapterUrl)?.isDirectory == false
+
+    /** Whether there's still something of the chapter. */
+    fun exists(chapterUrl: String): Boolean {
+        val (mangaUrl) = LocalMangaUrl.splitChapter(chapterUrl) ?: return false
+        return getChapterFiles(chapterUrl, fileSystem.getFilesInMangaDirectory(mangaUrl)).isNotEmpty()
     }
 
     /** Deletes the image or video from the chapter's folder. */

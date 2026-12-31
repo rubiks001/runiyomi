@@ -3,6 +3,7 @@ package runiyomi.pages
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import tachiyomi.i18n.MR
+import tachiyomi.source.local.io.arrangeBy
 
 enum class PageOrder(val label: StringResource) {
     NAME(MR.strings.page_order_name),
@@ -38,17 +39,6 @@ class PageArranger(
             return known.sortedWith(if (isReversed) comparator.reversed() else comparator).map { it.first }
         }
 
-        val positions = ownOrder.withIndex().associate { (index, name) -> name to index }
-        val sorted = known.sortedWith(byName)
-        val arranged = sorted.filter { it.second.name in positions }
-            .sortedBy { positions.getValue(it.second.name) }
-            .toMutableList()
-        // Pages added since then go after the one they would normally follow
-        sorted.forEachIndexed { index, page ->
-            if (page.second.name in positions) return@forEachIndexed
-            val previous = sorted.getOrNull(index - 1)
-            arranged.add(if (previous == null) 0 else arranged.indexOf(previous) + 1, page)
-        }
-        return arranged.map { it.first }
+        return arrangeBy(ownOrder, known.sortedWith(byName)) { it.second.name }.map { it.first }
     }
 }

@@ -60,9 +60,14 @@ internal class ArchiveInputStream(buffer: Long, size: Long) : InputStream() {
 
     fun getNextEntry(): MihonArchiveEntry? {
         return Archive.readNextHeader(archive).takeUnless { it == 0L }?.let { entry ->
-            val name = ArchiveEntry.pathnameUtf8(entry) ?: ArchiveEntry.pathname(entry)?.decodeToString() ?: return null
+            val name = ArchiveEntry.pathnameUtf8(entry) ?: ArchiveEntry.pathname(entry)?.let(::decodeEntryName) ?: return null
             val isFile = ArchiveEntry.filetype(entry) == ArchiveEntry.AE_IFREG
-            MihonArchiveEntry(name, isFile)
+            MihonArchiveEntry(
+                name = name,
+                isFile = isFile,
+                size = if (ArchiveEntry.sizeIsSet(entry)) ArchiveEntry.size(entry) else null,
+                modifiedAt = if (ArchiveEntry.mtimeIsSet(entry)) ArchiveEntry.mtime(entry) else null,
+            )
         }
     }
 }

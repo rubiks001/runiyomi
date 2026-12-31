@@ -20,6 +20,7 @@ internal class ArchivePageLoader(
     private val reader: ArchiveReader,
     videoDirectory: File,
     private val arranger: PageArranger = PageArranger(),
+    private val canDeletePages: Boolean = false,
 ) : PageLoader() {
     override var isLocal: Boolean = true
 
@@ -29,18 +30,21 @@ internal class ArchivePageLoader(
         entries
             .filter { it.isFile && isPage(it.name) }
             .toList()
-            .let { pages -> arranger.arrange(pages) { PageArranger.Info(it.name) } }
-            .mapIndexed { i, entry ->
-                ReaderPage(i).apply {
-                    fileName = entry.name
-                    stream = { reader.getInputStream(entry.name)!! }
-                    if (VideoUtil.isVideo(entry.name)) {
-                        video = PageVideo { videos.get(i) { reader.getInputStream(entry.name)!! }.toUri() }
+            .let { found -> arranger.arrange(found) { PageArranger.Info(it.name) } }
+            .let { pages ->
+                pages.mapIndexed { i, entry ->
+                    ReaderPage(i).apply {
+                        fileName = entry.name
+                        stream = { reader.getInputStream(entry.name)!! }
+                        if (VideoUtil.isVideo(entry.name)) {
+                            video = PageVideo { videos.get(i) { reader.getInputStream(entry.name)!! }.toUri() }
+                        }
+                        // An archive without any pages would be of no use
+                        canDelete = canDeletePages && pages.size > 1
+                        status = Page.State.Ready
                     }
-                    status = Page.State.Ready
                 }
             }
-            .toList()
     }
 
     private fun isPage(name: String): Boolean {

@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
+import runiyomi.local.ChapterEditor
 import runiyomi.pages.PageArranger
 import runiyomi.pages.PageJoin
 import runiyomi.pages.joinPages
@@ -124,6 +125,7 @@ class ChapterLoader(
                         reader = format.file.archiveReader(context),
                         videoDirectory = context.videoCacheDir,
                         arranger = getArranger(chapter.chapter.url),
+                        canDeletePages = ChapterEditor.canEdit(chapter.chapter.url),
                     )
                     is Format.Epub -> EpubPageLoader(format.file.epubReader(context))
                     is Format.Video -> VideoPageLoader(format.file)

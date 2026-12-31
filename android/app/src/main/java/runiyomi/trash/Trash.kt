@@ -18,6 +18,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.local.ArchiveAccess
+import runiyomi.local.ChapterEditor
 import runiyomi.saved.SavedPage
 import runiyomi.saved.SavedPages
 import runiyomi.trash.TrashedItem.Kind
@@ -62,6 +64,8 @@ class Trash(
     private val localSource: LocalSource,
     private val savedPages: SavedPages,
     private val library: TrashLibrary,
+    private val chapterEditor: ChapterEditor,
+    private val archives: ArchiveAccess,
     private val preferences: TrashPreferences,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) {
@@ -117,8 +121,11 @@ class Trash(
         moved.also { offerUndo(Kind.MANGA, moved.firstOrNull()?.title, moved.size, now) }
     }
 
-    /** @return the chapters that are in the trash now, or were gone already. */
-    suspend fun putChapters(manga: Manga, chapters: List<Chapter>): List<Chapter> = change {
+    /**
+     * @param canUndo whether to offer to undo it.
+     * @return the chapters that are in the trash now, or were gone already.
+     */
+    suspend fun putChapters(manga: Manga, chapters: List<Chapter>, canUndo: Boolean = true): List<Chapter> = change {
         // Without its folder there's no telling a deleted chapter from storage that can't be reached
         val folder = fileSystem.getMangaDirectory(manga.url) ?: return@change emptyList()
         val folderId = LocalMangaUrl.parse(manga.url)?.first
@@ -145,20 +152,74 @@ class Trash(
         )
         val moved = localBox(folderId, root).move(note, inside.associateBy { it.name }, from = folder)
         val deleted = existing.filter { chapter -> names.getValue(chapter).all { it in moved } }
-        offerUndo(Kind.CHAPTER, deleted.firstOrNull()?.name, deleted.size, now)
+        if (canUndo) offerUndo(Kind.CHAPTER, deleted.firstOrNull()?.name, deleted.size, now)
         deleted + gone
     }
 
-    /** @param name the file in the chapter's folder. */
-    suspend fun putPage(manga: Manga, chapterUrl: String, name: String): Boolean = change {
-        val folder = fileSystem.getChapterFile(chapterUrl)?.takeIf { it.isDirectory } ?: return@change false
+    /**
+     * @param names the files in the chapter's folder or archive.
+     * @return how many of them are in the trash now.
+     */
+    suspend fun putPages(manga: Manga, chapterUrl: String, names: List<String>): Int = change {
+        val file = fileSystem.getChapterFile(chapterUrl) ?: return@change 0
         val folderId = LocalMangaUrl.parse(manga.url)?.first
-        val root = fileSystem.getRoots()[folderId] ?: return@change false
+        val root = fileSystem.getRoots()[folderId] ?: return@change 0
         val now = now()
-        val item = TrashedItem(Kind.PAGE, title = name, mangaTitle = manga.title, names = listOf(name), url = chapterUrl)
-        val files = folder.listLocalFiles(context).associateBy { it.name }
-        val moved = localBox(folderId, root).move(TrashNote(now, listOf(item)), files, from = folder).isNotEmpty()
-        moved.also { if (it) offerUndo(Kind.PAGE, name, 1, now) }
+        val box = localBox(folderId, root)
+        val moved = if (file.isDirectory) {
+            val items = names.map {
+                TrashedItem(Kind.PAGE, title = it, mangaTitle = manga.title, names = listOf(it), url = chapterUrl)
+            }
+            box.move(TrashNote(now, items), file.listLocalFiles(context).associateBy { it.name }, from = file).size
+        } else {
+            copyFromArchive(box, now, file, manga, chapterUrl, names)
+        }
+        moved.also { if (it > 0) offerUndo(Kind.PAGE, names.first().substringAfterLast('/'), it, now) }
+    }
+
+    /** Copies the pages to the trash and then writes the archive without them. */
+    private suspend fun copyFromArchive(
+        box: TrashBox,
+        now: Long,
+        archive: UniFile,
+        manga: Manga,
+        chapterUrl: String,
+        names: List<String>,
+    ): Int {
+        val inTrash = names.withIndex().associate { (index, path) -> path to "${index + 1}-${path.substringAfterLast('/')}" }
+        val note = TrashNote(
+            deletedAt = now,
+            items = names.map { path ->
+                TrashedItem(
+                    kind = Kind.PAGE,
+                    title = path.substringAfterLast('/'),
+                    mangaTitle = manga.title,
+                    names = listOf(inTrash.getValue(path)),
+                    url = chapterUrl,
+                    path = path,
+                )
+            },
+        )
+        val paths = inTrash.entries.associate { it.value to it.key }
+        val copied = box.add(note, inTrash.values.toList()) { name, content ->
+            var isFound = false
+            archives.forEachFile(archive) { entry, input ->
+                if (isFound || entry.name != paths[name]) return@forEachFile
+                val target = content.createFile(name) ?: throw IOException("Can't copy $name")
+                target.openOutputStream().use { input.copyTo(it) }
+                isFound = true
+            }
+            if (!isFound) throw IOException("$name is gone")
+        }
+        try {
+            if (copied.size < names.size) throw IOException("Not all pages could be copied")
+            chapterEditor.removePages(chapterUrl, names.toSet())
+        } catch (e: Exception) {
+            // They're all still in the archive
+            box.list().filter { it.note.deletedAt == now }.forEach(box::delete)
+            throw e
+        }
+        return names.size
     }
 
     private fun TrashBox.move(note: TrashNote, files: Map<String, LocalFile>, from: UniFile): Set<String> {
@@ -265,7 +326,8 @@ class Trash(
         val chapters = mutableMapOf<String, MutableList<SavedChapter>>()
         var succeeded = true
         // As read when the trash was listed, while each entry loses files along the way
-        sorted.forEach { trashed ->
+        val inArchives = sorted.filter { it.item.path != null }
+        (sorted - inArchives.toSet()).forEach { trashed ->
             try {
                 when (trashed.item.kind) {
                     Kind.MANGA -> restoreManga(trashed)
@@ -280,6 +342,17 @@ class Trash(
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Can't restore ${trashed.item.title}" }
+                succeeded = false
+            }
+        }
+        inArchives.groupBy { it.item.url }.forEach { (chapterUrl, pages) ->
+            // All at once, as the archive is written again each time
+            try {
+                restoreToArchive(chapterUrl, pages)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Can't restore the pages of $chapterUrl" }
                 succeeded = false
             }
         }
@@ -307,6 +380,14 @@ class Trash(
         // Images without a chapter folder are one chapter, whatever they're called
         val name = if (oldName == LocalMangaUrl.LOOSE_PAGES) oldName else names[oldName] ?: return emptyList()
         return item.chapters.map { it.copy(url = "$mangaUrl/$name") }
+    }
+
+    private suspend fun restoreToArchive(chapterUrl: String, pages: List<Trashed>) {
+        // Made again if it's gone by now
+        val (mangaUrl, _) = LocalMangaUrl.splitChapter(chapterUrl)!!
+        findMangaFolder(pages.first().box, mangaUrl)
+        chapterEditor.addPages(chapterUrl, pages.associate { it.item.path!! to it.files.single() })
+        pages.forEach { it.box.delete(it.entry, it.item.names) }
     }
 
     private fun restorePicture(trashed: Trashed) {

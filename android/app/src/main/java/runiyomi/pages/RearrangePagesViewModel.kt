@@ -22,8 +22,11 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -31,9 +34,14 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.archive.archiveReader
+import mihon.core.metro.AppCoroutineScope
+import runiyomi.local.ChapterEditor
+import runiyomi.local.ManageLocalManga
+import runiyomi.trash.Trash
 import runiyomi.video.VideoPreview
 import runiyomi.video.videoCacheDir
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalMangaUrl
@@ -46,6 +54,11 @@ class RearrangePagesViewModel(
     private val localSource: LocalSource,
     private val pageOrders: PageOrders,
     private val readerPreferences: ReaderPreferences,
+    private val mangaRepository: MangaRepository,
+    private val manageLocalManga: ManageLocalManga,
+    private val trash: Trash,
+    // Deleting goes on if the screen is closed
+    @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -56,13 +69,21 @@ class RearrangePagesViewModel(
     }
 
     /** @param pages null while loading, empty if this chapter's pages can't be rearranged. */
-    data class State(val pages: List<ReaderPage>? = null, val isRearranged: Boolean = false) {
+    data class State(
+        val pages: List<ReaderPage>? = null,
+        val isRearranged: Boolean = false,
+        val canDelete: Boolean = false,
+    ) {
         val canReset = isRearranged || pages.orEmpty().any { it.joined != null }
     }
 
     val state: StateFlow<State>
         field = MutableStateFlow(State())
 
+    /** Something for every time that not all pages could be deleted. */
+    val deleteFailed = Channel<Unit>(Channel.BUFFERED)
+
+    @Volatile
     private var loader: PageLoader? = null
 
     // Whoever reads pages holds one of these, so that a file is only closed once nobody reads it any more
@@ -76,7 +97,11 @@ class RearrangePagesViewModel(
     }
 
     init {
-        viewModelScope.launch { load() }
+        viewModelScope.launch {
+            load()
+            // Pages can come back while this is open
+            trash.taken.drop(1).collect { reopen() }
+        }
     }
 
     private suspend fun load() {
@@ -97,7 +122,8 @@ class RearrangePagesViewModel(
                 emptyList()
             }
         } ?: return
-        state.value = State(pages, ownOrder != null)
+        val canDelete = loader is DirectoryPageLoader || ChapterEditor.canEdit(chapterUrl)
+        state.value = State(pages, ownOrder != null, canDelete)
     }
 
     /** @return null if the screen was closed. */
@@ -123,7 +149,7 @@ class RearrangePagesViewModel(
         val pages = state.value.pages?.toMutableList() ?: return
         if (from !in pages.indices || to !in pages.indices || from == to) return
         pages.add(to, pages.removeAt(from))
-        state.update { State(pages, isRearranged = true) }
+        state.update { it.copy(pages = pages, isRearranged = true) }
     }
 
     /** Called once the user lets go, as saving for every place a page passes would be a waste. */
@@ -145,7 +171,7 @@ class RearrangePagesViewModel(
         val isMoved = joining.indices.any { pages.getOrNull(first + it) !== joining[it] }
         val joined = joinedPage(parts, layout)
         state.update { current ->
-            State(
+            current.copy(
                 pages = pages.mapNotNull { page ->
                     if (page === joining.first()) joined else page.takeIf { it !in joining }
                 },
@@ -169,6 +195,42 @@ class RearrangePagesViewModel(
             )
         }
         viewModelScope.launch(Dispatchers.IO) { pageOrders.separate(chapterUrl, names) }
+    }
+
+    /** Deletes the files of the [selected] pages. Only call this once the user has confirmed it. */
+    fun delete(selected: Set<String>) {
+        val pages = state.value.pages ?: return
+        val names = pages.filter { it.fileName in selected }.flatMap { it.fileNames }
+        // Always leaves a page, as a chapter without any would be of no use
+        if (names.isEmpty() || pages.all { it.fileName in selected }) return
+        viewModelScope.launch {
+            val isDeleted = appScope.async(Dispatchers.IO) {
+                try {
+                    val mangaUrl = LocalMangaUrl.splitChapter(chapterUrl)!!.first
+                    val manga = mangaRepository.getMangaByUrlAndSourceId(mangaUrl, LocalSource.ID)!!
+                    manageLocalManga.deletePages(manga, chapterUrl, names)
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e)
+                    false
+                }
+            }.await()
+            if (!isDeleted) deleteFailed.send(Unit)
+            reopen()
+        }
+    }
+
+    /** Opens the files again, as an archive is a new one after deleting some of it. */
+    private suspend fun reopen() {
+        withContext(Dispatchers.IO) {
+            repeat(MAX_READERS) { readers.acquire() }
+            try {
+                loader?.recycle()
+                loader = null
+            } finally {
+                repeat(MAX_READERS) { readers.release() }
+            }
+        }
+        if (!isCleared) load()
     }
 
     fun reset() {

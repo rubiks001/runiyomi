@@ -23,8 +23,14 @@ data class TrashedItem(
     val url: String = "",
     val manga: SavedManga? = null,
     val chapters: List<SavedChapter> = emptyList(),
+    /** Where a page was inside of an archive. */
+    val path: String? = null,
 ) {
     enum class Kind { MANGA, CHAPTER, PAGE, PICTURE }
+
+    /** Such as CBZ, to tell a chapter from the same one before it was converted. */
+    val fileType get() = url.substringAfterLast('.', "").uppercase()
+        .takeIf { kind == Kind.CHAPTER && it in setOf("CBZ", "ZIP", "CBR", "RAR", "CB7", "7Z", "CBT", "TAR", "EPUB") }
 }
 
 /** What the library knew about a deleted manga. Times are in milliseconds. */

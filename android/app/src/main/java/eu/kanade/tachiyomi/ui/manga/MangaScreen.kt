@@ -57,9 +57,13 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.dialog.MigrateMangaDialog
+import runiyomi.local.ConvertChaptersDialog
 import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.local.EditLocalMangaDialog
+import runiyomi.local.MergeChaptersDialog
+import runiyomi.local.RearrangeChaptersScreen
 import runiyomi.local.RenameLocalChapterDialog
+import runiyomi.local.WritingChaptersDialog
 import runiyomi.pages.RearrangePagesScreen
 import runiyomi.player.chapterIntent
 import tachiyomi.core.common.util.system.logcat
@@ -176,6 +180,10 @@ class MangaScreen(
                 viewModel.toggleAllSelection(false)
                 navigator.push(RearrangePagesScreen(chapter.url, chapter.name))
             }.takeIf { isLocal },
+            onConvertChaptersClicked = viewModel::showConvertLocalChaptersDialog.takeIf { isLocal },
+            onMergeChaptersClicked = viewModel::showMergeLocalChaptersDialog.takeIf { isLocal },
+            onRearrangeChaptersClicked = { navigator.push(RearrangeChaptersScreen(successState.manga.id)) }
+                .takeIf { isLocal },
             onMultiBookmarkClicked = viewModel::bookmarkChapters,
             onMultiMarkAsReadClicked = viewModel::markChaptersRead,
             onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -233,6 +241,30 @@ class MangaScreen(
                         viewModel.renameLocalChapter(dialog.chapter, it)
                     },
                 )
+            }
+            is MangaViewModel.Dialog.ConvertLocalChapters -> {
+                ConvertChaptersDialog(
+                    chapters = dialog.chapters,
+                    onDismissRequest = onDismissRequest,
+                    onConfirm = {
+                        viewModel.toggleAllSelection(false)
+                        viewModel.convertLocalChapters(dialog.chapters, it)
+                    },
+                )
+            }
+            is MangaViewModel.Dialog.MergeLocalChapters -> {
+                MergeChaptersDialog(
+                    chapters = dialog.chapters,
+                    onDismissRequest = onDismissRequest,
+                    onConfirm = { name, format ->
+                        viewModel.toggleAllSelection(false)
+                        viewModel.mergeLocalChapters(dialog.chapters, name, format)
+                    },
+                )
+            }
+            is MangaViewModel.Dialog.WritingLocalChapters -> {
+                val progress by dialog.progress.collectAsStateWithLifecycle()
+                WritingChaptersDialog(progress = progress, onDismissRequest = onDismissRequest)
             }
             is MangaViewModel.Dialog.DeleteChapters if isLocal -> {
                 DeleteLocalFilesDialog(

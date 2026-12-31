@@ -8,13 +8,15 @@ import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveEntry
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.Closeable
+import java.io.IOException
+import java.io.InputStream
 import java.nio.ByteBuffer
 
 class ZipWriter(val context: Context, file: UniFile) : Closeable {
     private val pfd = file.openFileDescriptor(context, "wt")
     private val archive = Archive.writeNew()
     private val entry = ArchiveEntry.new2(archive)
-    private val buffer = ByteBuffer.allocateDirect(8192)
+    private val buffer = ByteBuffer.allocateDirect(64 * 1024)
 
     init {
         try {
@@ -32,7 +34,7 @@ class ZipWriter(val context: Context, file: UniFile) : Closeable {
         file.openFileDescriptor(context, "r").use {
             val fd = it.fileDescriptor
             ArchiveEntry.clear(entry)
-            ArchiveEntry.setPathnameUtf8(entry, file.name)
+            setName(file.name.orEmpty())
             val stat = Os.fstat(fd)
             ArchiveEntry.setStat(entry, stat.toArchiveStat())
             Archive.writeHeader(archive, entry)
@@ -46,6 +48,42 @@ class ZipWriter(val context: Context, file: UniFile) : Closeable {
             Archive.writeFinishEntry(archive)
         }
     }
+
+    /**
+     * Adds a file from anywhere.
+     *
+     * @param size how much [input] has, or null if that's not known.
+     * @param modifiedAt in seconds since 1970.
+     */
+    fun write(name: String, size: Long?, modifiedAt: Long?, input: InputStream) {
+        ArchiveEntry.clear(entry)
+        setName(name)
+        ArchiveEntry.setFiletype(entry, ArchiveEntry.AE_IFREG)
+        ArchiveEntry.setPerm(entry, 420) // rw-r--r--
+        if (size != null) ArchiveEntry.setSize(entry, size)
+        if (modifiedAt != null) ArchiveEntry.setMtime(entry, modifiedAt, 0)
+        Archive.writeHeader(archive, entry)
+        val bytes = ByteArray(buffer.capacity())
+        var written = 0L
+        while (true) {
+            val count = input.read(bytes)
+            if (count < 0) break
+            buffer.clear()
+            buffer.put(bytes, 0, count)
+            buffer.flip()
+            while (buffer.hasRemaining()) {
+                val before = buffer.position()
+                Archive.writeData(archive, buffer)
+                if (buffer.position() == before) throw IOException("Can't write all of $name")
+            }
+            written += count
+        }
+        if (size != null && written != size) throw IOException("$name has $written bytes instead of $size")
+        Archive.writeFinishEntry(archive)
+    }
+
+    // An entry that was cleared doesn't know the charset any more, so setPathnameUtf8 fails for anything but English letters
+    private fun setName(name: String) = ArchiveEntry.setPathname(entry, name.toByteArray())
 
     override fun close() {
         ArchiveEntry.free(entry)

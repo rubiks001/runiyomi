@@ -285,6 +285,7 @@ private fun TrashedRow(
             Text(
                 listOfNotNull(
                     trashed.item.mangaTitle.ifEmpty { null } ?: stringResource(trashed.item.kind.label),
+                    trashed.item.fileType,
                     relativeTimeSpanString(trashed.deletedAt),
                     size?.let { Formatter.formatShortFileSize(context, it) },
                 ).joinToString(" • "),

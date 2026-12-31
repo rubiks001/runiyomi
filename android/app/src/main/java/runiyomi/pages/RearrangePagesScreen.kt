@@ -21,13 +21,17 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -48,10 +53,13 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Link
 import mihon.icons.materialsymbols.rounded.LinkOff
+import runiyomi.local.DeleteLocalFilesDialog
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -73,6 +81,14 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
         // The names of the pages
         var selected by rememberSaveable { mutableStateOf(emptySet<String>()) }
         var isJoining by rememberSaveable { mutableStateOf(false) }
+        var isDeleting by rememberSaveable { mutableStateOf(false) }
+        val snackbarHostState = remember { SnackbarHostState() }
+        val context = LocalContext.current
+        LaunchedEffect(Unit) {
+            for (failure in viewModel.deleteFailed) {
+                snackbarHostState.showSnackbar(context.stringResource(MR.strings.local_delete_failed))
+            }
+        }
         BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
         Scaffold(
             topBar = { scrollBehavior ->
@@ -112,11 +128,17 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
                                         selected = emptySet()
                                     },
                                 ).takeIf { pages.any { it.joined != null } },
+                                AppBar.Action(
+                                    title = stringResource(MR.strings.local_action_delete),
+                                    icon = MaterialSymbols.Rounded.Delete,
+                                    onClick = { isDeleting = true },
+                                ).takeIf { state.canDelete && pages.size < state.pages.orEmpty().size },
                             ),
                         )
                     },
                 )
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
         ) { padding ->
             val pages = state.pages
             when {
@@ -127,12 +149,24 @@ class RearrangePagesScreen(private val chapterUrl: String, private val chapterNa
                     pages = pages,
                     padding = padding,
                     selected = selected,
+                    canDelete = state.canDelete,
                     onSelect = { name -> selected = if (name in selected) selected - name else selected + name },
                     getThumbnail = viewModel::getThumbnail,
                     onMove = viewModel::move,
                     onMoved = viewModel::save,
                 )
             }
+        }
+        if (isDeleting) {
+            val count = state.pages.orEmpty().filter { it.fileName in selected }.sumOf { it.fileNames.size }
+            DeleteLocalFilesDialog(
+                message = stringResource(MR.strings.rearrange_pages_delete, count),
+                onDismissRequest = { isDeleting = false },
+                onConfirm = {
+                    viewModel.delete(selected)
+                    selected = emptySet()
+                },
+            )
         }
         if (isJoining) {
             JoinPagesDialog(
@@ -151,6 +185,7 @@ private fun Pages(
     pages: List<ReaderPage>,
     padding: PaddingValues,
     selected: Set<String>,
+    canDelete: Boolean,
     onSelect: (String) -> Unit,
     getThumbnail: suspend (ReaderPage) -> Bitmap?,
     onMove: (from: Int, to: Int) -> Unit,
@@ -171,7 +206,9 @@ private fun Pages(
     ) {
         item(key = "hint", span = { GridItemSpan(maxLineSpan) }) {
             Text(
-                text = stringResource(MR.strings.rearrange_pages_hint) + "\n" + stringResource(MR.strings.join_pages_hint),
+                text = stringResource(MR.strings.rearrange_pages_hint) + "\n" + stringResource(
+                    if (canDelete) MR.strings.rearrange_pages_select_hint else MR.strings.join_pages_hint,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

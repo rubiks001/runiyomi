@@ -788,6 +788,30 @@
     <string name="rearrange_pages_position">Page %1$d</string>
     <string name="rearrange_pages_earlier">Move earlier</string>
     <string name="rearrange_pages_later">Move later</string>
+    <string name="rearrange_pages_delete">Pages to delete: %1$d</string>
+    <string name="rearrange_pages_select_hint">Tap pages to join or delete them</string>
+    <string name="rearrange_chapters">Rearrange chapters</string>
+    <string name="rearrange_chapters_hint">Hold a chapter and drag it. The first one is on top. Your files stay as they are.</string>
+    <string name="rearrange_chapters_by_name">Sort by name</string>
+    <string name="rearrange_chapters_by_date">Sort by date, oldest first</string>
+    <string name="rearrange_chapters_reverse">Turn around</string>
+    <string name="convert_chapters">Convert</string>
+    <string name="convert_chapters_message">Your reading progress is kept.</string>
+    <string name="convert_chapters_books">Only the pictures of an EPUB are kept, not its text.</string>
+    <string name="convert_chapters_failed">Some chapters couldn\'t be converted, for example because there\'s a folder in them. They are still as they were.</string>
+    <string name="convert_format_archive">CBZ file</string>
+    <string name="convert_format_archive_summary">One file for each chapter</string>
+    <string name="convert_format_folder">Folder with images</string>
+    <string name="convert_format_folder_summary">Every page is a file of its own</string>
+    <string name="convert_originals_trash">The old files go to the trash.</string>
+    <string name="convert_originals_deleted">The old files are deleted once the new ones are complete.</string>
+    <string name="merge_chapters">Merge into one chapter</string>
+    <string name="merge_chapters_order">In this order:</string>
+    <string name="merge_chapters_name">Name of the new chapter</string>
+    <string name="merge_chapters_failed">The chapters couldn\'t be merged, for example because there\'s a folder in one of them. They are still as they were.</string>
+    <string name="merge_chapters_pages_only">Only the pages are kept, not other files in the chapters.</string>
+    <string name="writing_chapters">Writing the new files</string>
+    <string name="writing_chapters_message">You can close this, it goes on by itself.</string>
     <string name="date">Date</string>
 
     <!-- Manga info -->
@@ -1153,8 +1177,8 @@
     <string name="local_delete_warning">The real files are deleted from your phone. This can\'t be undone.</string>
     <string name="local_delete_manga">%1$s and everything in its folder will be deleted.</string>
     <string name="local_delete_chapters">Chapters to delete: %1$d</string>
-    <string name="local_delete_page">This page\'s image will be deleted from the chapter\'s folder.</string>
-    <string name="local_delete_video">This video will be deleted from the chapter\'s folder.</string>
+    <string name="local_delete_page">This page\'s image will be deleted from the chapter.</string>
+    <string name="local_delete_video">This video will be deleted from the chapter.</string>
     <string name="local_delete_files_option">Local files on this phone (can\'t be undone)</string>
     <string name="local_delete_failed">Some files couldn\'t be deleted</string>
     <string name="local_action_delete">Delete from phone</string>

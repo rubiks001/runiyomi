@@ -6,6 +6,8 @@ object ChapterSanitizer {
         return trim()
             .removePrefix(title)
             .trim(*CHAPTER_TRIM_CHARS)
+            // A chapter that's called like the manga still needs a name
+            .ifEmpty { trim() }
     }
 
     private val CHAPTER_TRIM_CHARS = arrayOf(

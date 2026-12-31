@@ -79,6 +79,7 @@ import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import runiyomi.local.ChapterFormat
 import runiyomi.local.LocalMangaDetails
 import runiyomi.local.ManageLocalManga
 import tachiyomi.core.common.i18n.stringResource
@@ -895,9 +896,33 @@ class MangaViewModel(
         launchLocalChange(MR.strings.local_edit_failed) { manageLocalManga.editDetails(manga, details) }
     }
 
+    fun convertLocalChapters(chapters: List<Chapter>, format: ChapterFormat) {
+        val manga = manga ?: return
+        writeLocalChapters(MR.strings.convert_chapters_failed) { onProgress ->
+            manageLocalManga.convertChapters(manga, chapters, format, onProgress) == 0
+        }
+    }
+
+    fun mergeLocalChapters(chapters: List<Chapter>, name: String, format: ChapterFormat) {
+        val manga = manga ?: return
+        writeLocalChapters(MR.strings.merge_chapters_failed) { onProgress ->
+            manageLocalManga.mergeChapters(manga, chapters, name, format, onProgress)
+        }
+    }
+
+    /** Shows how far it is, as writing many chapters takes a while. It goes on if that's closed. */
+    private fun writeLocalChapters(failureMessage: StringResource, change: suspend ((Float) -> Unit) -> Boolean) {
+        val progress = MutableStateFlow(0f)
+        val writing = Dialog.WritingLocalChapters(progress)
+        dialog.value = writing
+        val close = { dialog.update { if (it === writing) null else it } }
+        launchLocalChange(failureMessage, onSuccess = close, onFailure = close) { change { progress.value = it } }
+    }
+
     private fun launchLocalChange(
         failureMessage: StringResource,
         onSuccess: () -> Unit = {},
+        onFailure: () -> Unit = {},
         change: suspend () -> Boolean,
     ) {
         viewModelScope.launch {
@@ -910,7 +935,12 @@ class MangaViewModel(
                     false
                 }
             }.await()
-            if (succeeded) onSuccess() else snackbarHostState.showSnackbar(context.stringResource(failureMessage))
+            if (succeeded) {
+                onSuccess()
+            } else {
+                onFailure()
+                snackbarHostState.showSnackbar(context.stringResource(failureMessage))
+            }
         }
     }
 
@@ -1101,6 +1131,9 @@ class MangaViewModel(
         data class Migrate(val target: Manga, val current: Manga) : Dialog
         data class SetFetchInterval(val manga: Manga) : Dialog
         data class RenameLocalChapter(val chapter: Chapter) : Dialog
+        data class ConvertLocalChapters(val chapters: List<Chapter>) : Dialog
+        data class MergeLocalChapters(val chapters: List<Chapter>) : Dialog
+        class WritingLocalChapters(val progress: StateFlow<Float>) : Dialog
         data object EditLocal : Dialog
         data object DeleteLocal : Dialog
         data object RemoveFromLibrary : Dialog
@@ -1127,6 +1160,15 @@ class MangaViewModel(
 
     fun showRenameLocalChapterDialog(chapter: Chapter) {
         dialog.value = Dialog.RenameLocalChapter(chapter)
+    }
+
+    fun showConvertLocalChaptersDialog(chapters: List<Chapter>) {
+        dialog.value = Dialog.ConvertLocalChapters(chapters)
+    }
+
+    fun showMergeLocalChaptersDialog(chapters: List<Chapter>) {
+        // The first chapter has the highest number in the source's order
+        dialog.value = Dialog.MergeLocalChapters(chapters.sortedByDescending { it.sourceOrder })
     }
 
     fun showSettingsDialog() {

@@ -62,7 +62,7 @@ fun ReaderPageActionsDialog(
                     )
                     ActionButton(
                         modifier = Modifier.weight(1f),
-                        title = stringResource(MR.strings.action_copy_to_clipboard),
+                        title = stringResource(MR.strings.copy),
                         icon = MaterialSymbols.Rounded.ContentCopy,
                         onClick = {
                             onShare(true)
