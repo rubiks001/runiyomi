@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The Runiyomi cube and name">
 <meta property="og:url" content="https://runiyomi.rubiks.website/">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://runiyomi.rubiks.website/#site","url":"https://runiyomi.rubiks.website/","name":"Runiyomi","inLanguage":"en"},{"@type":"MobileApplication","@id":"https://runiyomi.rubiks.website/#app","name":"Runiyomi","url":"https://runiyomi.rubiks.website/","description":"A free, open-source manga reader for Android, based on Mihon and Tachiyomi, with extensions and full control of your own files.","applicationCategory":"EntertainmentApplication","operatingSystem":"Android 8.0 or later","softwareVersion":"0.11.0","downloadUrl":"https://runiyomi.rubiks.website/downloads/runiyomi-0.11.0-arm64.apk","image":"https://runiyomi.rubiks.website/brand/share.png","screenshot":["https://runiyomi.rubiks.website/brand/shot-library.webp","https://runiyomi.rubiks.website/brand/shot-dark.webp","https://runiyomi.rubiks.website/brand/shot-manga.webp","https://runiyomi.rubiks.website/brand/shot-reader.webp"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","sameAs":["https://github.com/rubiks001/runiyomi"],"author":{"@type":"Organization","name":"Rubiks","url":"https://rubiks.website/"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://runiyomi.rubiks.website/#site","url":"https://runiyomi.rubiks.website/","name":"Runiyomi","inLanguage":"en"},{"@type":"MobileApplication","@id":"https://runiyomi.rubiks.website/#app","name":"Runiyomi","url":"https://runiyomi.rubiks.website/","description":"A free, open-source manga reader for Android, based on Mihon and Tachiyomi, with extensions and full control of your own files.","applicationCategory":"EntertainmentApplication","operatingSystem":"Android 8.0 or later","softwareVersion":"0.11.0","downloadUrl":"https://runiyomi.rubiks.website/downloads/runiyomi-0.11.0-arm64.apk","image":"https://runiyomi.rubiks.website/brand/share.png","screenshot":["https://runiyomi.rubiks.website/brand/layout-classic.webp","https://runiyomi.rubiks.website/brand/layout-panels.webp","https://runiyomi.rubiks.website/brand/layout-shelf.webp","https://runiyomi.rubiks.website/brand/layout-poster.webp","https://runiyomi.rubiks.website/brand/layout-index.webp","https://runiyomi.rubiks.website/brand/layout-deck.webp","https://runiyomi.rubiks.website/brand/layout-glass.webp","https://runiyomi.rubiks.website/brand/layout-page.webp"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","sameAs":["https://github.com/rubiks001/runiyomi"],"author":{"@type":"Organization","name":"Rubiks","url":"https://rubiks.website/"}}]}</script>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/brand/touch-icon.png">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +30,7 @@
 <div class="hero-area">
   <header class="wrap bar">
     <a class="name" href="/" aria-label="Runiyomi, home"></a>
-    <nav aria-label="Main"><a href="#features">Features</a><a href="#downloads">Downloads</a></nav>
+    <nav aria-label="Main"><a href="#features">Features</a><a href="#layouts">Layouts</a><a href="#downloads">Downloads</a></nav>
     <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
   </header>
   <main class="wrap hero">
@@ -43,6 +43,18 @@
     <button class="cube" id="cube" type="button" aria-label="Turn the cube"></button>
   </main>
 </div>
+<section class="wrap" id="new">
+  <h2>New in 0.11.0</h2>
+  <ul class="plain" id="news">
+    <li>Seven layouts: Classic, Panels, Shelf, Poster, Index, Deck and Glass, with a frosted bar that floats over your library. Choose one under Settings, Appearance. Classic stays until you switch</li>
+    <li>A–Z bar at the edge of the library: slide your finger over the letters to jump. On in Index and Glass, and available in every layout</li>
+    <li>Combine: select the same manga from several sources in the library and tap Combine. Each chapter shows once, from the source you put first</li>
+    <li>Read a chapter from one source and it counts for the others too. Take them apart again at any time</li>
+    <li>New library filter: Video series</li>
+    <li>Fixed: local chapters named after a date, such as 1905-11-26, were numbered 1905.11 and counted as copies of each other</li>
+    <li>Fixed: your own cover image in a manga's folder could be replaced after restoring a backup</li>
+  </ul>
+</section>
 <section class="wrap" id="features">
   <h2>In the app today</h2>
   <p class="lead">It feels like Tachiyomi and Mihon from the start. Everything they do is here, and these are the parts we added or changed.</p>
@@ -53,25 +65,36 @@
     <article><h3>Extensions you choose</h3><p>Paste the link of a Tachiyomi or Mihon extension repo, then install the sources you want. None are included.</p></article>
     <article><h3>Read your way</h3><p>One long strip from the start. Switch to pages in any direction, or two side by side, for everything or for one manga.</p></article>
     <article><h3>Saved pages</h3><p>Keep the pages you love in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them.</p></article>
-    <article><h3>A library that fits</h3><p>Seven layouts, categories, sorting and filtering. Combine the same manga from several sources into one. New chapters are checked twice a day.</p></article>
+    <article><h3>Seven layouts</h3><p>Keep the classic look, or switch to big covers, bookshelves, manga panels or frosted glass. Everything works the same in each one.</p></article>
+    <article><h3>One manga, many sources</h3><p>Combine the same manga from several sources into one entry. You see each chapter once, and your progress counts for all of them.</p></article>
+    <article><h3>A library that fits</h3><p>Categories, sorting and filters, an A–Z bar for long lists, and your last chapter one tap away. New chapters are checked twice a day.</p></article>
     <article><h3>Tracking and backups</h3><p>Keep AniList, MyAnimeList and others up to date, and restore backups made in Mihon.</p></article>
+    <article><h3>Day and night</h3><p>A small box next to search switches to dark mode, and ink runs down the screen. Many colour themes are included.</p></article>
+    <article><h3>Updates in the app</h3><p>Runiyomi looks for new versions by itself, shows what changed, and downloads them for you to install.</p></article>
   </div>
 </section>
-<section class="wrap" id="screens" aria-label="Screenshots">
-  <h2>See it</h2>
-  <p class="lead">The covers and pages in these pictures were drawn for Runiyomi.</p>
+<section class="wrap" id="layouts">
+  <h2>Pick your layout</h2>
+  <p class="lead">Choose one when you first open the app, or skip it and keep Classic. You can switch at any time.</p>
   <div class="shots">
-    <figure><img src="/brand/shot-library.webp" width="540" height="1140" loading="lazy" alt="The manga library in Runiyomi, with four covers in a grid"><figcaption>Library</figcaption></figure>
-    <figure><img src="/brand/shot-dark.webp" width="540" height="1140" loading="lazy" alt="The same library in dark mode"><figcaption>Library, dark</figcaption></figure>
-    <figure><img src="/brand/shot-manga.webp" width="540" height="1140" loading="lazy" alt="A manga with its chapters"><figcaption>A manga</figcaption></figure>
-    <figure><img src="/brand/shot-reader.webp" width="540" height="1140" loading="lazy" alt="A manga page open in the Runiyomi reader"><figcaption>Reading</figcaption></figure>
+    <figure><img src="/brand/layout-classic.webp" width="540" height="1140" loading="lazy" alt="Classic layout: a grid of covers in the library"><figcaption>Classic</figcaption></figure>
+    <figure><img src="/brand/layout-panels.webp" width="540" height="1140" loading="lazy" alt="Panels layout: bold black lines and slanted corners, with the last chapter on top"><figcaption>Panels</figcaption></figure>
+    <figure><img src="/brand/layout-shelf.webp" width="540" height="1140" loading="lazy" alt="Shelf layout: every category is a bookshelf"><figcaption>Shelf</figcaption></figure>
+    <figure><img src="/brand/layout-poster.webp" width="540" height="1140" loading="lazy" alt="Poster layout: two large covers next to each other, with search at the bottom"><figcaption>Poster</figcaption></figure>
+    <figure><img src="/brand/layout-index.webp" width="540" height="1140" loading="lazy" alt="Index layout: a list of titles with their reading progress"><figcaption>Index</figcaption></figure>
+    <figure><img src="/brand/layout-deck.webp" width="540" height="1140" loading="lazy" alt="Deck layout: one large cover at a time"><figcaption>Deck</figcaption></figure>
+    <figure><img src="/brand/layout-glass.webp" width="540" height="1140" loading="lazy" alt="Glass layout: new chapters behind a frosted bar"><figcaption>Glass</figcaption></figure>
+    <figure><img src="/brand/layout-page.webp" width="540" height="1140" loading="lazy" alt="A manga’s page in the colours of its cover"><figcaption>A manga in Poster</figcaption></figure>
   </div>
+  <p class="note credits">In the pictures: <cite>Give My Regards to Black Jack</cite> by Shuho Sato, <cite>Pepper&amp;Carrot</cite> by <a href="https://www.peppercarrot.com">David Revoy</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped), <cite>Caminandes</cite> by the Blender Foundation (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped), and the classics <cite>Little Nemo</cite>, <cite>Hokusai Manga</cite> and <cite>Tagosaku to Mokube</cite>. None of them come with the app.</p>
 </section>
 <section class="wrap" id="planned">
   <h2>Planned, not in the app yet</h2>
   <ul class="plain">
-    <li>Mac, Windows and Linux, then iPhone and iPad</li>
+    <li>Videos straight from Downloads or any other folder, and a choice of folders to leave out</li>
+    <li>This website in more languages</li>
     <li>Uploads for creators, checked by a person before anyone sees them</li>
+    <li>Computers and iPhone, once the Android app has what it needs</li>
   </ul>
 </section>
 <section class="wrap" id="downloads">

@@ -19,6 +19,8 @@ so it feels familiar from the start while adding more control.
 - Join pages that belong together, or read two pages side by side
 - Bring back deleted manga, chapters and pages from the trash
 - Watch videos next to your manga as episodes, with gestures, subtitles and a small window
+- Combine the same manga from several sources into one entry
+- Choose from seven layouts, from the classic grid to frosted glass
 - Keep every page you save in a gallery sorted by manga, and crop, rotate or share it
 - Sort and filter local manga
 - Get told when a new version is out, and install it from the app
