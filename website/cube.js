@@ -13,6 +13,11 @@ const PALETTES = {
 };
 const HALVES = ["M7 3.5H93A3.5 3.5 0 0 1 96.5 7V48H3.5V7A3.5 3.5 0 0 1 7 3.5Z", "M3.5 52H96.5V93A3.5 3.5 0 0 1 93 96.5H7A3.5 3.5 0 0 1 3.5 93Z"];
 const SVG = "http://www.w3.org/2000/svg", QUARTER = Math.PI / 2;
+const SIGNS = {
+  tick: "M20 52L42 74L82 28",
+  bang: "M50 14V58M50 80V81",
+  zed: "M28 24H72L28 76H72",
+};
 let count = 0;
 
 function node(tag, attributes, parent) {
@@ -25,7 +30,7 @@ function node(tag, attributes, parent) {
 /** A point on the turning circle, seen from above at the cube's angle. */
 const corner = (angle, radius, y) => [100 + radius * Math.cos(angle), y + radius * 0.5774 * Math.sin(angle)];
 const diamond = (turn, radius, y) => "M" + [0, 1, 2, 3].map((i) => corner(turn + i * QUARTER, radius, y).map((n) => n.toFixed(1)).join(" ")).join("L") + "Z";
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -35,6 +40,8 @@ export class Cube {
     this.turns = [...turns];
     this.sway = 0;
     this.busy = false;
+    this.lift = 0; // How far the top is off the bottom: 1 is half the cube's height.
+    this.papers = []; // Heights of the sheets of paper between the halves.
     const id = `cube${count++}`;
     this.svg = node("svg", { viewBox: "14 2 172 196", "aria-hidden": "true" });
     const defs = node("defs", {}, this.svg);
@@ -51,6 +58,12 @@ export class Cube {
       const cap = node("path", half ? {} : { "stroke-width": 4, "stroke-linejoin": "round", stroke: "#cdb8ff", fill: "#cdb8ff" }, group);
       return { half, faces, cap };
     });
+    const [bottom, top] = this.layers.map(({ cap }) => cap.parentNode);
+    this.top = top;
+    this.paper = node("g", { fill: "#fff", stroke: "#4c1d95", "stroke-width": 1.5, "stroke-linejoin": "round" });
+    bottom.after(this.paper);
+    // Lies on the lid, seen at the cube's angle.
+    this.mark = node("path", { transform: "matrix(.733 0 0 .423 63.35 32.84)", fill: "none", stroke: "#111", "stroke-width": 13, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, top);
     this.use(palette);
     holder.replaceChildren(this.svg);
   }
@@ -61,7 +74,7 @@ export class Cube {
   }
 
   draw() {
-    const twisted = Math.abs(this.turns[0] - this.turns[1]) % 1 > 0.001;
+    const open = this.lift > 0.01 || Math.abs(this.turns[0] - this.turns[1]) % 1 > 0.001;
     for (const { half, faces, cap } of this.layers) {
       const turn = this.turns[half] * QUARTER + this.sway;
       faces.forEach(({ face, side, text }, index) => {
@@ -74,9 +87,23 @@ export class Cube {
         side.setAttribute("fill", back);
         text.setAttribute("fill", front);
       });
-      cap.setAttribute("d", half ? (twisted ? diamond(turn, 74.1, 101.4) : "") : diamond(turn, 71.7, 54));
+      cap.setAttribute("d", half ? (open ? diamond(turn, 74.1, 101.4) : "") : diamond(turn, 71.7, 54));
       if (half) cap.setAttribute("fill", this.palette.gap);
     }
+    this.top.setAttribute("transform", `translate(0 ${-46 * this.lift})`);
+    while (this.paper.childElementCount < this.papers.length) node("path", {}, this.paper);
+    [...this.paper.children].forEach((sheet, i) => sheet.setAttribute("d", i < this.papers.length ? diamond(this.turns[1] * QUARTER, 59, 100 - 46 * this.papers[i]) : ""));
+  }
+
+  /** Draws a sign on the lid. part: how much of the line is there, from 0 to 1. */
+  sign(name, part = 1) {
+    this.mark.setAttribute("d", name && part > 0.02 ? SIGNS[name] : "");
+    this.mark.setAttribute("stroke-dasharray", `${part} 2`);
+  }
+
+  /** Moves the whole cube by x and y and presses it onto the ground, by 0 to 1. */
+  place(x, y, press = 0) {
+    this.body.setAttribute("transform", `translate(${100 + x} ${192 + y}) scale(${1 + press * 0.6} ${1 - press}) translate(-100 -192)`);
   }
 
   /** Turns one layer a quarter: slow, fast, slow, then a small squash as it lands. */
@@ -89,10 +116,7 @@ export class Cube {
     await this.run(600, (t) => { this.turns[half] = start + ease(t); this.draw(); });
     this.turns[half] = Math.round(start + 1);
     this.draw();
-    await this.run(220, (t) => {
-      const squash = 1 - 0.06 * Math.sin(t * Math.PI);
-      this.body.setAttribute("transform", `translate(100 192) scale(${2 - squash} ${squash}) translate(-100 -192)`);
-    });
+    await this.run(220, (t) => this.place(0, 0, 0.06 * Math.sin(t * Math.PI)));
     this.body.removeAttribute("transform");
   }
 
@@ -102,6 +126,34 @@ export class Cube {
     this.busy = true;
     await this.turn(0);
     await this.turn(1);
+    this.busy = false;
+  }
+
+  /** A small jump for joy. */
+  async hop() {
+    if (calm.matches || this.busy) return;
+    this.busy = true;
+    await this.run(420, (t) => this.place(0, -14 * Math.sin(t * Math.PI)));
+    await this.run(220, (t) => this.place(0, 0, 0.07 * Math.sin(t * Math.PI)));
+    this.body.removeAttribute("transform");
+    this.busy = false;
+  }
+
+  /** The lid lifts, sheets of paper drop in, and it shuts. */
+  async download() {
+    if (calm.matches || this.busy) return;
+    this.busy = true;
+    await this.run(2300, (t) => {
+      const at = t * 2.3, part = (from, to) => ease(Math.min(1, Math.max(0, (at - from) / (to - from))));
+      this.lift = 0.95 * (part(0, 0.45) - part(1.75, 2.05));
+      this.papers = at < 2.05 ? [0.4, 0.75, 1.1].filter((from) => at > from).map((from, i) => 1.75 - (1.72 - i * 0.05) * Math.min(1, (at - from) / 0.4) ** 2) : [];
+      this.draw();
+      this.place(0, 0, at > 2.05 ? 0.05 * Math.sin(((at - 2.05) / 0.25) * Math.PI) : 0);
+    });
+    this.lift = 0;
+    this.papers = [];
+    this.draw();
+    this.body.removeAttribute("transform");
     this.busy = false;
   }
 

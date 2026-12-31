@@ -14,15 +14,17 @@
 <main>
   <div class="art" aria-hidden="true">
     <div class="panel left"><b>4</b></div>
-    <div class="panel middle"><svg id="lines" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"></svg><div id="cube"></div></div>
+    <div class="panel middle"><svg id="lines" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"></svg><div id="cube"><svg class="sweat" viewBox="0 0 40 60"><path d="M20 3C28 20 37 30 37 41A17 17 0 0 1 3 41C3 30 12 20 20 3Z"/></svg></div></div>
     <div class="panel right"><b>4</b></div>
     <span class="sound"><i>ガ</i><i>ー</i><i>ン</i></span>
+    <svg class="click" viewBox="-20 -10 200 350"><path transform="translate(0 0) rotate(4) scale(1.30)" d="M99.9 19.0L100.0 45.3Q100.0 54.1 99.9 58.4Q99.7 69.2 95.3 75.7Q91.0 82.3 82.1 85.6Q73.2 88.9 58.3 90.4Q51.7 78.4 46.8 72.4Q35.8 84.4 10.3 90.1Q6.8 77.2 0.0 64.7Q18.5 62.7 25.2 55.1Q29.3 50.6 30.8 42.6L7.4 42.6L7.4 19.0L32.1 19.0L32.1 9.6L59.7 9.6Q59.7 15.9 59.6 19.0ZM73.2 49.9Q73.2 46.8 72.9 42.6L58.4 42.6Q56.6 56.4 52.1 64.9Q61.0 65.1 65.3 64.0Q69.6 63.0 71.4 59.8Q73.2 56.6 73.2 49.9Z"/><path transform="translate(22 120) rotate(13) scale(1.30)" d="M100.0 37.0L100.0 57.5L75.6 57.5Q73.4 68.4 67.6 74.7Q61.5 81.4 48.7 85.1Q35.8 88.8 16.8 90.1Q14.9 82.8 12.7 76.9Q10.5 71.0 7.0 65.5Q10.8 65.8 15.5 65.8Q25.4 65.8 33.9 64.3Q42.5 62.7 45.9 59.4Q46.9 58.5 47.5 57.5L0.0 57.5L0.0 37.0L50.3 37.0L50.0 32.5Q40.0 32.5 30.0 32.4Q20.0 32.4 10.1 32.3Q10.1 25.4 9.9 20.8Q9.7 16.1 9.0 11.5Q15.4 11.6 27.9 11.6Q62.7 11.6 94.8 9.9Q94.0 14.5 93.9 19.4Q93.7 24.3 93.7 32.2L76.9 32.4Q77.0 34.0 77.0 37.0Z"/><path transform="translate(44 240) rotate(4) scale(0.81)" d="M100.0 20.8Q97.4 36.1 90.9 47.3Q84.3 58.4 74.2 66.5Q64.7 74.0 52.2 78.9Q39.8 83.9 24.0 87.3Q19.5 78.9 15.7 72.8Q11.8 66.7 6.0 61.1Q22.9 58.9 33.2 56.3Q43.5 53.7 50.6 49.6Q55.9 46.6 60.0 42.2L42.1 45.3Q40.1 40.8 37.2 33.5Q32.3 21.1 29.6 15.3L55.1 12.7Q55.7 14.1 59.2 22.6Q62.7 31.1 64.3 36.2Q69.2 27.9 71.7 14.3ZM14.2 51.6L9.6 41.3Q8.2 38.0 5.8 32.8Q3.5 27.7 0.0 19.4L25.3 15.5Q31.6 32.6 37.3 46.8Z"/></svg>
   </div>
   <div class="words">
-    <h1>This page is out of order.</h1>
-    <p>The link may be old, or the address has a typo.</p>
+    <h1 id="title" aria-live="polite">This page is out of order.</h1>
+    <p id="text">The link may be old, or the address has a typo.</p>
     <p class="actions"><a class="button" href="/">Go home</a><button class="quiet" id="top" type="button" hidden>Turn the top</button><button class="quiet" id="bottom" type="button" hidden>Turn the bottom</button></p>
-    <p class="note" id="hint" aria-live="polite" hidden>Or turn the halves until they match.</p>
+    <p class="note" id="hint" hidden>Drag the top or bottom half until both halves match.</p>
+    <ol class="pages" aria-hidden="true" hidden><li><b>1</b></li><li><b>2</b></li><li><b>3</b></li><li></li><li><b>5</b></li></ol>
   </div>
 </main>
 </body>

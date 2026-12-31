@@ -1,5 +1,7 @@
+import { arrive } from "./arrive.js";
 import { calm, Cube } from "./cube.js";
 import { setUpBox } from "./box.js";
+import { setUpSignal } from "./signal.js";
 
 // To publish a build, add { "label", "arch", "url" } to that platform's "files" in releases.json.
 // "usual": true marks the one to offer when the device doesn't say which it needs.
@@ -89,6 +91,7 @@ function setUpCube() {
   const holder = document.getElementById("cube"), cube = new Cube(holder);
   holder.addEventListener("click", () => cube.turnBoth());
   setUpBox(document.getElementById("box"), (theme) => cube.use(theme));
+  arrive(() => cube.hop()).catch(console.error);
   if (calm.matches) return;
 
   if (matchMedia("(hover: hover)").matches) {
@@ -126,3 +129,13 @@ document.addEventListener("keydown", (event) => {
   open.open = false;
   open.querySelector("summary").focus();
 });
+
+setUpSignal({
+  offline: "You’re offline. This page still works, but downloads have to wait.",
+  online: "Back online.",
+  close: "Close",
+  started: "Your download is starting. Open the file when it’s done.",
+});
+
+// Shows our own page when someone comes back without internet. See sw.js.
+navigator.serviceWorker?.register("/sw.js").catch(console.error);

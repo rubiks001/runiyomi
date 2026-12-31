@@ -1,7 +1,18 @@
-// Runs before the page is drawn, so a saved choice never flashes the other mode.
+// Runs before the page is drawn, so a saved choice never flashes the other mode and the intro starts at once.
 (() => {
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch { /* Storage can be blocked. */ }
+  const root = document.documentElement;
+  let saved = null, seen = true;
+  try {
+    saved = localStorage.getItem("theme");
+    seen = sessionStorage.getItem("seen") !== null;
+    sessionStorage.setItem("seen", "1");
+  } catch { /* Storage can be blocked. */ }
   const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  root.dataset.theme = dark ? "dark" : "light";
+
+  // The home page has an intro for a first visit and a loading page for a refresh. See arrive.js.
+  if (!document.currentScript.hasAttribute("data-arrive") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const how = performance.getEntriesByType("navigation")[0]?.type;
+  if (how === "reload") root.dataset.arrive = "load";
+  else if (how === "navigate" && !seen && !location.hash) root.dataset.arrive = "intro";
 })();

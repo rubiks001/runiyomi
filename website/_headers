@@ -4,6 +4,8 @@
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'
 /releases.json
   Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
 /updates.json
   Cache-Control: no-cache
 /downloads/*.apk
