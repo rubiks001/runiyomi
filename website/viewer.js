@@ -2,10 +2,7 @@ import { calm } from "./cube.js";
 
 const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
-/**
- * Opens the pictures of the layouts large, one next to the other. Without this script they're plain links to the files.
- * On a phone, where nothing can be pointed at, each one shows its animation once when it comes into view.
- */
+/** Opens the pictures of the layouts large, one next to the other. Without this script they're plain links to the files. */
 export function setUpViewer(words) {
   const shots = [...document.querySelectorAll(".shot")];
   if (!shots.length || !window.HTMLDialogElement) return;
@@ -95,15 +92,4 @@ export function setUpViewer(words) {
     event.preventDefault();
     open(index);
   }));
-
-  if (calm.matches || matchMedia("(hover: hover)").matches) return;
-  const passing = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      passing.unobserve(target);
-      setTimeout(() => target.classList.add("play"), 250);
-      setTimeout(() => target.classList.remove("play"), 1450);
-    }
-  }, { threshold: 0.95 });
-  shots.forEach((shot) => passing.observe(shot));
 }

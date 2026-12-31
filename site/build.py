@@ -27,6 +27,23 @@ CUBE = ('<svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="i
         '<path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/>'
         '<path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg>')
 LARGER = '<svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg>'
+MODULES = ["arrive", "cube", "box", "get", "hero", "signal", "viewer"]
+# A drawing for each feature, in the order of the texts. Under the pointer it acts out what the feature does (style.css).
+# p is purple, l lilac, w paper, and s only a line.
+ACTS = {
+    "files": '<path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/>',
+    "trash": '<rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g>',
+    "video": '<rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/>',
+    "extensions": '<path class="p a" d="M4 13H20V19.500a4.500 4.500 0 1 1 0 9V35H4Z"/><path class="l b" d="M28 13H44V35H28V28.500a4.500 4.500 0 1 0 0-9Z"/>',
+    "read": '<rect class="l b" x="11" y="5" width="26" height="38" rx="2"/><path class="s a" d="M24 14V33M16.500 26L24 33.500L31.500 26"/>',
+    "saved": '<rect class="w" x="9" y="5" width="30" height="38" rx="2"/><path class="s rest" d="M15 33H33M15 27H33"/><path class="p a" d="M20 5H32V25L26 20L20 25Z"/>',
+    "layouts": '<rect class="l d" x="26" y="26" width="17" height="17"/><rect class="l b" x="26" y="5" width="17" height="17"/><rect class="w" x="5" y="26" width="17" height="17"/><rect class="p a" x="5" y="5" width="17" height="17"/>',
+    "sources": '<rect class="l a" x="14" y="9" width="20" height="30" rx="2"/><rect class="w b" x="14" y="9" width="20" height="30" rx="2"/><rect class="p" x="14" y="9" width="20" height="30" rx="2"/>',
+    "library": '<rect class="p a" x="6" y="10" width="9" height="30"/><rect class="w b" x="17" y="16" width="8" height="24"/><rect class="l d" x="27" y="10" width="9" height="30"/><path class="s" d="M3 42H45"/>',
+    "tracking": '<circle class="w" cx="24" cy="24" r="18"/><circle class="s b" cx="24" cy="24" r="18" pathLength="1"/><path class="s a" d="M15 25L22 32L34 17" pathLength="1"/>',
+    "night": '<path class="s b" d="M24 3V8M24 40V45M3 24H8M40 24H45M9.200 9.200L12.700 12.700M35.300 35.300L38.800 38.800M9.200 38.800L12.700 35.300M35.300 12.700L38.800 9.200"/><circle class="p d" cx="24" cy="24" r="11"/><circle class="a" cx="24" cy="24" r="11"/>',
+    "updates": '<rect class="w" x="12" y="4" width="24" height="40" rx="4"/><path class="s a" d="M24 11V27M17.500 21L24 27.500L30.500 21"/><path class="s b" d="M17 36H31"/>',
+}
 
 safe = lambda text: html.escape(text, quote=False)
 data = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -81,8 +98,9 @@ def page(lang, words, android, files, everyone):
     news = android["notes"] if lang == "en" else words["news"] if words["news_version"] == version else None
     marked = "" if news else ' lang="en" dir="ltr"'
     lines = lambda items, mark="": "\n".join(f"    <li{mark}>{safe(item)}</li>" for item in items)
-    articles = lambda items: "\n".join(f"    <article><h3>{safe(head)}</h3><p>{safe(text)}</p></article>" for head, text in items)
-    questions = lambda items: "\n".join(f'    <details class="ask"><summary><h3>{safe(head)}</h3>{CUBE}</summary><p>{safe(text)}</p></details>' for head, text in items)
+    articles = lambda items: "\n".join(f'    <article class="{act}"><svg viewBox="0 0 48 48" aria-hidden="true">{drawing}</svg><div><h3>{safe(head)}</h3><p>{safe(text)}</p></div></article>'
+                                       for (act, drawing), (head, text) in zip(ACTS.items(), items))
+    questions = lambda items: "\n".join(f'    <details class="ask" name="ask"><summary><h3>{safe(head)}</h3>{CUBE}</summary><p>{safe(text)}</p></details>' for head, text in items)
     captions = [name.capitalize() for name in SHOTS[:-1]] + [words["layouts_page"]]
     alternates = [(code(other), SITE + home(other)) for other in LANGUAGES] + [("x-default", SITE + "/")]
     search = {"@context": "https://schema.org", "@graph": [
@@ -98,7 +116,9 @@ def page(lang, words, android, files, everyone):
         "lang": code(lang), "dir": ' dir="rtl"' if lang == "ar" else "", "site": SITE, "home": home(lang), "home_label": texts["home"], "locale": LANGUAGES[lang],
         "alternates": "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in alternates),
         "search": data(search),
-        "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}}),
+        # Fetched at once instead of one after the other.
+        "modules": "\n".join(f'<link rel="modulepreload" href="/{name}.js" fetchpriority="low">' for name in MODULES),
+        "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}, "get": words["get"] | {"close": words["close"]}}),
         "lost_words": data(words["lost"]),
         # The address with ?lang= also remembers the choice, see worker.js.
         "languages": "".join(f'<a href="/?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),

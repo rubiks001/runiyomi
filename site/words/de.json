@@ -96,10 +96,10 @@
     "Die Seite eines Mangas in den Farben seines Titelbilds"
   ],
   "credits": "Auf den Bildern: {bj} von Shuho Sato, {pc} von {revoy} ({cc4}, zugeschnitten), {cam} von der Blender Foundation ({cc3}, zugeschnitten) und die Klassiker {nemo}, {hok} und {tago}. Keiner davon ist in der App enthalten.",
-  "planned_title": "Geplant, noch nicht in der App",
+  "planned_title": "Als Nächstes geplant",
   "planned": [
-    "Uploads für Zeichner und Autoren, von einem Menschen geprüft, bevor sie jemand sieht",
-    "Computer und iPhone, sobald die Android-App hat, was sie braucht"
+    "Uploads für Kreative: Teile dein eigenes Werk, ein Admin gibt es vor der Veröffentlichung frei",
+    "Runiyomi für Computer und iPhone, sobald die Android-App alles Nötige hat"
   ],
   "downloads_title": "Downloads",
   "questions_title": "Fragen",
@@ -172,8 +172,7 @@
   "nav_new": "Neu",
   "signal": {
     "offline": "Du bist offline. Diese Seite funktioniert weiter, aber Downloads müssen warten.",
-    "online": "Wieder online.",
-    "started": "Dein Download beginnt. Öffne die Datei, wenn er fertig ist."
+    "online": "Wieder online."
   },
   "offline": {
     "title": "Kein Internet | Runiyomi",
@@ -189,5 +188,26 @@
   "viewer": {
     "previous": "Vorheriges Bild",
     "next": "Nächstes Bild"
+  },
+  "get": {
+    "title": "Runiyomi {v} holen",
+    "text": "Kostenlos, ab Android 8. Wähle die Datei, die zu deinem Handy passt.",
+    "arm64": [
+      "Die meisten Handys",
+      "64 Bit, {mb} MB"
+    ],
+    "arm32": [
+      "Ältere Handys",
+      "32 Bit, {mb} MB"
+    ],
+    "no": "Nicht jetzt",
+    "scan": "Am Computer? Richte die Handykamera hierauf, um diese Seite dort zu öffnen.",
+    "started": "Dein Download beginnt",
+    "steps": [
+      "Öffne die Datei, wenn sie geladen ist.",
+      "Falls Android fragt, erlaube dem Browser, Apps zu installieren.",
+      "Tippe auf Installieren, dann auf Öffnen."
+    ],
+    "done": "Fertig"
   }
 }

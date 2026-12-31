@@ -96,10 +96,10 @@
     "La página de un manga con los colores de su portada"
   ],
   "credits": "En las imágenes: {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recortado), {cam} de la Blender Foundation ({cc3}, recortado) y los clásicos {nemo}, {hok} y {tago}. Ninguno viene con la aplicación.",
-  "planned_title": "Previsto, aún no está en la aplicación",
+  "planned_title": "Lo próximo",
   "planned": [
-    "Subidas para creadores, revisadas por una persona antes de que nadie las vea",
-    "Ordenadores y iPhone, cuando la aplicación de Android tenga lo que necesita"
+    "Subidas para creadores: comparte tu obra y un administrador la aprueba antes de publicarse",
+    "Runiyomi en ordenadores y iPhone, cuando la aplicación de Android tenga todo lo necesario"
   ],
   "downloads_title": "Descargas",
   "questions_title": "Preguntas",
@@ -172,8 +172,7 @@
   "nav_new": "Novedades",
   "signal": {
     "offline": "No tienes conexión. Esta página sigue funcionando, pero las descargas tendrán que esperar.",
-    "online": "Vuelves a tener conexión.",
-    "started": "Tu descarga está empezando. Abre el archivo cuando termine."
+    "online": "Vuelves a tener conexión."
   },
   "offline": {
     "title": "Sin internet | Runiyomi",
@@ -189,5 +188,26 @@
   "viewer": {
     "previous": "Imagen anterior",
     "next": "Imagen siguiente"
+  },
+  "get": {
+    "title": "Consigue Runiyomi {v}",
+    "text": "Gratis, para Android 8 o posterior. Elige el archivo adecuado para tu teléfono.",
+    "arm64": [
+      "La mayoría de los teléfonos",
+      "64 bits, {mb} MB"
+    ],
+    "arm32": [
+      "Teléfonos antiguos",
+      "32 bits, {mb} MB"
+    ],
+    "no": "Ahora no",
+    "scan": "¿Estás en un ordenador? Apunta aquí con la cámara del teléfono para abrir esta página en él.",
+    "started": "Tu descarga está empezando",
+    "steps": [
+      "Abre el archivo cuando termine.",
+      "Si Android lo pide, permite que el navegador instale aplicaciones.",
+      "Toca Instalar y luego Abrir."
+    ],
+    "done": "Listo"
   }
 }

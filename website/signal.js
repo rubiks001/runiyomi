@@ -1,4 +1,4 @@
-// The note at the bottom of the screen: no internet, back online, and a download that has started.
+// The note at the bottom of the screen: no internet, and back online.
 import { Cube } from "./cube.js";
 
 const CLOSE = "M5 5L19 19M19 5L5 19";
@@ -56,10 +56,4 @@ export function setUpSignal(texts) {
   addEventListener("offline", () => { show(words.offline); sleep(); });
   addEventListener("online", () => { if (asleep) { show(words.online, 4); wake(); } });
   if (!navigator.onLine) { show(words.offline); sleep(); }
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest('a[href$=".apk"]') || !navigator.onLine) return;
-    show(words.started, 9);
-    cube.sign(null);
-    cube.download();
-  });
 }

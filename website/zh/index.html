@@ -37,14 +37,21 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"版本 {v}，早期测试版。","latest":"最新版本：{v}，早期测试版。","download":"下载","download_for":"下载 {p} 版","planned":"计划中","planned_for":"{p} 版正在计划中。","arm64":"下载 APK，64 位（{mb} MB）","arm32":"较旧的 32 位手机（{mb} MB）","names":{"ios":"iPhone 和 iPad"},"notes":{"android":"Android 8 或更高版本。大多数手机需要 64 位文件。删除的本地漫画会在回收站保留 30 天，之后真正的文件会被删除。请先用副本试试。","ios":"64 位","mac":"Apple 芯片和 Intel","windows":"64 位，Intel/AMD 和 ARM","linux":"64 位，Intel/AMD 和 ARM"},"error":"无法加载下载列表。请刷新页面重试。","dark":"切换到深色模式","light":"切换到浅色模式","signal":{"offline":"你已离线。此页面仍可浏览，但下载要等联网后才能进行。","online":"已恢复联网。","started":"下载即将开始。完成后请打开文件。","close":"关闭"},"viewer":{"previous":"上一张图片","next":"下一张图片","close":"关闭","title":"选择你的布局"}}</script>
+<script type="application/json" id="words">{"version":"版本 {v}，早期测试版。","latest":"最新版本：{v}，早期测试版。","download":"下载","download_for":"下载 {p} 版","planned":"计划中","planned_for":"{p} 版正在计划中。","arm64":"下载 APK，64 位（{mb} MB）","arm32":"较旧的 32 位手机（{mb} MB）","names":{"ios":"iPhone 和 iPad"},"notes":{"android":"Android 8 或更高版本。大多数手机需要 64 位文件。删除的本地漫画会在回收站保留 30 天，之后真正的文件会被删除。请先用副本试试。","ios":"64 位","mac":"Apple 芯片和 Intel","windows":"64 位，Intel/AMD 和 ARM","linux":"64 位，Intel/AMD 和 ARM"},"error":"无法加载下载列表。请刷新页面重试。","dark":"切换到深色模式","light":"切换到浅色模式","signal":{"offline":"你已离线。此页面仍可浏览，但下载要等联网后才能进行。","online":"已恢复联网。","close":"关闭"},"viewer":{"previous":"上一张图片","next":"下一张图片","close":"关闭","title":"选择你的布局"},"get":{"title":"获取 Runiyomi {v}","text":"免费，适用于 Android 8 及更高版本。请选择适合你手机的文件。","arm64":["大多数手机","64 位，{mb} MB"],"arm32":["较旧的手机","32 位，{mb} MB"],"no":"以后再说","scan":"正在用电脑？用手机相机对准这里，即可在手机上打开本页。","started":"下载即将开始","steps":["下载完成后打开文件。","如果 Android 询问，请允许浏览器安装应用。","点按“安装”，然后点按“打开”。"],"done":"完成","close":"关闭"}}</script>
+<link rel="modulepreload" href="/arrive.js" fetchpriority="low">
+<link rel="modulepreload" href="/cube.js" fetchpriority="low">
+<link rel="modulepreload" href="/box.js" fetchpriority="low">
+<link rel="modulepreload" href="/get.js" fetchpriority="low">
+<link rel="modulepreload" href="/hero.js" fetchpriority="low">
+<link rel="modulepreload" href="/signal.js" fetchpriority="low">
+<link rel="modulepreload" href="/viewer.js" fetchpriority="low">
 <script src="/app.js" type="module"></script>
 </head>
 <body>
 <div class="hero-area">
   <header class="wrap bar">
     <a class="name" href="/zh/" aria-label="Runiyomi 首页"></a>
-    <nav aria-label="主菜单"><a href="#features">功能</a><a href="#layouts">布局</a><a href="#downloads">下载</a></nav>
+    <nav aria-label="主菜单"><a href="#features" data-text="功能">功能</a><a href="#layouts" data-text="布局">布局</a><a href="#downloads" data-text="下载">下载</a></nav>
     <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
     <details class="menu languages"><summary aria-label="语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/?lang=en" lang="en" hreflang="en">English</a><a href="/?lang=es" lang="es" hreflang="es">Español</a><a href="/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/?lang=zh" lang="zh-Hans" hreflang="zh-Hans" aria-current=true>简体中文</a></div></details>
     <details class="menu links"><summary aria-label="菜单"><i></i></summary><div class="drop"><a href="#new">新功能</a><a href="#features">功能</a><a href="#layouts">布局</a><a href="#downloads">下载</a><a href="#questions">常见问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a><details class="more"><summary>语言</summary><div><a href="/?lang=en" lang="en" hreflang="en">English</a><a href="/?lang=es" lang="es" hreflang="es">Español</a><a href="/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/?lang=zh" lang="zh-Hans" hreflang="zh-Hans" aria-current=true>简体中文</a></div></details></div></details>
@@ -53,7 +60,7 @@
     <div>
       <h1>熟悉的漫画阅读器，全面升级</h1>
       <p>基于 Mihon 和 Tachiyomi 的免费开源漫画阅读器，支持 Android 8 及以上版本。</p>
-      <div id="primary" aria-live="polite"><a class="button" href="#downloads">下载</a></div>
+      <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>下载</a></div>
       <p class="note" id="early">Runiyomi 目前是早期测试版。</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="转动方块"></button>
@@ -74,19 +81,19 @@
 <section class="wrap" id="features">
   <h2>现在就能用的功能</h2>
   <p class="lead">从一开始就有 Tachiyomi 和 Mihon 的手感。它们的功能这里都有，下面是我们新增或改进的部分。</p>
-  <div class="grid">
-    <article><h3>自己的文件自己做主</h3><p>可添加任意数量的文件夹，CBZ、ZIP、CBR、7Z 和 EPUB 无需解压即可阅读。可以重命名、转换、合并和重新排列章节，也可以只删除某几页。</p></article>
-    <article><h3>能找回内容的回收站</h3><p>删除的漫画、章节和页面会保留 30 天，之后才会删除真正的文件。可以立即撤销，也可以稍后连同阅读进度一起恢复。</p></article>
-    <article><h3>视频按剧集播放</h3><p>观看“下载”或您关联的任意文件夹中的视频。自带播放器，提供剧集列表、字幕，滑动即可调节音量和亮度。</p></article>
-    <article><h3>扩展由你选择</h3><p>粘贴 Tachiyomi 或 Mihon 扩展仓库的链接，再安装想要的图源。应用本身不附带任何扩展。</p></article>
-    <article><h3>按你的方式阅读</h3><p>默认是一整条长图。可以改为任意方向的翻页或双页并排，既能用于全部漫画，也能只用于某一部。</p></article>
-    <article><h3>保存的页面</h3><p>把喜欢的页面收在一处，并按漫画分类。可以缩放、裁剪、旋转、重命名、分享或删除。</p></article>
-    <article><h3>七种布局</h3><p>保留经典外观，或者换成大封面、书架、漫画分格或磨砂玻璃。每种布局的用法都一样。</p></article>
-    <article><h3>一部漫画，多个图源</h3><p>把不同图源的同一部漫画合并成一个条目。每一话只出现一次，阅读进度对所有图源都有效。</p></article>
-    <article><h3>合你心意的书架</h3><p>有分类、排序和筛选，长列表有 A–Z 栏，点一下就能继续上次的章节。每天检查两次新章节。</p></article>
-    <article><h3>进度同步与备份</h3><p>让 AniList、MyAnimeList 等保持最新，并恢复在 Mihon 中创建的备份。</p></article>
-    <article><h3>白天与黑夜</h3><p>搜索旁的小盒子可以切换到深色模式，墨水会顺着屏幕流下。还附带多种配色主题。</p></article>
-    <article><h3>在应用内更新</h3><p>Runiyomi 会自动查找新版本，显示更新内容，并下载好供你安装。</p></article>
+  <div class="grid acts">
+    <article class="files"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/></svg><div><h3>自己的文件自己做主</h3><p>可添加任意数量的文件夹，CBZ、ZIP、CBR、7Z 和 EPUB 无需解压即可阅读。可以重命名、转换、合并和重新排列章节，也可以只删除某几页。</p></div></article>
+    <article class="trash"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g></svg><div><h3>能找回内容的回收站</h3><p>删除的漫画、章节和页面会保留 30 天，之后才会删除真正的文件。可以立即撤销，也可以稍后连同阅读进度一起恢复。</p></div></article>
+    <article class="video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/></svg><div><h3>视频按剧集播放</h3><p>观看“下载”或您关联的任意文件夹中的视频。自带播放器，提供剧集列表、字幕，滑动即可调节音量和亮度。</p></div></article>
+    <article class="extensions"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="p a" d="M4 13H20V19.500a4.500 4.500 0 1 1 0 9V35H4Z"/><path class="l b" d="M28 13H44V35H28V28.500a4.500 4.500 0 1 0 0-9Z"/></svg><div><h3>扩展由你选择</h3><p>粘贴 Tachiyomi 或 Mihon 扩展仓库的链接，再安装想要的图源。应用本身不附带任何扩展。</p></div></article>
+    <article class="read"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="l b" x="11" y="5" width="26" height="38" rx="2"/><path class="s a" d="M24 14V33M16.500 26L24 33.500L31.500 26"/></svg><div><h3>按你的方式阅读</h3><p>默认是一整条长图。可以改为任意方向的翻页或双页并排，既能用于全部漫画，也能只用于某一部。</p></div></article>
+    <article class="saved"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w" x="9" y="5" width="30" height="38" rx="2"/><path class="s rest" d="M15 33H33M15 27H33"/><path class="p a" d="M20 5H32V25L26 20L20 25Z"/></svg><div><h3>保存的页面</h3><p>把喜欢的页面收在一处，并按漫画分类。可以缩放、裁剪、旋转、重命名、分享或删除。</p></div></article>
+    <article class="layouts"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="l d" x="26" y="26" width="17" height="17"/><rect class="l b" x="26" y="5" width="17" height="17"/><rect class="w" x="5" y="26" width="17" height="17"/><rect class="p a" x="5" y="5" width="17" height="17"/></svg><div><h3>七种布局</h3><p>保留经典外观，或者换成大封面、书架、漫画分格或磨砂玻璃。每种布局的用法都一样。</p></div></article>
+    <article class="sources"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="l a" x="14" y="9" width="20" height="30" rx="2"/><rect class="w b" x="14" y="9" width="20" height="30" rx="2"/><rect class="p" x="14" y="9" width="20" height="30" rx="2"/></svg><div><h3>一部漫画，多个图源</h3><p>把不同图源的同一部漫画合并成一个条目。每一话只出现一次，阅读进度对所有图源都有效。</p></div></article>
+    <article class="library"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p a" x="6" y="10" width="9" height="30"/><rect class="w b" x="17" y="16" width="8" height="24"/><rect class="l d" x="27" y="10" width="9" height="30"/><path class="s" d="M3 42H45"/></svg><div><h3>合你心意的书架</h3><p>有分类、排序和筛选，长列表有 A–Z 栏，点一下就能继续上次的章节。每天检查两次新章节。</p></div></article>
+    <article class="tracking"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="w" cx="24" cy="24" r="18"/><circle class="s b" cx="24" cy="24" r="18" pathLength="1"/><path class="s a" d="M15 25L22 32L34 17" pathLength="1"/></svg><div><h3>进度同步与备份</h3><p>让 AniList、MyAnimeList 等保持最新，并恢复在 Mihon 中创建的备份。</p></div></article>
+    <article class="night"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="s b" d="M24 3V8M24 40V45M3 24H8M40 24H45M9.200 9.200L12.700 12.700M35.300 35.300L38.800 38.800M9.200 38.800L12.700 35.300M35.300 12.700L38.800 9.200"/><circle class="p d" cx="24" cy="24" r="11"/><circle class="a" cx="24" cy="24" r="11"/></svg><div><h3>白天与黑夜</h3><p>搜索旁的小盒子可以切换到深色模式，墨水会顺着屏幕流下。还附带多种配色主题。</p></div></article>
+    <article class="updates"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w" x="12" y="4" width="24" height="40" rx="4"/><path class="s a" d="M24 11V27M17.500 21L24 27.500L30.500 21"/><path class="s b" d="M17 36H31"/></svg><div><h3>在应用内更新</h3><p>Runiyomi 会自动查找新版本，显示更新内容，并下载好供你安装。</p></div></article>
   </div>
 </section>
 <section class="wrap" id="layouts">
@@ -105,9 +112,9 @@
   <p class="note credits">图中作品：佐藤秀峰的 <cite>Give My Regards to Black Jack</cite>，<a href="https://www.peppercarrot.com">David Revoy</a> 的 <cite>Pepper&amp;Carrot</cite>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，有裁剪），Blender Foundation 的 <cite>Caminandes</cite>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，有裁剪），以及经典作品 <cite>Little Nemo</cite>、<cite>Hokusai Manga</cite> 和 <cite>Tagosaku to Mokube</cite>。应用中不包含这些作品。</p>
 </section>
 <section class="wrap" id="planned">
-  <h2>计划中，应用里还没有</h2>
+  <h2>接下来</h2>
   <ul class="plain">
-    <li>创作者上传作品，由真人审核后才会公开</li>
+    <li>创作者上传：分享你的作品，经管理员批准后公开</li>
     <li>电脑版和 iPhone 版，等安卓版功能完备之后</li>
   </ul>
 </section>
@@ -120,12 +127,12 @@
 <section class="wrap" id="questions">
   <h2>常见问题</h2>
   <div class="asks">
-    <details class="ask"><summary><h3>Runiyomi 可以代替 Tachiyomi 吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>可以。Tachiyomi 已停止开发。Runiyomi 基于它的后继者 Mihon，因此书架、阅读器和设置都在你熟悉的位置，并增加了对本地文件的更多控制、回收站和视频播放器。</p></details>
-    <details class="ask"><summary><h3>可以把 Mihon 的书架搬过来吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>可以。先在 Mihon 中创建备份，然后在 Runiyomi 的“更多”、“数据与存储”中恢复。两个应用可以同时保留在手机上。</p></details>
-    <details class="ask"><summary><h3>里面有漫画吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>没有。Runiyomi 不包含任何漫画或扩展。你可以阅读手机上的文件，或添加自己选择的扩展仓库。</p></details>
-    <details class="ask"><summary><h3>可以读取哪些文件？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>图片文件夹，以及 CBZ、ZIP、CBR、RAR、7Z、TAR 和 EPUB 文件。GIF 和视频也可以。</p></details>
-    <details class="ask"><summary><h3>如何安装 APK？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>在手机上下载并打开，当 Android 询问时，允许浏览器安装应用。因为应用不是来自 Google Play，Android 可能会发出警告。新版本会在应用内提示。</p></details>
-    <details class="ask"><summary><h3>要花钱吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>完全免费，也没有广告。代码在 GitHub 上，任何人都可以查看。</p></details>
+    <details class="ask" name="ask"><summary><h3>Runiyomi 可以代替 Tachiyomi 吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>可以。Tachiyomi 已停止开发。Runiyomi 基于它的后继者 Mihon，因此书架、阅读器和设置都在你熟悉的位置，并增加了对本地文件的更多控制、回收站和视频播放器。</p></details>
+    <details class="ask" name="ask"><summary><h3>可以把 Mihon 的书架搬过来吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>可以。先在 Mihon 中创建备份，然后在 Runiyomi 的“更多”、“数据与存储”中恢复。两个应用可以同时保留在手机上。</p></details>
+    <details class="ask" name="ask"><summary><h3>里面有漫画吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>没有。Runiyomi 不包含任何漫画或扩展。你可以阅读手机上的文件，或添加自己选择的扩展仓库。</p></details>
+    <details class="ask" name="ask"><summary><h3>可以读取哪些文件？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>图片文件夹，以及 CBZ、ZIP、CBR、RAR、7Z、TAR 和 EPUB 文件。GIF 和视频也可以。</p></details>
+    <details class="ask" name="ask"><summary><h3>如何安装 APK？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>在手机上下载并打开，当 Android 询问时，允许浏览器安装应用。因为应用不是来自 Google Play，Android 可能会发出警告。新版本会在应用内提示。</p></details>
+    <details class="ask" name="ask"><summary><h3>要花钱吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>完全免费，也没有广告。代码在 GitHub 上，任何人都可以查看。</p></details>
   </div>
 </section>
 <section class="wrap" id="source">

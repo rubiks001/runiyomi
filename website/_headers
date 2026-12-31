@@ -11,3 +11,7 @@
 /downloads/*.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

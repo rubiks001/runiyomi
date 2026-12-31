@@ -1,6 +1,8 @@
 import { arrive } from "./arrive.js";
 import { calm, Cube } from "./cube.js";
 import { setUpBox } from "./box.js";
+import { setUpGet } from "./get.js";
+import { setUpHero } from "./hero.js";
 import { setUpSignal } from "./signal.js";
 import { setUpViewer } from "./viewer.js";
 
@@ -39,6 +41,7 @@ function make(tag, className, text) {
 function link(text, href, className) {
   const node = make("a", className, text);
   node.href = href;
+  if (className === "button") node.dataset.get = ""; // Opens the choice of files, see get.js.
   return node;
 }
 
@@ -73,18 +76,22 @@ function showAll(platforms, current) {
   }));
 }
 
+let android = null;
+
 async function start() {
   const response = await fetch("/releases.json");
   if (!response.ok) throw new Error(`releases.json returned ${response.status}`);
   const { version, platforms } = await response.json();
   const id = detectPlatform();
+  const offered = platforms.find((platform) => platform.id === "android");
+  if (offered?.files.length) android = { version, files: offered.files };
   const current = platforms.find((platform) => platform.id === id);
   if (version) {
     document.getElementById("version").textContent = say(words.latest, { v: version });
     document.getElementById("early").textContent = say(words.version, { v: version });
   }
   showAll(platforms, id);
-  if (current) showPrimary(current, platforms.find((platform) => platform.id === "android"), await detectArch());
+  if (current) showPrimary(current, offered, await detectArch());
 }
 
 start().catch((error) => {
@@ -93,32 +100,9 @@ start().catch((error) => {
 });
 
 function setUpCube() {
-  const holder = document.getElementById("cube"), cube = new Cube(holder);
-  holder.addEventListener("click", () => cube.turnBoth());
+  const holder = document.getElementById("cube"), cube = new Cube(holder), begin = setUpHero(holder, cube);
   setUpBox(document.getElementById("box"), (theme) => cube.use(theme), words);
-  arrive(() => cube.hop()).catch(console.error);
-  if (calm.matches) return;
-
-  if (matchMedia("(hover: hover)").matches) {
-    // It leans towards the pointer.
-    let target = 0, moving = false;
-    const follow = () => {
-      cube.sway += (target - cube.sway) * 0.12;
-      moving = Math.abs(target - cube.sway) > 0.002;
-      cube.draw();
-      if (moving) requestAnimationFrame(follow);
-    };
-    document.querySelector(".hero-area").addEventListener("pointermove", (event) => {
-      const { left, width } = holder.getBoundingClientRect();
-      target = -Math.max(-1, Math.min(1, (event.clientX - left - width / 2) / innerWidth * 1.6)) * 0.3;
-      if (!moving) { moving = true; requestAnimationFrame(follow); }
-    });
-    return;
-  }
-  // Without a pointer it turns by itself now and then, but only while it's on the screen.
-  let seen = false;
-  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(holder);
-  setInterval(() => { if (seen && !document.hidden) cube.turnBoth(); }, 5000);
+  arrive(() => cube.hop()).catch(console.error).finally(begin);
 }
 
 setUpCube();
@@ -137,6 +121,26 @@ document.addEventListener("keydown", (event) => {
 
 setUpSignal(words.signal);
 setUpViewer(words.viewer);
+setUpGet(words.get, say, () => android, /^(android|ios)$/.test(detectPlatform()));
+
+// Where nothing can be pointed at, what moves under a pointer moves once as it comes into view.
+if (!calm.matches && !matchMedia("(hover: hover)").matches) {
+  const passing = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      passing.unobserve(target);
+      setTimeout(() => target.classList.add("play"), 250);
+      setTimeout(() => target.classList.remove("play"), 1450);
+    }
+  }, { threshold: 0.95 });
+  document.querySelectorAll(".shot, .acts article").forEach((item) => passing.observe(item));
+}
+
+// Browsers that don't keep one question open at a time by themselves.
+if (!("name" in HTMLDetailsElement.prototype)) {
+  const asks = [...document.querySelectorAll(".ask")];
+  asks.forEach((ask) => ask.addEventListener("toggle", () => { if (ask.open) asks.forEach((other) => { if (other !== ask) other.open = false; }); }));
+}
 
 // Shows our own page when someone comes back without internet. See sw.js.
 navigator.serviceWorker?.register("/sw.js").catch(console.error);

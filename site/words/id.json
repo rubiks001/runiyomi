@@ -96,10 +96,10 @@
     "Halaman sebuah manga dengan warna sampulnya"
   ],
   "credits": "Di gambar: {bj} karya Shuho Sato, {pc} karya {revoy} ({cc4}, dipotong), {cam} karya Blender Foundation ({cc3}, dipotong), serta karya klasik {nemo}, {hok}, dan {tago}. Tidak ada yang disertakan dalam aplikasi.",
-  "planned_title": "Direncanakan, belum ada di aplikasi",
+  "planned_title": "Yang akan datang",
   "planned": [
-    "Unggahan untuk kreator, diperiksa oleh manusia sebelum dilihat siapa pun",
-    "Komputer dan iPhone, setelah aplikasi Android punya semua yang dibutuhkan"
+    "Unggahan untuk kreator: bagikan karyamu, dan admin menyetujuinya sebelum tampil untuk umum",
+    "Runiyomi di komputer dan iPhone, setelah aplikasi Android punya semua yang dibutuhkan"
   ],
   "downloads_title": "Unduhan",
   "questions_title": "Pertanyaan",
@@ -172,8 +172,7 @@
   "nav_new": "Baru",
   "signal": {
     "offline": "Anda sedang offline. Halaman ini tetap bisa dipakai, tetapi unduhan harus menunggu.",
-    "online": "Kembali online.",
-    "started": "Unduhan Anda dimulai. Buka filenya setelah selesai."
+    "online": "Kembali online."
   },
   "offline": {
     "title": "Tidak ada internet | Runiyomi",
@@ -189,5 +188,26 @@
   "viewer": {
     "previous": "Gambar sebelumnya",
     "next": "Gambar berikutnya"
+  },
+  "get": {
+    "title": "Dapatkan Runiyomi {v}",
+    "text": "Gratis, untuk Android 8 ke atas. Pilih file yang cocok untuk ponselmu.",
+    "arm64": [
+      "Kebanyakan ponsel",
+      "64-bit, {mb} MB"
+    ],
+    "arm32": [
+      "Ponsel lama",
+      "32-bit, {mb} MB"
+    ],
+    "no": "Nanti saja",
+    "scan": "Sedang di komputer? Arahkan kamera ponselmu ke sini untuk membuka halaman ini di ponsel.",
+    "started": "Unduhanmu dimulai",
+    "steps": [
+      "Buka filenya setelah selesai.",
+      "Jika Android bertanya, izinkan peramban memasang aplikasi.",
+      "Ketuk Instal, lalu Buka."
+    ],
+    "done": "Selesai"
   }
 }

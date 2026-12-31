@@ -96,10 +96,10 @@
     "La page d’un manga aux couleurs de sa couverture"
   ],
   "credits": "Sur les images : {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recadré), {cam} de la Blender Foundation ({cc3}, recadré), et les classiques {nemo}, {hok} et {tago}. Aucun n’est fourni avec l’application.",
-  "planned_title": "Prévu, pas encore dans l’application",
+  "planned_title": "Prochainement",
   "planned": [
-    "L’envoi d’œuvres par leurs auteurs, vérifiées par une personne avant d’être visibles",
-    "Les ordinateurs et l’iPhone, quand l’application Android aura ce qu’il lui faut"
+    "Un espace pour les auteurs : partagez votre œuvre, un administrateur la valide avant sa publication",
+    "Runiyomi sur ordinateur et iPhone, quand l’application Android aura tout ce qu’il lui faut"
   ],
   "downloads_title": "Téléchargements",
   "questions_title": "Questions",
@@ -172,8 +172,7 @@
   "nav_new": "Nouveautés",
   "signal": {
     "offline": "Vous êtes hors ligne. Cette page fonctionne toujours, mais les téléchargements devront attendre.",
-    "online": "De nouveau en ligne.",
-    "started": "Votre téléchargement commence. Ouvrez le fichier quand il est terminé."
+    "online": "De nouveau en ligne."
   },
   "offline": {
     "title": "Pas d’internet | Runiyomi",
@@ -189,5 +188,26 @@
   "viewer": {
     "previous": "Image précédente",
     "next": "Image suivante"
+  },
+  "get": {
+    "title": "Obtenir Runiyomi {v}",
+    "text": "Gratuit, pour Android 8 ou plus récent. Choisissez le fichier adapté à votre téléphone.",
+    "arm64": [
+      "La plupart des téléphones",
+      "64 bits, {mb} Mo"
+    ],
+    "arm32": [
+      "Anciens téléphones",
+      "32 bits, {mb} Mo"
+    ],
+    "no": "Pas maintenant",
+    "scan": "Sur un ordinateur ? Visez ce code avec votre téléphone pour y ouvrir cette page.",
+    "started": "Votre téléchargement commence",
+    "steps": [
+      "Ouvrez le fichier une fois téléchargé.",
+      "Si Android le demande, autorisez le navigateur à installer des applications.",
+      "Touchez Installer, puis Ouvrir."
+    ],
+    "done": "Terminé"
   }
 }

@@ -1,0 +1,87 @@
+// What opens when someone wants the app: which file, and what to do with it. Nothing downloads before that.
+import { Cube } from "./cube.js";
+
+const CLOSE = "M5 5L19 19M19 5L5 19";
+
+/** release() gives {version, files} once the list is there. Until then the links work as they are. */
+export function setUpGet(words, say, release, onPhone) {
+  if (!window.HTMLDialogElement) return;
+  let dialog, body, cube;
+
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  function build() {
+    dialog = make("dialog", "get");
+    const holder = make("span", "get-cube"), close = make("button", "get-close");
+    close.type = "button";
+    close.setAttribute("aria-label", words.close);
+    close.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CLOSE}"/></svg>`;
+    close.addEventListener("click", () => dialog.close());
+    body = make("div");
+    dialog.append(close, holder, body);
+    dialog.setAttribute("aria-labelledby", "get-title");
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    document.body.append(dialog);
+    cube = new Cube(holder);
+  }
+
+  function title(text) {
+    const head = make("h2", "", text);
+    head.id = "get-title";
+    head.tabIndex = -1;
+    return head;
+  }
+
+  function leave(text) {
+    const button = make("button", "quiet", text);
+    button.type = "button";
+    button.addEventListener("click", () => dialog.close());
+    return button;
+  }
+
+  function choose({ version, files }) {
+    const list = make("div", "choices");
+    list.append(...files.map((file) => {
+      const [name, size] = words[file.arch], choice = make("a", file.usual ? "choice usual" : "choice");
+      choice.href = file.url;
+      choice.append(make("b", "", name), make("span", "", say(size, file)));
+      choice.addEventListener("click", () => setTimeout(started));
+      return choice;
+    }));
+    const parts = [title(say(words.title, { v: version })), make("p", "", words.text), list];
+    if (!onPhone) {
+      const scan = make("div", "scan"), code = new Image(148, 148);
+      code.src = "/brand/scan.svg";
+      code.alt = "";
+      scan.append(code, make("p", "", words.scan));
+      parts.push(scan);
+    }
+    body.replaceChildren(...parts, leave(words.no));
+  }
+
+  function started() {
+    const steps = make("ol", "steps");
+    steps.append(...words.steps.map((step) => make("li", "", step)));
+    const head = title(words.started);
+    body.replaceChildren(head, steps, leave(words.done));
+    head.focus({ preventScroll: true });
+    cube.download();
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href$=".apk"], a[data-get]'), known = release();
+    if (!link || !known || link.closest(".get") || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (!dialog) build();
+    cube.use(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    choose(known);
+    dialog.showModal();
+    body.querySelector("h2").focus({ preventScroll: true });
+    cube.hop();
+  });
+}
