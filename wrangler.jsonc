@@ -2,7 +2,9 @@
   // Publishes website/ to https://runiyomi.rubiks.website with `npx wrangler deploy`.
   "name": "runiyomi",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./website", "not_found_handling": "404-page" },
+  // The worker only answers the home page, to pick the language. Everything else is served straight from website/.
+  "main": "./site/worker.js",
+  "assets": { "directory": "./website", "not_found_handling": "404-page", "binding": "ASSETS", "run_worker_first": ["/"] },
   "routes": [{ "pattern": "runiyomi.rubiks.website", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false

@@ -1,0 +1,136 @@
+{
+  "name": "Français",
+  "title": "Runiyomi : lecteur de mangas gratuit pour Android, basé sur Tachiyomi",
+  "description": "Lecteur de mangas gratuit et open source pour Android, basé sur Mihon et Tachiyomi. Lisez, modifiez et triez vos fichiers CBZ, ZIP et images, et ajoutez vos extensions.",
+  "share_title": "Runiyomi : lecteur de mangas gratuit pour Android",
+  "share_text": "Le lecteur de mangas que vous connaissez, en mieux. Gratuit et open source, pour Android 8 ou plus récent.",
+  "share_alt": "Le cube et le nom de Runiyomi",
+  "app_text": "Un lecteur de mangas gratuit et open source pour Android, basé sur Mihon et Tachiyomi, avec des extensions et un contrôle total de vos fichiers.",
+  "home": "Runiyomi, accueil",
+  "main": "Principal",
+  "language": "Langue",
+  "turn_cube": "Tourner le cube",
+  "nav": [
+    "Fonctions",
+    "Présentations",
+    "Télécharger"
+  ],
+  "h1": "Le lecteur de mangas que vous connaissez, en mieux",
+  "intro": "Un lecteur de mangas gratuit et open source pour Android 8 ou plus récent, basé sur Mihon et Tachiyomi.",
+  "download": "Télécharger",
+  "early": "Runiyomi est une première version de test.",
+  "new": "Nouveautés de la {v}",
+  "news_version": "0.11.0",
+  "news": [
+    "Sept présentations : Classic, Panels, Shelf, Poster, Index, Deck et Glass, avec une barre en verre dépoli qui flotte au-dessus de la bibliothèque. Choisissez-en une dans Paramètres, Apparence. Classic reste tant que vous ne changez pas",
+    "Barre A–Z au bord de la bibliothèque : glissez le doigt sur les lettres pour sauter. Active dans Index et Glass, disponible dans toutes les présentations",
+    "Combiner : sélectionnez dans la bibliothèque le même manga de plusieurs sources, puis touchez « Combine ». Chaque chapitre apparaît une fois, depuis la source que vous mettez en premier",
+    "Un chapitre lu dans une source compte aussi pour les autres. Vous pouvez les séparer à tout moment",
+    "Nouveau filtre de la bibliothèque : séries vidéo",
+    "Corrigé : les chapitres locaux nommés d’après une date, comme 1905-11-26, étaient numérotés 1905.11 et comptaient comme des copies les uns des autres",
+    "Corrigé : votre propre couverture dans le dossier d’un manga pouvait être remplacée après la restauration d’une sauvegarde"
+  ],
+  "features_title": "Déjà dans l’application",
+  "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",
+  "features": [
+    ["Vos fichiers, sous contrôle", "Lisez depuis autant de dossiers que vous voulez, et des fichiers CBZ, ZIP, CBR, 7Z ou EPUB sans les décompresser. Renommez, convertissez, fusionnez et réorganisez les chapitres, ou supprimez une seule page."],
+    ["Une corbeille qui rend tout", "Les mangas, chapitres et pages supprimés attendent 30 jours avant que les vrais fichiers disparaissent. Annulez tout de suite, ou restaurez-les plus tard avec votre progression."],
+    ["Des vidéos en épisodes", "Un lecteur intégré, avec liste d’épisodes, sous-titres, double appui pour avancer et gestes pour le volume et la luminosité."],
+    ["Les extensions de votre choix", "Collez le lien d’un dépôt d’extensions Tachiyomi ou Mihon, puis installez les sources voulues. Aucune n’est incluse."],
+    ["Lisez à votre façon", "Une longue bande dès le départ. Passez aux pages dans n’importe quel sens, ou à deux côte à côte, pour tout ou pour un seul manga."],
+    ["Pages enregistrées", "Gardez au même endroit les pages que vous aimez, classées par manga. Zoomez, recadrez, tournez, renommez, partagez ou supprimez-les."],
+    ["Sept présentations", "Gardez l’aspect classique, ou passez aux grandes couvertures, aux étagères, aux cases de manga ou au verre dépoli. Tout fonctionne de la même façon."],
+    ["Un manga, plusieurs sources", "Réunissez le même manga de plusieurs sources en une seule entrée. Vous voyez chaque chapitre une fois, et votre progression compte pour toutes."],
+    ["Une bibliothèque à votre goût", "Catégories, tri et filtres, une barre A–Z pour les longues listes et votre dernier chapitre à portée de doigt. Les nouveaux chapitres sont recherchés deux fois par jour."],
+    ["Suivi et sauvegardes", "Gardez AniList, MyAnimeList et d’autres à jour, et restaurez les sauvegardes faites dans Mihon."],
+    ["Jour et nuit", "Une petite boîte à côté de la recherche active le mode sombre, et l’encre coule sur l’écran. De nombreux thèmes de couleur sont inclus."],
+    ["Mises à jour dans l’application", "Runiyomi cherche les nouvelles versions tout seul, montre ce qui a changé et les télécharge pour vous."]
+  ],
+  "layouts_title": "Choisissez votre présentation",
+  "layouts_lead": "Choisissez-en une à la première ouverture, ou passez l’étape et gardez Classic. Vous pouvez changer à tout moment.",
+  "layouts_page": "Un manga dans Poster",
+  "layouts_alt": [
+    "Présentation Classic : une grille de couvertures dans la bibliothèque",
+    "Présentation Panels : traits noirs et coins inclinés, avec le dernier chapitre en haut",
+    "Présentation Shelf : chaque catégorie est une étagère",
+    "Présentation Poster : deux grandes couvertures côte à côte, avec la recherche en bas",
+    "Présentation Index : une liste de titres avec leur progression",
+    "Présentation Deck : une grande couverture à la fois",
+    "Présentation Glass : les nouveaux chapitres derrière une barre en verre dépoli",
+    "La page d’un manga aux couleurs de sa couverture"
+  ],
+  "credits": "Sur les images : {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recadré), {cam} de la Blender Foundation ({cc3}, recadré), et les classiques {nemo}, {hok} et {tago}. Aucun n’est fourni avec l’application.",
+  "planned_title": "Prévu, pas encore dans l’application",
+  "planned": [
+    "Les vidéos directement depuis Téléchargements ou tout autre dossier, et le choix des dossiers à ignorer",
+    "L’envoi d’œuvres par leurs auteurs, vérifiées par une personne avant d’être visibles",
+    "Les ordinateurs et l’iPhone, quand l’application Android aura ce qu’il lui faut"
+  ],
+  "downloads_title": "Téléchargements",
+  "questions_title": "Questions",
+  "questions": [
+    ["Runiyomi est-il une alternative à Tachiyomi ?", "Oui. Tachiyomi n’est plus développé. Runiyomi s’appuie sur Mihon, qui en est la suite : la bibliothèque, le lecteur et les paramètres sont là où vous les attendez. Il ajoute plus de contrôle sur vos fichiers, une corbeille et un lecteur vidéo."],
+    ["Puis-je importer ma bibliothèque de Mihon ?", "Oui. Faites une sauvegarde dans Mihon, puis restaurez-la dans Runiyomi sous Plus, Données et stockage. Les deux applications peuvent rester côte à côte sur le téléphone."],
+    ["Des mangas sont-ils fournis ?", "Non. Runiyomi ne contient ni manga ni extension. Vous lisez les fichiers de votre téléphone, ou ajoutez les dépôts d’extensions de votre choix."],
+    ["Quels fichiers peut-il lire ?", "Les dossiers d’images et les fichiers CBZ, ZIP, CBR, RAR, 7Z, TAR et EPUB. Les GIF et les vidéos aussi."],
+    ["Comment installer l’APK ?", "Téléchargez-le sur votre téléphone, ouvrez-le et autorisez le navigateur à installer des applications quand Android le demande. Android peut afficher un avertissement, car l’application ne vient pas de Google Play. Les nouvelles versions sont proposées dans l’application."],
+    ["Combien ça coûte ?", "Rien, et il n’y a pas de publicité. Le code est sur GitHub, lisible par tous."]
+  ],
+  "source_title": "Code source",
+  "source": "Lisez-le, modifiez-le ou signalez un problème sur {github}. Runiyomi est sous licence Apache 2.0.",
+  "disclaimer": "Runiyomi n’héberge et ne fournit ni manga ni extension. Il est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
+  "js": {
+    "version": "Version {v}, une première version de test.",
+    "latest": "Dernière version : {v}, une première version de test.",
+    "download": "Télécharger",
+    "download_for": "Télécharger pour {p}",
+    "planned": "Prévu",
+    "planned_for": "Prévu pour {p}.",
+    "arm64": "Télécharger l’APK, 64 bits ({mb} Mo)",
+    "arm32": "Anciens téléphones 32 bits ({mb} Mo)",
+    "names": {
+      "ios": "iPhone et iPad"
+    },
+    "notes": {
+      "android": "Android 8 ou plus récent. La plupart des téléphones ont besoin du fichier 64 bits. Les mangas locaux que vous supprimez restent 30 jours dans la corbeille, puis les vrais fichiers disparaissent. Essayez d’abord avec une copie.",
+      "ios": "64 bits",
+      "mac": "Apple silicon et Intel",
+      "windows": "64 bits, Intel/AMD et ARM",
+      "linux": "64 bits, Intel/AMD et ARM"
+    },
+    "error": "La liste des téléchargements n’a pas pu être chargée. Actualisez la page pour réessayer.",
+    "dark": "Passer en mode sombre",
+    "light": "Passer en mode clair"
+  },
+  "lost": {
+    "title": "Page introuvable | Runiyomi",
+    "h1": "Cette page est dans le désordre.",
+    "text": "Le lien est peut-être ancien, ou l’adresse contient une faute de frappe.",
+    "home": "Aller à l’accueil",
+    "top": "Tourner le haut",
+    "bottom": "Tourner le bas",
+    "hint": "Faites glisser la moitié du haut ou du bas jusqu’à ce que les deux correspondent.",
+    "solved_h1": "Résolu. Mais toujours pas de page.",
+    "solved_text": "Le cube est réparé, mais le lien est ancien ou contient une faute de frappe.",
+    "solved_hint": "Tout est revenu à sa place, sauf la page 4."
+  },
+  "menu": "Menu",
+  "close": "Fermer",
+  "nav_new": "Nouveautés",
+  "signal": {
+    "offline": "Vous êtes hors ligne. Cette page fonctionne toujours, mais les téléchargements devront attendre.",
+    "online": "De nouveau en ligne.",
+    "started": "Votre téléchargement commence. Ouvrez le fichier quand il est terminé."
+  },
+  "offline": {
+    "title": "Pas d’internet | Runiyomi",
+    "h1": "Plus de lumière.",
+    "text": "Vous êtes hors ligne. Cette page reviendra d’elle-même avec la connexion.",
+    "again": "Réessayer",
+    "torch": "Déplacez la lampe pour regarder autour de vous.",
+    "still_h1": "Toujours dans le noir.",
+    "still_text": "Vérifiez le Wi-Fi ou les données mobiles. Cette page reviendra d’elle-même avec la connexion.",
+    "on_h1": "La lumière revient.",
+    "on_text": "Internet est de retour."
+  }
+}

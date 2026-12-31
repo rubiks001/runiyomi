@@ -37,6 +37,7 @@ Most phones need the 64-bit file.
 - `android/`: the Android app. [android/UPSTREAM.md](android/UPSTREAM.md) says which Mihon
   version it is built on and what changed
 - `website/`: the project website, plain HTML, CSS and JavaScript
+- `site/`: the website's texts in 11 languages, and the script that writes its pages from them
 - `docs/`: feature list, plans and the logo files (`docs/brand/`)
 - `core/`, `app/`, `androidApp/`: the earlier 0.1.0 app, kept as a base for computers and iPhone
 
@@ -53,7 +54,9 @@ Raise `versionCode` and `versionName` in `android/app/build.gradle.kts` for each
 
 ## Publish a version on the website
 
-Copy the APK to `website/downloads/`, update `website/releases.json`, then run `npx wrangler deploy`.
+Copy the APKs to `website/downloads/` and write the version, its notes and its files in `website/updates.json`. Add the translated notes and the version to the files in `site/words/`, run `python3 site/build.py`, then `npx wrangler deploy`.
+
+To correct a translation, edit its file in `site/words/` and run the build again.
 
 ## Credits and license
 

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runiyomi：Tachiyomiベースの無料Android漫画リーダー</title>
+<meta name="description" content="MihonとTachiyomiをベースにした、無料でオープンソースのAndroid向け漫画リーダー。手持ちのCBZ、ZIP、画像ファイルを読み、編集し、並べ替え、拡張機能も追加できます。">
+<link rel="canonical" href="https://runiyomi.rubiks.website/ja/">
+<link rel="alternate" hreflang="en" href="https://runiyomi.rubiks.website/">
+<link rel="alternate" hreflang="es" href="https://runiyomi.rubiks.website/es/">
+<link rel="alternate" hreflang="pt" href="https://runiyomi.rubiks.website/pt/">
+<link rel="alternate" hreflang="fr" href="https://runiyomi.rubiks.website/fr/">
+<link rel="alternate" hreflang="de" href="https://runiyomi.rubiks.website/de/">
+<link rel="alternate" hreflang="id" href="https://runiyomi.rubiks.website/id/">
+<link rel="alternate" hreflang="ru" href="https://runiyomi.rubiks.website/ru/">
+<link rel="alternate" hreflang="ar" href="https://runiyomi.rubiks.website/ar/">
+<link rel="alternate" hreflang="ja" href="https://runiyomi.rubiks.website/ja/">
+<link rel="alternate" hreflang="ko" href="https://runiyomi.rubiks.website/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://runiyomi.rubiks.website/zh/">
+<link rel="alternate" hreflang="x-default" href="https://runiyomi.rubiks.website/">
+<meta name="robots" content="max-image-preview:large">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Runiyomi">
+<meta property="og:title" content="Runiyomi：無料のAndroid漫画リーダー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:description" content="使い慣れた漫画リーダーが、さらに便利に。無料、オープンソース、Android 8以降に対応。">
+<meta property="og:image" content="https://runiyomi.rubiks.website/brand/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Runiyomiのキューブとロゴ">
+<meta property="og:url" content="https://runiyomi.rubiks.website/ja/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://runiyomi.rubiks.website/#site","url":"https://runiyomi.rubiks.website/","name":"Runiyomi","inLanguage":["en","es","pt","fr","de","id","ru","ar","ja","ko","zh-Hans"]},{"@type":"WebPage","@id":"https://runiyomi.rubiks.website/ja/","url":"https://runiyomi.rubiks.website/ja/","name":"Runiyomi：Tachiyomiベースの無料Android漫画リーダー","description":"MihonとTachiyomiをベースにした、無料でオープンソースのAndroid向け漫画リーダー。手持ちのCBZ、ZIP、画像ファイルを読み、編集し、並べ替え、拡張機能も追加できます。","inLanguage":"ja","isPartOf":{"@id":"https://runiyomi.rubiks.website/#site"},"about":{"@id":"https://runiyomi.rubiks.website/#app"}},{"@type":"MobileApplication","@id":"https://runiyomi.rubiks.website/#app","name":"Runiyomi","url":"https://runiyomi.rubiks.website/","description":"MihonとTachiyomiをベースにした、無料でオープンソースのAndroid向け漫画リーダー。拡張機能に対応し、自分のファイルを自由に管理できます。","applicationCategory":"EntertainmentApplication","operatingSystem":"Android 8.0 or later","softwareVersion":"0.11.0","downloadUrl":"https://runiyomi.rubiks.website/downloads/runiyomi-0.11.0-arm64.apk","image":"https://runiyomi.rubiks.website/brand/share.png","screenshot":["https://runiyomi.rubiks.website/brand/layout-classic.webp","https://runiyomi.rubiks.website/brand/layout-panels.webp","https://runiyomi.rubiks.website/brand/layout-shelf.webp","https://runiyomi.rubiks.website/brand/layout-poster.webp","https://runiyomi.rubiks.website/brand/layout-index.webp","https://runiyomi.rubiks.website/brand/layout-deck.webp","https://runiyomi.rubiks.website/brand/layout-glass.webp","https://runiyomi.rubiks.website/brand/layout-page.webp"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","sameAs":["https://github.com/rubiks001/runiyomi"],"author":{"@type":"Organization","name":"Rubiks","url":"https://rubiks.website/"}}]}</script>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js" data-arrive></script>
+<script type="application/json" id="words">{"version":"バージョン{v}（初期テスト版）","latest":"最新バージョン：{v}（初期テスト版）","download":"ダウンロード","download_for":"{p}版をダウンロード","planned":"予定","planned_for":"{p}版は予定しています。","arm64":"APKをダウンロード、64ビット（{mb} MB）","arm32":"古い32ビットのスマートフォン用（{mb} MB）","names":{"ios":"iPhoneとiPad"},"notes":{"android":"Android 8以降。ほとんどのスマートフォンでは64ビットのファイルを使います。削除したローカルの漫画は30日間ゴミ箱に入り、その後は実際のファイルが消えます。まずはコピーで試してください。","ios":"64ビット","mac":"AppleシリコンとIntel","windows":"64ビット、Intel/AMDとARM","linux":"64ビット、Intel/AMDとARM"},"error":"ダウンロードの一覧を読み込めませんでした。ページを再読み込みしてください。","dark":"ダークモードに切り替え","light":"ライトモードに切り替え","signal":{"offline":"オフラインです。このページは引き続き使えますが、ダウンロードはお待ちください。","online":"オンラインに戻りました。","started":"ダウンロードを開始します。完了したらファイルを開いてください。","close":"閉じる"}}</script>
+<script src="/app.js" type="module"></script>
+</head>
+<body>
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/ja/" aria-label="Runiyomi ホーム"></a>
+    <nav aria-label="メイン"><a href="#features">機能</a><a href="#layouts">レイアウト</a><a href="#downloads">ダウンロード</a></nav>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+    <details class="menu languages"><summary aria-label="言語"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/?lang=en" lang="en" hreflang="en">English</a><a href="/?lang=es" lang="es" hreflang="es">Español</a><a href="/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/?lang=ja" lang="ja" hreflang="ja" aria-current=true>日本語</a><a href="/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details>
+    <details class="menu links"><summary aria-label="メニュー"><i></i></summary><div class="drop"><a href="#new">新機能</a><a href="#features">機能</a><a href="#layouts">レイアウト</a><a href="#downloads">ダウンロード</a><a href="#questions">よくある質問</a><a href="https://github.com/rubiks001/runiyomi">ソースコード</a><details class="more"><summary>言語</summary><div><a href="/?lang=en" lang="en" hreflang="en">English</a><a href="/?lang=es" lang="es" hreflang="es">Español</a><a href="/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/?lang=ja" lang="ja" hreflang="ja" aria-current=true>日本語</a><a href="/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></div></details>
+  </header>
+  <main class="wrap hero">
+    <div>
+      <h1>使い慣れた漫画リーダーが、さらに便利に</h1>
+      <p>MihonとTachiyomiをベースにした、Android 8以降向けの無料でオープンソースの漫画リーダーです。</p>
+      <div id="primary" aria-live="polite"><a class="button" href="#downloads">ダウンロード</a></div>
+      <p class="note" id="early">Runiyomiは初期テスト版です。</p>
+    </div>
+    <button class="cube" id="cube" type="button" aria-label="キューブを回す"></button>
+  </main>
+</div>
+<section class="wrap" id="new">
+  <h2>0.11.0の新機能</h2>
+  <ul class="plain" id="news">
+    <li>7つのレイアウト：Classic、Panels、Shelf、Poster、Index、Deck、そしてライブラリの上にすりガラスのバーが浮かぶGlass。「設定」の「外観」で選べます。切り替えるまではClassicのままです</li>
+    <li>ライブラリの端のA–Zバー：文字の上で指をすべらせると、その場所へ移動します。IndexとGlassでは最初からオン、ほかのレイアウトでも使えます</li>
+    <li>まとめる：ライブラリで複数のソースにある同じ漫画を選び、「Combine」をタップします。各話は、最初に置いたソースから1回だけ表示されます</li>
+    <li>あるソースで読んだ話は、ほかのソースでも既読になります。いつでも元に戻せます</li>
+    <li>ライブラリの新しいフィルター：動画シリーズ</li>
+    <li>修正：1905-11-26のように日付が名前のローカルの話が1905.11という番号になり、互いに重複と見なされていました</li>
+    <li>修正：バックアップの復元後に、漫画のフォルダーにある自分の表紙画像が置き換えられることがありました</li>
+  </ul>
+</section>
+<section class="wrap" id="features">
+  <h2>今すぐ使える機能</h2>
+  <p class="lead">最初からTachiyomiやMihonと同じ感覚で使えます。どちらの機能もすべてそろっていて、ここで紹介するのは追加や変更をした部分です。</p>
+  <div class="grid">
+    <article><h3>自分のファイルを自由に</h3><p>フォルダーはいくつでも追加でき、CBZ、ZIP、CBR、7Z、EPUBは展開せずに読めます。話の名前変更、変換、結合、並べ替えや、1ページだけの削除もできます。</p></article>
+    <article><h3>元に戻せるゴミ箱</h3><p>削除した漫画、話、ページは、実際のファイルが消えるまで30日間残ります。すぐに取り消すことも、あとで読書の進み具合ごと復元することもできます。</p></article>
+    <article><h3>動画はエピソードとして</h3><p>エピソード一覧、字幕、ダブルタップでのスキップ、スワイプでの音量と明るさの調整ができる専用プレーヤーです。</p></article>
+    <article><h3>拡張機能は自分で選ぶ</h3><p>TachiyomiやMihonの拡張機能リポジトリのリンクを貼り付けて、使いたいソースをインストールします。最初から入っているものはありません。</p></article>
+    <article><h3>好きな読み方で</h3><p>最初は縦に長くつながった表示です。好きな向きのページ送りや見開き表示に、全体でも作品ごとでも切り替えられます。</p></article>
+    <article><h3>保存したページ</h3><p>お気に入りのページを漫画ごとに1か所へ。拡大、切り抜き、回転、名前変更、共有、削除ができます。</p></article>
+    <article><h3>7つのレイアウト</h3><p>いつもの見た目のままでも、大きな表紙、本棚、漫画のコマ、すりガラスに変えても。どれを選んでも使い方は同じです。</p></article>
+    <article><h3>1つの漫画に複数のソース</h3><p>複数のソースにある同じ漫画を1つにまとめられます。各話は1回だけ表示され、進み具合はすべてに反映されます。</p></article>
+    <article><h3>自分に合うライブラリ</h3><p>カテゴリー、並べ替え、フィルター、長いリスト用のA–Zバー。続きの話はワンタップで開けます。新しい話は1日2回確認します。</p></article>
+    <article><h3>記録サービスとバックアップ</h3><p>AniListやMyAnimeListなどを最新に保ち、Mihonで作ったバックアップも復元できます。</p></article>
+    <article><h3>昼と夜</h3><p>検索の横の小さな箱でダークモードに切り替えると、インクが画面を流れ落ちます。カラーテーマも豊富です。</p></article>
+    <article><h3>アプリ内で更新</h3><p>新しいバージョンを自動で確認し、変更点を表示してダウンロードします。あとはインストールするだけです。</p></article>
+  </div>
+</section>
+<section class="wrap" id="layouts">
+  <h2>レイアウトを選ぶ</h2>
+  <p class="lead">初めてアプリを開いたときに選べます。スキップすればClassicのまま。いつでも変えられます。</p>
+  <div class="shots">
+    <figure><img src="/brand/layout-classic.webp" width="540" height="1140" loading="lazy" alt="Classicレイアウト：表紙が格子状に並ぶライブラリ"><figcaption>Classic</figcaption></figure>
+    <figure><img src="/brand/layout-panels.webp" width="540" height="1140" loading="lazy" alt="Panelsレイアウト：太い黒線と斜めの角、一番上に最後に読んだ話"><figcaption>Panels</figcaption></figure>
+    <figure><img src="/brand/layout-shelf.webp" width="540" height="1140" loading="lazy" alt="Shelfレイアウト：カテゴリーごとの本棚"><figcaption>Shelf</figcaption></figure>
+    <figure><img src="/brand/layout-poster.webp" width="540" height="1140" loading="lazy" alt="Posterレイアウト：大きな表紙が2つ並び、検索は下に"><figcaption>Poster</figcaption></figure>
+    <figure><img src="/brand/layout-index.webp" width="540" height="1140" loading="lazy" alt="Indexレイアウト：タイトルと読書の進み具合の一覧"><figcaption>Index</figcaption></figure>
+    <figure><img src="/brand/layout-deck.webp" width="540" height="1140" loading="lazy" alt="Deckレイアウト：大きな表紙を1つずつ"><figcaption>Deck</figcaption></figure>
+    <figure><img src="/brand/layout-glass.webp" width="540" height="1140" loading="lazy" alt="Glassレイアウト：すりガラスのバーの向こうに新しい話"><figcaption>Glass</figcaption></figure>
+    <figure><img src="/brand/layout-page.webp" width="540" height="1140" loading="lazy" alt="表紙の色に合わせた漫画の詳細ページ"><figcaption>Posterでの漫画のページ</figcaption></figure>
+  </div>
+  <p class="note credits">画像の作品：佐藤秀峰 <cite>『ブラックジャックによろしく』</cite>、<a href="https://www.peppercarrot.com">David Revoy</a> <cite>『Pepper&amp;Carrot』</cite>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、切り抜き）、Blender Foundation <cite>『Caminandes』</cite>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>、切り抜き）、そして古典の <cite>『リトル・ニモ』</cite>、<cite>『北斎漫画』</cite>、<cite>『田吾作と杢兵衛の東京見物』</cite>。いずれもアプリには含まれていません。</p>
+</section>
+<section class="wrap" id="planned">
+  <h2>予定（まだアプリにはありません）</h2>
+  <ul class="plain">
+    <li>「ダウンロード」などのフォルダーにある動画をそのまま再生し、除外するフォルダーも選べるように</li>
+    <li>クリエイターによる作品の投稿。公開前に人が確認します</li>
+    <li>パソコンとiPhone。Android版に必要な機能がそろってから</li>
+  </ul>
+</section>
+<section class="wrap" id="downloads">
+  <h2>ダウンロード</h2>
+  <p class="lead" id="version">Runiyomiは初期テスト版です。</p>
+  <ul id="platforms"></ul>
+  <noscript><p><a href="/downloads/runiyomi-0.11.0-arm64.apk">APKをダウンロード、64ビット（20.9 MB）</a></p><p><a href="/downloads/runiyomi-0.11.0-arm32.apk">古い32ビットのスマートフォン用（20.4 MB）</a></p></noscript>
+</section>
+<section class="wrap" id="questions">
+  <h2>よくある質問</h2>
+  <div class="grid wide">
+    <article><h3>RuniyomiはTachiyomiの代わりになりますか？</h3><p>はい。Tachiyomiの開発は終了しています。Runiyomiはその後継のMihonをもとにしているので、ライブラリもリーダーも設定も、いつもの場所にあります。さらに、自分のファイルの管理、ゴミ箱、動画プレーヤーが加わりました。</p></article>
+    <article><h3>Mihonのライブラリを移せますか？</h3><p>はい。Mihonでバックアップを作り、Runiyomiの「その他」の「データとストレージ」で復元してください。2つのアプリは同時に入れておけます。</p></article>
+    <article><h3>漫画は入っていますか？</h3><p>いいえ。Runiyomiには漫画も拡張機能も入っていません。スマートフォンにあるファイルを読むか、自分で選んだ拡張機能リポジトリを追加します。</p></article>
+    <article><h3>どんなファイルを読めますか？</h3><p>画像の入ったフォルダーと、CBZ、ZIP、CBR、RAR、7Z、TAR、EPUBファイルです。GIFと動画にも対応しています。</p></article>
+    <article><h3>APKのインストール方法は？</h3><p>スマートフォンでダウンロードして開き、Androidにたずねられたら、ブラウザーからのアプリのインストールを許可してください。Google Playのアプリではないため、警告が出ることがあります。新しいバージョンはアプリ内でお知らせします。</p></article>
+    <article><h3>料金はかかりますか？</h3><p>無料で、広告もありません。コードはGitHubで誰でも読めます。</p></article>
+  </div>
+</section>
+<section class="wrap" id="source">
+  <h2>ソースコード</h2>
+  <p class="lead">コードを読む、変更する、問題を報告するには <a href="https://github.com/rubiks001/runiyomi">GitHub</a> へ。RuniyomiはApache License 2.0で公開しています。</p>
+</section>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="https://github.com/rubiks001/runiyomi">ソースコード</a></div>
+    <p>Runiyomiは漫画や拡張機能をホストも提供もしていません。<a href="https://github.com/mihonapp/mihon">Mihon</a>をベースにしていますが、Mihonのチームが運営しているものではありません。</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+    <p class="rights" dir="ltr">© 2027 Rubiks</p>
+  </div>
+</footer>
+</body>
+</html>

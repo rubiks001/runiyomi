@@ -1,0 +1,136 @@
+{
+  "name": "Deutsch",
+  "title": "Runiyomi: kostenloser Manga-Reader für Android, basierend auf Tachiyomi",
+  "description": "Kostenloser Open-Source-Manga-Reader für Android, basierend auf Mihon und Tachiyomi. Lies, bearbeite und sortiere eigene CBZ-, ZIP- und Bilddateien und füge Erweiterungen hinzu.",
+  "share_title": "Runiyomi: kostenloser Manga-Reader für Android",
+  "share_text": "Der Manga-Reader, den du kennst, nur besser. Kostenlos und Open Source, ab Android 8.",
+  "share_alt": "Der Würfel und der Name von Runiyomi",
+  "app_text": "Ein kostenloser Open-Source-Manga-Reader für Android, basierend auf Mihon und Tachiyomi, mit Erweiterungen und voller Kontrolle über deine Dateien.",
+  "home": "Runiyomi, Startseite",
+  "main": "Hauptmenü",
+  "language": "Sprache",
+  "turn_cube": "Den Würfel drehen",
+  "nav": [
+    "Funktionen",
+    "Layouts",
+    "Downloads"
+  ],
+  "h1": "Der Manga-Reader, den du kennst, nur besser",
+  "intro": "Ein kostenloser Open-Source-Manga-Reader ab Android 8, basierend auf Mihon und Tachiyomi.",
+  "download": "Herunterladen",
+  "early": "Runiyomi ist eine frühe Testversion.",
+  "new": "Neu in {v}",
+  "news_version": "0.11.0",
+  "news": [
+    "Sieben Layouts: Classic, Panels, Shelf, Poster, Index, Deck und Glass, mit einer Milchglasleiste, die über deiner Bibliothek schwebt. Wähle eins unter Einstellungen, Darstellung. Classic bleibt, bis du wechselst",
+    "A–Z-Leiste am Rand der Bibliothek: Streiche mit dem Finger über die Buchstaben, um zu springen. In Index und Glass eingeschaltet, in jedem Layout verfügbar",
+    "Kombinieren: Wähle in der Bibliothek denselben Manga aus mehreren Quellen und tippe auf „Combine“. Jedes Kapitel erscheint einmal, aus der Quelle, die du an die erste Stelle setzt",
+    "Ein Kapitel, das du in einer Quelle liest, zählt auch für die anderen. Du kannst sie jederzeit wieder trennen",
+    "Neuer Filter für die Bibliothek: Videoserien",
+    "Behoben: Lokale Kapitel mit einem Datum als Namen, etwa 1905-11-26, bekamen die Nummer 1905.11 und galten als Kopien voneinander",
+    "Behoben: Dein eigenes Titelbild im Ordner eines Mangas konnte nach dem Wiederherstellen einer Sicherung ersetzt werden"
+  ],
+  "features_title": "Schon in der App",
+  "features_lead": "Es fühlt sich von Anfang an wie Tachiyomi und Mihon an. Alles, was sie können, ist da. Das hier haben wir ergänzt oder verändert.",
+  "features": [
+    ["Deine Dateien im Griff", "Lies aus beliebig vielen Ordnern, auch CBZ, ZIP, CBR, 7Z oder EPUB ohne Entpacken. Benenne Kapitel um, wandle sie um, füge sie zusammen, ordne sie neu oder lösche einzelne Seiten."],
+    ["Ein Papierkorb, der zurückgibt", "Gelöschte Manga, Kapitel und Seiten warten 30 Tage, bevor die echten Dateien verschwinden. Mach es sofort rückgängig oder stelle sie später samt Lesestand wieder her."],
+    ["Videos als Folgen", "Ein eigener Player mit Folgenliste, Untertiteln, Doppeltippen zum Springen und Wischen für Lautstärke und Helligkeit."],
+    ["Erweiterungen deiner Wahl", "Füge den Link zu einem Erweiterungs-Repo von Tachiyomi oder Mihon ein und installiere die Quellen, die du möchtest. Es sind keine enthalten."],
+    ["Lies, wie du magst", "Von Anfang an ein langer Streifen. Wechsle zu Seiten in jeder Richtung oder zu zweien nebeneinander, für alles oder für einen Manga."],
+    ["Gespeicherte Seiten", "Sammle deine Lieblingsseiten an einem Ort, nach Manga sortiert. Zoome, schneide zu, drehe, benenne um, teile oder lösche sie."],
+    ["Sieben Layouts", "Bleib beim klassischen Aussehen oder wechsle zu großen Titelbildern, Bücherregalen, Manga-Panels oder Milchglas. Alles funktioniert überall gleich."],
+    ["Ein Manga, viele Quellen", "Fasse denselben Manga aus mehreren Quellen zu einem Eintrag zusammen. Du siehst jedes Kapitel einmal, und dein Lesestand zählt für alle."],
+    ["Eine Bibliothek, die passt", "Kategorien, Sortierung und Filter, eine A–Z-Leiste für lange Listen und dein letztes Kapitel nur einen Tipp entfernt. Neue Kapitel werden zweimal am Tag gesucht."],
+    ["Tracking und Sicherungen", "Halte AniList, MyAnimeList und andere aktuell und stelle Sicherungen aus Mihon wieder her."],
+    ["Tag und Nacht", "Ein Kästchen neben der Suche schaltet den Dunkelmodus ein, und Tinte läuft über den Bildschirm. Viele Farbdesigns sind dabei."],
+    ["Updates in der App", "Runiyomi sucht selbst nach neuen Versionen, zeigt, was sich geändert hat, und lädt sie für dich herunter."]
+  ],
+  "layouts_title": "Wähle dein Layout",
+  "layouts_lead": "Wähle beim ersten Öffnen eins aus oder überspringe es und behalte Classic. Du kannst jederzeit wechseln.",
+  "layouts_page": "Ein Manga in Poster",
+  "layouts_alt": [
+    "Layout Classic: ein Raster aus Titelbildern in der Bibliothek",
+    "Layout Panels: kräftige schwarze Linien und schräge Ecken, das letzte Kapitel oben",
+    "Layout Shelf: Jede Kategorie ist ein Bücherregal",
+    "Layout Poster: zwei große Titelbilder nebeneinander, die Suche unten",
+    "Layout Index: eine Liste der Titel mit Lesefortschritt",
+    "Layout Deck: ein großes Titelbild nach dem anderen",
+    "Layout Glass: neue Kapitel hinter einer Milchglasleiste",
+    "Die Seite eines Mangas in den Farben seines Titelbilds"
+  ],
+  "credits": "Auf den Bildern: {bj} von Shuho Sato, {pc} von {revoy} ({cc4}, zugeschnitten), {cam} von der Blender Foundation ({cc3}, zugeschnitten) und die Klassiker {nemo}, {hok} und {tago}. Keiner davon ist in der App enthalten.",
+  "planned_title": "Geplant, noch nicht in der App",
+  "planned": [
+    "Videos direkt aus Downloads oder jedem anderen Ordner, und eine Auswahl von Ordnern, die außen vor bleiben",
+    "Uploads für Zeichner und Autoren, von einem Menschen geprüft, bevor sie jemand sieht",
+    "Computer und iPhone, sobald die Android-App hat, was sie braucht"
+  ],
+  "downloads_title": "Downloads",
+  "questions_title": "Fragen",
+  "questions": [
+    ["Ist Runiyomi eine Alternative zu Tachiyomi?", "Ja. Tachiyomi wird nicht mehr entwickelt. Runiyomi baut auf Mihon auf, das es fortführt. Bibliothek, Reader und Einstellungen sind also dort, wo du sie erwartest. Dazu kommen mehr Kontrolle über deine Dateien, ein Papierkorb und ein Videoplayer."],
+    ["Kann ich meine Bibliothek aus Mihon mitnehmen?", "Ja. Erstelle in Mihon eine Sicherung und stelle sie in Runiyomi unter Mehr, Daten und Speicher wieder her. Beide Apps können nebeneinander auf dem Handy bleiben."],
+    ["Sind Manga dabei?", "Nein. Runiyomi enthält weder Manga noch Erweiterungen. Du liest Dateien auf deinem Handy oder fügst Erweiterungs-Repos deiner Wahl hinzu."],
+    ["Welche Dateien kann es lesen?", "Ordner mit Bildern und CBZ-, ZIP-, CBR-, RAR-, 7Z-, TAR- und EPUB-Dateien. GIFs und Videos gehen auch."],
+    ["Wie installiere ich die APK?", "Lade sie auf dein Handy, öffne sie und erlaube dem Browser, Apps zu installieren, wenn Android danach fragt. Android warnt vielleicht, weil die App nicht aus Google Play kommt. Neue Versionen werden in der App angeboten."],
+    ["Was kostet es?", "Nichts, und es gibt keine Werbung. Der Code steht auf GitHub, für alle lesbar."]
+  ],
+  "source_title": "Quellcode",
+  "source": "Lies ihn, ändere ihn oder melde ein Problem auf {github}. Runiyomi steht unter der Apache-Lizenz 2.0.",
+  "disclaimer": "Runiyomi hostet und liefert weder Manga noch Erweiterungen. Es basiert auf {mihon} und wird nicht vom Mihon-Team betrieben.",
+  "js": {
+    "version": "Version {v}, eine frühe Testversion.",
+    "latest": "Neueste Version: {v}, eine frühe Testversion.",
+    "download": "Herunterladen",
+    "download_for": "Für {p} herunterladen",
+    "planned": "Geplant",
+    "planned_for": "Für {p} geplant.",
+    "arm64": "APK herunterladen, 64 Bit ({mb} MB)",
+    "arm32": "Ältere 32-Bit-Handys ({mb} MB)",
+    "names": {
+      "ios": "iPhone und iPad"
+    },
+    "notes": {
+      "android": "Ab Android 8. Die meisten Handys brauchen die 64-Bit-Datei. Lokale Manga, die du löschst, bleiben 30 Tage im Papierkorb, danach sind die echten Dateien weg. Probiere es zuerst mit einer Kopie.",
+      "ios": "64 Bit",
+      "mac": "Apple-Chips und Intel",
+      "windows": "64 Bit, Intel/AMD und ARM",
+      "linux": "64 Bit, Intel/AMD und ARM"
+    },
+    "error": "Die Liste der Downloads konnte nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+    "dark": "Zum Dunkelmodus wechseln",
+    "light": "Zum hellen Modus wechseln"
+  },
+  "lost": {
+    "title": "Seite nicht gefunden | Runiyomi",
+    "h1": "Diese Seite ist durcheinandergeraten.",
+    "text": "Der Link ist vielleicht alt, oder in der Adresse steckt ein Tippfehler.",
+    "home": "Zur Startseite",
+    "top": "Oben drehen",
+    "bottom": "Unten drehen",
+    "hint": "Zieh die obere oder untere Hälfte, bis beide zusammenpassen.",
+    "solved_h1": "Gelöst. Die Seite fehlt trotzdem.",
+    "solved_text": "Der Würfel stimmt wieder, aber der Link ist alt oder enthält einen Tippfehler.",
+    "solved_hint": "Alles ist wieder an seinem Platz, nur Seite 4 nicht."
+  },
+  "menu": "Menü",
+  "close": "Schließen",
+  "nav_new": "Neu",
+  "signal": {
+    "offline": "Du bist offline. Diese Seite funktioniert weiter, aber Downloads müssen warten.",
+    "online": "Wieder online.",
+    "started": "Dein Download beginnt. Öffne die Datei, wenn er fertig ist."
+  },
+  "offline": {
+    "title": "Kein Internet | Runiyomi",
+    "h1": "Licht aus.",
+    "text": "Du bist offline. Diese Seite kommt von selbst zurück, sobald das Internet wieder da ist.",
+    "again": "Noch einmal versuchen",
+    "torch": "Beweg die Taschenlampe, um dich umzusehen.",
+    "still_h1": "Immer noch dunkel.",
+    "still_text": "Prüfe WLAN oder mobile Daten. Diese Seite kommt von selbst zurück, sobald das Internet wieder da ist.",
+    "on_h1": "Licht an.",
+    "on_text": "Das Internet ist wieder da."
+  }
+}

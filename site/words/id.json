@@ -1,0 +1,136 @@
+{
+  "name": "Bahasa Indonesia",
+  "title": "Runiyomi: pembaca manga gratis untuk Android, berbasis Tachiyomi",
+  "description": "Pembaca manga gratis dan sumber terbuka untuk Android, berbasis Mihon dan Tachiyomi. Baca, edit, dan urutkan file CBZ, ZIP, dan gambar milikmu, lalu tambahkan ekstensi.",
+  "share_title": "Runiyomi: pembaca manga gratis untuk Android",
+  "share_text": "Pembaca manga yang kamu kenal, kini lebih baik. Gratis dan sumber terbuka, untuk Android 8 ke atas.",
+  "share_alt": "Kubus dan nama Runiyomi",
+  "app_text": "Pembaca manga gratis dan sumber terbuka untuk Android, berbasis Mihon dan Tachiyomi, dengan ekstensi dan kendali penuh atas file milikmu.",
+  "home": "Runiyomi, beranda",
+  "main": "Utama",
+  "language": "Bahasa",
+  "turn_cube": "Putar kubus",
+  "nav": [
+    "Fitur",
+    "Tata letak",
+    "Unduhan"
+  ],
+  "h1": "Pembaca manga yang kamu kenal, kini lebih baik",
+  "intro": "Pembaca manga gratis dan sumber terbuka untuk Android 8 ke atas, berbasis Mihon dan Tachiyomi.",
+  "download": "Unduh",
+  "early": "Runiyomi masih versi uji awal.",
+  "new": "Baru di {v}",
+  "news_version": "0.11.0",
+  "news": [
+    "Tujuh tata letak: Classic, Panels, Shelf, Poster, Index, Deck, dan Glass, dengan bilah kaca buram yang melayang di atas pustakamu. Pilih di Pengaturan, Tampilan. Classic tetap dipakai sampai kamu menggantinya",
+    "Bilah A–Z di tepi pustaka: geser jari di atas huruf untuk melompat. Aktif di Index dan Glass, dan tersedia di semua tata letak",
+    "Gabungkan: pilih manga yang sama dari beberapa sumber di pustaka, lalu ketuk “Combine”. Setiap bab tampil sekali, dari sumber yang kamu taruh paling atas",
+    "Bab yang dibaca dari satu sumber juga dihitung untuk sumber lain. Kamu bisa memisahkannya lagi kapan saja",
+    "Filter pustaka baru: seri video",
+    "Diperbaiki: bab lokal yang dinamai dengan tanggal, seperti 1905-11-26, diberi nomor 1905.11 dan dianggap salinan satu sama lain",
+    "Diperbaiki: sampul milikmu di folder manga bisa tergantikan setelah memulihkan cadangan"
+  ],
+  "features_title": "Sudah ada di aplikasi",
+  "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",
+  "features": [
+    ["File-mu, dalam kendali", "Baca dari folder sebanyak yang kamu mau, juga CBZ, ZIP, CBR, 7Z, atau EPUB tanpa mengekstrak. Ganti nama, konversi, gabungkan, dan susun ulang bab, atau hapus satu halaman saja."],
+    ["Tempat sampah yang mengembalikan", "Manga, bab, dan halaman yang dihapus menunggu 30 hari sebelum file aslinya hilang. Batalkan langsung, atau pulihkan nanti beserta progresmu."],
+    ["Video sebagai episode", "Pemutar sendiri, dengan daftar episode, subtitel, ketuk dua kali untuk melompat, serta geseran untuk volume dan kecerahan."],
+    ["Ekstensi pilihanmu", "Tempel tautan repo ekstensi Tachiyomi atau Mihon, lalu pasang sumber yang kamu mau. Tidak ada yang disertakan."],
+    ["Baca sesukamu", "Satu strip panjang sejak awal. Ganti ke halaman dengan arah apa pun, atau dua halaman berdampingan, untuk semua atau satu manga."],
+    ["Halaman tersimpan", "Simpan halaman favoritmu di satu tempat, diurutkan per manga. Perbesar, potong, putar, ganti nama, bagikan, atau hapus."],
+    ["Tujuh tata letak", "Tetap dengan tampilan klasik, atau ganti ke sampul besar, rak buku, panel manga, atau kaca buram. Semuanya bekerja dengan cara yang sama."],
+    ["Satu manga, banyak sumber", "Gabungkan manga yang sama dari beberapa sumber menjadi satu entri. Setiap bab tampil sekali, dan progresmu dihitung untuk semuanya."],
+    ["Pustaka yang pas", "Kategori, urutan, dan filter, bilah A–Z untuk daftar panjang, dan bab terakhirmu cukup satu ketukan. Bab baru dicek dua kali sehari."],
+    ["Pelacakan dan cadangan", "Jaga AniList, MyAnimeList, dan lainnya tetap terbaru, dan pulihkan cadangan dari Mihon."],
+    ["Siang dan malam", "Kotak kecil di sebelah pencarian mengaktifkan mode gelap, dan tinta mengalir di layar. Banyak tema warna disertakan."],
+    ["Pembaruan di aplikasi", "Runiyomi mencari versi baru sendiri, menunjukkan apa yang berubah, dan mengunduhnya untuk kamu pasang."]
+  ],
+  "layouts_title": "Pilih tata letakmu",
+  "layouts_lead": "Pilih saat pertama kali membuka aplikasi, atau lewati dan tetap memakai Classic. Kamu bisa mengganti kapan saja.",
+  "layouts_page": "Sebuah manga di Poster",
+  "layouts_alt": [
+    "Tata letak Classic: kisi sampul di pustaka",
+    "Tata letak Panels: garis hitam tebal dan sudut miring, dengan bab terakhir di atas",
+    "Tata letak Shelf: setiap kategori adalah rak buku",
+    "Tata letak Poster: dua sampul besar berdampingan, dengan pencarian di bawah",
+    "Tata letak Index: daftar judul dengan progres baca",
+    "Tata letak Deck: satu sampul besar setiap kali",
+    "Tata letak Glass: bab baru di balik bilah kaca buram",
+    "Halaman sebuah manga dengan warna sampulnya"
+  ],
+  "credits": "Di gambar: {bj} karya Shuho Sato, {pc} karya {revoy} ({cc4}, dipotong), {cam} karya Blender Foundation ({cc3}, dipotong), serta karya klasik {nemo}, {hok}, dan {tago}. Tidak ada yang disertakan dalam aplikasi.",
+  "planned_title": "Direncanakan, belum ada di aplikasi",
+  "planned": [
+    "Video langsung dari Unduhan atau folder lain, dan pilihan folder yang diabaikan",
+    "Unggahan untuk kreator, diperiksa oleh manusia sebelum dilihat siapa pun",
+    "Komputer dan iPhone, setelah aplikasi Android punya semua yang dibutuhkan"
+  ],
+  "downloads_title": "Unduhan",
+  "questions_title": "Pertanyaan",
+  "questions": [
+    ["Apakah Runiyomi alternatif untuk Tachiyomi?", "Ya. Tachiyomi tidak lagi dikembangkan. Runiyomi dibangun di atas Mihon, penerusnya, jadi pustaka, pembaca, dan pengaturan ada di tempat yang kamu harapkan. Runiyomi menambah kendali atas file-mu, tempat sampah, dan pemutar video."],
+    ["Bisakah saya membawa pustaka dari Mihon?", "Bisa. Buat cadangan di Mihon, lalu pulihkan di Runiyomi lewat Lainnya, Data dan penyimpanan. Kedua aplikasi bisa terpasang bersamaan di ponsel."],
+    ["Apakah sudah ada manganya?", "Tidak. Runiyomi tidak berisi manga maupun ekstensi. Kamu membaca file di ponselmu, atau menambahkan repo ekstensi pilihanmu."],
+    ["File apa saja yang bisa dibaca?", "Folder berisi gambar, serta file CBZ, ZIP, CBR, RAR, 7Z, TAR, dan EPUB. GIF dan video juga bisa."],
+    ["Bagaimana cara memasang APK?", "Unduh di ponselmu, buka, dan izinkan peramban memasang aplikasi saat Android memintanya. Android mungkin memberi peringatan karena aplikasi ini bukan dari Google Play. Versi baru ditawarkan di dalam aplikasi."],
+    ["Berapa harganya?", "Gratis, dan tanpa iklan. Kodenya ada di GitHub dan bisa dibaca siapa saja."]
+  ],
+  "source_title": "Kode sumber",
+  "source": "Baca, ubah, atau laporkan masalah di {github}. Runiyomi memakai Lisensi Apache 2.0.",
+  "disclaimer": "Runiyomi tidak menyimpan atau menyediakan manga maupun ekstensi. Aplikasi ini berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
+  "js": {
+    "version": "Versi {v}, masih versi uji awal.",
+    "latest": "Versi terbaru: {v}, masih versi uji awal.",
+    "download": "Unduh",
+    "download_for": "Unduh untuk {p}",
+    "planned": "Direncanakan",
+    "planned_for": "Direncanakan untuk {p}.",
+    "arm64": "Unduh APK, 64-bit ({mb} MB)",
+    "arm32": "Ponsel lama 32-bit ({mb} MB)",
+    "names": {
+      "ios": "iPhone dan iPad"
+    },
+    "notes": {
+      "android": "Android 8 ke atas. Kebanyakan ponsel butuh file 64-bit. Manga lokal yang kamu hapus masuk ke tempat sampah selama 30 hari, lalu file aslinya hilang. Coba dulu dengan salinan.",
+      "ios": "64-bit",
+      "mac": "Apple silicon dan Intel",
+      "windows": "64-bit, Intel/AMD dan ARM",
+      "linux": "64-bit, Intel/AMD dan ARM"
+    },
+    "error": "Daftar unduhan tidak bisa dimuat. Segarkan halaman untuk mencoba lagi.",
+    "dark": "Ganti ke mode gelap",
+    "light": "Ganti ke mode terang"
+  },
+  "lost": {
+    "title": "Halaman tidak ditemukan | Runiyomi",
+    "h1": "Halaman ini berantakan.",
+    "text": "Tautannya mungkin sudah lama, atau alamatnya salah ketik.",
+    "home": "Ke beranda",
+    "top": "Putar bagian atas",
+    "bottom": "Putar bagian bawah",
+    "hint": "Seret bagian atas atau bawah sampai keduanya cocok.",
+    "solved_h1": "Berhasil. Halamannya tetap tidak ada.",
+    "solved_text": "Kubusnya sudah benar, tetapi tautannya sudah lama atau salah ketik.",
+    "solved_hint": "Semua kembali ke tempatnya, kecuali halaman 4."
+  },
+  "menu": "Menu",
+  "close": "Tutup",
+  "nav_new": "Baru",
+  "signal": {
+    "offline": "Anda sedang offline. Halaman ini tetap bisa dipakai, tetapi unduhan harus menunggu.",
+    "online": "Kembali online.",
+    "started": "Unduhan Anda dimulai. Buka filenya setelah selesai."
+  },
+  "offline": {
+    "title": "Tidak ada internet | Runiyomi",
+    "h1": "Lampu padam.",
+    "text": "Anda sedang offline. Halaman ini kembali sendiri begitu internet tersambung.",
+    "again": "Coba lagi",
+    "torch": "Gerakkan senter untuk melihat sekeliling.",
+    "still_h1": "Masih gelap.",
+    "still_text": "Periksa Wi-Fi atau data seluler. Halaman ini kembali sendiri begitu internet tersambung.",
+    "on_h1": "Lampu menyala.",
+    "on_text": "Internet sudah kembali."
+  }
+}

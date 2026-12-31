@@ -1,6 +1,7 @@
 // Page not found: the cube is scrambled and the pages have left the book. Turning the halves until they match puts them back.
 import { calm, Cube } from "./cube.js";
 
+const words = JSON.parse(document.getElementById("words").textContent);
 const [holder, title, text, hint, lines] = ["cube", "title", "text", "hint", "lines"].map((id) => document.getElementById(id));
 const sweat = holder.querySelector(".sweat");
 const cube = new Cube(holder, "purple", [2, 0]);
@@ -42,9 +43,9 @@ async function check() {
   if (solved === document.body.classList.contains("solved")) return;
   document.body.classList.toggle("solved", solved);
   document.body.classList.toggle("scrambled", !solved);
-  title.textContent = solved ? "Solved. Still no page." : "This page is out of order.";
-  text.textContent = solved ? "The cube is fixed, but the link is old or has a typo." : "The link may be old, or the address has a typo.";
-  hint.textContent = solved ? "Everything is back in place, except page 4." : "Drag the top or bottom half until both halves match.";
+  title.textContent = solved ? words.solved_h1 : words.h1;
+  text.textContent = solved ? words.solved_text : words.text;
+  hint.textContent = solved ? words.solved_hint : words.hint;
   if (!solved) return cube.sign(null);
   if (calm.matches) return cube.sign("tick");
   await cube.run(300, (t) => cube.sign("tick", t));

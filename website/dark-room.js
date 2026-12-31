@@ -2,6 +2,15 @@
 import { calm, Cube } from "./cube.js";
 
 const [room, lamp, far, near, title, text, again] = ["room", "lamp", "far", "near", "title", "text", "again"].map((id) => document.getElementById(id));
+// This page stands in for any address, so its language comes from that address, then from the menu's choice, then the browser.
+const all = JSON.parse(document.getElementById("words").textContent);
+const lang = [location.pathname.split("/")[1], /(?:^|; )lang=(\w+)/.exec(document.cookie)?.[1], ...navigator.languages.map((name) => name.split("-")[0]), "en"].find((name) => name in all);
+const words = all[lang];
+document.documentElement.lang = words.code;
+document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+document.title = words.title;
+for (const [id, name] of Object.entries({ title: "h1", text: "text", again: "again", torch: "torch" })) document.getElementById(id).textContent = words[name];
+
 const snores = [...document.getElementById("snores").children];
 const cube = new Cube(document.getElementById("cube"), "purple", [0.16, 0]);
 for (const [name, value] of Object.entries({ x: 565, y: 348, width: 245, height: 279 })) cube.svg.setAttribute(name, value);
@@ -59,8 +68,8 @@ async function look() {
   if (!calm.matches) for (const [on, ms] of [[true, 160], [false, 560], [true, 160]]) { light = on; await wait(ms); }
   light = await answer;
   if (calm.matches) draw(0);
-  title.textContent = light ? "Lights on." : "Still dark.";
-  text.textContent = light ? "The internet is back." : "Check your Wi-Fi or mobile data. This page comes back by itself when the internet does.";
+  title.textContent = light ? words.on_h1 : words.still_h1;
+  text.textContent = light ? words.on_text : words.still_text;
   trying = false;
   if (!light) return;
   await wait(900);

@@ -23,11 +23,11 @@ function inkPath(t, box, drips) {
   return `${path}L${width + 20} ${points.at(-1)[1].toFixed(1)}L${width + 20} -20Z`;
 }
 
-export function setUpBox(button, onChange) {
+export function setUpBox(button, onChange, words) {
   let busy = false;
   const label = () => {
     const dark = root.dataset.theme === "dark";
-    button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    button.setAttribute("aria-label", dark ? words.light : words.dark);
   };
   label();
   button.hidden = false;

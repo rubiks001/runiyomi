@@ -1,46 +1,41 @@
 {
-  "version": "0.11.0, an early test version",
+  "version": "0.11.0",
   "platforms": [
     {
       "id": "android",
       "name": "Android",
-      "note": "Android 8 or later. Most phones need the 64-bit file. Local manga you delete go to the trash for 30 days, then the real files are gone. Try it with a copy first.",
       "files": [
         {
-          "label": "Download APK, 64-bit (20.9 MB)",
           "arch": "arm64",
-          "usual": true,
-          "url": "/downloads/runiyomi-0.11.0-arm64.apk"
+          "url": "/downloads/runiyomi-0.11.0-arm64.apk",
+          "mb": "20.9",
+          "usual": true
         },
         {
-          "label": "Older 32-bit phones (20.4 MB)",
           "arch": "arm32",
-          "url": "/downloads/runiyomi-0.11.0-arm32.apk"
+          "url": "/downloads/runiyomi-0.11.0-arm32.apk",
+          "mb": "20.4"
         }
       ]
     },
     {
       "id": "ios",
       "name": "iPhone and iPad",
-      "note": "64-bit",
       "files": []
     },
     {
       "id": "mac",
       "name": "Mac",
-      "note": "Apple silicon and Intel",
       "files": []
     },
     {
       "id": "windows",
       "name": "Windows",
-      "note": "64-bit, Intel/AMD and ARM",
       "files": []
     },
     {
       "id": "linux",
       "name": "Linux",
-      "note": "64-bit, Intel/AMD and ARM",
       "files": []
     }
   ]
