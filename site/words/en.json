@@ -175,5 +175,9 @@
     "still_text": "Check your Wi-Fi or mobile data. This page comes back by itself when the internet does.",
     "on_h1": "Lights on.",
     "on_text": "The internet is back."
+  },
+  "viewer": {
+    "previous": "Previous picture",
+    "next": "Next picture"
   }
 }

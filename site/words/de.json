@@ -185,5 +185,9 @@
     "still_text": "Prüfe WLAN oder mobile Daten. Diese Seite kommt von selbst zurück, sobald das Internet wieder da ist.",
     "on_h1": "Licht an.",
     "on_text": "Das Internet ist wieder da."
+  },
+  "viewer": {
+    "previous": "Vorheriges Bild",
+    "next": "Nächstes Bild"
   }
 }

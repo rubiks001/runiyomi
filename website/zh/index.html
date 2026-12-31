@@ -37,7 +37,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"版本 {v}，早期测试版。","latest":"最新版本：{v}，早期测试版。","download":"下载","download_for":"下载 {p} 版","planned":"计划中","planned_for":"{p} 版正在计划中。","arm64":"下载 APK，64 位（{mb} MB）","arm32":"较旧的 32 位手机（{mb} MB）","names":{"ios":"iPhone 和 iPad"},"notes":{"android":"Android 8 或更高版本。大多数手机需要 64 位文件。删除的本地漫画会在回收站保留 30 天，之后真正的文件会被删除。请先用副本试试。","ios":"64 位","mac":"Apple 芯片和 Intel","windows":"64 位，Intel/AMD 和 ARM","linux":"64 位，Intel/AMD 和 ARM"},"error":"无法加载下载列表。请刷新页面重试。","dark":"切换到深色模式","light":"切换到浅色模式","signal":{"offline":"你已离线。此页面仍可浏览，但下载要等联网后才能进行。","online":"已恢复联网。","started":"下载即将开始。完成后请打开文件。","close":"关闭"}}</script>
+<script type="application/json" id="words">{"version":"版本 {v}，早期测试版。","latest":"最新版本：{v}，早期测试版。","download":"下载","download_for":"下载 {p} 版","planned":"计划中","planned_for":"{p} 版正在计划中。","arm64":"下载 APK，64 位（{mb} MB）","arm32":"较旧的 32 位手机（{mb} MB）","names":{"ios":"iPhone 和 iPad"},"notes":{"android":"Android 8 或更高版本。大多数手机需要 64 位文件。删除的本地漫画会在回收站保留 30 天，之后真正的文件会被删除。请先用副本试试。","ios":"64 位","mac":"Apple 芯片和 Intel","windows":"64 位，Intel/AMD 和 ARM","linux":"64 位，Intel/AMD 和 ARM"},"error":"无法加载下载列表。请刷新页面重试。","dark":"切换到深色模式","light":"切换到浅色模式","signal":{"offline":"你已离线。此页面仍可浏览，但下载要等联网后才能进行。","online":"已恢复联网。","started":"下载即将开始。完成后请打开文件。","close":"关闭"},"viewer":{"previous":"上一张图片","next":"下一张图片","close":"关闭","title":"选择你的布局"}}</script>
 <script src="/app.js" type="module"></script>
 </head>
 <body>
@@ -93,14 +93,14 @@
   <h2>选择你的布局</h2>
   <p class="lead">第一次打开应用时就可以选择，也可以跳过，继续使用 Classic。随时都能更换。</p>
   <div class="shots">
-    <figure><img src="/brand/layout-classic.webp" width="540" height="1140" loading="lazy" alt="Classic 布局：书架中的封面网格"><figcaption>Classic</figcaption></figure>
-    <figure><img src="/brand/layout-panels.webp" width="540" height="1140" loading="lazy" alt="Panels 布局：粗黑线条和斜角，最近读的章节在最上方"><figcaption>Panels</figcaption></figure>
-    <figure><img src="/brand/layout-shelf.webp" width="540" height="1140" loading="lazy" alt="Shelf 布局：每个分类都是一层书架"><figcaption>Shelf</figcaption></figure>
-    <figure><img src="/brand/layout-poster.webp" width="540" height="1140" loading="lazy" alt="Poster 布局：两张大封面并排，搜索在底部"><figcaption>Poster</figcaption></figure>
-    <figure><img src="/brand/layout-index.webp" width="540" height="1140" loading="lazy" alt="Index 布局：带阅读进度的标题列表"><figcaption>Index</figcaption></figure>
-    <figure><img src="/brand/layout-deck.webp" width="540" height="1140" loading="lazy" alt="Deck 布局：一次显示一张大封面"><figcaption>Deck</figcaption></figure>
-    <figure><img src="/brand/layout-glass.webp" width="540" height="1140" loading="lazy" alt="Glass 布局：磨砂栏后面的新章节"><figcaption>Glass</figcaption></figure>
-    <figure><img src="/brand/layout-page.webp" width="540" height="1140" loading="lazy" alt="使用封面配色的漫画详情页"><figcaption>Poster 布局中的漫画页面</figcaption></figure>
+    <figure><a class="shot classic" href="/brand/layout-classic.webp"><img src="/brand/layout-classic.webp" width="540" height="1140" loading="lazy" alt="Classic 布局：书架中的封面网格"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Classic</figcaption></figure>
+    <figure><a class="shot panels" href="/brand/layout-panels.webp"><img src="/brand/layout-panels.webp" width="540" height="1140" loading="lazy" alt="Panels 布局：粗黑线条和斜角，最近读的章节在最上方"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Panels</figcaption></figure>
+    <figure><a class="shot shelf" href="/brand/layout-shelf.webp"><img src="/brand/layout-shelf.webp" width="540" height="1140" loading="lazy" alt="Shelf 布局：每个分类都是一层书架"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Shelf</figcaption></figure>
+    <figure><a class="shot poster" href="/brand/layout-poster.webp"><img src="/brand/layout-poster.webp" width="540" height="1140" loading="lazy" alt="Poster 布局：两张大封面并排，搜索在底部"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Poster</figcaption></figure>
+    <figure><a class="shot index" href="/brand/layout-index.webp"><img src="/brand/layout-index.webp" width="540" height="1140" loading="lazy" alt="Index 布局：带阅读进度的标题列表"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Index</figcaption></figure>
+    <figure><a class="shot deck" href="/brand/layout-deck.webp"><img src="/brand/layout-deck.webp" width="540" height="1140" loading="lazy" alt="Deck 布局：一次显示一张大封面"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Deck</figcaption></figure>
+    <figure><a class="shot glass" href="/brand/layout-glass.webp"><img src="/brand/layout-glass.webp" width="540" height="1140" loading="lazy" alt="Glass 布局：磨砂栏后面的新章节"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Glass</figcaption></figure>
+    <figure><a class="shot page" href="/brand/layout-page.webp"><img src="/brand/layout-page.webp" width="540" height="1140" loading="lazy" alt="使用封面配色的漫画详情页"><svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg></a><figcaption>Poster 布局中的漫画页面</figcaption></figure>
   </div>
   <p class="note credits">图中作品：佐藤秀峰的 <cite>Give My Regards to Black Jack</cite>，<a href="https://www.peppercarrot.com">David Revoy</a> 的 <cite>Pepper&amp;Carrot</cite>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，有裁剪），Blender Foundation 的 <cite>Caminandes</cite>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，有裁剪），以及经典作品 <cite>Little Nemo</cite>、<cite>Hokusai Manga</cite> 和 <cite>Tagosaku to Mokube</cite>。应用中不包含这些作品。</p>
 </section>
@@ -119,13 +119,13 @@
 </section>
 <section class="wrap" id="questions">
   <h2>常见问题</h2>
-  <div class="grid wide">
-    <article><h3>Runiyomi 可以代替 Tachiyomi 吗？</h3><p>可以。Tachiyomi 已停止开发。Runiyomi 基于它的后继者 Mihon，因此书架、阅读器和设置都在你熟悉的位置，并增加了对本地文件的更多控制、回收站和视频播放器。</p></article>
-    <article><h3>可以把 Mihon 的书架搬过来吗？</h3><p>可以。先在 Mihon 中创建备份，然后在 Runiyomi 的“更多”、“数据与存储”中恢复。两个应用可以同时保留在手机上。</p></article>
-    <article><h3>里面有漫画吗？</h3><p>没有。Runiyomi 不包含任何漫画或扩展。你可以阅读手机上的文件，或添加自己选择的扩展仓库。</p></article>
-    <article><h3>可以读取哪些文件？</h3><p>图片文件夹，以及 CBZ、ZIP、CBR、RAR、7Z、TAR 和 EPUB 文件。GIF 和视频也可以。</p></article>
-    <article><h3>如何安装 APK？</h3><p>在手机上下载并打开，当 Android 询问时，允许浏览器安装应用。因为应用不是来自 Google Play，Android 可能会发出警告。新版本会在应用内提示。</p></article>
-    <article><h3>要花钱吗？</h3><p>完全免费，也没有广告。代码在 GitHub 上，任何人都可以查看。</p></article>
+  <div class="asks">
+    <details class="ask"><summary><h3>Runiyomi 可以代替 Tachiyomi 吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>可以。Tachiyomi 已停止开发。Runiyomi 基于它的后继者 Mihon，因此书架、阅读器和设置都在你熟悉的位置，并增加了对本地文件的更多控制、回收站和视频播放器。</p></details>
+    <details class="ask"><summary><h3>可以把 Mihon 的书架搬过来吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>可以。先在 Mihon 中创建备份，然后在 Runiyomi 的“更多”、“数据与存储”中恢复。两个应用可以同时保留在手机上。</p></details>
+    <details class="ask"><summary><h3>里面有漫画吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>没有。Runiyomi 不包含任何漫画或扩展。你可以阅读手机上的文件，或添加自己选择的扩展仓库。</p></details>
+    <details class="ask"><summary><h3>可以读取哪些文件？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>图片文件夹，以及 CBZ、ZIP、CBR、RAR、7Z、TAR 和 EPUB 文件。GIF 和视频也可以。</p></details>
+    <details class="ask"><summary><h3>如何安装 APK？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>在手机上下载并打开，当 Android 询问时，允许浏览器安装应用。因为应用不是来自 Google Play，Android 可能会发出警告。新版本会在应用内提示。</p></details>
+    <details class="ask"><summary><h3>要花钱吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>完全免费，也没有广告。代码在 GitHub 上，任何人都可以查看。</p></details>
   </div>
 </section>
 <section class="wrap" id="source">

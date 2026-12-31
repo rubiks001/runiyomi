@@ -185,5 +185,9 @@
     "still_text": "Periksa Wi-Fi atau data seluler. Halaman ini kembali sendiri begitu internet tersambung.",
     "on_h1": "Lampu menyala.",
     "on_text": "Internet sudah kembali."
+  },
+  "viewer": {
+    "previous": "Gambar sebelumnya",
+    "next": "Gambar berikutnya"
   }
 }

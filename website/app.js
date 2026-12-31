@@ -2,6 +2,7 @@ import { arrive } from "./arrive.js";
 import { calm, Cube } from "./cube.js";
 import { setUpBox } from "./box.js";
 import { setUpSignal } from "./signal.js";
+import { setUpViewer } from "./viewer.js";
 
 // The page's language, written into it by site/build.py, which also writes releases.json.
 const words = JSON.parse(document.getElementById("words").textContent);
@@ -123,7 +124,7 @@ function setUpCube() {
 setUpCube();
 
 // The menus close when something in them is chosen, or with a tap next to them or Escape.
-const menus = [...document.querySelectorAll("details")];
+const menus = [...document.querySelectorAll("details.menu, details.more")];
 document.addEventListener("click", (event) => {
   for (const menu of menus) if (!menu.contains(event.target) || event.target.closest(".drop a")) menu.open = false;
 });
@@ -135,6 +136,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 setUpSignal(words.signal);
+setUpViewer(words.viewer);
 
 // Shows our own page when someone comes back without internet. See sw.js.
 navigator.serviceWorker?.register("/sw.js").catch(console.error);

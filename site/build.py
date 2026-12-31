@@ -22,6 +22,11 @@ WORKS = {"bj": "Give My Regards to Black Jack", "pc": "Pepper&Carrot", "cam": "C
          "hok": "Hokusai Manga", "tago": "Tagosaku to Mokube"}
 WORKS_IN = {"ja": {"bj": "『ブラックジャックによろしく』", "pc": "『Pepper&Carrot』", "cam": "『Caminandes』", "nemo": "『リトル・ニモ』",
                    "hok": "『北斎漫画』", "tago": "『田吾作と杢兵衛の東京見物』"}}
+# Opens with the answer to a question.
+CUBE = ('<svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/>'
+        '<path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/>'
+        '<path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg>')
+LARGER = '<svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg>'
 
 safe = lambda text: html.escape(text, quote=False)
 data = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -77,6 +82,7 @@ def page(lang, words, android, files, everyone):
     marked = "" if news else ' lang="en" dir="ltr"'
     lines = lambda items, mark="": "\n".join(f"    <li{mark}>{safe(item)}</li>" for item in items)
     articles = lambda items: "\n".join(f"    <article><h3>{safe(head)}</h3><p>{safe(text)}</p></article>" for head, text in items)
+    questions = lambda items: "\n".join(f'    <details class="ask"><summary><h3>{safe(head)}</h3>{CUBE}</summary><p>{safe(text)}</p></details>' for head, text in items)
     captions = [name.capitalize() for name in SHOTS[:-1]] + [words["layouts_page"]]
     alternates = [(code(other), SITE + home(other)) for other in LANGUAGES] + [("x-default", SITE + "/")]
     search = {"@context": "https://schema.org", "@graph": [
@@ -92,13 +98,13 @@ def page(lang, words, android, files, everyone):
         "lang": code(lang), "dir": ' dir="rtl"' if lang == "ar" else "", "site": SITE, "home": home(lang), "home_label": texts["home"], "locale": LANGUAGES[lang],
         "alternates": "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in alternates),
         "search": data(search),
-        "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}}),
+        "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}}),
         "lost_words": data(words["lost"]),
         # The address with ?lang= also remembers the choice, see worker.js.
         "languages": "".join(f'<a href="/?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
         "new": texts["new"].replace("{v}", version), "news": lines(news or android["notes"], marked),
-        "features": articles(words["features"]), "questions": articles(words["questions"]), "planned": lines(words["planned"]),
-        "shots": "\n".join(f'    <figure><img src="/brand/layout-{shot}.webp" width="540" height="1140" loading="lazy" alt="{alt}"><figcaption>{safe(name)}</figcaption></figure>'
+        "features": articles(words["features"]), "questions": questions(words["questions"]), "planned": lines(words["planned"]),
+        "shots": "\n".join(f'    <figure><a class="shot {shot}" href="/brand/layout-{shot}.webp"><img src="/brand/layout-{shot}.webp" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
                            for shot, alt, name in zip(SHOTS, texts["layouts_alt"], captions)),
         "credits": safe(words["credits"]).format(**credits), "source": safe(words["source"]).format(github=link(CODE, "GitHub")),
         "disclaimer": safe(words["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),

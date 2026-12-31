@@ -185,5 +185,9 @@
     "still_text": "Revisa el wifi o los datos móviles. Esta página volverá sola cuando vuelva internet.",
     "on_h1": "Volvió la luz.",
     "on_text": "Internet ha vuelto."
+  },
+  "viewer": {
+    "previous": "Imagen anterior",
+    "next": "Imagen siguiente"
   }
 }

@@ -185,5 +185,9 @@
     "still_text": "Vérifiez le Wi-Fi ou les données mobiles. Cette page reviendra d’elle-même avec la connexion.",
     "on_h1": "La lumière revient.",
     "on_text": "Internet est de retour."
+  },
+  "viewer": {
+    "previous": "Image précédente",
+    "next": "Image suivante"
   }
 }

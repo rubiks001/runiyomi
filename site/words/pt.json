@@ -185,5 +185,9 @@
     "still_text": "Confira o Wi-Fi ou os dados móveis. Esta página volta sozinha quando a conexão voltar.",
     "on_h1": "A luz voltou.",
     "on_text": "A internet voltou."
+  },
+  "viewer": {
+    "previous": "Imagem anterior",
+    "next": "Próxima imagem"
   }
 }
