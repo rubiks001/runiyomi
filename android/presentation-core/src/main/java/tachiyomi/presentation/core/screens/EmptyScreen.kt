@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import dev.icerock.moko.resources.StringResource
+import runiyomi.brand.CubeAnimation
+import runiyomi.brand.CubeScene
 import runiyomi.brand.CubeState
 import runiyomi.brand.RuniyomiCube
 import tachiyomi.presentation.core.components.ActionButton
@@ -38,11 +40,13 @@ fun EmptyScreen(
     stringRes: StringResource,
     modifier: Modifier = Modifier,
     actions: List<EmptyScreenAction>? = null,
+    scene: CubeScene? = null,
 ) {
     EmptyScreen(
         message = stringResource(stringRes),
         modifier = modifier,
         actions = actions,
+        scene = scene,
     )
 }
 
@@ -51,6 +55,7 @@ fun EmptyScreen(
     message: String,
     modifier: Modifier = Modifier,
     actions: List<EmptyScreenAction>? = null,
+    scene: CubeScene? = null,
 ) {
     // The name is broken, as something isn't there. Turning the top a few times fixes it.
     val cube = remember { CubeState(top = 2) }
@@ -62,7 +67,11 @@ fun EmptyScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        RuniyomiCube(modifier = Modifier.height(96.dp), state = cube)
+        if (scene != null) {
+            CubeAnimation(scene, Modifier.height(96.dp))
+        } else {
+            RuniyomiCube(modifier = Modifier.height(96.dp), state = cube)
+        }
 
         Text(
             text = message,

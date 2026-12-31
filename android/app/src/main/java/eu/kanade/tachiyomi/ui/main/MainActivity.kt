@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.app.SearchManager
 import android.app.assist.AssistContent
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -11,6 +12,7 @@ import android.os.SystemClock
 import android.view.View
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +56,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
 import eu.kanade.presentation.components.IncognitoModeBannerBackgroundColor
@@ -62,6 +66,7 @@ import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.cache.ChapterCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
@@ -98,15 +103,22 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
+import runiyomi.brand.OpeningAnimation
+import runiyomi.local.FolderShelfScreen
+import runiyomi.local.LocalReader
+import runiyomi.local.SlimReaderProgress
 import runiyomi.theme.InkTransition
+import runiyomi.theme.OpeningMode
 import runiyomi.trash.UndoMessages
 import runiyomi.update.AppUpdateWorker
+import runiyomi.update.WhatsNew
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -115,6 +127,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.util.collectAsState
+import tachiyomi.source.local.LocalSource
 
 class MainActivity : BaseActivity() {
 
@@ -139,7 +152,14 @@ class MainActivity : BaseActivity() {
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
 
+    /** For how many seconds the cube hopped on Android's opening screen, null as long as that is there. */
+    private var splashSeconds by mutableStateOf<Float?>(null)
+
     private var navigator: Navigator? = null
+
+    @Inject private lateinit var localReader: LocalReader
+
+    @Inject private lateinit var uiPreferences: UiPreferences
 
     // Kept until the screens are there, as Android already delivers it while they are being restored
     private val newIntents = Channel<Intent>(Channel.UNLIMITED)
@@ -171,6 +191,12 @@ class MainActivity : BaseActivity() {
             finish()
             return
         }
+
+        // Opened by a notification or a link, there is something else to see
+        val opening = uiPreferences.openingAnimation.get()
+        val showOpening = isLaunch && !isBenchmarkBuildType && intent.action == Intent.ACTION_MAIN &&
+            opening != OpeningMode.NONE && ValueAnimator.areAnimatorsEnabled()
+        val isLongOpening = opening == OpeningMode.LONG || !uiPreferences.shownLongOpening.get()
 
         setComposeContent {
             val appMigrating by isAppMigrating.collectAsState()
@@ -205,13 +231,14 @@ class MainActivity : BaseActivity() {
                 incognito -> IncognitoModeBannerBackgroundColor
                 else -> MaterialTheme.colorScheme.surface
             }
-            LaunchedEffect(isSystemInDarkTheme, statusBarBackgroundColor) {
+            var isOpening by remember { mutableStateOf(showOpening) }
+            LaunchedEffect(isSystemInDarkTheme, statusBarBackgroundColor, isOpening) {
                 // Draw edge-to-edge and set system bars color to transparent
                 val lightStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
                 val darkStyle = SystemBarStyle.dark(Color.TRANSPARENT)
                 enableEdgeToEdge(
-                    statusBarStyle = if (statusBarBackgroundColor.luminance() > 0.5) lightStyle else darkStyle,
-                    navigationBarStyle = if (isSystemInDarkTheme) darkStyle else lightStyle,
+                    statusBarStyle = if (statusBarBackgroundColor.luminance() > 0.5 && !isOpening) lightStyle else darkStyle,
+                    navigationBarStyle = if (isSystemInDarkTheme || isOpening) darkStyle else lightStyle,
                 )
             }
 
@@ -260,6 +287,21 @@ class MainActivity : BaseActivity() {
 
                         UndoMessages(Modifier.align(Alignment.BottomCenter))
 
+                        val reading by localReader.progress.collectAsState()
+                        // These show more than this themselves
+                        val isLocalScreen = navigator.lastItem is FolderShelfScreen ||
+                            (navigator.lastItem as? BrowseSourceScreen)?.sourceId == LocalSource.ID
+                        if (!isLocalScreen) {
+                            SlimReaderProgress(
+                                progress = reading,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(contentPadding)
+                                    .consumeWindowInsets(contentPadding)
+                                    .statusBarsPadding(),
+                            )
+                        }
+
                         // Draw navigation bar scrim when needed
                         if (remember { isNavigationBarNeedsScrim() }) {
                             Spacer(
@@ -296,6 +338,31 @@ class MainActivity : BaseActivity() {
                     if (isLaunch) CheckForUpdates()
                     ShowOnboarding()
                 }
+
+                if (isOpening) {
+                    LaunchedEffect(Unit) {
+                        // Some launchers start the app without Android's opening screen. Where it is there, it stays
+                        // until the app is ready, and the opening must not begin behind it.
+                        withTimeoutOrNull(SPLASH_MAX_DURATION.toLong()) { while (!ready) delay(50) }
+                        delay(SPLASH_MISSING_AFTER)
+                        if (splashSeconds == null) splashSeconds = 0f
+                    }
+                    val signature = remember {
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@remember null
+                        AppCompatResources.getDrawable(this@MainActivity, R.drawable.made_by_rubiks)
+                    }
+                    OpeningAnimation(
+                        isLong = isLongOpening,
+                        hopping = splashSeconds,
+                        signature = signature,
+                        onEnd = {
+                            isOpening = false
+                            uiPreferences.shownLongOpening.set(true)
+                        },
+                    )
+                } else if (navigator.lastItem !is OnboardingScreen) {
+                    WhatsNew.Dialog(preferences)
+                }
             }
         }
 
@@ -304,9 +371,25 @@ class MainActivity : BaseActivity() {
         val startTime = System.currentTimeMillis()
         splashScreen?.setKeepOnScreenCondition {
             val elapsed = System.currentTimeMillis() - startTime
-            elapsed <= SPLASH_MIN_DURATION || (!ready && elapsed <= SPLASH_MAX_DURATION)
+            // The opening starts with the same picture, so there's no need to wait for that to be seen
+            (!showOpening && elapsed <= SPLASH_MIN_DURATION) || (!ready && elapsed <= SPLASH_MAX_DURATION)
         }
-        setSplashScreenExitAnimation(splashScreen)
+        if (showOpening) {
+            // It lies under Android's screen with the same picture and goes on from there
+            splashScreen?.setOnExitAnimationListener { splash ->
+                val start = splash.iconAnimationStartMillis
+                splashSeconds = if (start > 0) (System.currentTimeMillis() - start).coerceAtLeast(0) / 1000f else 0f
+                splash.remove()
+            }
+        } else {
+            setSplashScreenExitAnimation(splashScreen)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // From the next time on
+            getSplashScreen().setSplashScreenTheme(
+                if (opening == OpeningMode.NONE) R.style.Theme_Tachiyomi_SplashScreen_Still else Resources.ID_NULL,
+            )
+        }
 
         if (isLaunch && libraryPreferences.autoClearChapterCache.get()) {
             lifecycleScope.launch(Dispatchers.IO) {
@@ -369,6 +452,9 @@ class MainActivity : BaseActivity() {
                 }
             }
         }
+
+        // Local folders
+        LaunchedEffect(Unit) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { localReader.start() } }
 
         // New chapters
         LaunchedEffect(Unit) {
@@ -573,6 +659,7 @@ class MainActivity : BaseActivity() {
 // Splash screen
 private const val SPLASH_MIN_DURATION = 500 // ms
 private const val SPLASH_MAX_DURATION = 5000 // ms
+private const val SPLASH_MISSING_AFTER = 1000L // ms
 private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds

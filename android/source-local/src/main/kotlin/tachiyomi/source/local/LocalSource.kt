@@ -63,6 +63,7 @@ import tachiyomi.source.local.filter.AddedFilter
 import tachiyomi.source.local.filter.ContentFilter
 import tachiyomi.source.local.filter.CoverFilter
 import tachiyomi.source.local.filter.FolderFilter
+import tachiyomi.source.local.filter.LocalFilters
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.RememberOrder
 import tachiyomi.source.local.image.LocalCoverManager
@@ -132,7 +133,12 @@ class LocalSource(
         val deletedBefore = deletedManga.value
         // Reading on needs the same list again, while the first page also finds what changed since then
         val snapshot = (if (page > 1) lastSnapshot else null) ?: Snapshot().also { lastSnapshot = it }
-        if (page == 1) filters.firstInstanceOrNull<RememberOrder>()?.let { saveOrder(filters, it.state) }
+        if (page == 1) {
+            filters.firstInstanceOrNull<RememberOrder>()?.let {
+                saveOrder(filters, it.state)
+                preferences.localFilters.set(LocalFilters.save(filters))
+            }
+        }
 
         val mangaDirs = snapshot.find(query, filters, isLatest = filters === LatestFilters)
         // A manga that was put in the folder since then can have the name of a deleted one
@@ -145,7 +151,7 @@ class LocalSource(
             .map { folder ->
                 async {
                     SManga.create().apply {
-                        title = folder.directory.name
+                        title = folder.title
                         url = folder.url
                         thumbnail_url = coverManager.findAddress(folder)
                     }
@@ -176,11 +182,14 @@ class LocalSource(
         // Augment manga details based on metadata files
         try {
             val mangaDir = fileSystem.getMangaDirectory(manga.url) ?: error("${manga.url} is not a valid directory")
-            val mangaDirFiles = mangaDir.listFiles().orEmpty()
+            val ownDir = fileSystem.getOwnDirectory(manga.url)?.let { it.mkdirs(); UniFile.fromFile(it) }
+            val isLooseFiles = LocalMangaUrl.isLooseFiles(manga.url)
+            val mangaDirFiles = if (isLooseFiles) emptyList() else mangaDir.listFiles().orEmpty().toList()
+            val ownFiles = ownDir?.listFiles().orEmpty()
 
-            val comicInfoFile = mangaDirFiles
+            val comicInfoFile = (mangaDirFiles + ownFiles)
                 .firstOrNull { it.name == COMIC_INFO_FILE }
-            val noXmlFile = mangaDirFiles
+            val noXmlFile = (mangaDirFiles + ownFiles)
                 .firstOrNull { it.name == ".noxml" }
             val legacyJsonDetailsFile = mangaDirFiles
                 .firstOrNull { it.extension == "json" }
@@ -203,10 +212,10 @@ class LocalSource(
                         genre?.let { manga.genre = it.joinToString() }
                         status?.let { manga.status = it }
                     }
-                    // Replace with ComicInfo.xml file
+                    // Replace with ComicInfo.xml file, but only in the folder that is there for Runiyomi
                     val comicInfo = manga.getComicInfo()
-                    mangaDir
-                        .createFile(COMIC_INFO_FILE)
+                    mangaDir.takeIf { ownDir == null }
+                        ?.createFile(COMIC_INFO_FILE)
                         ?.openEmptiedOutputStream()
                         ?.use {
                             val comicInfoString = xml.encodeToString(ComicInfo.serializer(), comicInfo)
@@ -216,15 +225,16 @@ class LocalSource(
                 }
 
                 // Copy ComicInfo.xml from chapter archive to top level if found
-                noXmlFile == null -> {
+                noXmlFile == null && !isLooseFiles -> {
+                    val target = ownDir ?: mangaDir
                     val chapterArchives = mangaDirFiles.filter(Archive::isSupported)
 
-                    val copiedFile = copyComicInfoFileFromChapters(chapterArchives, mangaDir)
+                    val copiedFile = copyComicInfoFileFromChapters(chapterArchives, target)
                     if (copiedFile != null) {
                         setMangaDetailsFromComicInfoFile(copiedFile.openInputStream(), manga)
                     } else {
                         // Avoid re-scanning
-                        mangaDir.createFile(".noxml")
+                        target.createFile(".noxml")
                     }
                 }
             }
@@ -300,7 +310,7 @@ class LocalSource(
         // whose folder or memory card is only out of reach for now
         val mangaDir = fileSystem.getMangaDirectory(manga.url)
             ?: throw Exception(context.stringResource(MR.strings.local_folder_not_found))
-        val mangaFiles = FileSwap.list(mangaDir, context)
+        val mangaFiles = fileSystem.ownFiles(manga.url, FileSwap.list(mangaDir, context))
         val loosePages = getLoosePages(mangaFiles)
         val episodes = mangaFiles.filter { !it.isDirectory && VideoUtil.isVideo(it.name) } - loosePages.toSet()
 
@@ -383,6 +393,8 @@ class LocalSource(
 
     /** Deletes the manga's folder with everything in it. */
     suspend fun deleteManga(mangaUrl: String): Boolean = withContext(Dispatchers.IO) {
+        // Its folder is one of the user's, with other things in it
+        if (LocalMangaUrl.isLooseFiles(mangaUrl)) return@withContext false
         fileSystem.getMangaDirectory(mangaUrl)?.delete() == true
     }
 
@@ -392,7 +404,7 @@ class LocalSource(
         // Without its folder there's no telling a deleted chapter from storage that can't be reached
         val mangaDir = fileSystem.getMangaDirectory(mangaUrl) ?: return@withContext false
         if (chapterName == LocalMangaUrl.LOOSE_PAGES) {
-            return@withContext getChapterFiles(chapterUrl, fileSystem.list(mangaDir))
+            return@withContext getChapterFiles(chapterUrl, fileSystem.listManga(mangaUrl, mangaDir))
                 .map { it.file?.delete() == true }
                 .all { it }
         }
@@ -431,7 +443,7 @@ class LocalSource(
     /** Whether the manga is a series of videos to watch, or has some next to its chapters. */
     fun hasEpisodes(mangaUrl: String): Boolean {
         val folder = fileSystem.getMangaDirectory(mangaUrl) ?: return false
-        val contents = LocalContents.read(fileSystem.list(folder), contentsIndex) {
+        val contents = LocalContents.read(fileSystem.listManga(mangaUrl, folder), contentsIndex) {
             it.file?.let(fileSystem::list).orEmpty()
         }
         return contents.hasEpisodes
@@ -466,7 +478,10 @@ class LocalSource(
 
     /** Saves the details to the manga's ComicInfo.xml, which they are read from. */
     suspend fun saveMangaDetails(manga: SManga): Boolean = withContext(Dispatchers.IO) {
-        val mangaDir = fileSystem.getMangaDirectory(manga.url) ?: return@withContext false
+        val mangaDir = when {
+            !LocalMangaUrl.isLooseFiles(manga.url) -> fileSystem.getMangaDirectory(manga.url)
+            else -> fileSystem.getOwnDirectory(manga.url)?.let { it.mkdirs(); UniFile.fromFile(it) }
+        } ?: return@withContext false
         val file = mangaDir.findFile(COMIC_INFO_FILE)
         val previous = try {
             file?.openInputStream()?.use(::parseComicInfo)
@@ -525,7 +540,17 @@ class LocalSource(
     }
 
     // Filters
-    override fun getFilterList(): FilterList {
+    /** The filters as the user left them. */
+    override fun getFilterList(): FilterList =
+        createFilterList().also { LocalFilters.restore(preferences.localFilters.get(), it) }
+
+    /** From now on, all local manga show again. */
+    fun resetFilters() = preferences.localFilters.set("")
+
+    /** Whether local manga open filtered. */
+    fun hasSavedFilters(): Boolean = LocalFilters.describe(getFilterList()).isNotEmpty()
+
+    private fun createFilterList(): FilterList {
         val folders = fileSystem.getFolderNames(mainName = context.stringResource(MR.strings.local_folders_main))
         return FilterList(
             listOfNotNull(
@@ -560,7 +585,7 @@ class LocalSource(
             val folderFilter = filters.firstInstanceOrNull<FolderFilter>()
             var found = folders.filter {
                 it.directory.lastModified >= changedSince &&
-                    (query.isBlank() || it.directory.name.contains(query, ignoreCase = true)) &&
+                    (query.isBlank() || it.title.contains(query, ignoreCase = true)) &&
                     (addedSince == null || added.getValue(it.url) >= addedSince) &&
                     (folderFilter == null || folderFilter.matches(LocalMangaUrl.parse(it.url)?.first))
             }
@@ -574,13 +599,13 @@ class LocalSource(
             val order = filters.firstInstanceOrNull<OrderBy>()?.state ?: OrderBy.DEFAULT
             if (content != ContentFilter.Content.ANY || order.index == OrderBy.SIZE) {
                 found.readAll(contents) { manga ->
-                    val files = manga.directory.file?.let(fileSystem::list).orEmpty()
+                    val files = manga.directory.file?.let { fileSystem.listManga(manga.url, it) }.orEmpty()
                     LocalContents.read(files, contentsIndex) { it.file?.let(fileSystem::list).orEmpty() }
                 }
                 found = found.filter { contents[it.url]?.matches(content) != false }
             }
 
-            val byTitle = compareBy(String.CASE_INSENSITIVE_ORDER) { manga: LocalMangaFolder -> manga.directory.name }
+            val byTitle = compareBy(String.CASE_INSENSITIVE_ORDER) { manga: LocalMangaFolder -> manga.title }
             val comparator: Comparator<LocalMangaFolder> = when (order.index) {
                 OrderBy.CHANGED -> compareBy { it.directory.lastModified }
                 OrderBy.ADDED -> compareBy { added.getValue(it.url) }

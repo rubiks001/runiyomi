@@ -19,12 +19,15 @@ import eu.kanade.presentation.browse.components.BrowseSourceStaggeredGrid
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.util.system.isOnline
 import kotlinx.coroutines.flow.StateFlow
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
+import runiyomi.brand.CubeScene
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.data.source.NoResultsException
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.StubSource
@@ -84,6 +87,12 @@ fun BrowseSourceContent(
             message = when (errorState) {
                 is LoadState.Error -> getErrorMessage(errorState)
                 else -> stringResource(MR.strings.no_results_found)
+            },
+            scene = when {
+                errorState !is LoadState.Error || errorState.error is NoResultsException ->
+                    CubeScene.LOST.takeIf { source !is LocalSource }
+                !context.isOnline() -> CubeScene.OFFLINE
+                else -> CubeScene.BROKEN
             },
             actions = if (source is LocalSource) {
                 listOf(

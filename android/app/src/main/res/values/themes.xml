@@ -621,4 +621,6 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>
 
+    <style name="Theme.Tachiyomi.SplashScreen.Still" />
+
 </resources>

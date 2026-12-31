@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cube hops open and shut while the app loads. OpeningAnimation goes on from the same moment. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_runiyomi_splash">
+    <target
+        android:name="top"
+        android:animation="@animator/splash_hop" />
+    <target
+        android:name="inside"
+        android:animation="@animator/splash_inside" />
+</animated-vector>

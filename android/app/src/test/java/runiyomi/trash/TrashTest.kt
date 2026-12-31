@@ -107,8 +107,11 @@ class TrashTest {
         }
         val storagePreferences = mockk<StoragePreferences> {
             every { localFolders } returns mockk { every { get() } returns setOf("uri:added") }
+            every { hiddenLocalManga } returns mockk { every { get() } returns emptySet() }
+            every { showPhoneVideos } returns mockk { every { get() } returns false }
+            every { phoneVideoFolders } returns mockk { every { get() } returns emptySet() }
         }
-        fileSystem = LocalSourceFileSystem(context, storageManager, storagePreferences)
+        fileSystem = LocalSourceFileSystem(context, storageManager, storagePreferences, mockk())
         source = LocalSource(context, fileSystem, LocalCoverManager(context, fileSystem), storagePreferences)
 
         val library = mockk<TrashLibrary>()
@@ -203,6 +206,21 @@ class TrashTest {
         trash.restore(trash.list())
         files() shouldBe before
         restored.single().first shouldBe url
+    }
+
+    @Test
+    fun `a video directly in an added folder goes back there, and the folder is never taken`() = runBlocking<Unit> {
+        added.page("Episode 1.mp4")
+        added.page("Photo.png")
+        val before = files()
+        val url = LocalMangaUrl.create(LocalMangaUrl.folderId("uri:added"), LocalMangaUrl.LOOSE_FILES)
+        trash.putManga(listOf(manga(url))).shouldBeEmpty()
+        files() shouldBe before
+
+        trash.putChapters(manga(url), listOf(chapter("$url/Episode 1.mp4"))).size shouldBe 1
+        files() shouldBe before - "added/Episode 1.mp4"
+        trash.restore(trash.list()) shouldBe true
+        files() shouldBe before
     }
 
     @Test

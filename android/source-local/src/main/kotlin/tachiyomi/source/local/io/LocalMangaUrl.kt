@@ -9,6 +9,10 @@ import java.security.MessageDigest
  *     Naruto
  *     folder-1a2b3c4d5e6f:Naruto
  *     folder-1a2b3c4d5e6f:Naruto/Chapter 1.cbz
+ *     folder-1a2b3c4d5e6f:*
+ *
+ * The last one is what lies directly in the added folder. It is listed like a manga, but its folder is the
+ * user's, such as Downloads, so that is never deleted, renamed or written to.
  *
  * Deleting and renaming rely on this never resolving to anything outside the manga.
  */
@@ -16,6 +20,9 @@ object LocalMangaUrl {
 
     /** Stands for the images directly in a manga's folder. Not allowed in the name of a real file on Android. */
     const val LOOSE_PAGES = "*"
+
+    /** In place of a manga's name: the videos and archives directly in one of the folders. */
+    const val LOOSE_FILES = "*"
 
     private val AddedFolderUrl = Regex("folder-([0-9a-f]{12}):(.*)", RegexOption.DOT_MATCHES_ALL)
 
@@ -37,6 +44,8 @@ object LocalMangaUrl {
         val name = match?.groupValues?.get(2) ?: mangaUrl
         return if (isPlainFileName(name)) match?.groupValues?.get(1) to name else null
     }
+
+    fun isLooseFiles(mangaUrl: String): Boolean = parse(mangaUrl)?.second == LOOSE_FILES
 
     fun splitChapter(chapterUrl: String): Pair<String, String>? {
         val mangaUrl = chapterUrl.substringBefore('/')

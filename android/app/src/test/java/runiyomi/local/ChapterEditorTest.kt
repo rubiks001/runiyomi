@@ -120,8 +120,11 @@ class ChapterEditorTest {
         }
         val storagePreferences = mockk<StoragePreferences> {
             every { localFolders } returns mockk { every { get() } returns emptySet() }
+            every { hiddenLocalManga } returns mockk { every { get() } returns emptySet() }
+            every { showPhoneVideos } returns mockk { every { get() } returns false }
+            every { phoneVideoFolders } returns mockk { every { get() } returns emptySet() }
         }
-        val fileSystem = LocalSourceFileSystem(context, storageManager, storagePreferences)
+        val fileSystem = LocalSourceFileSystem(context, storageManager, storagePreferences, mockk())
         source = LocalSource(context, fileSystem, LocalCoverManager(context, fileSystem), storagePreferences)
         pageOrders = PageOrders(context)
         val readerPreferences = mockk<ReaderPreferences> {

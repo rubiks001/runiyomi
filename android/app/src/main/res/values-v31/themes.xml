@@ -44,7 +44,8 @@
 
     <!-- As in values, with the maker's signature that Android 12 has room for -->
     <style name="Theme.Tachiyomi.SplashScreen" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_runiyomi_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_runiyomi_splash_moving</item>
+        <item name="windowSplashScreenAnimationDuration">1000</item>
         <item name="windowSplashScreenBackground">@color/splash</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/made_by_rubiks</item>
         <item name="postSplashScreenTheme">@style/Theme.Tachiyomi</item>
@@ -52,5 +53,10 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- For those who turned the opening animation off -->
+    <style name="Theme.Tachiyomi.SplashScreen.Still">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_runiyomi_splash</item>
     </style>
 </resources>

@@ -14,19 +14,30 @@ val Throwable.formattedMessage: String
     get() {
         when (this) {
             is HttpException -> return context.stringResource(MR.strings.exception_http, code)
-            is UnknownHostException -> {
-                return if (!context.isOnline()) {
-                    context.stringResource(MR.strings.exception_offline)
-                } else {
-                    context.stringResource(MR.strings.exception_unknown_host, message ?: "")
-                }
-            }
-
             is NoResultsException -> return context.stringResource(MR.strings.no_results_found)
             is SourceNotInstalledException -> return context.stringResource(MR.strings.loader_not_implemented_error)
+        }
+        unknownHost?.let { host ->
+            return if (!context.isOnline()) {
+                context.stringResource(MR.strings.exception_offline)
+            } else {
+                context.stringResource(MR.strings.exception_unknown_host, host)
+            }
         }
         return when (val className = this::class.simpleName) {
             "Exception", "IOException" -> message ?: className
             else -> "$className: $message"
         }
     }
+
+/** The address that couldn't be found, or null if this is about something else. Extensions often wrap that error. */
+internal val Throwable.unknownHost: String?
+    get() {
+        val chain = generateSequence(this) { it.cause }.take(8)
+        val message = chain.firstOrNull { it is UnknownHostException }?.message
+            ?: chain.firstNotNullOfOrNull { error -> error.message?.takeIf { it.startsWith(UNKNOWN_HOST) } }
+            ?: return if (chain.any { it is UnknownHostException }) "" else null
+        return message.removePrefix(UNKNOWN_HOST).substringBefore("\":").trim('"', ' ')
+    }
+
+private const val UNKNOWN_HOST = "Unable to resolve host"

@@ -25,6 +25,24 @@ class StoragePreferences(
         emptySet(),
     )
 
+    /** Whether the folders with videos on the phone show too. Needs the permission to read videos. */
+    val showPhoneVideos: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("phone_videos"),
+        false,
+    )
+
+    /** The folders with videos that were found last, as paths. */
+    val phoneVideoFolders: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("phone_video_folders"),
+        emptySet(),
+    )
+
+    /** The local manga the user hid, by their urls. */
+    val hiddenLocalManga: Preference<Set<String>> = preferenceStore.getStringSet("hidden_local_manga", emptySet())
+
+    /** What the user filtered local manga by, which stays until it's changed or reset. */
+    val localFilters: Preference<String> = preferenceStore.getString("local_filters", "")
+
     /** The order the user chose to keep for local manga. Empty for the usual one, by title. */
     val localOrder: Preference<String> = preferenceStore.getString("local_order", "")
 }

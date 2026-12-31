@@ -12,6 +12,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -28,6 +30,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextOverflow
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -52,11 +55,15 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import runiyomi.local.FolderShelfScreen
 import runiyomi.local.LocalFoldersScreen
+import runiyomi.local.LocalReaderProgress
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
@@ -65,6 +72,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.filter.LocalFilters
 
 data class BrowseSourceScreen(
     val sourceId: Long,
@@ -191,6 +199,20 @@ data class BrowseSourceScreen(
                                 },
                             )
                         }
+                        if (source is LocalSource) {
+                            FilterChip(
+                                selected = false,
+                                onClick = { navigator.push(FolderShelfScreen()) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = MaterialSymbols.Rounded.Folder,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                    )
+                                },
+                                label = { Text(text = stringResource(MR.strings.folder_shelf)) },
+                            )
+                        }
                         if (state.filters.isNotEmpty()) {
                             FilterChip(
                                 selected = state.listing is Listing.Search,
@@ -208,6 +230,36 @@ data class BrowseSourceScreen(
                                 },
                             )
                         }
+                    }
+
+                    if (source is LocalSource) {
+                        val filteredBy = (state.listing as? Listing.Search)?.filters?.let(LocalFilters::describe).orEmpty()
+                        if (filteredBy.isNotEmpty()) {
+                            InputChip(
+                                selected = true,
+                                onClick = {
+                                    viewModel.resetFilters()
+                                    viewModel.setListing(Listing.Popular)
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(MR.strings.local_filtered, filteredBy.joinToString()),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = MaterialSymbols.Rounded.Close,
+                                        contentDescription = stringResource(MR.strings.local_filtered_clear),
+                                        modifier = Modifier.size(InputChipDefaults.IconSize),
+                                    )
+                                },
+                                modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
+                            )
+                        }
+                        val progress by viewModel.localProgress.collectAsState()
+                        LocalReaderProgress(progress)
                     }
 
                     HorizontalDivider()

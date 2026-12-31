@@ -27,8 +27,11 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.util.removeCovers
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,11 +46,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.local.LocalReader
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.domain.category.interactor.GetCategories
@@ -62,9 +67,6 @@ import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.source.interactor.GetRemoteManga
 import tachiyomi.domain.source.service.SourceManager
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
-import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.LocalSource
 
@@ -87,6 +89,7 @@ class BrowseSourceViewModel(
     private val addTracks: AddTracks,
     getIncognitoState: GetIncognitoState,
     localSource: LocalSource,
+    localReader: LocalReader,
     storagePreferences: StoragePreferences,
 ) : ViewModel() {
 
@@ -99,6 +102,10 @@ class BrowseSourceViewModel(
     interface Factory : ManualViewModelAssistedFactory {
         fun create(sourceId: Long, listingQuery: String?): BrowseSourceViewModel
     }
+
+    /** How far the local folders are read, null if they are or for another source. */
+    val localProgress: StateFlow<LocalReader.Progress?> =
+        if (sourceId == LocalSource.ID) localReader.progress else MutableStateFlow(null)
 
     var displayMode by sourcePreferences.sourceDisplayMode.asState(viewModelScope)
 
@@ -115,6 +122,8 @@ class BrowseSourceViewModel(
                 if (listing is Listing.Search) {
                     query = listing.query
                     listing = Listing.Search(query, source.getFilterList())
+                } else if (source is LocalSource && listing == Listing.Popular && source.hasSavedFilters()) {
+                    listing = Listing.Search(null, source.getFilterList())
                 }
 
                 it.copy(
@@ -126,9 +135,8 @@ class BrowseSourceViewModel(
             }
 
             if (source is LocalSource) {
-                storagePreferences.localFolders.changes()
-                    .drop(1)
-                    .onEach { resetFilters() }
+                merge(storagePreferences.localFolders.changes().drop(1), storagePreferences.showPhoneVideos.changes().drop(1))
+                    .onEach { state.update { it.copy(filters = source.getFilterList()) } }
                     .launchIn(viewModelScope)
             }
 
@@ -148,6 +156,8 @@ class BrowseSourceViewModel(
         .distinctUntilChanged()
         // Adding or removing a folder changes which local manga there are
         .combine(storagePreferences.localFolders.changes().distinctUntilChanged()) { listing, _ -> listing }
+        .combine(storagePreferences.showPhoneVideos.changes().distinctUntilChanged()) { listing, _ -> listing }
+        .combine(storagePreferences.hiddenLocalManga.changes().distinctUntilChanged()) { listing, _ -> listing }
         .map { listing ->
             Pager(PagingConfig(pageSize = 25)) {
                 getRemoteManga(sourceId, listing.query ?: "", listing.filters)
@@ -178,6 +188,8 @@ class BrowseSourceViewModel(
 
     fun resetFilters() {
         val source = source ?: return
+        // These stay from one visit to the next until now
+        (source as? LocalSource)?.resetFilters()
         state.update { it.copy(filters = source.getFilterList()) }
     }
 

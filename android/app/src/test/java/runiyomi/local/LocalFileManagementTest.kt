@@ -47,9 +47,14 @@ class LocalFileManagementTest {
 
     private lateinit var main: File
     private lateinit var added: File
+    private lateinit var phone: File
     private lateinit var fileSystem: LocalSourceFileSystem
     private lateinit var source: LocalSource
     private var savedOrder = ""
+    private var savedFilters = ""
+    private var hidden = emptySet<String>()
+    private var showsPhoneVideos = false
+    private var foundOnPhone = emptySet<String>()
 
     // The first bytes of a PNG are enough to be recognized as an image
     private val png = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13)
@@ -65,6 +70,7 @@ class LocalFileManagementTest {
     fun setup() {
         main = root.resolve("main").apply { mkdirs() }
         added = root.resolve("added").apply { mkdirs() }
+        phone = root.resolve("phone").apply { mkdirs() }
         main.page("Naruto/Chapter 1/1.png")
         main.page("Naruto/Chapter 2/1.png")
         main.page("Bleach/Chapter 1/1.png")
@@ -76,6 +82,7 @@ class LocalFileManagementTest {
 
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns appFiles
+        every { context.noBackupFilesDir } returns appFiles.resolve("no-backup").apply { mkdirs() }
         mockkStatic(Uri::class)
         every { Uri.decode(any()) } answers { firstArg() }
         every { Uri.fromFile(any()) } answers {
@@ -101,8 +108,23 @@ class LocalFileManagementTest {
         val preferences = mockk<StoragePreferences> {
             every { localFolders } returns folders
             every { localOrder } returns order
+            every { localFilters } returns mockk {
+                every { get() } answers { savedFilters }
+                every { set(any()) } answers { savedFilters = firstArg() }
+            }
+            every { hiddenLocalManga } returns mockk { every { get() } answers { hidden } }
+            every { showPhoneVideos } returns mockk { every { get() } answers { showsPhoneVideos } }
+            every { phoneVideoFolders } returns mockk {
+                every { get() } answers { foundOnPhone }
+                every { set(any()) } answers { foundOnPhone = firstArg() }
+            }
         }
-        fileSystem = LocalSourceFileSystem(context, storageManager, preferences)
+        fileSystem = LocalSourceFileSystem(
+            context,
+            storageManager,
+            preferences,
+            mockk { every { findFolders() } answers { setOf(phone.path, added.path) } },
+        )
         source = LocalSource(context, fileSystem, LocalCoverManager(context, fileSystem), preferences)
     }
 
@@ -130,6 +152,7 @@ class LocalFileManagementTest {
     }
 
     private inline fun <reified T : Filter<*>> search(crossinline change: T.() -> Unit) = runBlocking {
+        source.resetFilters()
         val filters = source.getFilterList()
         filters.filterIsInstance<T>().single().change()
         source.getSearchManga(1, "", filters).mangas.map { it.url }
@@ -308,5 +331,107 @@ class LocalFileManagementTest {
         val before = files()
         source.deleteChapter("Mixed/${LocalMangaUrl.LOOSE_PAGES}") shouldBe true
         files() shouldBe before - setOf("main/Mixed/1.png", "main/Mixed/2.webm")
+    }
+
+    @Test
+    fun `videos directly in an added folder show under its name`() = runBlocking<Unit> {
+        added.page("Episode 1.mp4")
+        added.page("Episode 2.mkv")
+        added.page("Volume 1.cbz")
+        // Things a Downloads folder is full of
+        added.page("Photo.png")
+        added.page("Invoice.zip")
+        added.page("Contract.pdf")
+        val loose = fileSystem.getMangaFolders().single { it.isLooseFiles }
+        loose.title shouldBe "added"
+        loose.url shouldBe addedUrl("*")
+        chapters(loose.url).map { it.name } shouldBe listOf("Volume 1", "Episode 2", "Episode 1")
+        source.getPopularManga(1).mangas.map { it.title } shouldBe
+            listOf("added", "Bleach", "Naruto", "Naruto", "Pages")
+    }
+
+    @Test
+    fun `an added folder itself is never deleted, nor what else is in it`() = runBlocking<Unit> {
+        added.page("Episode 1.mp4")
+        added.page("Photo.png")
+        val before = files()
+        source.deleteManga(addedUrl("*")) shouldBe false
+        source.deleteChapter("${addedUrl("*")}/*")
+        files() shouldBe before
+        source.deleteChapter("${addedUrl("*")}/Episode 1.mp4") shouldBe true
+        files() shouldBe before - "added/Episode 1.mp4"
+    }
+
+    @Test
+    fun `nothing is written in an added folder`() = runBlocking<Unit> {
+        added.page("Volume 1.cbz")
+        added.page("Photo.png")
+        val before = files()
+        val cover = listChapters(addedUrl("Naruto")).thumbnail_url!!
+        File(cover).readBytes() shouldBe png
+        cover.startsWith(appFiles.path) shouldBe true
+        listOf("Naruto", "*", "Pages").forEach { name ->
+            val manga = SManga.create().apply {
+                url = addedUrl(name)
+                title = name
+            }
+            source.getMangaUpdate(manga, emptyList<SChapter>(), fetchDetails = true, fetchChapters = true)
+        }
+        files() shouldBe before
+        // Also found again without reading the chapters
+        source.getPopularManga(1).mangas.single { it.url == addedUrl("Naruto") }.thumbnail_url shouldBe cover
+    }
+
+    @Test
+    fun `hidden folders are left out, and can be found to bring them back`() = runBlocking<Unit> {
+        hidden = setOf("Bleach", addedUrl("Naruto"))
+        fileSystem.getMangaFolders().map { it.url } shouldContainExactlyInAnyOrder listOf("Naruto", addedUrl("Pages"))
+        fileSystem.getMangaFolders(withHidden = true).size shouldBe 4
+        source.getPopularManga(1).mangas.size shouldBe 2
+    }
+
+    @Test
+    fun `folders with videos on the phone show once, and only if asked`() = runBlocking<Unit> {
+        phone.page("Clip 1.mp4")
+        phone.page("Photo.png")
+        added.page("Episode 1.mp4")
+        fileSystem.getMangaFolders().none { it.title == "phone" } shouldBe true
+
+        showsPhoneVideos = true
+        // The added folder has videos on the phone too, but is there already
+        fileSystem.getMangaFolders().filter { it.isLooseFiles }.map { it.title } shouldContainExactlyInAnyOrder
+            listOf("added", "phone")
+        // Nor is it offered twice to filter by
+        fileSystem.getFolderNames("main").map { it.second } shouldBe listOf("main", "added", "gone", "phone")
+        search<FolderFilter> { state = values.indexOf("added") }.contains(addedUrl("*")) shouldBe true
+        val url = fileSystem.getMangaFolders().single { it.title == "phone" }.url
+        fileSystem.isPhoneFolder(LocalMangaUrl.parse(url)!!.first) shouldBe true
+        fileSystem.isPhoneFolder(addedId) shouldBe false
+        chapters(url).map { it.name } shouldBe listOf("Clip 1")
+        source.hasEpisodes(url) shouldBe true
+        fileSystem.getRoots().size shouldBe 2
+
+        showsPhoneVideos = false
+        fileSystem.getMangaDirectory(url) shouldBe null
+    }
+
+    @Test
+    fun `filters stay until they are reset`() = runBlocking<Unit> {
+        main.page("Akira/Volume 1.cbz")
+        source.hasSavedFilters() shouldBe false
+        search<ContentFilter> { state = ContentFilter.Content.ARCHIVES.ordinal } shouldBe listOf("Akira")
+        source.hasSavedFilters() shouldBe true
+        source.getSearchManga(1, "", source.getFilterList()).mangas.map { it.url } shouldBe listOf("Akira")
+
+        source.resetFilters()
+        source.hasSavedFilters() shouldBe false
+
+        search<FolderFilter> { state = 1 }.size shouldBe 3
+        source.getFilterList().filterIsInstance<FolderFilter>().single().selectedId shouldBe ""
+        // A folder that was removed since then doesn't hide everything
+        savedFilters = """{"folder":"0123456789ab"}"""
+        source.hasSavedFilters() shouldBe false
+        savedFilters = "broken"
+        source.hasSavedFilters() shouldBe false
     }
 }

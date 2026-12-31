@@ -104,6 +104,22 @@ Added in 0.11.0:
 - Fixed: a cover you put in a manga's folder is no longer replaced by the first page when the manga comes from a backup
 - Covers made from a video skip black frames, and the library of a new install starts at A
 
+Added in 0.12.0:
+
+- Videos and CBZ files lying directly in a linked folder show together, under the folder's name. Link one inside Downloads
+  and what's in it is there to watch. Pictures, ZIP files and documents next to them are left out
+- Or turn on "Show videos from my phone" and every folder with videos shows, such as Downloads and the camera. It's off by
+  default and asks only for the permission to read videos
+- A Folders view under Browse, Local: a card for each folder with how much of it was watched or read. Hold one to hide it,
+  and bring it back from the list at the bottom
+- Local filters stay until you change them. A label says what is filtered, and tapping it shows everything again
+- Local folders are read by themselves when the app opens, only those that changed, with a bar that shows how far it is
+- Nothing is written in folders you link any more. Covers made for them are kept in the app
+- The cube greets you when the app opens. It hops while the app loads, then turns. A tap skips it, and it can be long, short or off under Settings, Appearance. It
+  also shows when there is no connection, a source doesn't answer or an update is on its way
+- What's new, once after an update
+- Updates: "Download in the app" comes first, the website second, and Runiyomi asks before using mobile data
+
 ## 1. Local source (top priority)
 
 - [~] Pick one or more folders; Runiyomi reads and writes in them

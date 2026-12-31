@@ -130,7 +130,7 @@ class Trash(
         val folder = fileSystem.getMangaDirectory(manga.url) ?: return@change emptyList()
         val folderId = LocalMangaUrl.parse(manga.url)?.first
         val root = fileSystem.getRoots()[folderId] ?: return@change emptyList()
-        val inside = folder.listLocalFiles(context)
+        val inside = fileSystem.ownFiles(manga.url, folder.listLocalFiles(context))
         val names = chapters.associateWith { localSource.getChapterFiles(it.url, inside).map(LocalFile::name) }
         val (existing, gone) = chapters.partition { names.getValue(it).isNotEmpty() }
         if (existing.isEmpty()) return@change gone
@@ -400,6 +400,8 @@ class Trash(
     private fun findMangaFolder(box: TrashBox, mangaUrl: String): UniFile {
         val name = LocalMangaUrl.parse(mangaUrl)!!.second
         localSource.setDeleted(mangaUrl, false)
+        // What lay directly in the user's folder goes back there
+        if (name == LocalMangaUrl.LOOSE_FILES) return box.root
         return box.root.createDirectory(name) ?: throw IOException("Can't make $name")
     }
 

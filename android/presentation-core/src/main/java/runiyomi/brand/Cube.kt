@@ -181,13 +181,13 @@ fun MadeByRubiks(modifier: Modifier = Modifier) {
 }
 
 /** The colours of the sides for the background they're on. They never follow the chosen theme. */
-private class CubePalette(val left: Color, val onLeft: Color, val name: Color)
+internal class CubePalette(val left: Color, val onLeft: Color, val name: Color)
 
 @Composable
 private fun isDarkSurface() = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
 @Composable
-private fun cubePalette(): CubePalette {
+internal fun cubePalette(): CubePalette {
     val isDark = isDarkSurface()
     return remember(isDark) {
         if (isDark) CubePalette(Color.White, Ink, Color.White) else CubePalette(Ink, Color.White, Ink)
@@ -248,12 +248,12 @@ private fun DrawScope.drawLayer(half: Int, turns: Float, palette: CubePalette) {
     }
 }
 
-private fun corner(quarters: Float, radius: Float, y: Float): Offset {
+internal fun corner(quarters: Float, radius: Float, y: Float): Offset {
     val angle = quarters * PI.toFloat() / 2f
     return Offset(100f + radius * cos(angle), y + radius * 0.5774f * sin(angle))
 }
 
-private fun lid(turns: Float, radius: Float, y: Float) = Path().apply {
+internal fun lid(turns: Float, radius: Float, y: Float) = Path().apply {
     for (side in 0..<SIDES) {
         val (cornerX, cornerY) = corner(side + turns, radius, y)
         if (side == 0) moveTo(cornerX, cornerY) else lineTo(cornerX, cornerY)
@@ -261,18 +261,18 @@ private fun lid(turns: Float, radius: Float, y: Float) = Path().apply {
     close()
 }
 
-private val Ink = Color(0xFF111111)
-private val Purple = Color(0xFF7C3AED)
-private val Lilac = Color(0xFFCDB8FF)
-private val Shadow = Color(0xFF4C1D95)
+internal val Ink = Color(0xFF111111)
+internal val Purple = Color(0xFF7C3AED)
+internal val Lilac = Color(0xFFCDB8FF)
+internal val Shadow = Color(0xFF4C1D95)
 
 private val TurnEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
 
-private const val SIDES = 4
-private const val CUBE_LEFT = 14f
-private const val CUBE_TOP = 2f
-private const val CUBE_WIDTH = 172f
-private const val CUBE_HEIGHT = 196f
+internal const val SIDES = 4
+internal const val CUBE_LEFT = 14f
+internal const val CUBE_TOP = 2f
+internal const val CUBE_WIDTH = 172f
+internal const val CUBE_HEIGHT = 196f
 private const val LOGO_WIDTH = 716f
 private const val TURN_MILLIS = 600
 private const val LAND_MILLIS = 110

@@ -28,14 +28,22 @@ class LocalCoverManager(
     private val index by lazy { LocalFolderIndex(File(context.filesDir, "local-covers.jsonl")) }
 
     fun find(mangaUrl: String): UniFile? {
-        return find(fileSystem.getFilesInMangaDirectory(mangaUrl))
+        return find(fileSystem.getFilesInMangaDirectory(mangaUrl)) ?: findOwn(mangaUrl)
+    }
+
+    /** The cover the app keeps to itself, see [LocalSourceFileSystem.getOwnDirectory]. */
+    private fun findOwn(mangaUrl: String): UniFile? {
+        val file = fileSystem.getOwnDirectory(mangaUrl)?.resolve(DEFAULT_COVER_NAME)
+        return file?.takeIf { it.length() > 0 }?.let(UniFile::fromFile)
     }
 
     /** Like [find], but answers from memory if the folder didn't change since the last time. */
     fun findAddress(folder: LocalMangaFolder): String? {
+        // What is called cover.jpg in a folder such as Downloads can be anything
+        if (folder.isLooseFiles) return findOwn(folder.url)?.uri?.toString()
         return index.get(folder.directory.uri.toString(), folder.directory.lastModified) {
             folder.directory.file?.let { find(fileSystem.list(it)) }?.uri?.toString()
-        }
+        } ?: findOwn(folder.url)?.uri?.toString()
     }
 
     private fun find(files: List<LocalFile>): UniFile? {
@@ -51,6 +59,8 @@ class LocalCoverManager(
     /** Saves a cover that was taken from a chapter, unless the folder has one, which may be the user's own. */
     fun add(manga: SManga, inputStream: InputStream): UniFile? = inputStream.use { input ->
         if (find(manga.url) != null) return null
+        val own = fileSystem.getOwnDirectory(manga.url)
+        if (own != null) return writeOwn(manga, own, input)
         val directory = fileSystem.getMangaDirectory(manga.url) ?: return null
         // Gives the existing file if there's one after all
         val file = directory.createFile(DEFAULT_COVER_NAME)?.takeIf { it.length() == 0L } ?: return null
@@ -75,10 +85,27 @@ class LocalCoverManager(
             return null
         }
 
-        val targetFile = find(manga.url) ?: directory.createFile(DEFAULT_COVER_NAME)!!
+        val existing = find(fileSystem.getFilesInMangaDirectory(manga.url))
+        val own = fileSystem.getOwnDirectory(manga.url)
+        if (existing == null && own != null) return inputStream.use { writeOwn(manga, own, it) }
+        val targetFile = existing ?: directory.createFile(DEFAULT_COVER_NAME)!!
 
         inputStream.use { write(targetFile, it) }
+        if (own != null) {
+            manga.thumbnail_url = targetFile.uri.toString()
+            return targetFile
+        }
         return use(manga, directory, targetFile)
+    }
+
+    private fun writeOwn(manga: SManga, folder: File, input: InputStream): UniFile? {
+        folder.mkdirs()
+        // Only a whole image takes the place of the last one
+        val new = folder.resolve("$DEFAULT_COVER_NAME.new")
+        new.outputStream().use { input.copyTo(it) }
+        val file = folder.resolve(DEFAULT_COVER_NAME)
+        if (!new.renameTo(file)) return null
+        return UniFile.fromFile(file)?.also { manga.thumbnail_url = it.uri.toString() }
     }
 
     private fun write(file: UniFile, input: InputStream) {

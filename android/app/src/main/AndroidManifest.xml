@@ -16,6 +16,8 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Only asked for when the user turns on the videos of the phone -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
 
     <!-- For background jobs -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

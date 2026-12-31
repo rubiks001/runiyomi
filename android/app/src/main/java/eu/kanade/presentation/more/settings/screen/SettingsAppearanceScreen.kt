@@ -30,6 +30,7 @@ import mihon.app.di.appGraph
 import runiyomi.layout.AppLayout
 import runiyomi.layout.ByLayout
 import runiyomi.layout.LayoutPicker
+import runiyomi.theme.OpeningMode
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -161,6 +162,11 @@ object SettingsAppearanceScreen : SearchableSettings {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
             preferenceItems = listOf(
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.openingAnimation,
+                    entries = OpeningMode.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_opening_animation),
+                ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),
                     onClick = { navigator.push(AppLanguageScreen()) },

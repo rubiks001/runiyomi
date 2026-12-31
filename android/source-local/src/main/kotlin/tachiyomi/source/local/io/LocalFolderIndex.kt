@@ -20,6 +20,10 @@ class LocalFolderIndex(private val file: File) {
 
     private val entries: MutableMap<String, Entry> by lazy(::load)
 
+    /** Whether [get] would answer from memory. */
+    fun isKnown(folder: String, lastModified: Long): Boolean =
+        synchronized(this) { entries[folder] }?.modified == lastModified
+
     /** What [find] found, null if nothing. It's only called if the folder isn't known as it is now. */
     fun get(folder: String, lastModified: Long, find: () -> String?): String? {
         // Not every storage app knows the date

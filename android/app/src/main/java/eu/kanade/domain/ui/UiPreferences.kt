@@ -11,6 +11,7 @@ import eu.kanade.domain.ui.model.TimeFormat
 import logcat.LogPriority
 import runiyomi.layout.AppLayout
 import runiyomi.layout.ByLayout
+import runiyomi.theme.OpeningMode
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -34,6 +35,13 @@ class UiPreferences(
     )
 
     val appLayout: Preference<AppLayout> = preferenceStore.getEnum("pref_app_layout", AppLayout.CLASSIC)
+
+    val openingAnimation: Preference<OpeningMode> =
+        preferenceStore.getEnum("pref_opening_animation", OpeningMode.SHORT)
+
+    /** Whether the long opening was seen, which only plays once. */
+    val shownLongOpening: Preference<Boolean> =
+        preferenceStore.getBoolean(Preference.appStateKey("shown_long_opening"), false)
 
     val keepReading: Preference<ByLayout> = preferenceStore.getEnum("pref_keep_reading", ByLayout.AS_LAYOUT)
 

@@ -75,6 +75,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.isLocal
 
 class MangaScreen(
@@ -189,7 +190,10 @@ class MangaScreen(
             }.takeIf { successState.manga.favorite },
             onEditNotesClicked = { navigator.push(MangaNotesScreen(manga = successState.manga)) },
             onEditLocalClicked = viewModel::showEditLocalDialog.takeIf { isLocal },
-            onDeleteLocalClicked = viewModel::showDeleteLocalDialog.takeIf { isLocal },
+            onDeleteLocalClicked = viewModel::showDeleteLocalDialog.takeIf {
+                // The folder of loose files is the user's own, only the files can be deleted
+                isLocal && !LocalMangaUrl.isLooseFiles(successState.manga.url)
+            },
             onRenameChapterClicked = viewModel::showRenameLocalChapterDialog.takeIf { isOneLocalSelected },
             onRearrangePagesClicked = { chapter: Chapter ->
                 viewModel.toggleAllSelection(false)

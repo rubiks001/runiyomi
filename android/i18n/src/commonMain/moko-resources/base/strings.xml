@@ -1063,7 +1063,7 @@
     <string name="file_null_uri_error">No file selected</string>
 
     <!--UpdateCheck-->
-    <string name="update_check_confirm">Download</string>
+    <string name="update_check_confirm">Download in the app</string>
     <string name="update_check_open">Open on GitHub</string>
     <string name="update_check_skip">Skip this version</string>
     <string name="update_check_skip_title">Skip %s?</string>
@@ -1178,7 +1178,7 @@
     <string name="local_folders_summary">Read manga from as many folders as you like</string>
     <string name="local_folders_main">Main folder</string>
     <string name="local_folders_main_summary">\"local\" in your storage location</string>
-    <string name="local_folders_info">Each folder inside these is one manga. It can hold chapters as folders, ZIP or CBZ files, or just images.</string>
+    <string name="local_folders_info">Each folder inside these is one manga or series. It can hold chapters as folders, ZIP or CBZ files, images or videos. Videos and CBZ files lying directly in one of them show together, under its name.\n\nAndroid doesn\'t let apps open the whole Downloads folder. Put the files in a folder inside it, and add that one.</string>
     <string name="local_folders_add">Add folder</string>
     <string name="local_folders_exists">This folder is already added</string>
     <string name="local_folders_unreachable">This folder can\'t be reached right now</string>
@@ -1186,6 +1186,21 @@
     <string name="local_folders_remove_summary">Runiyomi stops reading %1$s. Nothing on your phone is deleted.</string>
     <string name="local_folder_not_found">This manga\'s folder can\'t be reached</string>
     <string name="local_loose_pages">Pages</string>
+    <string name="local_phone_videos">Show videos from my phone</string>
+    <string name="local_phone_videos_summary">Finds folders with videos anywhere on the phone, such as Downloads and the camera. Android asks about photos and videos together: choose \"Allow all\". Runiyomi only looks for videos, and never changes them.</string>
+    <string name="local_phone_videos_denied">Allow Runiyomi to read videos in the settings of your phone</string>
+    <string name="local_filtered">Filtered: %1$s</string>
+    <string name="local_filtered_clear">Show everything</string>
+    <string name="local_reading">Reading %1$d of %2$d: %3$s</string>
+    <string name="folder_shelf">Folders</string>
+    <string name="folder_shelf_phone">Videos on your phone</string>
+    <string name="local_internal_storage">Internal storage</string>
+    <string name="folder_shelf_empty">No folders yet. Add one with the button at the top.</string>
+    <string name="folder_shelf_hidden">Hidden</string>
+    <string name="folder_shelf_hide">Hide this folder</string>
+    <string name="folder_shelf_show">Show</string>
+    <string name="folder_shelf_watched">%1$d of %2$d watched</string>
+    <string name="folder_shelf_read">%1$d of %2$d read</string>
     <string name="pref_library_update_on_open">Check when the app opens</string>
     <string name="pref_library_update_on_open_summary">If the last check was more than 6 hours ago</string>
     <string name="local_delete_title">Delete from this phone?</string>
@@ -1320,7 +1335,14 @@
     <string name="player_remember_brightness">Remember the brightness</string>
     <string name="channel_app_updates">New versions of Runiyomi</string>
     <string name="app_update_title">Runiyomi %1$s is out</string>
-    <string name="app_update_open_website">Open the website</string>
+    <string name="app_update_open_website">Or download from the website</string>
+    <string name="app_update_metered_title">You\'re on mobile data</string>
+    <string name="app_update_metered">The update is about 21 MB. You can also wait for Wi-Fi, Runiyomi will offer it again.</string>
+    <string name="app_update_metered_confirm">Download now</string>
+    <string name="app_update_metered_wait">Wait for Wi-Fi</string>
+    <string name="whats_new_title">New in %1$s</string>
+    <string name="whats_new_close">Got it</string>
+    <string name="whats_new_everything">See everything</string>
     <string name="app_update_failed">Couldn\'t check for a new version. Try again when you\'re online.</string>
     <string name="app_update_notices">Tell me about new versions</string>
     <string name="app_update_notices_summary">Looks on Runiyomi\'s website when you open the app and about once a day</string>
@@ -1375,6 +1397,17 @@
     <string name="layout_glass">Glass</string>
     <string name="layout_glass_summary">Covers glide behind a frosted bar</string>
     <string name="by_layout">As the layout does</string>
+    <string name="pref_opening_animation">Animation when the app opens</string>
+    <string name="opening_short">Short</string>
+    <string name="opening_long">Long</string>
+    <string name="opening_none">None</string>
+    <string name="whats_new_folder">Link a folder, such as one inside Downloads, and the videos lying directly in it show up too.</string>
+    <string name="whats_new_phone">Or let Runiyomi find all videos on your phone: Settings, Data and storage, Local manga folders.</string>
+    <string name="whats_new_hide">New Folders view under Browse, Local. It shows how far you watched each folder. Hold one to hide it.</string>
+    <string name="whats_new_filter">Filters of the local source stay until you change or remove them.</string>
+    <string name="whats_new_reading">Your folders are read by themselves when the app opens, with a bar that shows how far it is.</string>
+    <string name="whats_new_opening">The cube now greets you when the app opens. Tap to skip it, or turn it off under Settings, Appearance.</string>
+    <string name="whats_new_update">Updates download in the app, and Runiyomi asks first when you\'re on mobile data.</string>
     <string name="pref_keep_reading">Show \"Keep reading\" in the library</string>
     <string name="pref_alphabet_bar">Letters along the edge of the library, when it\'s sorted by title</string>
     <string name="pref_fold_updates">Fold several new chapters of a manga in Updates</string>

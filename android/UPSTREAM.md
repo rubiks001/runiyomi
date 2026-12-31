@@ -74,8 +74,18 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   `LibrarySections` (cells, shelf and deck), `LibraryToolbar`, `HomeScreen` (bar at the bottom), `MangaInfoBox`,
   `sharedChapterItems` and `UpdatesScreen`. Glass draws its bar over the screens: `HomeScreen` records them for the blur
   and `Scaffold` adds the bar's height through `LocalBarOverContent`. The A–Z bar is set up in `LibrarySections`. Tablets keep Mihon's rail and two-pane manga page in every layout.
+- Local videos and folders: `LocalMangaUrl.LOOSE_FILES` stands for what lies directly in a folder. That folder is the
+  user's own, so it's never deleted, renamed or written to, and `LocalSourceFileSystem.getOwnDirectory` is where covers and
+  details for it go. `PhoneVideos` finds folders through MediaStore. They aren't in `getRoots()`, as files there can only be
+  read. `LocalReader` reads what changed when the app opens and remembers it in `local-read.jsonl`.
+- Cube animations (`runiyomi.brand` in `presentation-core`): a `CubeScene` is a function from the time to a `CubePose`.
+  `MainActivity` puts `OpeningAnimation` over the app, which starts with the same picture as Android's splash screen.
+  That one hops too (`ic_runiyomi_splash_moving`), and `hop()` goes on from the same moment.
+- What's new (`runiyomi.update.WhatsNew`): with a new version, change its notes and `VERSION_CODE`. It must not depend on
+  `BuildConfig.VERSION_CODE` alone, so that a small fix doesn't show old notes again.
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
-0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49 and 0.11.0 is 50. When merging a newer Mihon, check
+0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
+0.11.0 is 50 and 0.12.0 is 51. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.
