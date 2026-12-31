@@ -1,16 +1,19 @@
 {
   "android": {
-    "version": "0.10.0",
-    "news": "Runiyomi has its own look: a cube that spells its name, in black, white and purple.",
+    "version": "0.11.0",
+    "news": "Pick how the app looks, and show the same manga from several sources as one.",
     "notes": [
-      "New icon, colours and letters, in light and dark",
-      "Liked the old colours? Pick Tachiyomi or any other theme under Settings, Appearance",
-      "The small box next to search switches between day and night. You can hide it in Appearance",
-      "The cube turns while something loads. If you find it broken, tap it until it reads again"
+      "Seven layouts: Classic, Panels, Shelf, Poster, Index, Deck and Glass, with a frosted bar that floats over your library. Choose one under Settings, Appearance. Classic stays until you switch",
+      "A\u2013Z bar at the edge of the library: slide your finger over the letters to jump. On in Index and Glass, and available in every layout",
+      "Combine: select the same manga from several sources in the library and tap Combine. Each chapter shows once, from the source you put first",
+      "Read a chapter from one source and it counts for the others too. Take them apart again at any time",
+      "New library filter: Video series",
+      "Fixed: local chapters named after a date, such as 1905-11-26, were numbered 1905.11 and counted as copies of each other",
+      "Fixed: your own cover image in a manga's folder could be replaced after restoring a backup"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.10.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.10.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.11.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.11.0-arm32.apk"
     }
   }
 }
