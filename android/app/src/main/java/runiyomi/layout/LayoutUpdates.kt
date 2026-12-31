@@ -1,6 +1,7 @@
 package runiyomi.layout
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -177,7 +180,7 @@ internal fun LazyListScope.layoutUpdates(
 }
 
 @Composable
-private fun DayHeader(layout: AppLayout, text: String, modifier: Modifier) {
+internal fun DayHeader(layout: AppLayout, text: String, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     when (layout) {
         AppLayout.CLASSIC -> ListGroupHeader(text, modifier)
@@ -190,6 +193,28 @@ private fun DayHeader(layout: AppLayout, text: String, modifier: Modifier) {
             color = colors.onInk,
             style = MaterialTheme.typography.titleMedium,
         )
+        AppLayout.INDEX -> Row(
+            modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text, color = colors.primary, style = MaterialTheme.typography.titleSmall)
+            HorizontalDivider(Modifier.weight(1f, fill = false))
+        }
+        AppLayout.GLASS -> {
+            val isDark = colors.background.luminance() < 0.5f
+            Text(
+                text = text,
+                modifier = modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
+                    .floating(CircleShape, isDark) { 0.2f }
+                    .background(colors.card, CircleShape)
+                    .background(glassSheen(isDark), CircleShape)
+                    .border(1.dp, glassEdge(isDark), CircleShape)
+                    .padding(horizontal = 16.dp, vertical = 7.dp),
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
         else -> Text(
             text = text,
             modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),

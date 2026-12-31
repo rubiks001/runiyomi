@@ -3,6 +3,8 @@ package runiyomi.layout
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,12 +29,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -42,7 +46,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -52,14 +58,20 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.absoluteValue
 
-private val BarHeight = 64.dp
-private val BarMargin = 10.dp
+private val BarHeight = 66.dp
+private val BarMargin = 14.dp
+private const val SHADOW_STEPS = 8
 
 /** How much of the page the bar covers, which has to stay free at the end of every list. */
 internal val glassBarSpace: Dp
-    @Composable get() = BarHeight + BarMargin * 2 + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    @Composable get() = BarHeight + BarMargin * 2 +
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-/** Floats over the page. A lens shows the chosen tab, and can also be dragged to another one. */
+/**
+ * Floats over the page. A lens shows the chosen tab, and can also be dragged to another one.
+ *
+ * Under a finger the bar rises, light follows the finger and the lens swells out of the bar.
+ */
 @Composable
 internal fun GlassNavigationBar(tabs: List<LayoutTab>, backdrop: Backdrop, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -67,6 +79,11 @@ internal fun GlassNavigationBar(tabs: List<LayoutTab>, backdrop: Backdrop, modif
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val currentTabs by rememberUpdatedState(tabs)
     val selected = tabs.indexOfFirst { it.isSelected }.coerceAtLeast(0)
+    val isDark = colors.background.luminance() < 0.5f
+
+    var isHeld by remember { mutableStateOf(false) }
+    var finger by remember { mutableFloatStateOf(0f) }
+    val held = animateFloatAsState(if (isHeld) 1f else 0f, spring(0.5f, Spring.StiffnessMediumLow), label = "held")
 
     BoxWithConstraints(
         modifier = modifier
@@ -77,6 +94,27 @@ internal fun GlassNavigationBar(tabs: List<LayoutTab>, backdrop: Backdrop, modif
             .widthIn(max = 520.dp)
             .fillMaxWidth()
             .height(BarHeight)
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    // Only watches, so the tabs still get every touch
+                    finger = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.x
+                    isHeld = true
+                    try {
+                        do {
+                            val changes = awaitPointerEvent(PointerEventPass.Initial).changes
+                            finger = changes.first().position.x
+                        } while (changes.any { it.pressed })
+                    } finally {
+                        isHeld = false
+                    }
+                }
+            }
+            .graphicsLayer {
+                scaleX = 1f + 0.02f * held.value
+                scaleY = 1f + 0.05f * held.value
+                translationY = -3.dp.toPx() * held.value
+            }
+            .floating(CircleShape, isDark) { 1f + 0.9f * held.value }
             .glass(backdrop, CircleShape, colors.card.copy(alpha = 0.5f), colors.background),
     ) {
         // Where the lens is, in tabs from the left. Null unless it is dragged
@@ -90,14 +128,38 @@ internal fun GlassNavigationBar(tabs: List<LayoutTab>, backdrop: Backdrop, modif
         val lensFill = colors.primaryContainer.copy(alpha = 0.92f)
 
         Box(
+            Modifier.fillMaxSize().clip(CircleShape).drawBehind {
+                val light = held.value.coerceIn(0f, 1f)
+                if (light < 0.01f) return@drawBehind
+                val glow = Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = if (isDark) 0.28f else 0.85f), Color.Transparent),
+                    center = Offset(finger, size.height / 2),
+                    radius = 110.dp.toPx(),
+                )
+                drawRect(glow, alpha = light)
+            },
+        )
+        Box(
             Modifier.fillMaxSize().padding(5.dp).drawBehind {
+                val swell = held.value * 6.dp.toPx()
                 val tab = size.width / tabs.size
                 val left = minOf(fast.value, slow.value) * tab
                 val right = maxOf(fast.value, slow.value) * tab + tab
                 val squash = ((right - left - tab) / tab).coerceIn(0f, 1f) * 5.dp.toPx()
-                val corner = CornerRadius(size.height / 2)
-                val at = Offset(left, squash)
-                val lens = Size(right - left, size.height - squash * 2)
+                val corner = CornerRadius(size.height / 2 + swell)
+                val at = Offset(left - swell * 0.7f, squash - swell)
+                val lens = Size(right - left + swell * 1.4f, size.height - squash * 2 + swell * 2)
+                // Its own shadow, which falls further while it is out of the bar
+                val fall = (2.dp + 4.dp * held.value).toPx()
+                for (step in 1..SHADOW_STEPS) {
+                    val spread = (step - SHADOW_STEPS / 2f) * 1.1.dp.toPx()
+                    drawRoundRect(
+                        color = Color.Black.copy(alpha = if (isDark) 0.075f else 0.035f),
+                        topLeft = Offset(at.x - spread, at.y - spread + fall),
+                        size = Size(lens.width + spread * 2, lens.height + spread * 2),
+                        cornerRadius = CornerRadius(lens.height / 2 + spread),
+                    )
+                }
                 drawRoundRect(lensFill, at, lens, corner)
                 drawRoundRect(LensShine, at, lens, corner)
                 drawRoundRect(LensEdge, at, lens, corner, style = Stroke(1.dp.toPx()))
@@ -144,8 +206,8 @@ internal fun GlassNavigationBar(tabs: List<LayoutTab>, backdrop: Backdrop, modif
                             onClick = tab.onClick,
                         )
                         .graphicsLayer {
-                            scaleX = 1f + 0.08f * cover
-                            scaleY = 1f + 0.08f * cover
+                            scaleX = 1f + (0.1f + 0.08f * held.value) * cover
+                            scaleY = 1f + (0.1f + 0.08f * held.value) * cover
                         },
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,

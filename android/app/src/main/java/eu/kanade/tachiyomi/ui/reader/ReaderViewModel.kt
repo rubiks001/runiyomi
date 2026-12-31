@@ -89,6 +89,7 @@ import runiyomi.pages.PageOrders
 import runiyomi.pages.PagePair
 import runiyomi.pages.fileNames
 import runiyomi.player.getVideosToWatch
+import runiyomi.stats.ReadingLog
 import runiyomi.video.VideoPageLoader
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
@@ -132,6 +133,7 @@ class ReaderViewModel(
     private val combinedEntries: CombinedEntries,
     private val getNextChapters: GetNextChapters,
     private val upsertHistory: UpsertHistory,
+    private val readingLog: ReadingLog,
     private val updateChapter: UpdateChapter,
     private val setMangaViewerFlags: SetMangaViewerFlags,
     private val getIncognitoState: GetIncognitoState,
@@ -231,7 +233,13 @@ class ReaderViewModel(
 
     private fun isDownloaded(chapter: Chapter): Boolean {
         val owner = entry.ownerOf(chapter)
-        return downloadManager.isChapterDownloaded(chapter.name, chapter.scanlator, chapter.url, owner.title, owner.source)
+        return downloadManager.isChapterDownloaded(
+            chapter.name,
+            chapter.scanlator,
+            chapter.url,
+            owner.title,
+            owner.source,
+        )
     }
 
     private var unfilteredChapterList: List<Chapter>? = null
@@ -372,7 +380,8 @@ class ReaderViewModel(
                 if (chapterId == -1L) chapterId = initialChapterId
                 entry = combinedEntries.await(mangaId, applyScanlatorFilter = true, keepChapterId = chapterId)
                 sources = entry.members.associate { it.id to sourceManager.getOrStub(it.source) }
-                incognitoMangaIds = entry.members.filter { getIncognitoState.await(it.source) }.mapTo(HashSet()) { it.id }
+                incognitoMangaIds =
+                    entry.members.filter { getIncognitoState.await(it.source) }.mapTo(HashSet()) { it.id }
                 mutableState.update { it.copy(manga = entry.main, source = sources.getValue(entry.main.id)) }
 
                 loader = ChapterLoader(
@@ -780,6 +789,7 @@ class ReaderViewModel(
             chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
+            readingLog.add(readerChapter.chapter.mangaId, chapterId, endTime, sessionReadDuration)
         }
     }
 

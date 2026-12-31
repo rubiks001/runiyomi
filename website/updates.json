@@ -1,19 +1,18 @@
 {
   "android": {
-    "version": "0.12.0",
-    "news": "Watch the videos you already have on your phone, and see the cube turn when the app opens.",
+    "version": "0.13.0",
+    "news": "History and Browse get a look of their own in every layout, and glass that floats.",
     "notes": [
-      "Link a folder, such as one inside Downloads, and the videos lying directly in it show up too",
-      "Show videos from my phone: an option that finds every folder with videos. Off until you turn it on",
-      "New Folders view under Browse, Local: see how far you watched each folder, and hold one to hide it",
-      "Local filters stay until you change or remove them",
-      "Local folders are read by themselves when the app opens, with a progress bar",
-      "The cube greets you when the app opens, and shows when you\u2019re offline or a source doesn\u2019t answer",
-      "What\u2019s new after each update, and Runiyomi asks before it downloads one on mobile data"
+      "History looks different in every layout, from comic panels to large covers. Classic stays as it was",
+      "Sources and extensions under Browse do too",
+      "In the Glass layout, bars and buttons float above the page and cast a shadow",
+      "The bar at the bottom rises under your finger, and its lens glows where you touch it",
+      "The scroll bar swells while you hold it, and the button to keep reading goes down when you press it",
+      "New versions you download are counted, without your name or anything else about you"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.12.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.12.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.13.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.13.0-arm32.apk"
     }
   }
 }

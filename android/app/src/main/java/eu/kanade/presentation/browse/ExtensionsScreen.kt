@@ -61,6 +61,8 @@ import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
+import runiyomi.layout.BrowseHeader
+import runiyomi.layout.LocalAppLayout
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -528,6 +530,11 @@ private fun ExtensionHeader(
     modifier: Modifier = Modifier,
     action: @Composable RowScope.() -> Unit = {},
 ) {
+    val layout = LocalAppLayout.current
+    if (!layout.isClassic) {
+        BrowseHeader(layout, text, modifier, action)
+        return
+    }
     Row(
         modifier = modifier.padding(horizontal = MaterialTheme.padding.medium),
         verticalAlignment = Alignment.CenterVertically,

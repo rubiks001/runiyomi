@@ -20,15 +20,14 @@
   "download": "Baixar",
   "early": "O Runiyomi é uma versão de teste inicial.",
   "new": "Novidades da {v}",
-  "news_version": "0.12.0",
+  "news_version": "0.13.0",
   "news": [
-    "Vincule uma pasta, como uma dentro de Downloads, e os vídeos que estão diretamente nela também aparecem",
-    "Mostrar vídeos do telefone: uma opção que encontra todas as pastas com vídeos. Fica desligada até você ativar",
-    "Nova visualização de pastas em Explorar, Local: veja quanto assistiu de cada pasta e segure uma para ocultá-la",
-    "Os filtros locais ficam até você mudar ou remover",
-    "As pastas locais são lidas sozinhas quando o app abre, com uma barra de progresso",
-    "O cubo recebe você quando o app abre e aparece quando não há conexão ou uma fonte não responde",
-    "Novidades depois de cada atualização, e o Runiyomi pergunta antes de baixar uma usando dados móveis"
+    "O histórico é diferente em cada layout, de quadros de quadrinhos a capas grandes. O Classic continua igual",
+    "As fontes e extensões em Explorar também mudam com cada layout",
+    "No layout Glass, as barras e os botões flutuam sobre a página e projetam sombra",
+    "A barra inferior se eleva sob o dedo, e a lente brilha onde você toca",
+    "A barra de rolagem cresce enquanto você a segura, e o botão de continuar lendo afunda ao ser pressionado",
+    "As novas versões que você baixa são contadas, sem o seu nome nem qualquer outro dado sobre você"
   ],
   "features_title": "Já no aplicativo",
   "features_lead": "Parece o Tachiyomi e o Mihon desde o começo. Tudo o que eles fazem está aqui, e estas são as partes que adicionamos ou mudamos.",

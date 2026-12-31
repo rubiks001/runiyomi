@@ -15,10 +15,10 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
-import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.domain.manga.model.Manga
+import kotlin.math.abs
 
 /** The colour a cover is remembered by, from which a page's colours are made. */
 internal data class CoverTone(val hue: Float, val saturation: Float) {
@@ -66,15 +66,19 @@ private val tones = LruCache<String, List<CoverTone>>(200)
 
 /** Null until the cover is loaded, or if it has no colour. */
 @Composable
-internal fun rememberCoverTone(manga: Manga): CoverTone? {
+internal fun rememberCoverTone(manga: Manga): CoverTone? =
+    rememberCoverTone(manga, "${manga.id};${manga.thumbnailUrl};${manga.coverLastModified}")
+
+/** @param cover anything the image loader makes a cover of. */
+@Composable
+internal fun rememberCoverTone(cover: Any, key: String): CoverTone? {
     val context = LocalContext.current
-    val key = "${manga.id};${manga.thumbnailUrl};${manga.coverLastModified}"
     val tone by produceState(tones[key]?.firstOrNull(), key) {
         tones[key]?.let {
             value = it.firstOrNull()
             return@produceState
         }
-        val request = ImageRequest.Builder(context).data(manga).size(64).allowHardware(false).build()
+        val request = ImageRequest.Builder(context).data(cover).size(64).allowHardware(false).build()
         val image = (context.imageLoader.execute(request) as? SuccessResult)?.image ?: return@produceState
         value = withContext(Dispatchers.Default) {
             val bitmap = image.toBitmap(48, 64)

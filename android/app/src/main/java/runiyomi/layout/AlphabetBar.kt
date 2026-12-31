@@ -33,11 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -230,8 +230,8 @@ internal fun AlphabetBar(
                         transformOrigin = TransformOrigin(if (direction > 0) 1f else 0f, 0.5f)
                     }
                     .size(64.dp)
-                    .shadow(8.dp, CircleShape)
-                    .background(colors.primaryContainer.copy(alpha = 0.88f), CircleShape)
+                    .floating(CircleShape, colors.background.luminance() < 0.5f) { wave.value }
+                    .background(colors.primaryContainer, CircleShape)
                     .background(BubbleShine, CircleShape)
                     .border(1.dp, BubbleShine, CircleShape),
                 contentAlignment = Alignment.Center,

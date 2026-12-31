@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.stats.ReadingLog
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.SubscriberGate
@@ -66,6 +67,7 @@ class HistoryViewModel(
     private val getManga: GetManga,
     private val getNextChapters: GetNextChapters,
     private val libraryPreferences: LibraryPreferences,
+    private val readingLog: ReadingLog,
     private val removeHistory: RemoveHistory,
     private val setMangaCategories: SetMangaCategories,
     private val updateManga: UpdateManga,
@@ -136,12 +138,14 @@ class HistoryViewModel(
     fun removeFromHistory(history: HistoryWithRelations) {
         viewModelScope.launch {
             removeHistory.await(history)
+            readingLog.removeChapter(history.chapterId)
         }
     }
 
     fun removeAllFromHistory(mangaId: Long) {
         viewModelScope.launch {
             removeHistory.await(mangaId)
+            readingLog.removeManga(mangaId)
         }
     }
 
@@ -149,6 +153,7 @@ class HistoryViewModel(
         viewModelScope.launch {
             val result = removeHistory.awaitAll()
             if (!result) return@launch
+            readingLog.clear()
             _events.send(Event.HistoryCleared)
         }
     }

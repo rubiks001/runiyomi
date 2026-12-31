@@ -156,7 +156,10 @@ private fun DrawScope.drawLibrary(layout: AppLayout, colors: ColorScheme) {
         }
         AppLayout.POSTER -> {
             listOf(
-                listOf(7f, 7f, 62f), listOf(52f, 7f, 48f), listOf(7f, 72f, 46f), listOf(52f, 58f, 60f),
+                listOf(7f, 7f, 62f),
+                listOf(52f, 7f, 48f),
+                listOf(7f, 72f, 46f),
+                listOf(52f, 58f, 60f),
             ).forEachIndexed { index, (x, y, h) ->
                 box(covers[index + 1], x, y, 41f, h, 5f)
                 box(Color.White, x + 5f, y + h - 9f, 22f, 4f, 2f)
@@ -197,10 +200,38 @@ private fun DrawScope.drawLibrary(layout: AppLayout, colors: ColorScheme) {
             box(text, 8f, 9f, 36f, 7f, 2f)
             repeat(6) { box(covers[(it + 1) % 6], 8f + it % 2 * 41f, 24f + it / 2 * 48f, 37f, 44f, 6f) }
             repeat(9) { drawCircle(if (it == 2) colors.primary else colors.outline, 1.6f, Offset(94f, 34f + it * 9f)) }
-            box(colors.card.copy(alpha = 0.72f), 6f, 136f, 88f, 18f, 9f)
-            drawRoundRect(Color.White.copy(alpha = 0.8f), Offset(6f, 136f), Size(88f, 18f), CornerRadius(9f), style = Stroke(1f))
+            repeat(5) {
+                box(
+                    Color.Black.copy(alpha = 0.07f),
+                    4.5f + it,
+                    136.5f + it,
+                    91f - it * 2,
+                    21f - it * 2,
+                    10.5f - it,
+                )
+            }
+            box(colors.card, 6f, 136f, 88f, 18f, 9f)
+            drawRoundRect(
+                Color.White.copy(alpha = 0.8f),
+                Offset(6f, 136f),
+                Size(88f, 18f),
+                CornerRadius(9f),
+                style = Stroke(1f),
+            )
             box(colors.primaryContainer.copy(alpha = 0.9f), 8f, 138f, 20f, 14f, 7f)
-            repeat(5) { drawCircle(if (it == 0) colors.onPrimaryContainer else colors.outline, 2.8f, Offset(18f + it * 16f, 145f)) }
+            repeat(5) {
+                drawCircle(
+                    if (it ==
+                        0
+                    ) {
+                        colors.onPrimaryContainer
+                    } else {
+                        colors.outline
+                    },
+                    2.8f,
+                    Offset(18f + it * 16f, 145f),
+                )
+            }
         }
     }
 }

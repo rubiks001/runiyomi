@@ -20,15 +20,14 @@
   "download": "Télécharger",
   "early": "Runiyomi est une première version de test.",
   "new": "Nouveautés de la {v}",
-  "news_version": "0.12.0",
+  "news_version": "0.13.0",
   "news": [
-    "Associez un dossier, par exemple un dossier dans Téléchargements : les vidéos qui s’y trouvent directement apparaissent aussi",
-    "Afficher les vidéos du téléphone : une option qui trouve tous les dossiers contenant des vidéos. Désactivée tant que vous ne l’activez pas",
-    "Nouvelle vue des dossiers dans Parcourir, Local : voyez où vous en êtes dans chaque dossier, et maintenez-en un pour le masquer",
-    "Les filtres locaux restent jusqu’à ce que vous les changiez ou les retiriez",
-    "Les dossiers locaux sont lus tout seuls à l’ouverture de l’application, avec une barre de progression",
-    "Le cube vous accueille à l’ouverture et apparaît quand vous êtes hors ligne ou qu’une source ne répond pas",
-    "Les nouveautés après chaque mise à jour, et Runiyomi demande avant d’en télécharger une avec les données mobiles"
+    "L’historique change dans chaque présentation, des cases de manga aux grandes couvertures. Classic reste comme avant",
+    "Les sources et les extensions de Parcourir changent aussi",
+    "Dans la présentation Glass, les barres et les boutons flottent au-dessus de la page et projettent une ombre",
+    "La barre du bas se soulève sous le doigt, et sa lentille brille là où vous la touchez",
+    "La barre de défilement grossit tant que vous la tenez, et le bouton de reprise s’enfonce quand vous appuyez",
+    "Les nouvelles versions que vous téléchargez sont comptées, sans votre nom ni aucune autre information sur vous"
   ],
   "features_title": "Déjà dans l’application",
   "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",

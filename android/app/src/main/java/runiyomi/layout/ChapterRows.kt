@@ -1,7 +1,13 @@
 package runiyomi.layout
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -21,12 +27,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -105,6 +115,10 @@ internal fun ContinueBar(
         AppLayout.POSTER, AppLayout.GLASS -> CircleShape
         AppLayout.INDEX -> MaterialTheme.shapes.small
     }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressed =
+        animateFloatAsState(if (isPressed) 1f else 0f, spring(0.5f, Spring.StiffnessMediumLow), label = "pressed")
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -116,7 +130,18 @@ internal fun ContinueBar(
             .windowInsetsPadding(
                 WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
             )
-            .padding(start = 16.dp, end = 16.dp, top = if (layout == AppLayout.PANELS) 14.dp else 8.dp, bottom = 10.dp),
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = if (layout ==
+                    AppLayout.PANELS
+                ) {
+                    14.dp
+                } else {
+                    8.dp
+                },
+                bottom = if (isGlass) 16.dp else 10.dp,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -125,13 +150,26 @@ internal fun ContinueBar(
                 .fillMaxWidth()
                 .then(
                     if (isGlass) {
-                        Modifier.glass(backdrop, shape, colors.primaryContainer.copy(alpha = 0.72f), colors.background)
+                        // Goes down to the page under the finger and jumps back up
+                        Modifier
+                            .graphicsLayer {
+                                scaleX = 1f - 0.03f * pressed.value
+                                scaleY = 1f - 0.05f * pressed.value
+                                translationY = 4.dp.toPx() * pressed.value
+                            }
+                            .floating(shape, colors.background.luminance() < 0.5f) { 1f - 0.8f * pressed.value }
+                            .glass(backdrop, shape, colors.primaryContainer.copy(alpha = 0.72f), colors.background)
                     } else {
                         Modifier.background(colors.primaryContainer, shape)
                     },
                 )
                 .clip(shape)
-                .clickable(role = Role.Button, onClick = onClick)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    role = Role.Button,
+                    onClick = onClick,
+                )
                 .heightIn(min = 54.dp)
                 .padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),

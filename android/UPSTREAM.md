@@ -81,11 +81,17 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 - Cube animations (`runiyomi.brand` in `presentation-core`): a `CubeScene` is a function from the time to a `CubePose`.
   `MainActivity` puts `OpeningAnimation` over the app, which starts with the same picture as Android's splash screen.
   That one hops too (`ic_runiyomi_splash_moving`), and `hop()` goes on from the same moment.
+- History and Browse per layout (`LayoutHistory.kt`, `LayoutBrowse.kt`): Classic goes through Mihon's own rows, every
+  other layout through these.
+- Reading log (`runiyomi.stats.ReadingLog`): how long each chapter was read, in `reading/<year>.txt` on the phone. Nothing
+  is written in incognito mode, clearing the history clears it, and it's never sent anywhere.
+- Counted downloads (`runiyomi.update.CountedDownload`): an update is asked for with a random mark, new for every version,
+  so that the website counts it once.
 - What's new (`runiyomi.update.WhatsNew`): with a new version, change its notes and `VERSION_CODE`. It must not depend on
   `BuildConfig.VERSION_CODE` alone, so that a small fix doesn't show old notes again.
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
 0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
-0.11.0 is 50 and 0.12.0 is 51. When merging a newer Mihon, check
+0.11.0 is 50, 0.12.0 is 51 and 0.13.0 is 52. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

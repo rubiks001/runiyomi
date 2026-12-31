@@ -8,6 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.browseRow
 import tachiyomi.presentation.core.components.material.padding
 
 @Composable
@@ -21,6 +23,7 @@ fun BaseBrowseItem(
 ) {
     Row(
         modifier = modifier
+            .browseRow(LocalAppLayout.current)
             .combinedClickable(
                 onClick = onClickItem,
                 onLongClick = onLongClickItem,

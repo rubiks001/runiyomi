@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -162,7 +164,12 @@ object HomeScreen : Screen() {
                         Modifier.drawWithContent {
                             drawContent()
                             if (showsLine) {
-                                drawLine(lineColor, Offset(0f, size.height), Offset(size.width, size.height), 2.dp.toPx())
+                                drawLine(
+                                    lineColor,
+                                    Offset(0f, size.height),
+                                    Offset(size.width, size.height),
+                                    2.dp.toPx(),
+                                )
                             }
                         },
                     )
@@ -181,8 +188,9 @@ object HomeScreen : Screen() {
                         Box(contentAlignment = Alignment.BottomCenter) {
                             AnimatedVisibility(
                                 visible = isBarShown,
-                                enter = slideInVertically { it },
-                                exit = slideOutVertically { it },
+                                // Jumps up from below the edge, shadow and all
+                                enter = slideInVertically(spring(0.6f, Spring.StiffnessMediumLow)) { it * 5 / 4 },
+                                exit = slideOutVertically { it * 5 / 4 },
                             ) { GlassNavigationBar(TABS.fastMap { layoutTab(it) }, backdrop) }
                         }
                     }

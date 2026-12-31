@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.storage.saveTo
+import eu.kanade.tachiyomi.util.system.isTabletUi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import runiyomi.update.CountedDownload
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 
@@ -94,7 +96,9 @@ class NewUpdateScreenModel(
             }
         }
 
-        val response = network.client.newCachelessCallWithProgress(GET(downloadLink), progressListener).awaitSuccess()
+        val isTablet = context.resources.configuration.isTabletUi()
+        val link = CountedDownload.link(downloadLink, isTablet, preferences.appUpdateMark)
+        val response = network.client.newCachelessCallWithProgress(GET(link), progressListener).awaitSuccess()
         response.body.source().saveTo(apkFile)
     }
 

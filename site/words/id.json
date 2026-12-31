@@ -20,15 +20,14 @@
   "download": "Unduh",
   "early": "Runiyomi masih versi uji awal.",
   "new": "Baru di {v}",
-  "news_version": "0.12.0",
+  "news_version": "0.13.0",
   "news": [
-    "Tautkan folder, misalnya yang ada di dalam Unduhan, dan video yang langsung ada di dalamnya ikut muncul",
-    "Tampilkan video dari ponsel: opsi yang menemukan semua folder berisi video. Mati sampai Anda menyalakannya",
-    "Tampilan Folder baru di Jelajah, Lokal: lihat sejauh mana setiap folder ditonton, dan tahan salah satunya untuk menyembunyikannya",
-    "Filter lokal tetap ada sampai Anda mengubah atau menghapusnya",
-    "Folder lokal dibaca sendiri saat aplikasi dibuka, dengan bilah kemajuan",
-    "Kubus menyambut Anda saat aplikasi dibuka, dan muncul saat Anda offline atau sumber tidak menjawab",
-    "Yang baru setelah setiap pembaruan, dan Runiyomi bertanya dulu sebelum mengunduhnya dengan data seluler"
+    "Riwayat tampil berbeda di setiap tata letak, dari panel komik hingga sampul besar. Classic tetap seperti semula",
+    "Sumber dan ekstensi di Jelajah juga ikut berubah",
+    "Di tata letak Glass, bilah dan tombol melayang di atas halaman dan memberi bayangan",
+    "Bilah bawah terangkat di bawah jari Anda, dan lensanya bercahaya di tempat Anda menyentuhnya",
+    "Bilah gulir membesar selama ditahan, dan tombol lanjut membaca turun saat ditekan",
+    "Versi baru yang Anda unduh dihitung, tanpa nama atau keterangan lain tentang Anda"
   ],
   "features_title": "Sudah ada di aplikasi",
   "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",

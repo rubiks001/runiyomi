@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,11 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Keep
 import mihon.icons.materialsymbols.roundedfilled.Keep
+import runiyomi.layout.AppLayout
+import runiyomi.layout.BrowseHeader
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.SourceTiles
+import runiyomi.layout.sourcesPerRow
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.MR
@@ -51,6 +57,13 @@ fun SourcesScreen(
         state.isEmpty -> EmptyScreen(
             stringRes = MR.strings.source_empty_screen,
             modifier = Modifier.padding(contentPadding),
+        )
+        LocalAppLayout.current.sourcesPerRow > 1 -> SourceTilesList(
+            state = state,
+            contentPadding = contentPadding,
+            onClickItem = onClickItem,
+            onClickPin = onClickPin,
+            onLongClickItem = onLongClickItem,
         )
         else -> {
             ScrollbarLazyColumn(
@@ -93,11 +106,79 @@ fun SourcesScreen(
 }
 
 @Composable
+private fun SourceTilesList(
+    state: SourcesViewModel.State,
+    contentPadding: PaddingValues,
+    onClickItem: (Source, Listing) -> Unit,
+    onClickPin: (Source) -> Unit,
+    onLongClickItem: (Source) -> Unit,
+) {
+    val context = LocalContext.current
+    val layout = LocalAppLayout.current
+    val rows = remember(state.items, layout) { state.items.inRows(layout.sourcesPerRow) }
+    ScrollbarLazyColumn(contentPadding = contentPadding + topSmallPaddingValues) {
+        items(
+            items = rows,
+            contentType = { if (it.sources.isEmpty()) "header" else "tiles" },
+            key = { row -> row.header ?: row.sources.joinToString { it.key() } },
+        ) { row ->
+            if (row.header != null) {
+                SourceHeader(row.header, Modifier.animateItem())
+                return@items
+            }
+            // One that is left over takes no more room than in a list. On the shelf there's just room for more
+            if (row.sources.size == 1 && layout != AppLayout.SHELF) {
+                SourceItem(row.sources.single(), onClickItem, onLongClickItem, onClickPin, Modifier.animateItem())
+                return@items
+            }
+            SourceTiles(
+                layout = layout,
+                sources = row.sources,
+                language = { LocaleHelper.getSourceDisplayName(it.lang, context) },
+                onClick = { onClickItem(it, Listing.Popular) },
+                onLongClick = onLongClickItem,
+                latest = { LatestButton(it, onClickItem) },
+                pin = { SourcePinButton(Pin.Pinned in it.pin) { onClickPin(it) } },
+                modifier = Modifier.animateItem(),
+            )
+        }
+    }
+}
+
+private class SourceRow(val header: String?, val sources: List<Source>)
+
+private fun List<SourceUiModel>.inRows(perRow: Int): List<SourceRow> = buildList {
+    val row = mutableListOf<Source>()
+    fun endRow() {
+        if (row.isNotEmpty()) add(SourceRow(null, row.toList()))
+        row.clear()
+    }
+    for (model in this@inRows) {
+        when (model) {
+            is SourceUiModel.Header -> {
+                endRow()
+                add(SourceRow(model.language, emptyList()))
+            }
+            is SourceUiModel.Item -> {
+                row += model.source
+                if (row.size == perRow) endRow()
+            }
+        }
+    }
+    endRow()
+}
+
+@Composable
 private fun SourceHeader(
     language: String,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val layout = LocalAppLayout.current
+    if (!layout.isClassic) {
+        BrowseHeader(layout, LocaleHelper.getSourceDisplayName(language, context), modifier)
+        return
+    }
     Text(
         text = LocaleHelper.getSourceDisplayName(language, context),
         modifier = modifier
@@ -120,22 +201,26 @@ private fun SourceItem(
         onClickItem = { onClickItem(source, Listing.Popular) },
         onLongClickItem = { onLongClickItem(source) },
         action = {
-            if (source.supportsLatest) {
-                TextButton(onClick = { onClickItem(source, Listing.Latest) }) {
-                    Text(
-                        text = stringResource(MR.strings.latest),
-                        style = LocalTextStyle.current.copy(
-                            color = MaterialTheme.colorScheme.primary,
-                        ),
-                    )
-                }
-            }
+            LatestButton(source, onClickItem)
             SourcePinButton(
                 isPinned = Pin.Pinned in source.pin,
                 onClick = { onClickPin(source) },
             )
         },
     )
+}
+
+@Composable
+private fun LatestButton(source: Source, onClickItem: (Source, Listing) -> Unit) {
+    if (!source.supportsLatest) return
+    TextButton(onClick = { onClickItem(source, Listing.Latest) }) {
+        Text(
+            text = stringResource(MR.strings.latest),
+            style = LocalTextStyle.current.copy(
+                color = MaterialTheme.colorScheme.primary,
+            ),
+        )
+    }
 }
 
 @Composable

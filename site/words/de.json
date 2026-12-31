@@ -20,15 +20,14 @@
   "download": "Herunterladen",
   "early": "Runiyomi ist eine frühe Testversion.",
   "new": "Neu in {v}",
-  "news_version": "0.12.0",
+  "news_version": "0.13.0",
   "news": [
-    "Verknüpfe einen Ordner, zum Beispiel einen in Downloads, und auch die Videos direkt darin erscheinen",
-    "Videos vom Handy zeigen: eine Option, die alle Ordner mit Videos findet. Aus, bis du sie einschaltest",
-    "Neue Ordneransicht unter Entdecken, Lokal: Sieh, wie weit du in jedem Ordner bist, und halte einen gedrückt, um ihn auszublenden",
-    "Lokale Filter bleiben, bis du sie änderst oder entfernst",
-    "Lokale Ordner werden beim Öffnen der App von selbst gelesen, mit Fortschrittsbalken",
-    "Der Würfel begrüßt dich beim Öffnen und zeigt sich, wenn du offline bist oder eine Quelle nicht antwortet",
-    "Neuigkeiten nach jedem Update, und Runiyomi fragt, bevor es eines über mobile Daten lädt"
+    "Der Verlauf sieht in jedem Layout anders aus, von Manga-Panels bis zu großen Titelbildern. Classic bleibt, wie es war",
+    "Auch Quellen und Erweiterungen unter Entdecken passen sich dem Layout an",
+    "Im Layout Glass schweben Leisten und Knöpfe über der Seite und werfen Schatten",
+    "Die untere Leiste hebt sich unter deinem Finger, und ihre Linse leuchtet, wo du sie berührst",
+    "Die Bildlaufleiste wächst, solange du sie hältst, und der Knopf zum Weiterlesen gibt beim Drücken nach",
+    "Neue Versionen, die du herunterlädst, werden gezählt, ohne deinen Namen oder andere Angaben über dich"
   ],
   "features_title": "Schon in der App",
   "features_lead": "Es fühlt sich von Anfang an wie Tachiyomi und Mihon an. Alles, was sie können, ist da. Das hier haben wir ergänzt oder verändert.",

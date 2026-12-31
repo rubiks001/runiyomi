@@ -2,7 +2,7 @@ package eu.kanade.presentation.history
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -27,10 +27,12 @@ import kotlinx.datetime.LocalDate
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DeleteSweep
+import runiyomi.layout.DayHeader
+import runiyomi.layout.LayoutHistoryItem
+import runiyomi.layout.LocalAppLayout
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
-import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -108,6 +110,7 @@ private fun HistoryScreenContent(
     onClickFavorite: (HistoryWithRelations) -> Unit,
 ) {
     val context = LocalContext.current
+    val layout = LocalAppLayout.current
     val locale = LocalLocale.current
     val is24HourSystem = rememberIs24HourSystem()
     val timeFormat by remember { context.appGraph.uiPreferences.timeFormat }.collectAsState()
@@ -118,25 +121,37 @@ private fun HistoryScreenContent(
     FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
-        items(
+        itemsIndexed(
             items = history,
-            key = { "history-${it.hashCode()}" },
-            contentType = {
+            key = { _, it -> "history-${it.hashCode()}" },
+            contentType = { _, it ->
                 when (it) {
                     is HistoryUiModel.Header -> "header"
                     is HistoryUiModel.Item -> "item"
                 }
             },
-        ) { item ->
+        ) { index, item ->
             when (item) {
                 is HistoryUiModel.Header -> {
-                    ListGroupHeader(
-                        modifier = Modifier.animateItem(),
-                        text = relativeDateText(item.date),
-                    )
+                    DayHeader(layout, relativeDateText(item.date), Modifier.animateItem())
                 }
                 is HistoryUiModel.Item -> {
                     val value = item.item
+                    if (!layout.isClassic) {
+                        LayoutHistoryItem(
+                            layout = layout,
+                            history = value,
+                            timeFormatter = timeFormatter,
+                            isFirst = history.getOrNull(index - 1) !is HistoryUiModel.Item,
+                            isLast = history.getOrNull(index + 1) !is HistoryUiModel.Item,
+                            onClickCover = { onClickCover(value) },
+                            onClickResume = { onClickResume(value) },
+                            onClickDelete = { onClickDelete(value) },
+                            onClickFavorite = { onClickFavorite(value) },
+                            modifier = Modifier.animateItem(),
+                        )
+                        return@itemsIndexed
+                    }
                     HistoryItem(
                         modifier = Modifier.animateItem(),
                         history = value,

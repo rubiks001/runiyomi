@@ -2,6 +2,9 @@ package tachiyomi.presentation.core.components
 
 import android.view.ViewConfiguration
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,8 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
@@ -50,17 +57,17 @@ import androidx.compose.ui.util.fastFirstOrNull
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastLastOrNull
 import androidx.compose.ui.util.fastMaxBy
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.sample
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Draws vertical fast scroller to a lazy list
@@ -223,8 +230,7 @@ fun VerticalFastScroller(
                     .height(ThumbLength)
                     .padding(horizontal = 8.dp)
                     .padding(end = endContentPadding)
-                    .alpha(alpha.value)
-                    .thumb(thumbColor, LocalGlassThumb.current),
+                    .thumb(thumbColor, LocalGlassThumb.current, isThumbDragged) { alpha.value },
             )
         }.map { it.measure(scrollerConstraints) }
         val scrollerWidth = scrollerPlaceable.fastMaxBy { it.width }?.width ?: 0
@@ -411,8 +417,7 @@ fun VerticalGridFastScroller(
                     )
                     .height(ThumbLength)
                     .padding(end = endContentPadding)
-                    .alpha(alpha.value)
-                    .thumb(thumbColor, LocalGlassThumb.current),
+                    .thumb(thumbColor, LocalGlassThumb.current, isThumbDragged) { alpha.value },
             )
         }.map { it.measure(scrollerConstraints) }
         val scrollerWidth = scrollerPlaceable.fastMaxBy { it.width }?.width ?: 0
@@ -480,15 +485,32 @@ private val LazyListItemInfo.bottom: Int
 /** Whether the thumb looks like a piece of glass. */
 val LocalGlassThumb = staticCompositionLocalOf { false }
 
-private fun Modifier.thumb(color: Color, isGlass: Boolean): Modifier {
-    if (!isGlass) return width(ThumbThickness).background(color = color, shape = ThumbShape)
+/** As glass it floats above the page, and swells while it is held. */
+@Composable
+private fun Modifier.thumb(color: Color, isGlass: Boolean, isHeld: Boolean, alpha: () -> Float): Modifier {
+    if (!isGlass) return alpha(alpha()).width(ThumbThickness).background(color = color, shape = ThumbShape)
+    val held by animateFloatAsState(if (isHeld) 1f else 0f, spring(0.5f, Spring.StiffnessMediumLow), label = "held")
     val shine = Brush.horizontalGradient(
         0f to Color.White.copy(alpha = 0.7f),
         0.5f to Color.White.copy(alpha = 0.1f),
         1f to Color.White.copy(alpha = 0.35f),
     )
     return width(16.dp)
-        .background(color.copy(alpha = 0.45f), CircleShape)
+        .graphicsLayer {
+            this.alpha = alpha()
+            // The shadow is outside of the thumb, where a layer of its own would cut it off
+            compositingStrategy = CompositingStrategy.ModulateAlpha
+            scaleX = 1f + 0.35f * held
+            scaleY = 1f + 0.12f * held
+        }
+        .dropShadow(CircleShape) {
+            radius = 10.dp.toPx()
+            offset = Offset(0f, (4.dp + 4.dp * held).toPx())
+            this.color = Color.Black
+            this.alpha = 0.4f
+        }
+        .background(MaterialTheme.colorScheme.background, CircleShape)
+        .background(color.copy(alpha = 0.5f), CircleShape)
         .background(shine, CircleShape)
         .border(1.dp, Color.White.copy(alpha = 0.75f), CircleShape)
 }

@@ -104,6 +104,17 @@ Added in 0.11.0:
 - Fixed: a cover you put in a manga's folder is no longer replaced by the first page when the manga comes from a backup
 - Covers made from a video skip black frames, and the library of a new install starts at A
 
+Added in 0.13.0:
+
+- History looks different in every layout: comic panels, a shelf, large covers, a timeline, a deck or glass. Classic stays
+  as it was
+- Browse too: sources and extensions are tiles, cards or rows that fit the layout
+- Glass floats: bars and buttons cast real shadows by day and night, the bar at the bottom rises under the finger, and its
+  lens swells and glows where you touch it
+- The scroll bar and its letter swell while held, and "Start reading" goes down when pressed
+- How long each chapter was read is kept on the phone, not in incognito mode, and goes when the history is cleared
+- Downloads of new versions are counted once per phone and version, with a random mark that says nothing about the person
+
 Added in 0.12.0:
 
 - Videos and CBZ files lying directly in a linked folder show together, under the folder's name. Link one inside Downloads

@@ -60,4 +60,7 @@ class BasePreferences(
 
     /** The last version the user was told about, so that they only hear of it once. */
     val appUpdateTold: Preference<String> = preferenceStore.getString(Preference.appStateKey("app_update_told"), "")
+
+    /** The update being downloaded and its random mark, so that trying again isn't counted as another download. */
+    val appUpdateMark: Preference<String> = preferenceStore.getString(Preference.appStateKey("app_update_mark"), "")
 }

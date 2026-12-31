@@ -49,6 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.stats.ReadingLog
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
@@ -83,6 +84,7 @@ class PlayerViewModel(
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val updateChapter: UpdateChapter,
     private val upsertHistory: UpsertHistory,
+    private val readingLog: ReadingLog,
     private val getIncognitoState: GetIncognitoState,
     private val trackPreferences: TrackPreferences,
     private val trackChapter: TrackChapter,
@@ -218,6 +220,7 @@ class PlayerViewModel(
     /** Called when something else is opened while the player is still there, e.g. as a small window. */
     fun openAgain(intent: Intent) {
         val extras = intent.extras ?: return
+
         @Suppress("DEPRECATION")
         val saved = SavedStateHandle(extras.keySet().associateWith { extras.get(it) })
         val request = requestFrom(saved) ?: return
@@ -295,7 +298,9 @@ class PlayerViewModel(
                         (manga.bookmarkedFilterRaw == Manga.CHAPTER_SHOW_NOT_BOOKMARKED && chapter.bookmark)
                     )
                 )
-        return all.filter { it.id == opened.id || !isSkipped(it) }.sortedWith(getChapterSort(manga, sortDescending = false))
+        return all.filter {
+            it.id == opened.id || !isSkipped(it)
+        }.sortedWith(getChapterSort(manga, sortDescending = false))
     }
 
     private fun getStart(episode: Episode): Long {
@@ -509,7 +514,10 @@ class PlayerViewModel(
     private fun Format.describe(): String? {
         val language = language?.takeIf { it != C.LANGUAGE_UNDETERMINED }
             ?.let { Locale.forLanguageTag(it).displayName }
-        val label = label?.takeIf { !it.equals(language, ignoreCase = true) && !it.equals(this.language, ignoreCase = true) }
+        val label = label?.takeIf {
+            !it.equals(language, ignoreCase = true) &&
+                !it.equals(this.language, ignoreCase = true)
+        }
         return listOfNotNull(language, label).joinToString(" · ").ifEmpty { null }
     }
 
@@ -557,7 +565,12 @@ class PlayerViewModel(
             Player.STATE_BUFFERING -> state.update { it.copy(isLoading = true, isEnded = false) }
             Player.STATE_READY -> {
                 state.update {
-                    it.copy(isLoading = false, isEnded = false, duration = player.duration.takeIf { d -> d != C.TIME_UNSET } ?: 0)
+                    it.copy(
+                        isLoading = false,
+                        isEnded = false,
+                        duration =
+                        player.duration.takeIf { d -> d != C.TIME_UNSET } ?: 0,
+                    )
                 }
                 applyRepeating()
             }
@@ -679,7 +692,11 @@ class PlayerViewModel(
         playedMillis = 0
         if (played == 0L || isIncognito || state.value.isClip) return
         val now = Clock.System.now()
-        write { upsertHistory.await(HistoryUpdate(chapterId, now, played)) }
+        val mangaId = chapters[chapterId]?.mangaId
+        write {
+            upsertHistory.await(HistoryUpdate(chapterId, now, played))
+            if (mangaId != null) readingLog.add(mangaId, chapterId, now, played)
+        }
     }
 
     fun onLeft() {
