@@ -1,6 +1,7 @@
 // Signing in with Google: /auth. The app keeps a secret and sends only what it hashes to (the challenge). Google sends people
 // back with a ticket, which only works together with that secret, so a stolen or planted link signs nobody in.
 import { newTicket, random, Refusal } from "./accounts.js";
+import { adminTicket } from "./admin.js";
 import { bytes, page } from "./counts.js";
 import { BACK, languageOf } from "./mail.js";
 import { PLACES } from "./worker.js";
@@ -9,6 +10,7 @@ const MINUTES = 10;
 /** Where people can come from, and go back to. */
 const APPS = { app: "runiyomi", dev: "runiyomi-dev" };
 const place = (to) => {
+  if (to === "admin") return "/admin/#google=";
   if (Object.hasOwn(APPS, to)) return `${APPS[to]}://account/`;
   const [, who, lang] = /^(web|author)-([a-z]{2})$/.exec(to) ?? [];
   return lang && Object.hasOwn(PLACES, lang) ? `${lang === "en" ? "" : `/${lang}`}/${who === "web" ? "account" : "authors"}/#google=` : null;
@@ -25,13 +27,13 @@ async function start(url, env) {
   const state = random(), verifier = random(), hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes(verifier)));
   const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   google.search = new URLSearchParams({
-    client_id: env.GOOGLE_ID, redirect_uri: back(url), response_type: "code", scope: "openid", prompt: "select_account", state,
+    client_id: env.GOOGLE_ID, redirect_uri: back(url), response_type: "code", scope: to === "admin" ? "openid email" : "openid", prompt: "select_account", state,
     code_challenge_method: "S256", code_challenge: btoa(String.fromCharCode(...hash)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, ""),
   });
   return new Response(null, { status: 302, headers: { Location: google.href, "Set-Cookie": cookie([state, verifier, challenge, to].join("."), MINUTES * 60), "Cache-Control": "no-store" } });
 }
 
-/** @return Google's number for the person, or null. */
+/** @return what Google says about the person, or null. Their number is sub. The address is only there for admins. */
 async function person(code, verifier, url, env) {
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -41,7 +43,7 @@ async function person(code, verifier, url, env) {
   // Straight from Google over https, so its signature needs no second look.
   const claims = JSON.parse(atob((await res.json()).id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
   const good = ["https://accounts.google.com", "accounts.google.com"].includes(claims.iss) && claims.aud === env.GOOGLE_ID && claims.exp * 1000 > Date.now();
-  return good && claims.sub ? String(claims.sub) : null;
+  return good && claims.sub ? claims : null;
 }
 
 async function callback(request, url, env) {
@@ -52,8 +54,8 @@ async function callback(request, url, env) {
     if (url.searchParams.get("error") === "access_denied") result = "cancelled";
     else if (code) {
       try {
-        const id = await person(code, verifier, url, env);
-        if (id) result = await newTicket(env, id, challenge, to.startsWith("author-") ? "author" : "");
+        const who = await person(code, verifier, url, env);
+        if (who) result = to === "admin" ? await adminTicket(env, who, challenge) ?? "none" : await newTicket(env, String(who.sub), challenge, to.startsWith("author-") ? "author" : "");
       } catch (error) {
         if (error instanceof Refusal) result = "later"; else console.error("google", error);
       }

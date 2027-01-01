@@ -152,7 +152,7 @@ def admin(everyone):
     """Only in English, and no page leads to it."""
     words = everyone["en"]
     values = escaped(words) | around("/admin/", "en", everyone, escaped(words)) | {
-        "lang": "en", "home": "/", "dir": "", "title": "Admin | Runiyomi", "h1": "Admin", "intro": "Sign in with a code by email. Only for addresses on the admin list.",
+        "lang": "en", "home": "/", "dir": "", "title": "Admin | Runiyomi", "h1": "Admin", "intro": "Only for addresses on the admin list.",
         "script": "admin", "find": '<meta name="robots" content="noindex">', "page_words": data({"dark": words["js"]["dark"], "light": words["js"]["light"]})}
     return fill("door.html", values | {"content": fill("admin.html", values).rstrip()})
 

@@ -142,7 +142,7 @@ export async function byCode(env, door, sent) {
   return { door, use: () => db.prepare("UPDATE codes SET code = '', tries = 99 WHERE door = ? AND code = ? RETURNING door").bind(door, found.code).first() };
 }
 
-/** @param where what the ticket is for: nothing for readers, or author. A ticket for one doesn't open the other. */
+/** @param where what the ticket is for: nothing for readers, author or admin. A ticket for one doesn't open the other. */
 export async function byTicket(env, { ticket, secret }, where = "") {
   const hash = await sha(ticket), use = () => env.ACCOUNTS.prepare("DELETE FROM tickets WHERE ticket = ? RETURNING door").bind(hash).first();
   const found = await env.ACCOUNTS.prepare("SELECT door, challenge, expires FROM tickets WHERE ticket = ?").bind(hash).first();
@@ -153,10 +153,12 @@ export async function byTicket(env, { ticket, secret }, where = "") {
 }
 
 /** For google.js, when someone comes back from there. */
-export async function newTicket(env, id, challenge, where = "") {
-  await spend(env, 4);
+export const newTicket = async (env, id, challenge, where = "") => ticketTo(env, await doorOf(env, `${where && `${where} `}google`, id), challenge, where);
+
+export async function ticketTo(env, door, challenge, where, limits = READER_LIMITS) {
+  await spend(env, 4, limits.writes);
   const ticket = random();
-  await env.ACCOUNTS.prepare("INSERT INTO tickets VALUES (?, ?, ?, ?)").bind(await sha(ticket), await doorOf(env, `${where && `${where} `}google`, id), where + challenge, Date.now() + CODE_LIFE).run();
+  await env.ACCOUNTS.prepare("INSERT INTO tickets VALUES (?, ?, ?, ?)").bind(await sha(ticket), door, where + challenge, Date.now() + CODE_LIFE).run();
   return ticket;
 }
 

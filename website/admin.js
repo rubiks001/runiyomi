@@ -1,11 +1,12 @@
-// The admin page: signing in with a code, and deciding about authors. The server asks who it is every time, see site/admin.js.
+// The admin page: signing in with Google or a code, and deciding about authors. The server asks who it is every time, see site/admin.js.
 import { cube } from "./plain.js";
 
 const holder = document.getElementById("admin");
-const [message, ask, enter, other, inside, who, out, groups, team, people, add, log, whose, entries, older] = ["message", "ask", "enter", "other", "inside", "who", "out", "groups", "team", "people", "add", "log", "whose", "entries", "older"].map((id) => document.getElementById(id));
+const [message, ask, enter, other, inside, who, out, groups, team, people, add, log, whose, entries, older, google, or] = ["message", "ask", "enter", "other", "inside", "who", "out", "groups", "team", "people", "add", "log", "whose", "entries", "older", "google", "or"].map((id) => document.getElementById(id));
 const REASONS = {
   code: "This code isn’t right or is too old.", email: "That doesn’t look like an email address.", off: "Signing in isn’t set up yet.", changed: "This was changed in the meantime. Here is how it is now.",
   wrong: "Please write a message to the author first.", quick: "Too many tries. Wait a minute.", place: "Too many tries today.", there: "This address is an admin already.", most: "There is no room for more admins. Remove one first.", super: "Only a super admin can do that.",
+  none: "This Google account isn’t on the admin list. Choose another one, or use a code by email.", failed: "Signing in with Google didn’t work. Try again.", later: "Too many tries. Try again later.",
 };
 
 function tell(text, wrong) {
@@ -23,14 +24,27 @@ async function busy(work) {
   holder.ariaBusy = "true";
   tell();
   try { await work(); } catch (error) {
-    if (error.message === "signed-out") show(ask);
+    if (error.message === "signed-out") await door();
     else tell(REASONS[error.message] ?? "Something went wrong. Try again later.", true);
     if (error.message === "changed") await load();
   } finally { holder.ariaBusy = "false"; }
 }
 function show(part) {
   for (const one of [ask, enter, inside]) one.hidden = one !== part;
+  google.hidden = or.hidden = part !== ask || !offers?.google;
   document.body.classList.toggle("wide", part === inside);
+}
+
+/** The first step. Google sends people back with a ticket that only works together with the secret in this tab. */
+let offers;
+async function door() {
+  show(ask);
+  offers ??= await call("GET", "/api/options").catch(() => ({}));
+  google.hidden = or.hidden = !offers.google;
+  const hex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const secret = hex(crypto.getRandomValues(new Uint8Array(32)));
+  google.href = `/auth/google?challenge=${hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)))}&to=admin`;
+  google.onclick = () => { try { sessionStorage.setItem("admin-secret", secret); } catch { /* Then the code by email is left. */ } };
 }
 
 /** What someone wrote only ever becomes text, never a part of the page. */
@@ -78,7 +92,7 @@ function person({ id, email, added, by }) {
 
 /** What happened, in words. The name of an author or an address comes after it. */
 const DID = {
-  in: () => "signed in", add: () => "added the admin", remove: () => "removed the admin", more: () => "asked a question to", no: () => "declined", out: () => "shut out",
+  in: ({ was }) => (was === "google" ? "signed in with Google" : "signed in"), add: () => "added the admin", remove: () => "removed the admin", more: () => "asked a question to", no: () => "declined", out: () => "shut out",
   yes: ({ was }) => (was === "out" ? "let back in" : was === "no" ? "accepted after all" : "accepted"),
 };
 let last;
@@ -132,5 +146,17 @@ add.onsubmit = (event) => {
     tell(mailed ? `${email} is an admin now, and gets an email about it.` : `${email} is an admin now, but the email couldn’t be sent. Please tell them yourself.`);
   });
 };
-out.onclick = () => busy(async () => { await call("POST", "/api/admin/logout"); show(ask); });
-busy(load);
+out.onclick = () => busy(async () => { await call("POST", "/api/admin/logout"); await door(); });
+const back = /^#google=([\w-]+)$/.exec(location.hash)?.[1];
+if (back) history.replaceState(null, "", location.pathname);
+busy(async () => {
+  if (!back) return load();
+  let secret = "";
+  try { secret = sessionStorage.getItem("admin-secret") ?? ""; sessionStorage.removeItem("admin-secret"); } catch { /* Said below. */ }
+  try {
+    if (back.length !== 43) { if (back !== "cancelled") throw new Error(back); return await door(); }
+    await call("POST", "/api/admin/login", { ticket: back, secret }).catch((error) => { throw new Error(error.message === "code" ? "failed" : error.message); });
+    await load();
+    cube.hop();
+  } catch (error) { await door(); throw error; }
+});

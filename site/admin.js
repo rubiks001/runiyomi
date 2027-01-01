@@ -1,20 +1,26 @@
-// Signing in as an admin: /api/admin. Only with a code by email. The addresses in the secret ADMIN_EMAILS are super admins: they can
+// Signing in as an admin: /api/admin. With a code by email, or with the Google account of that address. The addresses in the secret ADMIN_EMAILS are super admins: they can
 // add and remove admins, who can do everything else. Whoever asks for a code gets the same answer, at the same speed, so nobody can
 // find out who is one.
-import { address, ADMIN_LIMITS, answer, byCode, countEmail, doorOf, emailOn, newCode, once, quick, random, read, Refusal, sha, TOKEN } from "./accounts.js";
+import { address, ADMIN_LIMITS, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, once, quick, random, read, Refusal, sha, ticketTo, TOKEN } from "./accounts.js";
 import { requests } from "./authors.js";
 import { codeMail, invitationMail, signedInMail } from "./mail.js";
 
 const STAY = 12 * 3600, MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
 const cookie = (value, age) => `__Secure-admin=${value}; Path=/api/admin; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
-const door = (env, email) => doorOf(env, "admin", email);
+/** Gmail ignores dots and capitals, so both spellings are the same mailbox. */
+const mailbox = (email) => email.replace(/^([^@]+)@g(?:oogle)?mail\.com$/, (_, name) => `${name.replaceAll(".", "")}@gmail.com`);
+const door = (env, email) => doorOf(env, "admin", mailbox(email));
 
 export function adminList(env) {
   return (env.ADMIN_EMAILS ?? "").split(/[\s,;]+/).filter(Boolean).flatMap((one) => { try { return address(one); } catch { return []; } });
 }
 
-const helperAt = (env, at) => env.ACCOUNTS.prepare("SELECT email FROM helpers WHERE door = ?").bind(at).first();
-const allowed = async (env, email, at) => adminList(env).includes(email) || Boolean(await helperAt(env, at));
+/** @return the admin this door belongs to, or null. Looked up every time, so taking someone off works at once. */
+async function adminAt(env, at) {
+  for (const email of adminList(env)) if (await door(env, email) === at) return { email, super: true };
+  const helper = await env.ACCOUNTS.prepare("SELECT email FROM helpers WHERE door = ?").bind(at).first();
+  return helper && { email: helper.email, super: false };
+}
 
 /** Browsers always say where a POST comes from. */
 export function here(request) {
@@ -30,24 +36,38 @@ async function sendCode(request, env, context) {
   // After the answer, so that how long it takes says nothing either.
   context.waitUntil((async () => {
     try {
-      const at = await door(env, email);
-      if (await allowed(env, email, at)) await codeMail(env, email, await newCode(env, at, ADMIN_LIMITS), "en", "in", "admin");
+      const at = await door(env, email), found = await adminAt(env, at);
+      if (found) await codeMail(env, found.email, await newCode(env, at, ADMIN_LIMITS), "en", "in", "admin");
     } catch (error) { console.error("The admin's code:", error instanceof Refusal ? error.reason : error); }
   })());
   return answer(204);
+}
+
+/**
+ * For google.js. Google only vouches for addresses it runs itself: Gmail, and companies that use Google (hd is their domain).
+ * @return a ticket for the admin page, or null for someone who isn't an admin.
+ */
+export async function adminTicket(env, who, challenge) {
+  if (who.email_verified !== true || typeof who.email !== "string") return null;
+  const email = address(who.email), domain = email.split("@")[1];
+  if (!["gmail.com", "googlemail.com"].includes(domain) && String(who.hd).toLowerCase() !== domain) return null;
+  const at = await door(env, email);
+  return await adminAt(env, at) ? ticketTo(env, at, challenge, "admin", ADMIN_LIMITS) : null;
 }
 
 async function login(request, env, context) {
   here(request);
   await quick(request, env);
   if (!env.ACCOUNTS_KEY) throw new Refusal(503, "off");
-  const sent = await read(request), email = address(sent.email), at = await door(env, email);
-  const proof = /^\d{6}$/.test(sent.code) ? await byCode(env, at, sent) : null;
-  if (!proof || !await allowed(env, email, at) || !await proof.use()) throw new Refusal(401, "code");
+  const sent = await read(request), google = TOKEN.test(sent.ticket) && typeof sent.secret === "string";
+  const proof = google ? await byTicket(env, sent, "admin") : /^\d{6}$/.test(sent.code) ? await byCode(env, await door(env, address(sent.email)), sent) : null;
+  const found = proof && await adminAt(env, proof.door);
+  if (!found || !await proof.use()) throw new Refusal(401, "code");
+  const { email } = found, at = proof.door;
   const token = random();
   await env.ACCOUNTS.batch([
     env.ACCOUNTS.prepare("INSERT INTO admins VALUES (?, ?, ?)").bind(await sha(token), at, Date.now() + STAY * 1000),
-    env.ACCOUNTS.prepare("INSERT INTO activity (at, who, what) VALUES (?, ?, 'in')").bind(Date.now(), email),
+    env.ACCOUNTS.prepare("INSERT INTO activity (at, who, what, was) VALUES (?, ?, 'in', ?)").bind(Date.now(), email, google ? "google" : null),
   ]);
   context.waitUntil((async () => {
     try {
@@ -57,18 +77,15 @@ async function login(request, env, context) {
   return answer(204, undefined, { "Set-Cookie": cookie(token, STAY) });
 }
 
-/** Who is asking. Looked up every time, so taking someone off works at once. */
+/** Who is asking. */
 export async function admin(request, env) {
   if (request.method !== "GET") here(request);
   const token = /(?:^|;\s*)__Secure-admin=([^;]+)/.exec(request.headers.get("Cookie") ?? "")?.[1];
   if (!TOKEN.test(token)) throw new Refusal(401, "signed-out");
   const hash = await sha(token), found = await env.ACCOUNTS.prepare("SELECT door FROM admins WHERE token = ? AND expires > ?").bind(hash, Date.now()).first();
-  if (found) {
-    for (const email of adminList(env)) if (await door(env, email) === found.door) return { email, hash, super: true };
-    const helper = await helperAt(env, found.door);
-    if (helper) return { email: helper.email, hash, super: false };
-  }
-  throw new Refusal(401, "signed-out");
+  const me = found && await adminAt(env, found.door);
+  if (!me) throw new Refusal(401, "signed-out");
+  return { ...me, hash };
 }
 
 async function logout(request, env) {
@@ -98,13 +115,14 @@ async function superAdmin(request, env) {
 
 async function add(request, env) {
   const me = await superAdmin(request, env), email = address((await read(request)).email), db = env.ACCOUNTS;
-  if (adminList(env).includes(email)) throw new Refusal(409, "there");
-  const at = await door(env, email), now = Date.now(), room = `(SELECT COUNT(*) FROM helpers) < ${MOST}`;
+  const at = await door(env, email), now = Date.now();
+  if (await adminAt(env, at)) throw new Refusal(409, "there");
+  const room = `(SELECT COUNT(*) FROM helpers) < ${MOST}`;
   const [, { results }] = await db.batch([
     db.prepare(`INSERT INTO activity (at, who, what, about) SELECT ?1, ?2, 'add', ?3 WHERE ${room} AND NOT EXISTS (SELECT 1 FROM helpers WHERE door = ?4)`).bind(now, me.email, email, at),
     db.prepare(`INSERT INTO helpers (door, email, added, by) SELECT ?, ?, ?, ? WHERE ${room} ON CONFLICT DO NOTHING RETURNING id`).bind(at, email, now, me.email),
   ]);
-  if (!results.length) throw await helperAt(env, at) ? new Refusal(409, "there") : new Refusal(429, "most");
+  if (!results.length) throw await adminAt(env, at) ? new Refusal(409, "there") : new Refusal(429, "most");
   const mailed = emailOn(env) && await countEmail(env, ADMIN_LIMITS.aDay, ADMIN_LIMITS.aMonth) && await invitationMail(env, email, me.email);
   return answer(200, { mailed: Boolean(mailed) });
 }

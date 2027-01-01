@@ -355,6 +355,9 @@ footer { background: var(--raised); padding-block: 2.5rem 3rem; }
 .account blockquote[hidden] { display: none; }
 .wide .plate { width: min(100%, 52rem); }
 .wide .plate p { max-width: none; }
+.or { display: flex; align-items: center; gap: 1rem; margin-block: 1rem; color: var(--quiet); font-weight: 700; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.or[hidden] { display: none; }
 .signed { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; font-weight: 700; }
 .signed span { flex: 1 1 12rem; text-align: start; overflow-wrap: anywhere; }
 #log, #team { margin-top: 2.5rem; text-align: start; }

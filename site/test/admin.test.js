@@ -314,3 +314,78 @@ describe("the activity of admins", () => {
     assert.equal(s.count("activity"), 0);
   });
 });
+
+describe("an admin with Google", () => {
+  const GMAIL = { ADMIN_EMAILS: "the.boss@gmail.com, second@example.com" };
+  async function google(s, person) {
+    s.people["88"] = { email_verified: true, ...person };
+    const out = await s.call(`/auth/google?challenge=${sha("my secret")}&to=admin`), to = new URL(out.headers.get("Location"));
+    const back = await s.call(`/auth/callback?state=${to.searchParams.get("state")}&code=88`, { headers: { Cookie: out.headers.get("Set-Cookie").split(";")[0] } });
+    const [, page, result] = /^(.*)#google=(.*)$/.exec(back.headers.get("Location"));
+    return { page, result, scope: to.searchParams.get("scope") };
+  }
+  const open = (s, ticket, secret = "my secret") => s.post("/api/admin/login", { ticket, secret }, { headers: SITE });
+
+  test("gets in when the address of the Google account is on the list", async () => {
+    const s = start({ env: GMAIL }), { page, result, scope } = await google(s, { email: "the.boss@gmail.com" });
+    assert.deepEqual([page, scope], ["/admin/", "openid email"]);
+    const res = await open(s, result), seen = await as(s, cookieOf(res)).see();
+    assert.deepEqual([res.status, seen.email, seen.super], [204, "the.boss@gmail.com", true]);
+    assert.match(s.mails.at(-1).subject, /New admin sign-in/);
+    const { entries: [last] } = await (await s.call("/api/admin/log", { headers: { Cookie: cookieOf(res) } })).json();
+    assert.deepEqual([last.who, last.what, last.was], ["the.boss@gmail.com", "in", "google"]);
+  });
+
+  test("anyone else doesn't", async () => {
+    const s = start({ env: GMAIL });
+    for (const person of [{ email: "you@gmail.com" }, { email: "the.boss@gmail.com", email_verified: false }, {}, { email: 7 }]) {
+      assert.equal((await google(s, person)).result, "none", JSON.stringify(person));
+    }
+    assert.equal(s.count("tickets"), 0);
+  });
+
+  test("an address that Google doesn't run itself only counts when its company uses Google", async () => {
+    const s = start({ env: GMAIL });
+    assert.equal((await google(s, { email: "second@example.com" })).result, "none");
+    assert.equal((await open(s, (await google(s, { email: "second@example.com", hd: "example.com" })).result)).status, 204);
+    assert.equal((await google(s, { email: "second@example.com", hd: "other.com" })).result, "none");
+  });
+
+  test("an admin who was added gets in as an admin, and not any more once removed", async () => {
+    const s = start({ env: GMAIL }), boss = as(s, cookieOf(await open(s, (await google(s, { email: "the.boss@gmail.com" })).result)));
+    await boss.add("helper@gmail.com");
+    const ticket = (await google(s, { email: "helper@gmail.com" })).result, res = await open(s, ticket);
+    assert.equal((await as(s, cookieOf(res)).see()).super, false);
+    const second = (await google(s, { email: "helper@gmail.com" })).result;
+    await boss.remove(1);
+    assert.equal((await look(s, cookieOf(res))).status, 401);
+    assert.equal((await open(s, second)).status, 401);
+  });
+
+  test("Gmail ignores dots, so they don't matter here either", async () => {
+    const s = start({ env: GMAIL });
+    assert.equal((await as(s, cookieOf(await open(s, (await google(s, { email: "theboss@gmail.com" })).result))).see()).email, "the.boss@gmail.com");
+    await ask(s, "theboss@gmail.com");
+    assert.deepEqual(s.mails.at(-1).to, ["the.boss@gmail.com"]);
+    assert.equal((await enter(s, "TheBoss@gmail.com", s.lastCode())).status, 204);
+    const boss = as(s, await (async () => { s.wait(2 * MINUTE); return admin(s, "the.boss@gmail.com"); })());
+    assert.equal((await boss.add("t.heboss@gmail.com")).status, 409);
+    assert.equal((await boss.add("sec.ond@example.com")).status, 200);
+  });
+
+  test("a ticket works once, with its own secret, and only for admins", async () => {
+    const s = start({ env: GMAIL }), me = { email: "the.boss@gmail.com" };
+    assert.equal((await open(s, (await google(s, me)).result, "another secret")).status, 401);
+    const { result } = await google(s, me);
+    for (const path of ["/api/login", "/api/author/login"]) assert.equal((await s.post(path, { ticket: (await google(s, me)).result, secret: "my secret", new: true })).status, 401);
+    assert.equal((await open(s, result)).status, 204);
+    assert.equal((await open(s, result)).status, 401);
+    const reader = /[\w-]{43}/.exec(await (await s.google("88")).text())[0];
+    assert.equal((await open(s, reader)).status, 401);
+  });
+
+  test("Google isn't asked for the address of readers and authors", async () => {
+    const s = start({ env: GMAIL });
+    for (const to of ["app", "web-en", "author-en"]) assert.equal(new URL((await s.call(`/auth/google?challenge=${sha("x")}&to=${to}`)).headers.get("Location")).searchParams.get("scope"), "openid");
+  });
+});

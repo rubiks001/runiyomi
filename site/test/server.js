@@ -43,14 +43,14 @@ export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: 
   mock.timers.enable({ apis: ["Date"], now: time });
   const sqlite = new DatabaseSync(":memory:");
   for (const file of ["accounts", "counts"]) sqlite.exec(readFileSync(new URL(`../${file}.sql`, import.meta.url), "utf8"));
-  const mails = [], asked = new Map(), server = { sqlite, mails, mailWorks: true, limit };
+  const mails = [], asked = new Map(), server = { sqlite, mails, mailWorks: true, limit, people: {} };
   const env = {
     ACCOUNTS: d1(sqlite), COUNTS: d1(sqlite), ACCOUNTS_KEY: "k".repeat(64), GOOGLE_ID: "test-app", GOOGLE_SECRET: "test-secret", MAIL_KEY: "mail-key",
     ASSETS: { fetch: async () => new Response("a file") },
     LIMIT: { limit: async ({ key }) => { asked.set(key, (asked.get(key) ?? 0) + 1); return { success: asked.get(key) <= server.limit }; } },
     ...more,
   };
-  // Google's "code" is the number of the account it stands for.
+  // Google's "code" is the number of the account it stands for. What Google knows about it is in people.
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith("https://api.resend.com/")) {
       if (!server.mailWorks) return new Response("{}", { status: 500 });
@@ -59,7 +59,7 @@ export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: 
     }
     const sent = new URLSearchParams(init.body), code = sent.get("code");
     if (sent.get("client_secret") !== "test-secret" || !sent.get("code_verifier")) return Response.json({ error: "bad" }, { status: 400 });
-    const claims = { iss: "https://accounts.google.com", aud: code === "other" ? "other-app" : "test-app", sub: code, exp: Date.now() / 1000 + 60 };
+    const claims = { iss: "https://accounts.google.com", aud: code === "other" ? "other-app" : "test-app", sub: code, exp: Date.now() / 1000 + 60, ...server.people[code] };
     return Response.json({ id_token: `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x` });
   };
   Object.assign(server, {
