@@ -1,0 +1,10 @@
+  <div class="account" id="admin">
+    <noscript><p>This page needs JavaScript.</p></noscript>
+    <p class="message" id="message" role="status" hidden></p>
+    <form id="ask" hidden><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><button class="button">Send code</button></form>
+    <form id="enter" hidden><p>If this address is on the admin list, a code is on its way. It works for ten minutes.</p><label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="button">Sign in</button><button class="quiet" id="other" type="button">Use another address</button></form>
+    <section id="inside" hidden>
+      <p class="signed"><span id="who"></span><a href="/counts">Downloads</a><button class="quiet" id="out" type="button">Sign out</button></p>
+      <div id="groups"></div>
+    </section>
+  </div>

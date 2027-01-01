@@ -135,11 +135,26 @@ def plain(name, lang, everyone):
     elif name == "code":
         values |= {"intro": texts["account"]["code_text"], "script": "code", "find": '<meta name="robots" content="noindex">',
                    "page_words": values["page_words"] | {"copied": own["copied"]}, "content": fill("code.html", values).rstrip()}
+    elif name == "authors":
+        # What both ways of signing in say comes from the account page.
+        shared = {key: words["account"][key] for key in ("sent", "off", "everywhere_done") + tuple(key for key in words["account"] if key.startswith("error"))}
+        said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer") and not key.startswith(("rule", "pen", "link", "about"))}
+        values |= {"intro": texts[name]["text"], "script": "authors", "find": f'<link rel="canonical" href="{SITE}{home(lang)}authors/">\n{alternates(at)}',
+                   "page_words": values["page_words"] | shared | said, "content": fill("authors.html", values).rstrip()}
     else:
         said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
         values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said,
                    "content": fill("account.html", values).rstrip()}
     return fill("plain.html" if name == "privacy" else "door.html", values | {"page_words": data(values["page_words"])})
+
+
+def admin(everyone):
+    """Only in English, and no page leads to it."""
+    words = everyone["en"]
+    values = escaped(words) | around("/admin/", "en", everyone, escaped(words)) | {
+        "lang": "en", "home": "/", "dir": "", "title": "Admin | Runiyomi", "h1": "Admin", "intro": "Sign in with a code by email. Only for addresses on the admin list.",
+        "script": "admin", "find": '<meta name="robots" content="noindex">', "page_words": data({"dark": words["js"]["dark"], "light": words["js"]["light"]})}
+    return fill("door.html", values | {"content": fill("admin.html", values).rstrip()})
 
 
 def picture(lang, name):
@@ -212,14 +227,15 @@ def main():
         values, folder = page(lang, words[lang], android, files, words), WEB if lang == "en" else WEB / lang
         write(folder / "index.html", fill("page.html", values))
         write(folder / "404.html", fill("lost.html", values))
-        for name in ("privacy", "account", "code"):
+        for name in ("privacy", "account", "authors", "code"):
             write(folder / name / "index.html", plain(name, lang, words))
+    write(WEB / "admin" / "index.html", admin(words))
     write(WEB / "offline.html", fill("offline.html", {"offline_words": data({lang: words[lang]["offline"] | {"code": code(lang)} for lang in LANGUAGES})}))
 
     pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
     others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
     entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
-                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED)) for lang in LANGUAGES)
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
 

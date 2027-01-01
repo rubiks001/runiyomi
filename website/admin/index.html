@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Runiyomi</title>
+<meta name="description" content="Sign in with a code by email. Only for addresses on the admin list.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="application/json" id="words">{"dark":"Switch to dark mode","light":"Switch to light mode"}</script>
+<script src="/admin.js" type="module"></script>
+</head>
+<body class="small door">
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/" aria-label="Runiyomi, home"></a>
+    <nav aria-label="Main"><a href="/#features" data-text="Features">Features</a><a href="/#layouts" data-text="Layouts">Layouts</a><a href="/#downloads" data-text="Downloads">Downloads</a></nav>
+    <a class="sign" href="/account/" data-in="Account">Sign in</a>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+    <details class="menu languages"><summary aria-label="Language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/admin/?lang=en" lang="en" hreflang="en" aria-current=true>English</a><a href="/admin/?lang=es" lang="es" hreflang="es">Español</a><a href="/admin/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/admin/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/admin/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/admin/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/admin/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/admin/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/admin/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/admin/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/admin/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details>
+    <details class="menu links"><summary aria-label="Menu"><i></i></summary><div class="drop"><a class="enter" href="/account/" data-in="Account">Sign in</a><a href="/#new">New</a><a href="/#features">Features</a><a href="/#layouts">Layouts</a><a href="/#downloads">Downloads</a><a href="/#questions">Questions</a><a href="https://github.com/rubiks001/runiyomi">Source code</a><details class="more"><summary>Language</summary><div><a href="/admin/?lang=en" lang="en" hreflang="en" aria-current=true>English</a><a href="/admin/?lang=es" lang="es" hreflang="es">Español</a><a href="/admin/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/admin/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/admin/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/admin/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/admin/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/admin/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/admin/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/admin/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/admin/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></div></details>
+  </header>
+  <main class="wrap">
+    <div class="plate">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <h1>Admin</h1>
+      <p class="intro">Sign in with a code by email. Only for addresses on the admin list.</p>
+  <div class="account" id="admin">
+    <noscript><p>This page needs JavaScript.</p></noscript>
+    <p class="message" id="message" role="status" hidden></p>
+    <form id="ask" hidden><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><button class="button">Send code</button></form>
+    <form id="enter" hidden><p>If this address is on the admin list, a code is on its way. It works for ten minutes.</p><label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="button">Sign in</button><button class="quiet" id="other" type="button">Use another address</button></form>
+    <section id="inside" hidden>
+      <p class="signed"><span id="who"></span><a href="/counts">Downloads</a><button class="quiet" id="out" type="button">Sign out</button></p>
+      <div id="groups"></div>
+    </section>
+  </div>
+      <p class="also"><a href="/privacy/">Privacy</a><a href="/#downloads">Downloads</a></p>
+    </div>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/privacy/">Privacy</a><a href="/account/" data-in="Account">Sign in</a><a href="/authors/">Publish your manga</a><a href="https://rubiks.website/contact?app=runiyomi">Report a problem</a><a href="https://github.com/rubiks001/runiyomi">Source code</a></div>
+    <p>Runiyomi does not host any manga or extensions. The extension store it lists is run by the Keiyoushi community. Runiyomi is based on <a href="https://github.com/mihonapp/mihon">Mihon</a> and is not run by the Mihon team.</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+    <p class="rights" dir="ltr">© 2027 Rubiks</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+// The page of an author: asking to publish, and what came of it. Signing in is in door.js.
+import { begin, busy, call, kept, lang, say, signedIn, tell } from "./door.js";
+import { cube, date, words } from "./plain.js";
+
+const [state, stateTitle, stateText, note, noteText, request, confirm, confirmSend, confirmCode, send] =
+  ["state", "state-title", "state-text", "note", "note-text", "request", "confirm", "confirm-send", "confirm-code", "request-send"].map((id) => document.getElementById(id));
+const fields = request.elements;
+let known;
+
+/** What the page says for each state, and whether someone can send the form. */
+const STATES = {
+  new: () => [null, null, true],
+  asked: (at) => [words.asked_title, say(words.asked, { date: date(at.asked), email: at.email }), false],
+  more: () => [words.more_title, null, true],
+  no: (at) => [words.no_title, at.again > Date.now() ? say(words.again, { date: date(at.again) }) : null, at.again <= Date.now()],
+  yes: () => [words.yes_title, words.yes, false],
+  out: () => [words.out_title, words.out_text, false],
+};
+
+function open(at) {
+  const [title, text, form] = STATES[at.state](at);
+  state.hidden = !title;
+  stateTitle.textContent = title ?? "";
+  stateText.textContent = text ?? "";
+  stateText.hidden = !text;
+  note.hidden = !at.note;
+  noteText.textContent = at.note ?? "";
+  request.hidden = !form;
+  send.textContent = at.state === "new" ? words.send : words.again_send;
+  for (const name of ["pen", "link", "about"]) if (!fields[name].value) fields[name].value = at[name] ?? "";
+  // Who signed in by email has shown that the address is theirs. Google doesn't tell us one.
+  known = at.email ?? kept("author-email");
+  confirm.hidden = Boolean(known);
+}
+
+const REASONS = { link: "error_link", wrong: "error_wrong", waiting: "error_waiting", later: "error_later" };
+const why = (error) => (error.message === "changed" ? null : words[REASONS[error.message]]);
+
+confirmSend.onclick = () => busy(async () => {
+  const email = fields.address.value.trim();
+  await call("POST", "/api/author/confirm", { email, lang });
+  tell(say(words.sent, { email }));
+  confirmCode.hidden = false;
+  fields.code.focus();
+}, (error) => error.message === "code" && words.error_many);
+
+request.onsubmit = (event) => {
+  event.preventDefault();
+  busy(async () => {
+    const sent = { pen: fields.pen.value, link: fields.link.value.trim(), about: fields.about.value, mine: fields.mine.checked, email: known ?? fields.address.value.trim() };
+    try {
+      await call("PUT", "/api/author/request", known ? sent : { ...sent, code: fields.code.value.trim() });
+    } catch (error) {
+      // Decided in the meantime, or sent from another tab: show how it is now.
+      if (error.message !== "changed") throw error;
+    }
+    await signedIn();
+    fields.mine.checked = false;
+    cube.hop();
+    state.scrollIntoView({ block: "center" });
+  }, why);
+};
+
+begin({ name: "author", api: "/api/author", me: "/api/author", to: "author", open });
