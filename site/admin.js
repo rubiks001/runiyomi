@@ -171,9 +171,12 @@ const start = (day) => (DATE.test(day) ? Date.parse(day) : NaN) || undefined;
 async function activity(request, env) {
   await needs(request, env, "activity");
   const asked = new URL(request.url).searchParams, to = start(asked.get("to")), db = env.ACCOUNTS;
-  const wanted = [["who = ?", asked.get("who")], ["what = ?", asked.get("what")], ["at >= ?", start(asked.get("from"))], ["at < ?", to && to + 86400_000], ["id < ?", Number(asked.get("before"))]].filter(([, value]) => value);
+  const wanted = [["who = ?", asked.get("who")], ["at >= ?", start(asked.get("from"))], ["at < ?", to && to + 86400_000], ["id < ?", Number(asked.get("before"))]].filter(([, value]) => value);
+  // One kind, or several with a comma in between.
+  const kinds = (asked.get("what") ?? "").split(",").filter(Boolean).slice(0, 10);
+  if (kinds.length) wanted.push([`what IN (${kinds.map(() => "?")})`, kinds]);
   const [{ results }, { results: people }] = await db.batch([
-    db.prepare(`SELECT id, at, who, what, about, was, note FROM activity ${wanted.length ? `WHERE ${wanted.map(([test]) => test).join(" AND ")}` : ""} ORDER BY id DESC LIMIT ${PAGE + 1}`).bind(...wanted.map(([, value]) => value)),
+    db.prepare(`SELECT id, at, who, what, about, was, note FROM activity ${wanted.length ? `WHERE ${wanted.map(([test]) => test).join(" AND ")}` : ""} ORDER BY id DESC LIMIT ${PAGE + 1}`).bind(...wanted.flatMap(([, value]) => value)),
     db.prepare("SELECT DISTINCT who FROM activity ORDER BY who"),
   ]);
   return answer(200, { entries: results.slice(0, PAGE), more: results.length > PAGE, people: people.map((one) => one.who) });

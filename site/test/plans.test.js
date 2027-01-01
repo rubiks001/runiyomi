@@ -189,7 +189,7 @@ describe("the yearly event", () => {
     await send("event", EVENT);
     await send("event", { ...EVENT, name: "Your year", to: "12-30" });
     const { entries } = await see("log");
-    assert.deepEqual([entries[0].what, entries[0].was, entries[0].note, entries[1].what], ["event", "12-01 to 12-31, no name, on", "12-01 to 12-30, Your year, on", "in"]);
+    assert.deepEqual([entries[0].what, entries[0].was, entries[0].note, entries[1].what], ["event", "1 December to 31 December, no name, on", "1 December to 30 December, Your year, on", "in"]);
   });
 
   test("the schedule has the surveys that are open or coming", async () => {

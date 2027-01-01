@@ -40,12 +40,14 @@ async function schedule(request, env) {
   return answer(200, { today: today(), event: { ...event, ...next, open: event.on && next.open }, surveys: await coming(env) });
 }
 
+const named = (day) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(Date.parse(`2027-${day}`));
+
 async function plan(request, env) {
   const me = await needs(request, env, "schedule"), { on, name, from, to } = await read(request), clean = line(name, 40);
   // In a year without a 29 February, so that it's there every year.
   if (typeof on !== "boolean" || !isDay(`2027-${from}`) || !isDay(`2027-${to}`)) throw new Refusal(400, "dates");
   if (!clean && name !== "") throw new Refusal(400, "name");
-  return store(env, me, { name: "event", value: { on, name: clean, from, to }, old: await stored(env, "event", EVENT), what: "event", say: (one) => `${one.from} to ${one.to}, ${one.name || "no name"}, ${one.on ? "on" : "off"}` });
+  return store(env, me, { name: "event", value: { on, name: clean, from, to }, old: await stored(env, "event", EVENT), what: "event", say: (one) => `${named(one.from)} to ${named(one.to)}, ${one.name || "no name"}, ${one.on ? "on" : "off"}` });
 }
 
 // ---- The settings ----

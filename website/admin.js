@@ -4,12 +4,15 @@ import { analytics } from "./admin-analytics.js";
 import { authors } from "./admin-authors.js";
 import { busy, call, make, on, tell, working } from "./admin-kit.js";
 import { overview } from "./admin-overview.js";
+import { schedule } from "./admin-schedule.js";
+import { settings } from "./admin-settings.js";
+import { surveys } from "./admin-surveys.js";
 import { team } from "./admin-team.js";
 import { cube } from "./plain.js";
 
 const [ask, enter, other, inside, who, out, menu, part, google, or] = ["ask", "enter", "other", "inside", "who", "out", "menu", "part", "google", "or"].map((id) => document.getElementById(id));
 /** Each has an address of its own, and is only loaded when it's opened. */
-const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], analytics: ["Analytics", analytics], activity: ["Activity", activity], team: ["Admins", team] };
+const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], schedule: ["Schedule", schedule], settings: ["Settings", settings], activity: ["Activity", activity], team: ["Admins", team] };
 
 function show(step) {
   for (const one of [ask, enter, inside]) one.hidden = one !== step;

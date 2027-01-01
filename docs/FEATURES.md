@@ -148,6 +148,8 @@ Being built for 0.17.0:
 - [x] Super admins add and remove admins, and choose what each of them may use. New admins can only decide about authors
 - [x] Analytics with downloads, countries, accounts, layout ratings and how full the free plan is, and reports to keep as PDF or CSV
 - [x] The activity of every admin, by person, action and day
+- [x] On the admin page: surveys with ready-made questions in 11 languages, a schedule, the layout for new users, and a pause for author requests
+- [ ] The app asks the surveys, and uses the schedule and the layout for new users
 - [ ] Uploading chapters, reading them in the app, an 18+ switch and reports
 
 Added in 0.16.0:

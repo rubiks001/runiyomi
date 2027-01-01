@@ -6,6 +6,8 @@ const REASONS = {
   code: "This code isn’t right or is too old.", email: "That doesn’t look like an email address.", off: "Signing in isn’t set up yet.", changed: "This was changed in the meantime. Here is how it is now.",
   wrong: "Please write a message to the author first.", quick: "Too many tries. Wait a minute.", place: "Too many tries today.", there: "This address is an admin already.", most: "There is no room for more admins. Remove one first.", super: "Only a super admin can do that.",
   right: "You can’t do this any more. A super admin can change that.",
+  survey: "Write the question in English, and two to six answers.", "survey-language": "This language needs a question and as many answers as the English one. Or leave it empty.", dates: "Please check the days. The last one can’t be before the first, and a survey can’t start in the past or take longer than a year.",
+  begun: "This survey has started, so its question can’t change any more.", open: "End the survey first.", surveys: "There are 50 surveys already. Remove an old one first.", name: "This name is too long.",
   none: "This Google account isn’t on the admin list. Choose another one, or use a code by email.", failed: "Signing in with Google didn’t work. Try again.", later: "Too many tries. Try again later.",
 };
 export const RIGHTS = { authors: "Authors", analytics: "Analytics", surveys: "Surveys", schedule: "Schedule", settings: "Settings", activity: "Activity" };

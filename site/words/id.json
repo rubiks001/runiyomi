@@ -356,6 +356,8 @@
     "again": "Anda bisa meminta lagi mulai {date}.",
     "out_title": "Akun kreator ini ditutup",
     "out_text": "Anda tidak bisa lagi menerbitkan di Runiyomi.",
+    "paused_title": "Permintaan sedang dijeda",
+    "paused": "Saat ini kami belum menerima kreator baru. Silakan coba lagi nanti. Akun Anda tetap seperti semula.",
     "note": "Pesan kami",
     "error_link": "Tautan ini tidak berfungsi. Harus diawali https://",
     "error_wrong": "Harap isi semuanya. Teks tentang manga Anda perlu setidaknya sepuluh huruf.",

@@ -356,6 +356,8 @@
     "again": "Ab dem {date} kannst du noch einmal fragen.",
     "out_title": "Dieses Autorenkonto wurde geschlossen",
     "out_text": "Du kannst auf Runiyomi nichts mehr veröffentlichen.",
+    "paused_title": "Anfragen sind pausiert",
+    "paused": "Im Moment nehmen wir keine neuen Autoren auf. Versuche es bitte später noch einmal. Dein Konto bleibt, wie es ist.",
     "note": "Unsere Nachricht",
     "error_link": "Dieser Link geht nicht. Er muss mit https:// beginnen.",
     "error_wrong": "Bitte fülle alles aus. Der Text über deinen Manga braucht mindestens zehn Buchstaben.",

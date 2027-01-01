@@ -9,15 +9,17 @@ let known;
 
 /** What the page says for each state, and whether someone can send the form. */
 const STATES = {
-  new: () => [null, null, true],
+  new: (at) => (at.paused ? [words.paused_title, words.paused, false] : [null, null, true]),
   asked: (at) => [words.asked_title, say(words.asked, { date: date(at.asked), email: at.email }), false],
   more: () => [words.more_title, null, true],
-  no: (at) => [words.no_title, at.again > Date.now() ? say(words.again, { date: date(at.again) }) : null, at.again <= Date.now()],
+  no: (at) => [words.no_title, at.paused ? words.paused : at.again > Date.now() ? say(words.again, { date: date(at.again) }) : null, at.again <= Date.now() && !at.paused],
   yes: () => [words.yes_title, words.yes, false],
   out: () => [words.out_title, words.out_text, false],
 };
 
 function open(at) {
+  // It asks for the manga next, which nobody can send while requests are paused.
+  if (at.paused) words.made = null;
   const [title, text, form] = STATES[at.state](at);
   state.hidden = !title;
   stateTitle.textContent = title ?? "";
@@ -33,7 +35,7 @@ function open(at) {
   confirm.hidden = Boolean(known);
 }
 
-const REASONS = { link: "error_link", wrong: "error_wrong", waiting: "error_waiting", later: "error_later" };
+const REASONS = { link: "error_link", wrong: "error_wrong", waiting: "error_waiting", later: "error_later", paused: "paused" };
 const why = (error) => (error.message === "changed" ? null : words[REASONS[error.message]]);
 
 confirmSend.onclick = () => busy(async () => {

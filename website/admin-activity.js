@@ -1,19 +1,22 @@
 // What every admin did in the last year.
-import { button, busy, call, choice, make, paper, print, RIGHTS, save, when } from "./admin-kit.js";
+import { button, busy, call, choice, date, make, paper, print, RIGHTS, save, when } from "./admin-kit.js";
 import { csv } from "./report.js";
 
 const names = (rights) => rights.split(", ").map((one) => RIGHTS[one]).filter(Boolean).join(", ") || "Nothing";
 /** What happened, in words. The name of an author or an address comes after it. */
 const DID = {
-  in: ({ was }) => (was === "google" ? "signed in with Google" : "signed in"), add: () => "added the admin", remove: () => "removed the admin", rights: () => "changed the privileges of",
+  in: ({ was }) => (was === "google" ? "signed in with Google" : "signed in"), "survey-add": () => "made the survey", "survey-change": () => "changed the survey", "survey-end": () => "ended the survey early", "survey-remove": () => "removed the survey", event: () => "changed the yearly event",
+  setting: () => "changed the setting", add: () => "added the admin", remove: () => "removed the admin", rights: () => "changed the privileges of",
   more: () => "asked a question to", no: () => "declined", out: () => "shut out", yes: ({ was }) => (was === "out" ? "let back in" : was === "no" ? "accepted after all" : "accepted"),
 };
-const ACTIONS = [["", "Everything"], ["in", "Signing in"], ["yes", "Accepted authors"], ["more", "Questions to authors"], ["no", "Declined authors"], ["out", "Authors shut out"], ["add", "Added admins"], ["remove", "Removed admins"], ["rights", "Changed privileges"]];
-const note = (one) => (one.what === "rights" ? `${names(one.was)} → ${names(one.note)}` : one.note);
+const ACTIONS = [["", "Everything"], ["in", "Signing in"], ["yes", "Accepted authors"], ["more", "Questions to authors"], ["no", "Declined authors"], ["out", "Authors shut out"], ["add", "Added admins"], ["remove", "Removed admins"], ["rights", "Changed privileges"], ["survey-add,survey-change,survey-end,survey-remove", "Surveys"], ["event", "Yearly event"], ["setting", "Settings"]];
+/** These say how it was before, in front of how it is now. */
+const CHANGES = ["event", "setting", "survey-change"];
+const note = (one) => (one.what === "rights" ? `${names(one.was)} → ${names(one.note)}` : CHANGES.includes(one.what) && one.was ? `${one.was} → ${one.note}` : one.note);
 /** Something newer than this page is still shown. */
 const did = (one) => DID[one.what]?.(one) ?? one.what;
 
-export const line = (one) => make("li", {}, make("span", {}, `${one.who} `, make("b", { text: did(one) }), one.about ? ` ${one.about}` : "", ...(note(one) ? [make(one.what === "rights" ? "em" : "q", { text: note(one) })] : [])), make("small", { text: when(one.at) }));
+export const line = (one) => make("li", {}, make("span", {}, `${one.who} `, make("b", { text: did(one) }), one.about ? ` ${one.about}` : "", ...(note(one) ? [["yes", "more", "no", "out"].includes(one.what) ? make("q", { text: one.note }) : make("em", { text: note(one).replace(/\d{4}-\d\d-\d\d/g, date) })] : [])), make("small", { text: when(one.at) }));
 export const read = (wanted) => call("GET", `/api/admin/log?${new URLSearchParams(Object.entries(wanted).filter(([, value]) => value))}`);
 
 const wanted = { who: "", what: "", from: "", to: "" };
@@ -36,11 +39,11 @@ export async function activity() {
   const about = () => [wanted.who || "Everyone", ACTIONS.find(([id]) => id === wanted.what)[1], wanted.from && `from ${wanted.from}`, wanted.to && `to ${wanted.to}`].filter(Boolean).join(" · ");
   const top = make("div");
   return [
-    make("p", { className: "hint", text: "What every admin did in the last year, super admins included. Nobody can change it here." }),
+    top, make("p", { className: "hint", text: "What every admin did in the last year, super admins included. Nobody can change it here." }),
     make("div", { className: "filters" }, choice("Who", [["", "Everyone"], ...people.map((one) => [one, one])], wanted.who, set("who")), choice("What", ACTIONS, wanted.what, set("what")), day("from", "From"), day("to", "To")),
     make("div", { className: "exports" },
       button("Save as PDF", () => busy(async () => { await all(); top.replaceChildren(paper("Activity", about())); print(name()); })),
       button("Save as table (CSV)", () => busy(async () => { await all(); save(`${name()}.csv`, csv([["When", "Who", "What", "About", "Note"], ...entries.map((one) => [new Date(one.at).toISOString(), one.who, did(one), one.about, note(one)])])); }))),
-    top, list, none, older,
+    list, none, older,
   ];
 }

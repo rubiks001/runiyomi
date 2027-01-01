@@ -459,6 +459,7 @@ describe("finding something in the activity", () => {
     s.wait(2 * DAY);
     const later = await admin(s), find = async (query) => (await (await s.call(`/api/admin/log?${query}`, { headers: { Cookie: later } })).json()).entries.map(({ what }) => what);
     assert.deepEqual(await find("what=add"), ["add"]);
+    assert.deepEqual(await find("what=add,in"), ["in", "add", "in"]);
     assert.deepEqual(await find("from=2027-01-12"), ["in"]);
     assert.deepEqual(await find("to=2027-01-10"), ["add", "in"]);
     assert.deepEqual(await find("from=2027-01-11&to=2027-01-11"), []);
