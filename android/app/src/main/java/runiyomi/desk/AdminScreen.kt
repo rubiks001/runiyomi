@@ -203,7 +203,7 @@ private fun about(right: Right): Pair<ImageVector, String> = when (right) {
 private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit) {
     val me = overview.me
     var isLeaving by rememberSaveable { mutableStateOf(false) }
-    Hint("${me.email} · ${if (me.isSuper) "Super admin" else "Admin"}")
+    Hint("${me.email} · Admin")
     Tiles(overview.tiles.map { (right, tile) -> tile.copy(onClick = { navigator.push(screenOf(right)) }) })
     Column {
         Right.entries.filter(me::can).forEach { right ->
@@ -226,7 +226,7 @@ private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit
             )
         }
     }
-    if (me.rights.isEmpty()) Hint("There is nothing for you to do yet. A super admin can change that.")
+    if (me.rights.isEmpty()) Hint("There is nothing for you here yet.")
     overview.log?.entries?.take(6)?.takeIf { it.isNotEmpty() }?.let { entries ->
         Title("Last activity")
         entries.forEach { EntryRow(it) }

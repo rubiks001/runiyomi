@@ -57,7 +57,7 @@ async function load() {
   me = await call("GET", "/api/admin");
   // Everyone accepts the terms once, and again when they have changed.
   if (!me.agreed) { agree.reset(); return show(agree); }
-  who.textContent = `${me.email} · ${me.super ? "Super admin" : "Admin"}`;
+  who.textContent = `${me.email} · Admin`;
   menu.replaceChildren(...Object.entries(SECTIONS).filter(([id]) => can(id)).map(([id, [title]]) => make("a", { href: `#${id}`, text: title }, make("span"))));
   show(inside);
   await open(true);

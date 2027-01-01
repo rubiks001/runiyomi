@@ -1427,11 +1427,12 @@
     <string name="rubiks_games">Spiele</string>
     <string name="rubiks_website">rubiks.website besuchen</string>
     <string name="notification_loading_synced">Deine Manga werden geladen: %s</string>
-    <string name="whats_new_terms">Runiyomi hat jetzt Bedingungen, kurz und in einfachen Worten. Du findest sie unter Mehr → Über, und die App funktioniert wie bisher</string>
-    <string name="whats_new_author">Zeichnest du Manga? Unter Mehr → Veröffentliche deinen Manga kannst du anfragen, ob du Autor werden kannst. Das Hochladen kommt später</string>
-    <string name="whats_new_language">Wer neu ist, wählt zuerst seine Sprache. Deine kannst du jederzeit unter Einstellungen → Erscheinungsbild → App-Sprache ändern</string>
-    <string name="whats_new_messages">Wichtige Nachrichten von uns können jetzt in der App erscheinen, ab und zu auch eine kurze Frage. Du kannst jede Frage überspringen oder sie unter Einstellungen → Erscheinungsbild ausschalten</string>
-    <string name="whats_new_rubiks">Mehr von Rubiks: unsere anderen kostenlosen Tools und Spiele, unter Mehr</string>
+    <string name="admin_area">Admin</string>
+    <string name="admin_area_summary">Nur für das Team von Runiyomi</string>
+    <string name="whats_new_continue">„Weiter“ öffnet jetzt genau das Kapitel, bei dem du aufgehört hast, auch wenn du davor welche übersprungen hast</string>
+    <string name="whats_new_categories">Jede Kategorie deiner Bibliothek zeigt, was du darin gerade liest, wenn dein Layout „Weiterlesen“ anzeigt</string>
+    <string name="whats_new_play_button">In Spotlight bringt dich der runde Abspielknopf neben der Leiste immer zu dem zurück, was du zuletzt geöffnet hast</string>
+    <string name="whats_new_language">Die Sprache der App ist leichter zu finden: Einstellungen → App-Sprache</string>
     <string name="language_choose">Wähle deine Sprache</string>
     <string name="language_partly">Teilweise übersetzt, der Rest ist auf Englisch</string>
     <string name="author_publish">Veröffentliche deinen Manga</string>

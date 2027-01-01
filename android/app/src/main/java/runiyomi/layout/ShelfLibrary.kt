@@ -80,6 +80,7 @@ internal fun ShelfLibrary(
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
     keepReading: (@Composable () -> Unit)?,
+    keepReadingIn: (Category) -> (@Composable () -> Unit)?,
     onCategoryVisible: (Category) -> Unit,
 ) {
     var openIds by rememberSaveable { mutableStateOf(longArrayOf()) }
@@ -132,14 +133,17 @@ internal fun ShelfLibrary(
             sections.forEach { section ->
                 val open = isOpen(section)
                 item(key = "header-${section.category.id}", contentType = "header") {
-                    ShelfHeader(
-                        section = section,
-                        isOpen = open,
-                        onClick = {
-                            val id = section.category.id
-                            openIds = if (id in openIds) openIds.filter { it != id }.toLongArray() else openIds + id
-                        }.takeIf { !isSearching && !isSingle && section.items.size > perRow },
-                    )
+                    Column {
+                        ShelfHeader(
+                            section = section,
+                            isOpen = open,
+                            onClick = {
+                                val id = section.category.id
+                                openIds = if (id in openIds) openIds.filter { it != id }.toLongArray() else openIds + id
+                            }.takeIf { !isSearching && !isSingle && section.items.size > perRow },
+                        )
+                        keepReadingIn(section.category)?.let { Box(Modifier.padding(horizontal = EdgePadding - 4.dp)) { it() } }
+                    }
                 }
                 val book = @Composable { item: LibraryItem, width: Dp ->
                     Book(

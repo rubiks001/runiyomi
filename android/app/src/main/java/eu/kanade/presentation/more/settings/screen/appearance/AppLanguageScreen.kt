@@ -58,7 +58,8 @@ class AppLanguageScreen : Screen() {
             topBar = { scrollBehavior ->
                 AppBar(
                     title = stringResource(MR.strings.pref_app_language),
-                    navigateUp = navigator::pop,
+                    // Next to the list of settings there is nothing to go back to
+                    navigateUp = if (navigator.canPop) ({ navigator.pop() }) else null,
                     scrollBehavior = scrollBehavior,
                 )
             },

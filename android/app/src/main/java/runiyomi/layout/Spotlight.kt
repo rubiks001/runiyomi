@@ -83,17 +83,13 @@ internal class SpotlightPicks<T>(
     val notStarted: List<T>,
 )
 
-/** @param lastRead the manga to go on with first. */
-internal fun <T> pickForSpotlight(items: List<T>, lastRead: Long?, manga: (T) -> LibraryManga): SpotlightPicks<T> {
+internal fun <T> pickForSpotlight(items: List<T>, manga: (T) -> LibraryManga): SpotlightPicks<T> {
     val unread = items.distinctBy { manga(it).id }.filter { manga(it).unreadCount > 0 }
-    val (started, notStarted) = unread.partition { manga(it).hasStarted || manga(it).lastRead != null }
+    val (started, notStarted) = unread.partition { manga(it).isBegun }
     val fresh = notStarted.sortedByDescending { manga(it).manga.favoriteAt ?: Instant.DISTANT_PAST }
     val onStage = started
-        .filter { manga(it).lastRead != null || manga(it).id == lastRead }
-        .sortedWith(
-            compareByDescending<T> { manga(it).id == lastRead }
-                .thenByDescending { manga(it).lastRead ?: Instant.DISTANT_PAST },
-        )
+        .filter { manga(it).lastRead != null }
+        .sortedByDescending { manga(it).lastRead }
         .take(ON_STAGE)
         .ifEmpty { fresh.take(ON_STAGE) }
     // In a small library everything is on the screen anyway
@@ -108,6 +104,15 @@ internal fun <T> pickForSpotlight(items: List<T>, lastRead: Long?, manga: (T) ->
         notStarted = fresh.filter { manga(it).id !in shown }.take(IN_ROW),
     )
 }
+
+/** What to go on with in one category, the last one that was opened first. */
+internal fun <T> readingIn(items: List<T>, manga: (T) -> LibraryManga): List<T> = items
+    .filter { manga(it).unreadCount > 0 && manga(it).lastRead != null }
+    .sortedByDescending { manga(it).lastRead }
+    .take(ON_STAGE)
+
+/** A chapter that was opened but not finished counts too. */
+internal val LibraryManga.isBegun get() = hasStarted || lastRead != null
 
 private const val ON_STAGE = 5
 private const val IN_ROW = 12
@@ -125,7 +130,7 @@ private val StageBottom = StageHeight - CoverTop - CoverHeight
 @Composable
 internal fun SpotlightTop(
     picks: SpotlightPicks<LibraryItem>,
-    reading: KeepReading?,
+    reading: Map<Long, KeepReading>,
     selection: Set<Long>,
     onSelect: (LibraryManga) -> Unit,
     onOpen: (LibraryManga) -> Unit,
@@ -155,13 +160,14 @@ private fun Modifier.selectedCover(isSelected: Boolean, shape: Shape): Modifier 
 @Composable
 private fun Stage(
     items: List<LibraryItem>,
-    reading: KeepReading?,
+    reading: Map<Long, KeepReading>,
     selection: Set<Long>,
     onSelect: (LibraryManga) -> Unit,
     onTap: (LibraryManga) -> Unit,
     onContinue: (LibraryManga) -> Unit,
 ) {
     val pager = rememberPagerState { items.size }
+    WhenFirstChanges(items.first().id) { pager.scrollToPage(0) }
     val current = items[pager.currentPage.coerceAtMost(items.lastIndex)]
     val colors = stageColors(rememberCoverTone(current.libraryManga.manga))
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -210,7 +216,7 @@ private fun Stage(
                 val item = items.getOrNull(page) ?: return@HorizontalPager
                 OnStage(
                     item = item,
-                    reading = reading?.takeIf { it.manga.id == item.id },
+                    reading = reading[item.id],
                     isSelected = item.id in selection,
                     enabled = selection.isEmpty(),
                     colors = colors,
@@ -308,7 +314,7 @@ private fun OnStage(
             StagePill(
                 text = stringResource(
                     when {
-                        manga.hasStarted || reading != null -> MR.strings.layout_continue
+                        manga.isBegun -> MR.strings.layout_continue
                         item.hasEpisodes -> MR.strings.layout_start_watching
                         else -> MR.strings.layout_start_reading
                     },

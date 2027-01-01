@@ -40,6 +40,7 @@ fun LibraryContent(
     showContinueButton: Boolean,
     onContinueReadingClicked: (LibraryManga) -> Unit,
     keepReading: (@Composable () -> Unit)?,
+    keepReadingIn: (Category) -> (@Composable () -> Unit)?,
     quickFilters: @Composable () -> Unit,
     onToggleSelection: (Category, LibraryManga) -> Unit,
     onToggleRangeSelection: (Category, LibraryManga) -> Unit,
@@ -120,6 +121,7 @@ fun LibraryContent(
                     onClickContinueReading = onContinueReadingClicked.takeIf { showContinueButton },
                     onContinueReading = onContinueReadingClicked,
                     keepReading = keepReading,
+                    keepReadingIn = keepReadingIn,
                 )
                 return@PullRefresh
             }
@@ -144,7 +146,7 @@ fun LibraryContent(
                 },
                 onLongClickManga = onToggleRangeSelection,
                 onClickContinueReading = onContinueReadingClicked.takeIf { showContinueButton },
-                keepReading = keepReading,
+                keepReadingIn = keepReadingIn,
             )
         }
 

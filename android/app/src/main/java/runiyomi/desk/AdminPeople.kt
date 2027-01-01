@@ -182,7 +182,7 @@ class AdminActivityScreen : Screen() {
         val list = remember { Entries(scope, website, work::tell) }
         LaunchedEffect(wanted) { list.show(wanted) }
 
-        Hint("What every admin did in the last year, super admins included. Nobody can change it here.")
+        Hint("What every admin did in the last year. Nobody can change it here.")
         Choice("Who", listOf("" to "Everyone") + start.people.map { it to it }, who, Modifier.fillMaxWidth()) { who = it }
         Choice("What", ACTIONS, what, Modifier.fillMaxWidth()) { what = it }
         DayField("From", from, Modifier.fillMaxWidth(), canClear = true) { from = it }

@@ -88,6 +88,7 @@ import runiyomi.local.LocalMangaDetails
 import runiyomi.local.ManageLocalManga
 import runiyomi.notify.LongJobs
 import runiyomi.reading.TimeLeft
+import runiyomi.reading.whereStopped
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -106,6 +107,7 @@ import tachiyomi.domain.chapter.model.NoChaptersException
 import tachiyomi.domain.chapter.service.calculateChapterGap
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.chapter.service.missingChaptersCount
+import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetMangaWithChapters
@@ -158,6 +160,7 @@ class MangaViewModel(
     private val combinedEntries: CombinedEntries,
     private val localSource: LocalSource,
     private val timeLeft: TimeLeft,
+    private val historyRepository: HistoryRepository,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -254,6 +257,10 @@ class MangaViewModel(
         )
     }
 
+    private val lastOpened = memberIds
+        .flatMapLatest { historyRepository.getLastOpenedChapterId(it.toList()) }
+        .distinctUntilChanged()
+
     private val scanlators = combine(
         memberIds.flatMapLatest { ids -> combine(ids.map(getAvailableScanlators::subscribe), ::union) }
             .distinctUntilChanged(),
@@ -283,13 +290,13 @@ class MangaViewModel(
         scanlators,
         trackers,
         combine(selectedChapterIds, queuedDownloadStates.pausedWhileUnsubscribed(), ::Pair),
-        combine(dialog, isRefreshingData, ::Pair),
+        combine(dialog, isRefreshingData, lastOpened, ::Triple),
     ) {
             mangaAndChapters,
             (availableScanlators, excludedScanlators),
             (trackingCount, hasLoggedInTrackers),
             (selectedIds, downloads),
-            (dialog, isRefreshingData),
+            (dialog, isRefreshingData, lastOpened),
         ->
         State.Success(
             entry = mangaAndChapters.entry,
@@ -312,6 +319,7 @@ class MangaViewModel(
             dialog = dialog,
             hideMissingChapters = hideMissingChapters,
             timeLeft = mangaAndChapters.timeLeft,
+            lastOpened = lastOpened,
         )
     }
         // Composition would otherwise build these on first read, on the main thread, for every new state
@@ -322,6 +330,7 @@ class MangaViewModel(
             it.selectedChapters
             it.hasUnreadChapters
             it.hasReadChapters
+            it.nextChapter
             it.missingChapterCount
         }
         .flowOn(Dispatchers.IO)
@@ -705,10 +714,7 @@ class MangaViewModel(
     /**
      * Returns the next unread chapter or null if everything is read.
      */
-    fun getNextUnreadChapter(): Chapter? {
-        val successState = successState ?: return null
-        return successState.chapters.getNextUnread(successState.manga)
-    }
+    fun getChapterToContinue(): Chapter? = successState?.nextChapter
 
     private fun getUnreadChapters(): List<Chapter> {
         val chapterItems = if (skipFiltered) filteredChapters.orEmpty() else allChapters.orEmpty()
@@ -1324,6 +1330,8 @@ class MangaViewModel(
             val dialog: Dialog? = null,
             val hideMissingChapters: Boolean = false,
             val timeLeft: Duration? = null,
+            /** The id of the chapter that was opened last. */
+            val lastOpened: Long? = null,
         ) : State {
             val manga: Manga get() = entry.main
             val source: Source get() = sources.getValue(manga.id)
@@ -1347,6 +1355,20 @@ class MangaViewModel(
             val hasReadChapters by lazy {
                 chapters.fastAny { it.chapter.read }
             }
+
+            /** What "Continue" opens: where the user stopped, or the first unread chapter if nothing was opened yet. */
+            val nextChapter: Chapter? by lazy {
+                // Of a combined manga another copy can be the one that is shown
+                val last = lastOpened?.let { id -> entry.chapters.find { shown -> entry.withCopies(listOf(shown)).any { it.id == id } } }
+                if (last == null) {
+                    chapters.getNextUnread(manga)
+                } else {
+                    entry.chapters.sortedWith(getChapterSort(manga, sortDescending = false)).whereStopped(last.id)
+                }
+            }
+
+            /** A chapter that was opened but not finished counts too. */
+            val isBegun get() = hasReadChapters || lastOpened != null
 
             val missingChapterCount by lazy {
                 if (hideMissingChapters) return@lazy 0

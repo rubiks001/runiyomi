@@ -118,7 +118,7 @@
     ],
     [
       "¿En qué idiomas está Runiyomi?",
-      "Inglés, español, portugués, francés, alemán, indonesio, ruso, árabe, japonés, coreano y chino. Lo eliges al abrir la aplicación por primera vez, con el de tu teléfono ya marcado, y puedes cambiarlo después en Ajustes, Apariencia, Idioma de la aplicación."
+      "Inglés, español, portugués, francés, alemán, indonesio, ruso, árabe, japonés, coreano y chino. Lo eliges al abrir la aplicación por primera vez, con el de tu teléfono ya marcado, y puedes cambiarlo después en Ajustes, Idioma de la aplicación."
     ],
     [
       "¿Cómo instalo el APK?",
@@ -323,7 +323,7 @@
       ],
       [
         "Para administradores",
-        "Debes tener al menos 18 años, ya que puedes ver también obras para adultos. Usa tu acceso solo para Runiyomi y no dejes que nadie más lo use. Guárdate lo que ves, sobre todo los nombres y correos de los autores, y no lo copies ni lo compartas. Todo lo que haces queda registrado un año, y los superadministradores pueden verlo. Tu acceso puede terminar en cualquier momento."
+        "Debes tener al menos 18 años, ya que puedes ver también obras para adultos. Usa tu acceso solo para Runiyomi y no dejes que nadie más lo use. Guárdate lo que ves, sobre todo los nombres y correos de los autores, y no lo copies ni lo compartas. Todo lo que haces queda registrado un año, y el equipo de Runiyomi puede verlo. Tu acceso puede terminar en cualquier momento."
       ],
       [
         "Cuando termina una cuenta",
@@ -425,13 +425,12 @@
     "code_missing": "Aquí no hay ningún código. Abre otra vez el enlace del correo.",
     "code_title": "Tu código | Runiyomi"
   },
-  "news_version": "0.17.0",
+  "news_version": "0.18.0",
   "news": [
-    "Runiyomi ahora tiene condiciones, breves y en palabras sencillas. Puedes leerlas en Más → Acerca de, y la aplicación funciona como antes",
-    "¿Dibujas manga? Pide ser autor en Más → Publica tu manga. La subida de capítulos se abrirá más adelante",
-    "Quien empieza elige primero su idioma. Puedes cambiar el tuyo cuando quieras en Ajustes → Apariencia → Idioma de la aplicación",
-    "Ahora pueden aparecer en la aplicación mensajes importantes nuestros y, de vez en cuando, una pregunta breve. Puedes saltarte cualquier pregunta o desactivarlas en Ajustes → Apariencia",
-    "Más de Rubiks: nuestras otras herramientas y juegos gratuitos, en Más"
+    "«Continuar» ahora abre el capítulo exacto donde lo dejaste, aunque te hayas saltado otros antes",
+    "Cada categoría de tu biblioteca muestra lo que estabas leyendo en ella, si tu diseño muestra «Seguir leyendo»",
+    "En Spotlight, el botón redondo de reproducir junto a la barra siempre te lleva a lo último que abriste",
+    "El idioma de la aplicación es más fácil de encontrar: Ajustes → Idioma de la aplicación"
   ],
   "authors": {
     "title": "Publica tu manga | Runiyomi",

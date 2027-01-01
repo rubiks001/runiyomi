@@ -1396,11 +1396,12 @@
     <string name="rubiks_games">ゲーム</string>
     <string name="rubiks_website">rubiks.websiteを開く</string>
     <string name="notification_loading_synced">漫画を読み込み中：%s</string>
-    <string name="whats_new_terms">Runiyomiに、短くわかりやすい言葉の利用規約ができました。「その他」→「アプリについて」で読めます。アプリの使い方はこれまでと同じです</string>
-    <string name="whats_new_author">漫画を描いていますか？「その他」→「あなたの漫画を公開」から、作者になる申請ができます。アップロードは後日始まります</string>
-    <string name="whats_new_language">新しく使う人は、最初に言語を選びます。言語は「設定」→「外観」→「アプリ言語」でいつでも変更できます</string>
-    <string name="whats_new_messages">大切なお知らせや、ときどき短い質問がアプリに表示されるようになりました。質問はいつでもスキップでき、「設定」→「外観」でオフにもできます</string>
-    <string name="whats_new_rubiks">Rubiksのほかの作品：無料のツールとゲームを「その他」から見られます</string>
+    <string name="admin_area">管理者</string>
+    <string name="admin_area_summary">Runiyomiの運営チーム専用</string>
+    <string name="whats_new_continue">「続ける」を押すと、前の章を飛ばしていても、最後に開いた章がそのまま開くようになりました</string>
+    <string name="whats_new_categories">「続きを読む」を表示するレイアウトでは、ライブラリのカテゴリーごとに読みかけの作品が表示されます</string>
+    <string name="whats_new_play_button">Spotlightでは、バーの横の丸い再生ボタンで、最後に開いた作品にいつでも戻れます</string>
+    <string name="whats_new_language">アプリの言語が見つけやすくなりました：「設定」→「アプリ言語」</string>
     <string name="language_choose">言語を選んでください</string>
     <string name="language_partly">一部のみ翻訳済みで、残りは英語です</string>
     <string name="author_publish">あなたの漫画を公開</string>

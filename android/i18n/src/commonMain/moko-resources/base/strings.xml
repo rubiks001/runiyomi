@@ -1565,11 +1565,12 @@
     <string name="rubiks_games">Games</string>
     <string name="rubiks_website">Visit rubiks.website</string>
     <string name="notification_loading_synced">Loading your manga: %s</string>
-    <string name="whats_new_terms">Runiyomi now has terms, short and in plain words. You can read them under More → About, and the app works as before</string>
-    <string name="whats_new_author">Do you draw manga? Ask to become an author under More → Publish your manga. Uploading opens later</string>
-    <string name="whats_new_language">New users choose their language first. You can change yours at any time under Settings → Appearance → App language</string>
-    <string name="whats_new_messages">Important messages from us can now pop up in the app, and now and then a short question. You can skip every question, or turn them off under Settings → Appearance</string>
-    <string name="whats_new_rubiks">More from Rubiks: our other free tools and games, under More</string>
+    <string name="admin_area">Admin</string>
+    <string name="admin_area_summary">Only for the team of Runiyomi</string>
+    <string name="whats_new_continue">Continue now opens the exact chapter you stopped at, even if you skipped others before it</string>
+    <string name="whats_new_categories">Every category of your library shows what you were reading in it, if your layout shows “Keep reading”</string>
+    <string name="whats_new_play_button">In Spotlight, the round play button next to the bar always takes you back to the last thing you opened</string>
+    <string name="whats_new_language">The language of the app is easier to find: Settings → App language</string>
     <string name="language_choose">Choose your language</string>
     <string name="language_partly">Partly translated, the rest is in English</string>
     <string name="author_publish">Publish your manga</string>

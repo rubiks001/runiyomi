@@ -1422,11 +1422,12 @@
     <string name="rubiks_games">游戏</string>
     <string name="rubiks_website">访问 rubiks.website</string>
     <string name="notification_loading_synced">正在加载你的漫画：%s</string>
-    <string name="whats_new_terms">Runiyomi 现在有了简短易懂的条款。你可以在“更多 → 关于”中阅读，应用的使用方式和以前一样</string>
-    <string name="whats_new_author">你画漫画吗？可以在“更多 → 发布你的漫画”中申请成为作者。上传功能稍后开放</string>
-    <string name="whats_new_language">新用户会先选择语言。你可以随时在“设置 → 外观 → 应用语言”中更换</string>
-    <string name="whats_new_messages">我们的重要消息现在会在应用中弹出，偶尔也会有一个简短的问题。你可以跳过任何问题，也可以在“设置 → 外观”中关闭</string>
-    <string name="whats_new_rubiks">Rubiks 的更多作品：在“更多”中查看我们其他的免费工具和游戏</string>
+    <string name="admin_area">管理员</string>
+    <string name="admin_area_summary">仅供 Runiyomi 团队使用</string>
+    <string name="whats_new_continue">现在点“继续”会打开你上次停下的那一章，即使你跳过了前面的章节</string>
+    <string name="whats_new_categories">如果你的布局显示“继续阅读”，书架的每个分类都会显示你在其中正在看的作品</string>
+    <string name="whats_new_play_button">在 Spotlight 中，底栏旁的圆形播放按钮总会带你回到最后打开的内容</string>
+    <string name="whats_new_language">应用语言更容易找到了：设置 → 应用语言</string>
     <string name="language_choose">选择你的语言</string>
     <string name="language_partly">部分已翻译，其余为英文</string>
     <string name="author_publish">发布你的漫画</string>

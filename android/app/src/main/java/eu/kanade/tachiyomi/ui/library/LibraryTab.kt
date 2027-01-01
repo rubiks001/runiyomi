@@ -63,11 +63,13 @@ import mihon.icons.materialsymbols.automirroredrounded.Help
 import runiyomi.brand.CubeScene
 import runiyomi.combine.CombineSheet
 import runiyomi.layout.AppLayout
+import runiyomi.layout.ContinueRow
 import runiyomi.layout.KeepReadingPanel
 import runiyomi.layout.LocalAppLayout
 import runiyomi.layout.QuickFilters
 import runiyomi.layout.SpotlightTop
 import runiyomi.layout.pickForSpotlight
+import runiyomi.layout.readingIn
 import runiyomi.moment.CubeMoments
 import runiyomi.player.chapterIntent
 import tachiyomi.core.common.i18n.stringResource
@@ -136,22 +138,28 @@ data object LibraryTab : Tab {
 
         val keepReadingMode by remember { context.appGraph.uiPreferences.keepReading }.collectAsState()
         val showKeepReading = keepReadingMode.resolve(inLayout = layout.showsKeepReading) && layout != AppLayout.DECK
-        val keepReading by viewModel.keepReading.collectAsStateWithLifecycle()
+        val reading by viewModel.reading.collectAsStateWithLifecycle()
+        val opened = remember(showKeepReading, state.libraryData, state.displayedCategories) {
+            if (!showKeepReading) return@remember emptyMap()
+            state.displayedCategories.associate { it.id to readingIn(state.getItemsForCategory(it), LibraryItem::libraryManga) }
+        }
+        val lastRead = remember(opened) { opened.values.flatten().maxByOrNull { it.libraryManga.lastRead!! } }
         var isKeepReadingKnown by rememberSaveable { mutableStateOf(false) }
         val lifecycle = LocalLifecycleOwner.current.lifecycle
-        LaunchedEffect(showKeepReading, state.libraryData) {
+        LaunchedEffect(showKeepReading, opened) {
             if (!showKeepReading || state.isLoading) return@LaunchedEffect
             // Also after coming back from the reader
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.refreshKeepReading()
+                viewModel.findReading(listOfNotNull(lastRead?.id, opened[state.activeCategory?.id]?.firstOrNull()?.id).distinct())
                 isKeepReadingKnown = true
+                // These are further down or on another page
+                viewModel.findReading(opened.values.flatten().map { it.id }.distinct())
             }
         }
-        val picks = remember(layout, showKeepReading, state.libraryData, state.hasActiveFilters, keepReading) {
+        val picks = remember(layout, showKeepReading, state.libraryData, state.hasActiveFilters) {
             if (layout != AppLayout.SPOTLIGHT || !showKeepReading || state.hasActiveFilters) return@remember null
             pickForSpotlight(
                 items = state.displayedCategories.flatMap { state.getItemsForCategory(it) },
-                lastRead = keepReading?.manga?.id,
                 manga = LibraryItem::libraryManga,
             ).takeIf { it.onStage.isNotEmpty() }
         }
@@ -160,12 +168,24 @@ data object LibraryTab : Tab {
 
         val onContinue: (LibraryManga) -> Unit = {
             scope.launch {
-                val chapter = keepReading?.takeIf { reading -> reading.manga.id == it.id }?.chapter
-                    ?: viewModel.getNextUnreadChapter(it.manga)
+                val chapter = viewModel.getChapterToContinue(it.manga)
                 if (chapter != null) {
                     context.startActivity(chapterIntent(context, chapter.mangaId, chapter.id, chapter.url))
                 } else {
                     snackbarHostState.showSnackbar(context.stringResource(MR.strings.no_next_chapter))
+                }
+            }
+        }
+
+        val readingPanel: (LibraryItem) -> (@Composable () -> Unit)? = { item ->
+            reading[item.id]?.let {
+                {
+                    KeepReadingPanel(
+                        item = it,
+                        enabled = !state.selectionMode,
+                        onOpen = { navigator.push(MangaScreen(item.id)) },
+                        onContinue = { onContinue(item.libraryManga) },
+                    )
                 }
             }
         }
@@ -272,7 +292,7 @@ data object LibraryTab : Tab {
                                 {
                                     SpotlightTop(
                                         picks = it,
-                                        reading = keepReading,
+                                        reading = reading,
                                         selection = state.selection,
                                         onSelect = { manga ->
                                             val category = state.displayedCategories.find { it.id in manga.categories }
@@ -284,23 +304,29 @@ data object LibraryTab : Tab {
                                     )
                                 }
                             }
-                        } else keepReading
-                            ?.takeIf { showKeepReading && state.searchQuery.isNullOrEmpty() }
-                            ?.let { item ->
-                                {
-                                    KeepReadingPanel(
-                                        item = item,
-                                        enabled = !state.selectionMode,
-                                        onOpen = { navigator.push(MangaScreen(item.manga.id)) },
-                                        onContinue = {
-                                            val chapter = item.chapter
-                                            context.startActivity(
-                                                chapterIntent(context, chapter.mangaId, chapter.id, chapter.url),
-                                            )
-                                        },
-                                    )
+                        } else {
+                            lastRead?.takeIf { state.searchQuery.isNullOrEmpty() }?.let(readingPanel)
+                        },
+                        keepReadingIn = { category ->
+                            val items = opened[category.id].orEmpty().takeIf { state.searchQuery.isNullOrEmpty() }.orEmpty()
+                            when {
+                                items.isEmpty() -> null
+                                !showAllCategories -> readingPanel(items.first())
+                                // With a single category it would be the same as what is at the top
+                                state.hasActiveFilters || state.displayedCategories.size < 2 -> null
+                                else -> {
+                                    {
+                                        ContinueRow(
+                                            items = items,
+                                            reading = reading,
+                                            enabled = !state.selectionMode,
+                                            onOpen = { navigator.push(MangaScreen(it.manga.id)) },
+                                            onContinue = onContinue,
+                                        )
+                                    }
                                 }
-                            },
+                            }
+                        },
                         onToggleSelection = viewModel::toggleSelection,
                         onToggleRangeSelection = { category, manga ->
                             viewModel.toggleRangeSelection(category, manga)

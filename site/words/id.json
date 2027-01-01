@@ -118,7 +118,7 @@
     ],
     [
       "Runiyomi tersedia dalam bahasa apa saja?",
-      "Inggris, Spanyol, Portugis, Prancis, Jerman, Indonesia, Rusia, Arab, Jepang, Korea, dan Tionghoa. Anda memilihnya saat pertama kali membuka aplikasi, dengan bahasa ponsel Anda sudah dicentang, dan bisa menggantinya nanti di Pengaturan, Tampilan, Bahasa aplikasi."
+      "Inggris, Spanyol, Portugis, Prancis, Jerman, Indonesia, Rusia, Arab, Jepang, Korea, dan Tionghoa. Anda memilihnya saat pertama kali membuka aplikasi, dengan bahasa ponsel Anda sudah dicentang, dan bisa menggantinya nanti di Pengaturan, Bahasa aplikasi."
     ],
     [
       "Bagaimana cara memasang APK?",
@@ -323,7 +323,7 @@
       ],
       [
         "Untuk admin",
-        "Anda harus berusia minimal 18 tahun, karena Anda juga bisa melihat karya dewasa. Pakai akses Anda hanya untuk Runiyomi, dan jangan biarkan orang lain memakainya. Rahasiakan apa yang Anda lihat, terutama nama dan alamat email kreator, dan jangan menyalin atau membagikannya. Semua yang Anda lakukan dicatat selama satu tahun, dan super admin bisa melihatnya. Akses Anda bisa berakhir kapan saja."
+        "Anda harus berusia minimal 18 tahun, karena Anda juga bisa melihat karya dewasa. Pakai akses Anda hanya untuk Runiyomi, dan jangan biarkan orang lain memakainya. Rahasiakan apa yang Anda lihat, terutama nama dan alamat email kreator, dan jangan menyalin atau membagikannya. Semua yang Anda lakukan dicatat selama satu tahun, dan tim Runiyomi bisa melihatnya. Akses Anda bisa berakhir kapan saja."
       ],
       [
         "Saat akun berakhir",
@@ -425,13 +425,12 @@
     "code_missing": "Tidak ada kode di sini. Buka lagi tautan di email.",
     "code_title": "Kode Anda | Runiyomi"
   },
-  "news_version": "0.17.0",
+  "news_version": "0.18.0",
   "news": [
-    "Runiyomi kini punya ketentuan yang singkat dengan kata-kata sederhana. Anda bisa membacanya di Lainnya → Tentang, dan aplikasi tetap bekerja seperti sebelumnya",
-    "Anda menggambar manga? Ajukan diri menjadi kreator di Lainnya → Terbitkan manga kamu. Pengunggahan dibuka nanti",
-    "Pengguna baru memilih bahasanya lebih dulu. Anda bisa mengganti bahasa Anda kapan saja di Pengaturan → Tampilan → Bahasa aplikasi",
-    "Pesan penting dari kami kini bisa muncul di aplikasi, dan sesekali pertanyaan singkat. Anda bisa melewati setiap pertanyaan, atau mematikannya di Pengaturan → Tampilan",
-    "Lainnya dari Rubiks: alat dan gim gratis kami yang lain, di Lainnya"
+    "“Lanjutkan” sekarang membuka bab persis di tempat Anda berhenti, meskipun ada bab yang Anda lewati sebelumnya",
+    "Setiap kategori di pustaka Anda menampilkan apa yang sedang Anda baca di dalamnya, jika tata letak Anda menampilkan “Lanjutkan membaca”",
+    "Di Spotlight, tombol putar bulat di samping bilah selalu membawa Anda kembali ke yang terakhir Anda buka",
+    "Bahasa aplikasi lebih mudah ditemukan: Pengaturan → Bahasa aplikasi"
   ],
   "authors": {
     "title": "Terbitkan manga Anda | Runiyomi",

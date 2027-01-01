@@ -186,7 +186,7 @@ internal fun DeckLibrary(
                 Text(
                     text = stringResource(
                         when {
-                            manga.hasStarted -> MR.strings.layout_continue
+                            manga.isBegun -> MR.strings.layout_continue
                             item.hasEpisodes -> MR.strings.layout_start_watching
                             else -> MR.strings.layout_start_reading
                         },

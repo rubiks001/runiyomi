@@ -118,7 +118,7 @@
     ],
     [
       "In welchen Sprachen gibt es Runiyomi?",
-      "Englisch, Spanisch, Portugiesisch, Französisch, Deutsch, Indonesisch, Russisch, Arabisch, Japanisch, Koreanisch und Chinesisch. Du wählst sie beim ersten Öffnen der App, wobei die Sprache deines Handys schon angekreuzt ist, und änderst sie später unter Einstellungen, Erscheinungsbild, App-Sprache."
+      "Englisch, Spanisch, Portugiesisch, Französisch, Deutsch, Indonesisch, Russisch, Arabisch, Japanisch, Koreanisch und Chinesisch. Du wählst sie beim ersten Öffnen der App, wobei die Sprache deines Handys schon angekreuzt ist, und änderst sie später unter Einstellungen, App-Sprache."
     ],
     [
       "Wie installiere ich die APK?",
@@ -323,7 +323,7 @@
       ],
       [
         "Für Admins",
-        "Du musst mindestens 18 sein, weil du auch Werke für Erwachsene sehen kannst. Nutze deinen Zugang nur für Runiyomi und gib ihn niemandem. Behalte für dich, was du siehst, vor allem Namen und E-Mail-Adressen von Autoren, und kopiere oder teile es nicht. Alles, was du tust, wird ein Jahr lang aufgezeichnet, und Super-Admins können es sehen. Dein Zugang kann jederzeit enden."
+        "Du musst mindestens 18 sein, weil du auch Werke für Erwachsene sehen kannst. Nutze deinen Zugang nur für Runiyomi und gib ihn niemandem. Behalte für dich, was du siehst, vor allem Namen und E-Mail-Adressen von Autoren, und kopiere oder teile es nicht. Alles, was du tust, wird ein Jahr lang aufgezeichnet, und das Team von Runiyomi kann es sehen. Dein Zugang kann jederzeit enden."
       ],
       [
         "Wenn ein Konto endet",
@@ -425,13 +425,12 @@
     "code_missing": "Hier ist kein Code. Öffne den Link in der E-Mail noch einmal.",
     "code_title": "Dein Code | Runiyomi"
   },
-  "news_version": "0.17.0",
+  "news_version": "0.18.0",
   "news": [
-    "Runiyomi hat jetzt Bedingungen, kurz und in einfachen Worten. Du findest sie unter Mehr → Über, und die App funktioniert wie bisher",
-    "Zeichnest du Manga? Unter Mehr → Veröffentliche deinen Manga kannst du anfragen, ob du Autor werden kannst. Das Hochladen kommt später",
-    "Wer neu ist, wählt zuerst seine Sprache. Deine kannst du jederzeit unter Einstellungen → Erscheinungsbild → App-Sprache ändern",
-    "Wichtige Nachrichten von uns können jetzt in der App erscheinen, ab und zu auch eine kurze Frage. Du kannst jede Frage überspringen oder sie unter Einstellungen → Erscheinungsbild ausschalten",
-    "Mehr von Rubiks: unsere anderen kostenlosen Tools und Spiele, unter Mehr"
+    "„Weiter“ öffnet jetzt genau das Kapitel, bei dem du aufgehört hast, auch wenn du davor welche übersprungen hast",
+    "Jede Kategorie deiner Bibliothek zeigt, was du darin gerade liest, wenn dein Layout „Weiterlesen“ anzeigt",
+    "In Spotlight bringt dich der runde Abspielknopf neben der Leiste immer zu dem zurück, was du zuletzt geöffnet hast",
+    "Die Sprache der App ist leichter zu finden: Einstellungen → App-Sprache"
   ],
   "authors": {
     "title": "Veröffentliche deinen Manga | Runiyomi",

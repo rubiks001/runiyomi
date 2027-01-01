@@ -60,7 +60,6 @@ import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.manga.MangaViewModel
-import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlin.time.Instant
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -325,7 +324,6 @@ private fun MangaScreenSmallImpl(
     val layout = LocalAppLayout.current
     val removedStore = LocalLostSources.current[state.manga.source]
     val backdrop = rememberBackdrop()
-    val nextChapter = remember(state) { state.chapters.getNextUnread(state.manga) }
 
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
@@ -384,8 +382,8 @@ private fun MangaScreenSmallImpl(
                 ContinueBar(
                     layout = layout,
                     backdrop = backdrop,
-                    chapter = nextChapter,
-                    hasStarted = state.hasReadChapters || (nextChapter?.lastPageRead ?: 0) > 0,
+                    chapter = state.nextChapter,
+                    hasStarted = state.isBegun || (state.nextChapter?.lastPageRead ?: 0) > 0,
                     onClick = onContinueReading,
                 )
             }
@@ -407,7 +405,7 @@ private fun MangaScreenSmallImpl(
                 text = {
                     Text(
                         text = stringResource(
-                            if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                            if (state.isBegun) MR.strings.action_resume else MR.strings.action_start,
                         ),
                     )
                 },
@@ -521,7 +519,7 @@ private fun MangaScreenSmallImpl(
                         manga = state.manga,
                         chapters = listItem,
                         layout = layout,
-                        currentChapterId = nextChapter?.id?.takeIf { state.hasReadChapters || nextChapter.lastPageRead > 0 },
+                        currentChapterId = state.nextChapter?.id?.takeIf { state.isBegun },
                         isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
                         chapterSwipeStartAction = chapterSwipeStartAction,
                         chapterSwipeEndAction = chapterSwipeEndAction,
@@ -674,7 +672,7 @@ fun MangaScreenLargeImpl(
                 text = {
                     Text(
                         text = stringResource(
-                            if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                            if (state.isBegun) MR.strings.action_resume else MR.strings.action_start,
                         ),
                     )
                 },

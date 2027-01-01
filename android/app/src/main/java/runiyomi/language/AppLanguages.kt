@@ -54,7 +54,7 @@ object AppLanguages {
 
     private fun choice(tag: String) = Choice(tag, nameOf(tag))
 
-    private fun nameOf(tag: String) = when (tag) {
+    fun nameOf(tag: String) = when (tag) {
         // Shorter than what Android says, and how people write it
         "zh-CN" -> "简体中文"
         "zh-TW" -> "繁體中文"

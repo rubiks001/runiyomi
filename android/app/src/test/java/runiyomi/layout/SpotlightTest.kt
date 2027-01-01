@@ -23,7 +23,7 @@ class SpotlightTest {
             lastRead = lastRead?.let(Instant::fromEpochSeconds),
         )
 
-    private fun pick(items: List<LibraryManga>, lastRead: Long? = null) = pickForSpotlight(items, lastRead) { it }
+    private fun pick(items: List<LibraryManga>) = pickForSpotlight(items) { it }
     private fun List<LibraryManga>.ids() = map { it.id }
 
     @Test
@@ -35,14 +35,27 @@ class SpotlightTest {
             manga(4, read = 1, lastRead = 20),
         )
         pick(items).onStage.ids() shouldBe listOf(2L, 4L, 1L)
-        // The same as the button to go on reading, even if the times say something else
-        pick(items, lastRead = 1).onStage.ids() shouldBe listOf(1L, 2L, 4L)
     }
 
     @Test
     fun `someone who hasn't read anything gets something to begin with`() {
         pick(listOf(manga(1), manga(2), manga(3, total = 0))).onStage.ids() shouldBe listOf(1L, 2L)
         pick(emptyList()).onStage.shouldBeEmpty()
+    }
+
+    @Test
+    fun `each category has what was read in it, the last one first, without what is finished`() {
+        val action = listOf(manga(1, read = 1, lastRead = 10), manga(2, lastRead = 30), manga(3, read = 10, lastRead = 40), manga(4))
+        readingIn(action) { it }.ids() shouldBe listOf(2L, 1L)
+        readingIn(listOf(manga(4), manga(5))) { it }.shouldBeEmpty()
+        readingIn((1L..9L).map { manga(it, lastRead = it) }) { it }.ids() shouldBe listOf(9L, 8L, 7L, 6L, 5L)
+    }
+
+    @Test
+    fun `a manga is started as soon as it was opened, not only when a chapter is finished`() {
+        manga(1, lastRead = 10).isBegun shouldBe true
+        manga(1, read = 1).isBegun shouldBe true
+        manga(1).isBegun shouldBe false
     }
 
     @Test

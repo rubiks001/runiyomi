@@ -20,6 +20,9 @@ interface HistoryRepository {
 
     suspend fun getHistoryByMangaIds(mangaIds: List<Long>): Map<Long, List<History>>
 
+    /** The chapter of these manga that was opened last, or null if none was. */
+    fun getLastOpenedChapterId(mangaIds: List<Long>): Flow<Long?>
+
     suspend fun resetHistory(historyId: Long)
 
     suspend fun resetHistoryByMangaId(mangaId: Long)

@@ -140,6 +140,6 @@ export const ADMIN_WORDS = {
   ...MAIL_WORDS.en,
   in: ["{code} is your Runiyomi admin code", "Sign in as an admin", "Enter this code to open the admin page."],
   alert: ["New admin sign-in to Runiyomi", "New admin sign-in", "Someone just signed in to the admin page with this address. If it was you, there is nothing to do."],
-  not_text: "Then someone else can read your emails. Change the password of your mailbox first, and tell a super admin, who can take this address off the list.",
+  not_text: "Then someone else can read your emails. Change the password of your mailbox first, and tell whoever gave you access, so that this address is taken off the list.",
   account: "Open the admin page", why: "You get this email because this address is on Runiyomi’s admin list.",
 };

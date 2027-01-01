@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,6 +107,7 @@ internal fun LibraryAllCategories(
     onClickContinueReading: ((LibraryManga) -> Unit)?,
     onContinueReading: (LibraryManga) -> Unit,
     keepReading: (@Composable () -> Unit)?,
+    keepReadingIn: (Category) -> (@Composable () -> Unit)?,
 ) {
     var collapsedIds by rememberSaveable { mutableStateOf(longArrayOf()) }
     val isSearching = !searchQuery.isNullOrEmpty()
@@ -147,6 +149,7 @@ internal fun LibraryAllCategories(
             searchQuery = searchQuery,
             onGlobalSearchClicked = onGlobalSearchClicked,
             keepReading = keepReading,
+            keepReadingIn = keepReadingIn,
             onCategoryVisible = onCategoryVisible,
         )
         return
@@ -185,6 +188,7 @@ internal fun LibraryAllCategories(
         },
         onCategoryVisible = onCategoryVisible,
         keepReading = keepReading,
+        keepReadingIn = keepReadingIn,
     )
 }
 
@@ -204,6 +208,7 @@ internal fun LibrarySections(
     onHeaderClick: (Category) -> Unit = {},
     onCategoryVisible: (Category) -> Unit = {},
     keepReading: (@Composable () -> Unit)? = null,
+    keepReadingIn: (Category) -> (@Composable () -> Unit)? = { null },
 ) {
     val showSearchItem = !searchQuery.isNullOrEmpty()
     val leadingItems = listOf(showSearchItem, keepReading != null).count { it }
@@ -261,7 +266,7 @@ internal fun LibrarySections(
                     sections.forEach { section ->
                         if (showHeaders) {
                             item(span = StaggeredGridItemSpan.FullLine, contentType = "library_header") {
-                                LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
+                                LibrarySectionHeader(section, keepReadingIn(section.category), onClick = { onHeaderClick(section.category) })
                             }
                         }
                         items(items = section.visibleItems, contentType = { displayMode }) { item ->
@@ -321,7 +326,7 @@ internal fun LibrarySections(
             sections.forEach { section ->
                 if (showHeaders) {
                     item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_header") {
-                        LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
+                        LibrarySectionHeader(section, keepReadingIn(section.category), onClick = { onHeaderClick(section.category) })
                     }
                 }
                 items(items = section.visibleItems, contentType = { displayMode }) { item ->
@@ -407,8 +412,9 @@ internal fun ReportVisibleCategory(
 @Composable
 private fun LibrarySectionHeader(
     section: LibrarySection,
+    keepReading: (@Composable () -> Unit)?,
     onClick: () -> Unit,
-) {
+) = Column {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -437,6 +443,8 @@ private fun LibrarySectionHeader(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    // Part of the header, as the letters count one of them for each category
+    if (!section.collapsed) keepReading?.invoke()
 }
 
 @Composable

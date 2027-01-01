@@ -63,6 +63,8 @@ import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Sync
 import mihon.icons.materialsymbols.rounded.Undo
+import mihon.icons.materialsymbols.rounded.VerifiedUser
+import runiyomi.desk.AdminScreen
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -114,6 +116,15 @@ class AccountScreen(private val googleResult: String? = null) : Screen() {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (token.isEmpty()) SignedOut(viewModel, state) else SignedIn(viewModel, state)
+                if (state.pending == null) {
+                    HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.admin_area),
+                        subtitle = stringResource(MR.strings.admin_area_summary),
+                        icon = MaterialSymbols.Rounded.VerifiedUser,
+                        onPreferenceClick = { navigator.push(AdminScreen()) },
+                    )
+                }
             }
         }
     }

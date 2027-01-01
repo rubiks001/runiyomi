@@ -1355,11 +1355,12 @@
     <string name="rubiks_games">Jeux</string>
     <string name="rubiks_website">Visiter rubiks.website</string>
     <string name="notification_loading_synced">Chargement de vos mangas : %s</string>
-    <string name="whats_new_terms">Runiyomi a maintenant des conditions, courtes et en mots simples. Vous pouvez les lire sous Plus → À propos, et l’application fonctionne comme avant</string>
-    <string name="whats_new_author">Vous dessinez des mangas ? Demandez à devenir auteur sous Plus → Publiez votre manga. L’envoi de chapitres ouvrira plus tard</string>
-    <string name="whats_new_language">Les nouveaux utilisateurs choisissent d’abord leur langue. Vous pouvez changer la vôtre à tout moment sous Paramètres → Apparence → Langue de l’application</string>
-    <string name="whats_new_messages">Des messages importants de notre part peuvent maintenant s’afficher dans l’application, et parfois une courte question. Vous pouvez ignorer chaque question, ou les désactiver sous Paramètres → Apparence</string>
-    <string name="whats_new_rubiks">Plus de Rubiks : nos autres outils et jeux gratuits, sous Plus</string>
+    <string name="admin_area">Administration</string>
+    <string name="admin_area_summary">Réservé à l’équipe de Runiyomi</string>
+    <string name="whats_new_continue">« Continuer » ouvre maintenant le chapitre exact où vous vous êtes arrêté, même si vous en avez sauté avant</string>
+    <string name="whats_new_categories">Chaque catégorie de votre bibliothèque montre ce que vous y lisiez, si votre disposition affiche « Reprendre la lecture »</string>
+    <string name="whats_new_play_button">Dans Spotlight, le bouton de lecture rond à côté de la barre vous ramène toujours à ce que vous avez ouvert en dernier</string>
+    <string name="whats_new_language">La langue de l’application est plus facile à trouver : Paramètres → Langue de l’application</string>
     <string name="language_choose">Choisissez votre langue</string>
     <string name="language_partly">Traduites en partie, le reste est en anglais</string>
     <string name="author_publish">Publiez votre manga</string>

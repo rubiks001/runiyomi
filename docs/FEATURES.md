@@ -141,6 +141,16 @@ Added in 0.15.0:
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
+Added in 0.18.0:
+
+- Continue opens the chapter that was opened last, whatever was skipped before it, or the next one if it was finished. That goes for
+  every Continue button, in the library and on a manga's page
+- Each category shows what was being read in it: as a row below its name where all categories are on one page, and otherwise at
+  the top of its own page. It follows the setting "Show Keep reading in the library"
+- The round button next to Spotlight's bar always has the last thing that was opened, also when it's finished or not in the library
+- The language of the app is in the main list of settings
+- Admins sign in at the bottom of the account's page
+
 Added in 0.17.0:
 
 - Someone new first chooses a language, each written in itself, with the one of the phone ticked. The pop-up changes with the
@@ -151,7 +161,7 @@ Added in 0.17.0:
   Uploading isn't open yet
 - Admins can do everything in the app that the website's admin page does, with nothing opening in a browser: requests of authors,
   analytics with charts, reports as PDF or CSV, surveys, messages, the schedule, settings, the activity of every admin, and
-  for super admins who may do what
+  who may do what, as far as someone was given the right to it
 - Messages: an admin with the right for it can tell everyone something, in every language, with a first and a last day. It
   pops up once on each phone, within about a quarter of an hour if the app is open, otherwise the next time it's opened with
   internet. Nobody can see who read it

@@ -45,7 +45,7 @@ fun LibraryPager(
     onClickManga: (Category, LibraryManga) -> Unit,
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
-    keepReading: (@Composable () -> Unit)?,
+    keepReadingIn: (Category) -> (@Composable () -> Unit)?,
 ) {
     val isClassic = LocalAppLayout.current.isClassic
     HorizontalPager(
@@ -83,6 +83,7 @@ fun LibraryPager(
         val onClickManga: (LibraryManga) -> Unit = { onClickManga(category, it) }
         val onLongClickManga: (LibraryManga) -> Unit = { onLongClickManga(category, it) }
 
+        val keepReading = keepReadingIn(category)
         if (!isClassic || keepReading != null || showsLetters()) {
             LibrarySections(
                 sections = listOf(LibrarySection(category, items)),

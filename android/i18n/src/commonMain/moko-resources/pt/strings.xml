@@ -1344,11 +1344,12 @@
     <string name="rubiks_games">Jogos</string>
     <string name="rubiks_website">Visitar rubiks.website</string>
     <string name="notification_loading_synced">Carregando seus mangás: %s</string>
-    <string name="whats_new_terms">O Runiyomi agora tem termos, curtos e em palavras simples. Você pode ler em Mais → Sobre, e o aplicativo funciona como antes</string>
-    <string name="whats_new_author">Você desenha mangá? Peça para ser autor em Mais → Publique seu mangá. O envio de capítulos abre mais tarde</string>
-    <string name="whats_new_language">Quem é novo escolhe primeiro o idioma. Você pode mudar o seu quando quiser em Configurações → Aparência → Idioma do aplicativo</string>
-    <string name="whats_new_messages">Mensagens importantes nossas agora podem aparecer no aplicativo e, de vez em quando, uma pergunta curta. Você pode pular qualquer pergunta ou desativar todas em Configurações → Aparência</string>
-    <string name="whats_new_rubiks">Mais da Rubiks: nossas outras ferramentas e jogos gratuitos, em Mais</string>
+    <string name="admin_area">Administração</string>
+    <string name="admin_area_summary">Só para a equipe do Runiyomi</string>
+    <string name="whats_new_continue">“Continuar” agora abre o capítulo exato em que você parou, mesmo que tenha pulado outros antes</string>
+    <string name="whats_new_categories">Cada categoria da sua biblioteca mostra o que você estava lendo nela, se o seu layout mostrar “Continuar lendo”</string>
+    <string name="whats_new_play_button">No Spotlight, o botão redondo de reproduzir ao lado da barra sempre leva você de volta ao que abriu por último</string>
+    <string name="whats_new_language">O idioma do aplicativo está mais fácil de achar: Configurações → Idioma do aplicativo</string>
     <string name="language_choose">Escolha seu idioma</string>
     <string name="language_partly">Traduzidos em parte, o resto está em inglês</string>
     <string name="author_publish">Publique seu mangá</string>

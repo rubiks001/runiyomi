@@ -564,19 +564,25 @@ class LibraryViewModel(
             ?: getCategories.await(manga.id).mapTo(mutableSetOf()) { it.id }
     }
 
-    suspend fun getNextUnreadChapter(manga: Manga): Chapter? {
+    private suspend fun getNextUnreadChapter(manga: Manga): Chapter? {
         val entry = combinedEntries.await(manga.id, applyScanlatorFilter = true)
         return withContext(Dispatchers.Default) {
             entry.chapters.getNextUnread(entry.main, downloadManager, entry::ownerOf)
         }
     }
 
-    private val _keepReading = MutableStateFlow<KeepReading?>(null)
-    val keepReading = _keepReading.asStateFlow()
+    private val _reading = MutableStateFlow(emptyMap<Long, KeepReading>())
 
-    suspend fun refreshKeepReading() {
-        _keepReading.value = keepReadingFinder.find()
+    /** Where the user stopped in a manga, for those that [findReading] was asked about. */
+    val reading = _reading.asStateFlow()
+
+    suspend fun findReading(mangaIds: Collection<Long>) {
+        val found = mangaIds.mapNotNull { id -> keepReadingFinder.find(id)?.let { id to it } }
+        _reading.update { it + found }
     }
+
+    /** What "Continue" opens: where the user stopped, or the first unread chapter of a manga that was never opened. */
+    suspend fun getChapterToContinue(manga: Manga): Chapter? = keepReadingFinder.find(manga.id)?.chapter ?: getNextUnreadChapter(manga)
 
     /**
      * Queues the amount specified of unread chapters from the list of selected manga

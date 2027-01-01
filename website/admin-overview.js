@@ -23,6 +23,6 @@ export async function overview({ me, badge }) {
     tiles.push(tile(open.length, open.length === 1 ? "Open survey" : "Open surveys", open.length ? `${number(n)} ${n === 1 ? "answer" : "answers"} so far` : "Ask the readers something", "#surveys"));
   }
   if (log) parts.push(make("h3", { text: "Last activity" }), make("ol", { className: "entries" }, ...log.entries.slice(0, 6).map(line)), make("p", {}, make("a", { href: "#activity", text: "See all activity" })));
-  if (!tiles.length && !parts.length) parts.push(make("p", { className: "hint", text: "There is nothing for you to do yet. A super admin can change that." }));
+  if (!tiles.length && !parts.length) parts.push(make("p", { className: "hint", text: "There is nothing for you here yet." }));
   return [make("div", { className: "tiles" }, ...tiles), ...parts];
 }

@@ -1425,11 +1425,12 @@
     <string name="rubiks_games">Gim</string>
     <string name="rubiks_website">Kunjungi rubiks.website</string>
     <string name="notification_loading_synced">Memuat mangamu: %s</string>
-    <string name="whats_new_terms">Runiyomi kini punya ketentuan yang singkat dengan kata-kata sederhana. Kamu bisa membacanya di Lainnya → Tentang, dan aplikasi tetap bekerja seperti sebelumnya</string>
-    <string name="whats_new_author">Kamu menggambar manga? Ajukan diri menjadi kreator di Lainnya → Terbitkan manga kamu. Pengunggahan dibuka nanti</string>
-    <string name="whats_new_language">Pengguna baru memilih bahasanya lebih dulu. Kamu bisa mengganti bahasamu kapan saja di Pengaturan → Tampilan → Bahasa aplikasi</string>
-    <string name="whats_new_messages">Pesan penting dari kami kini bisa muncul di aplikasi, dan sesekali pertanyaan singkat. Kamu bisa melewati setiap pertanyaan, atau mematikannya di Pengaturan → Tampilan</string>
-    <string name="whats_new_rubiks">Lainnya dari Rubiks: alat dan gim gratis kami yang lain, di Lainnya</string>
+    <string name="admin_area">Admin</string>
+    <string name="admin_area_summary">Hanya untuk tim Runiyomi</string>
+    <string name="whats_new_continue">“Lanjutkan” sekarang membuka bab persis di tempat kamu berhenti, meskipun ada bab yang kamu lewati sebelumnya</string>
+    <string name="whats_new_categories">Setiap kategori di pustakamu menampilkan apa yang sedang kamu baca di dalamnya, jika tata letakmu menampilkan “Lanjutkan membaca”</string>
+    <string name="whats_new_play_button">Di Spotlight, tombol putar bulat di samping bilah selalu membawamu kembali ke yang terakhir kamu buka</string>
+    <string name="whats_new_language">Bahasa aplikasi lebih mudah ditemukan: Pengaturan → Bahasa aplikasi</string>
     <string name="language_choose">Pilih bahasamu</string>
     <string name="language_partly">Diterjemahkan sebagian, sisanya dalam bahasa Inggris</string>
     <string name="author_publish">Terbitkan manga kamu</string>

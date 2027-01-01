@@ -210,9 +210,9 @@ fun MoreScreen(
             }
             if (onClickAdmin != null) {
                 item {
-                    // Only for who signed in as one, and in English like the pages behind it
+                    // Only for who signed in as one, which is done on the account's page
                     TextPreferenceWidget(
-                        title = "Admin",
+                        title = stringResource(MR.strings.admin_area),
                         icon = MaterialSymbols.Rounded.VerifiedUser,
                         onPreferenceClick = onClickAdmin,
                     )
