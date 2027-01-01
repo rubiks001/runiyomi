@@ -1,0 +1,18 @@
+Runiyomi
+Copyright 2026 Rubiks
+
+Runiyomi was made by Rubiks:
+  Rubiks:    https://rubiks.website
+  Runiyomi:  https://runiyomi.rubiks.website
+
+Whoever passes on Runiyomi, its code or something built from it has to keep
+this notice, as section 4(d) of the Apache License 2.0 says: in a NOTICE file,
+in the documentation, or where the app or website lists its credits. A line like
+this one does it:
+
+  Based on Runiyomi (https://runiyomi.rubiks.website) by Rubiks (https://rubiks.website)
+
+The Android app is based on Mihon (https://github.com/mihonapp/mihon), which
+continues Tachiyomi:
+  Copyright 2015 Javier Tomás
+  Copyright 2024 Mihon Open Source Project

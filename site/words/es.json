@@ -283,7 +283,11 @@
       ],
       [
         "La aplicación",
-        "Runiyomi es un lector de manga y otros archivos. No cuesta nada. Su código es abierto bajo la Apache License 2.0, y para el código vale esa licencia."
+        "Runiyomi es un lector de manga y otros archivos. No cuesta nada. Su código es abierto bajo la Apache License 2.0, y para el código vale esa licencia. Si usas el código, conserva el aviso que lo acompaña: da crédito a Rubiks, con enlaces a {rubiks} y {site}."
+      ],
+      [
+        "Donaciones",
+        "Las donaciones son regalos. Ayudan a pagar Runiyomi, no dan derechos adicionales ni desbloquean nada. Si algo salió mal con una, dínoslo con el {contact}."
       ],
       [
         "Fuentes y extensiones",
@@ -349,6 +353,33 @@
     "go": "Continuar",
     "first": "Marca primero la casilla.",
     "old": "Las condiciones acaban de cambiar. Vuelve a cargar la página, por favor."
+  },
+  "donate": {
+    "title": "Apoya a Runiyomi",
+    "h1": "Apoya a Runiyomi",
+    "intro": "Runiyomi es gratis, no tiene anuncios y seguirá así. Si te gusta, puedes ayudar a pagar lo que cuesta mantenerlo.",
+    "parts": [
+      [
+        "Para qué sirve",
+        "Espacio para las bibliotecas y, más adelante, para el manga de los autores. También los correos, el sitio web y tiempo para crear lo siguiente."
+      ],
+      [
+        "Bueno saberlo",
+        "Una donación es un regalo. Todos reciben la misma aplicación, den algo o no. Pagas en el sitio web del servicio que elijas y nunca vemos los datos de tu tarjeta. Si algo salió mal, escríbenos con el {contact}."
+      ]
+    ],
+    "contact": "formulario de contacto",
+    "ways": {
+      "github": "Con tarjeta, una vez o cada mes. Necesitas una cuenta de GitHub.",
+      "paystack": "Con tarjeta o transferencia bancaria, también en nairas."
+    }
+  },
+  "rubiks": {
+    "apps": {
+      "transight": "Traduce texto, documentos, voz y manga, en tu teléfono y tu ordenador.",
+      "verifirm": "Revisa documentos en busca de plagio y texto de IA, y muestra las pruebas.",
+      "olopa": "El juego de papelitos de policía y ladrón de la escuela, gratis en tu navegador."
+    }
   },
   "account": {
     "title": "Iniciar sesión | Runiyomi",

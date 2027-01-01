@@ -1,0 +1,41 @@
+{
+ "intro": "Runiyomi gratis, tanpa iklan, dan akan tetap begitu. Jika kamu menyukainya, kamu bisa membantu membayar biaya operasionalnya.",
+ "parts": [
+  {
+   "title": "Untuk apa",
+   "text": "Ruang untuk pustaka dan, nanti, untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
+  },
+  {
+   "title": "Perlu diketahui",
+   "text": "Donasi adalah hadiah. Semua orang mendapat aplikasi yang sama, memberi atau tidak. Kamu membayar di situs layanan yang kamu pilih, dan kami tidak pernah melihat data kartu kamu. Jika ada masalah, tulis kepada kami lewat formulir kontak."
+  }
+ ],
+ "contact": "https://rubiks.website/contact?app=runiyomi",
+ "ways": [],
+ "apps": [
+  {
+   "id": "transight",
+   "kind": "tool",
+   "name": "Transight",
+   "url": "https://transight.rubiks.website",
+   "icon": "/brand/rubiks/transight.webp",
+   "text": "Menerjemahkan teks, dokumen, suara, dan manga, di ponsel dan komputer."
+  },
+  {
+   "id": "verifirm",
+   "kind": "tool",
+   "name": "Verifirm",
+   "url": "https://verifirm.rubiks.website",
+   "icon": "/brand/rubiks/verifirm.webp",
+   "text": "Memeriksa plagiarisme dan tulisan AI dalam dokumen, lengkap dengan buktinya."
+  },
+  {
+   "id": "olopa",
+   "kind": "game",
+   "name": "Olopa",
+   "url": "https://games.rubiks.website/olopa/",
+   "icon": "/brand/rubiks/olopa.webp",
+   "text": "Permainan kertas polisi dan pencuri dari sekolah, gratis di peramban."
+  }
+ ]
+}

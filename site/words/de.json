@@ -283,7 +283,11 @@
       ],
       [
         "Die App",
-        "Runiyomi ist ein Reader für Manga und andere Dateien. Er kostet nichts. Der Code ist unter der Apache License 2.0 offen, und für den Code gilt diese Lizenz."
+        "Runiyomi ist ein Reader für Manga und andere Dateien. Er kostet nichts. Der Code ist unter der Apache License 2.0 offen, und für den Code gilt diese Lizenz. Wenn du den Code nutzt, behalte den Hinweis, der dabei ist: Er nennt Rubiks, mit Links zu {rubiks} und {site}."
+      ],
+      [
+        "Spenden",
+        "Spenden sind Geschenke. Sie helfen, Runiyomi zu bezahlen, geben keine zusätzlichen Rechte und schalten nichts frei. Ist mit einer Spende etwas schiefgegangen, schreib uns über das {contact}."
       ],
       [
         "Quellen und Erweiterungen",
@@ -349,6 +353,33 @@
     "go": "Weiter",
     "first": "Bitte setze zuerst das Häkchen.",
     "old": "Die Bedingungen haben sich gerade geändert. Bitte lade die Seite neu."
+  },
+  "donate": {
+    "title": "Runiyomi unterstützen",
+    "h1": "Runiyomi unterstützen",
+    "intro": "Runiyomi ist kostenlos, hat keine Werbung, und das bleibt so. Wenn es dir gefällt, kannst du helfen, die laufenden Kosten zu bezahlen.",
+    "parts": [
+      [
+        "Wofür es gebraucht wird",
+        "Platz für Bibliotheken und später für die Manga der Autoren. Dazu die E-Mails, die Website und Zeit für das, was als Nächstes kommt."
+      ],
+      [
+        "Gut zu wissen",
+        "Eine Spende ist ein Geschenk. Alle bekommen dieselbe App, ob sie etwas geben oder nicht. Du bezahlst auf der Website des Dienstes, den du auswählst, und wir sehen deine Kartendaten nie. Ist etwas schiefgegangen? Schreib uns über das {contact}."
+      ]
+    ],
+    "contact": "Kontaktformular",
+    "ways": {
+      "github": "Mit Karte, einmalig oder jeden Monat. Du brauchst ein GitHub-Konto.",
+      "paystack": "Mit Karte oder Überweisung, auch in Naira."
+    }
+  },
+  "rubiks": {
+    "apps": {
+      "transight": "Übersetzt Texte, Dokumente, Sprache und Manga, auf dem Handy und am Computer.",
+      "verifirm": "Prüft Dokumente auf Plagiate und KI-Texte und zeigt die Belege.",
+      "olopa": "Das Zettelspiel mit Polizei und Dieb aus der Schule, kostenlos im Browser."
+    }
   },
   "account": {
     "title": "Anmelden | Runiyomi",

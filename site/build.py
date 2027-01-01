@@ -3,7 +3,8 @@
 
 The texts are in site/words, one file per language, and the pages in site/*.html. The version, its notes and its files come
 from website/updates.json. This script writes index.html, 404.html, privacy/, terms/, account/, authors/, code/, offline.html, releases.json,
-sitemap.xml and the kept files' version in sw.js. The rest of website/ is edited by hand.
+sitemap.xml, the kept files' version in sw.js, and what the app shows about Rubiks and donations (more/, also in the app itself). The
+links for that are in site/rubiks.json: a way to donate without a link isn't shown anywhere. The rest of website/ is edited by hand.
 
 A new version's notes need translating too: until a language has them, --english-news shows them in English there.
 """
@@ -11,6 +12,7 @@ import datetime, hashlib, html, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).parent
 WEB = HERE.parent / "website"
+ASSETS = HERE.parent / "android/app/src/main/assets"
 SITE = "https://runiyomi.rubiks.website"
 CODE = "https://github.com/rubiks001/runiyomi"
 # In the order of the menu. The value is the Open Graph locale.
@@ -20,6 +22,9 @@ CONTACT = "https://rubiks.website/contact?app=runiyomi"  # The form on the Rubik
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
 PRIVACY_CHANGED = "2027-01-01"  # Change it together with what the privacy page says.
 TERMS = re.search(r'TERMS = "([\d-]+)"', (HERE / "terms.js").read_text(encoding="utf-8"))[1]  # When the terms changed, also their version.
+RUBIKS = json.loads((HERE / "rubiks.json").read_text(encoding="utf-8"))
+WAYS = [way for way in RUBIKS["ways"] if way["url"].startswith("https://")]
+PLAIN = ["privacy", "terms"] + (["donate"] if WAYS else [])  # The pages with little more than text.
 SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 # These are laid over the first picture, to move in pieces (style.css).
 MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
@@ -63,6 +68,7 @@ link = lambda url, text: f'<a href="{url}">{text}</a>'
 home = lambda lang: "/" if lang == "en" else f"/{lang}/"
 code = lambda lang: CODES.get(lang, lang)
 write = lambda path, text: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(text, encoding="utf-8"))
+write_bytes = lambda path, content: (path.parent.mkdir(parents=True, exist_ok=True), path.write_bytes(content))
 
 
 def fill(name, values):
@@ -117,11 +123,12 @@ def around(at, lang, everyone, texts):
         "languages": "".join(f'<a href="{at}?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
         "report_link": CONTACT, "disclaimer": safe(everyone[lang]["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
     }
+    values["donate_link"] = link(f"{home(lang)}donate/", texts["donate"]["h1"]) if WAYS else ""
     return {"header": fill("header.html", values), "footer": fill("footer.html", values), "report_link": CONTACT}
 
 
 def plain(name, lang, everyone):
-    """The privacy page, the terms, the account page, and the one that copies the code from an email."""
+    """The privacy page, the terms, the page for donations, the account page, and the one that copies the code from an email."""
     words, at = everyone[lang], f"/{name}/"
     texts, own = escaped(words), words["account" if name == "code" else name]
     values = texts | around(at, lang, everyone, texts) | {
@@ -133,12 +140,14 @@ def plain(name, lang, everyone):
     terms, rules = words["terms"], aside("terms", words["terms"]["link"])
     values |= {"agree": safe(terms["agree"]).format(terms=rules), "agree_text": safe(terms["agree_text"]).format(privacy=aside("privacy", terms["privacy"])), "mine": safe(words["authors"]["mine"]).format(terms=rules)}
     asked = {"terms": TERMS, "terms_first": terms["first"], "terms_old": terms["old"]}
-    if name in ("privacy", "terms"):
-        links = {"account": link(f"{home(lang)}account/", safe(own["account"])), "contact": link(CONTACT, safe(own["contact"])), "privacy": link(f"{home(lang)}privacy/", texts["terms"]["privacy"])}
+    if name in PLAIN:
+        links = {"account": link(f"{home(lang)}account/", safe(terms["account"])), "contact": link(CONTACT, safe(own["contact"])), "privacy": link(f"{home(lang)}privacy/", texts["terms"]["privacy"]),
+                 "rubiks": link("https://rubiks.website", "rubiks.website"), "site": link(f"{SITE}/", "runiyomi.rubiks.website")}
         day = TERMS if name == "terms" else PRIVACY_CHANGED
-        changed = safe(own["changed"]).format(date=f'<time datetime="{day}">{day}</time>')
+        changed = f"""\n  <p class="note">{safe(own['changed']).format(date=f'<time datetime="{day}">{day}</time>')}</p>""" if "changed" in own else ""
+        ways = "".join(f'<li><a class="button" href="{way["url"]}">{way["name"]}</a><span>{safe(own["ways"][way["id"]])}</span></li>' for way in WAYS) if name == "donate" else ""
         values |= {"intro": texts[name]["intro"], "script": "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
-                   "content": "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + f'\n  <p class="note">{changed}</p>'}
+                   "content": (f'  <ul class="ways">{ways}</ul>\n' if ways else "") + "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + changed}
     elif name == "code":
         values |= {"intro": texts["account"]["code_text"], "script": "code", "find": '<meta name="robots" content="noindex">',
                    "page_words": values["page_words"] | {"copied": own["copied"]}, "content": fill("code.html", values).rstrip()}
@@ -152,7 +161,7 @@ def plain(name, lang, everyone):
         said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
         values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said | asked | {"agree_title": terms["agree_title"]},
                    "content": fill("account.html", values).rstrip()}
-    return fill("plain.html" if name in ("privacy", "terms") else "door.html", values | {"page_words": data(values["page_words"])})
+    return fill("plain.html" if name in PLAIN else "door.html", values | {"page_words": data(values["page_words"])})
 
 
 def admin(everyone):
@@ -162,6 +171,24 @@ def admin(everyone):
         "lang": "en", "home": "/", "dir": "", "title": "Admin | Runiyomi", "h1": "Admin", "intro": "Only for addresses on the admin list.",
         "script": "admin", "find": '<meta name="robots" content="noindex">', "page_words": data({"dark": words["js"]["dark"], "light": words["js"]["light"], "terms": TERMS})}
     return fill("door.html", values | {"content": fill("admin.html", values).rstrip()})
+
+
+def spoken(lang, text):
+    """The app says "you" the way friends do, also where the website doesn't."""
+    if lang == "zh":
+        return text.replace("您", "你")
+    return re.sub(r"(^|[.?!] )?\bAnda\b", lambda found: found[1] + "Kamu" if found[1] is not None else "kamu", text) if lang == "id" else text
+
+
+def more(lang, everyone):
+    """What the app shows about donations and the other things by Rubiks. It has a copy inside, and asks for this one now and then."""
+    donate, rubiks = everyone[lang]["donate"], everyone[lang]["rubiks"]
+    say = lambda text: spoken(lang, text)
+    return json.dumps({
+        "intro": say(donate["intro"]), "parts": [{"title": say(head), "text": say(text.format(contact=donate["contact"]))} for head, text in donate["parts"]], "contact": CONTACT,
+        "ways": [way | {"text": say(donate["ways"][way["id"]])} for way in WAYS],
+        "apps": [app | {"icon": f"/brand/rubiks/{app['id']}.webp", "text": say(rubiks["apps"][app["id"]])} for app in RUBIKS["apps"]],
+    }, ensure_ascii=False, indent=1) + "\n"
 
 
 def picture(lang, name):
@@ -234,15 +261,19 @@ def main():
         values, folder = page(lang, words[lang], android, files, words), WEB if lang == "en" else WEB / lang
         write(folder / "index.html", fill("page.html", values))
         write(folder / "404.html", fill("lost.html", values))
-        for name in ("privacy", "terms", "account", "authors", "code"):
+        for name in (*PLAIN, "account", "authors", "code"):
             write(folder / name / "index.html", plain(name, lang, words))
+        for place in (WEB / "more", ASSETS / "more"):
+            write(place / f"{lang}.json", more(lang, words))
+    for app in RUBIKS["apps"]:
+        write_bytes(ASSETS / "more" / f"{app['id']}.webp", (WEB / "brand" / "rubiks" / f"{app['id']}.webp").read_bytes())
     write(WEB / "admin" / "index.html", admin(words))
     write(WEB / "offline.html", fill("offline.html", {"offline_words": data({lang: words[lang]["offline"] | {"code": code(lang)} for lang in LANGUAGES})}))
 
     pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
     others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
     entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
-                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), *([("/donate/", TERMS)] if WAYS else []), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
 

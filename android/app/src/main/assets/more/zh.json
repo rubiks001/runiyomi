@@ -1,0 +1,41 @@
+{
+ "intro": "Runiyomi 免费、没有广告，并将一直如此。如果你喜欢它，可以帮助支付它的运行费用。",
+ "parts": [
+  {
+   "title": "用在哪里",
+   "text": "用于存放书库的空间，以及将来存放作者漫画的空间。还有邮件、网站，以及开发后续功能的时间。"
+  },
+  {
+   "title": "须知",
+   "text": "捐款是一份礼物。无论是否捐款，每个人得到的应用都一样。你在所选服务的网站上付款，我们绝不会看到你的银行卡信息。如果出现问题，请通过联系表单联系我们。"
+  }
+ ],
+ "contact": "https://rubiks.website/contact?app=runiyomi",
+ "ways": [],
+ "apps": [
+  {
+   "id": "transight",
+   "kind": "tool",
+   "name": "Transight",
+   "url": "https://transight.rubiks.website",
+   "icon": "/brand/rubiks/transight.webp",
+   "text": "在手机和电脑上翻译文字、文档、语音和漫画。"
+  },
+  {
+   "id": "verifirm",
+   "kind": "tool",
+   "name": "Verifirm",
+   "url": "https://verifirm.rubiks.website",
+   "icon": "/brand/rubiks/verifirm.webp",
+   "text": "检查文档是否有抄袭和 AI 写作，并给出依据。"
+  },
+  {
+   "id": "olopa",
+   "kind": "game",
+   "name": "Olopa",
+   "url": "https://games.rubiks.website/olopa/",
+   "icon": "/brand/rubiks/olopa.webp",
+   "text": "学校里的警察抓小偷纸条游戏，在浏览器中免费玩。"
+  }
+ ]
+}

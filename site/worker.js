@@ -4,7 +4,7 @@ import { google } from "./google.js";
 import { ratings } from "./ratings.js";
 
 // Sends a visit to these pages to the visitor's language. Every other address is served as it is.
-const PAGES = ["/", "/privacy/", "/terms/", "/account/", "/authors/"];
+const PAGES = ["/", "/privacy/", "/terms/", "/donate/", "/account/", "/authors/"];
 // The choice made in the language menu counts first, then the country, then the browser's languages, then English.
 export const PLACES = {
   es: "ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ",

@@ -1,0 +1,11 @@
+{
+  "ways": [
+    { "id": "github", "name": "GitHub Sponsors", "url": "" },
+    { "id": "paystack", "name": "Paystack", "url": "" }
+  ],
+  "apps": [
+    { "id": "transight", "kind": "tool", "name": "Transight", "url": "https://transight.rubiks.website" },
+    { "id": "verifirm", "kind": "tool", "name": "Verifirm", "url": "https://verifirm.rubiks.website" },
+    { "id": "olopa", "kind": "game", "name": "Olopa", "url": "https://games.rubiks.website/olopa/" }
+  ]
+}

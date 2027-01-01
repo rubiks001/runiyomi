@@ -283,7 +283,11 @@
       ],
       [
         "O app",
-        "O Runiyomi é um leitor de mangás e outros arquivos. Ele não custa nada. O código é aberto sob a Apache License 2.0, e para o código vale essa licença."
+        "O Runiyomi é um leitor de mangás e outros arquivos. Ele não custa nada. O código é aberto sob a Apache License 2.0, e para o código vale essa licença. Se você usar o código, mantenha o aviso que vem com ele: ele dá crédito à Rubiks, com links para {rubiks} e {site}."
+      ],
+      [
+        "Doações",
+        "Doações são presentes. Elas ajudam a pagar o Runiyomi, não dão direitos extras e não desbloqueiam nada. Se algo deu errado com uma, conte pelo {contact}."
       ],
       [
         "Fontes e extensões",
@@ -349,6 +353,33 @@
     "go": "Continuar",
     "first": "Marque a caixa primeiro.",
     "old": "Os termos acabaram de mudar. Recarregue a página, por favor."
+  },
+  "donate": {
+    "title": "Apoie o Runiyomi",
+    "h1": "Apoie o Runiyomi",
+    "intro": "O Runiyomi é grátis, não tem anúncios e vai continuar assim. Se você gosta dele, pode ajudar a pagar o que ele custa.",
+    "parts": [
+      [
+        "Para que serve",
+        "Espaço para as bibliotecas e, mais tarde, para os mangás dos autores. Também os e-mails, o site e tempo para criar o que vem depois."
+      ],
+      [
+        "Bom saber",
+        "Uma doação é um presente. Todos recebem o mesmo app, doando ou não. Você paga no site do serviço que escolher, e nunca vemos os dados do seu cartão. Se algo deu errado, escreva pelo {contact}."
+      ]
+    ],
+    "contact": "formulário de contato",
+    "ways": {
+      "github": "Com cartão, uma vez ou todo mês. Precisa de uma conta do GitHub.",
+      "paystack": "Com cartão ou transferência bancária, também em naira."
+    }
+  },
+  "rubiks": {
+    "apps": {
+      "transight": "Traduz textos, documentos, fala e mangás, no celular e no computador.",
+      "verifirm": "Verifica se documentos têm plágio ou texto de IA, e mostra as provas.",
+      "olopa": "O jogo de papeizinhos de polícia e ladrão da escola, grátis no navegador."
+    }
   },
   "account": {
     "title": "Entrar | Runiyomi",

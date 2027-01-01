@@ -7,7 +7,7 @@ const SITE = "https://runiyomi.rubiks.website", BROWSER = "Mozilla/5.0 (Linux; A
 const visit = (env, path, headers = {}) => worker.fetch(new Request(SITE + path, { headers: { "User-Agent": BROWSER, ...headers } }), env, {});
 
 describe("the language of a page", () => {
-  for (const page of ["/", "/privacy/", "/terms/", "/account/", "/authors/"]) {
+  for (const page of ["/", "/privacy/", "/terms/", "/donate/", "/account/", "/authors/"]) {
     it(`${page} goes to the visitor's language`, async () => {
       const { env } = start(), res = await visit(env, page, { "Accept-Language": "de-AT,en;q=0.5" });
       assert.equal(res.status, 302);

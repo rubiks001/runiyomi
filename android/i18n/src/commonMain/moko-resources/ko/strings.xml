@@ -1417,6 +1417,13 @@
     <string name="survey_thanks">답변해 주셔서 감사합니다</string>
     <string name="pref_ask_surveys">짧은 질문 받기</string>
     <string name="pref_ask_surveys_summary">가끔, 질문마다 한 번만</string>
+    <string name="support_runiyomi">Runiyomi 후원하기</string>
+    <string name="support_runiyomi_summary">저장 공간과 다음 기능의 비용을 도와주세요</string>
+    <string name="more_from_rubiks">Rubiks의 다른 작품</string>
+    <string name="more_from_rubiks_summary">무료 도구와 게임</string>
+    <string name="rubiks_tools">도구</string>
+    <string name="rubiks_games">게임</string>
+    <string name="rubiks_website">rubiks.website 방문하기</string>
     <string name="notification_loading_synced">만화를 불러오는 중: %s</string>
     <string name="whats_new_account">모든 휴대폰에서 같은 서재를: 더 보기 → 계정에서 Google 또는 이메일로 받은 코드로 로그인하세요. 선택 사항이며, 로그인하지 않아도 모두 사용할 수 있습니다</string>
     <string name="whats_new_phones">한 휴대폰에서 읽은 회차는 다른 휴대폰에서도 읽은 것으로 표시되고, 멈춘 페이지에서 열립니다</string>

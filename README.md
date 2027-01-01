@@ -72,7 +72,11 @@ Debug builds use the address in the file `account-server.txt` in the app's own f
 Runiyomi is built on the work of the Mihon and Tachiyomi contributors. It is a
 separate project and is not affiliated with either of them.
 
-Apache License 2.0, see [LICENSE](LICENSE).
+The code is free to use, change and pass on, also in apps that cost money, under the Apache License 2.0, see
+[LICENSE](LICENSE). One condition of it: keep the credit in [NOTICE](NOTICE), which names Rubiks and links
+[rubiks.website](https://rubiks.website) and [runiyomi.rubiks.website](https://runiyomi.rubiks.website). For example:
+
+> Based on [Runiyomi](https://runiyomi.rubiks.website) by [Rubiks](https://rubiks.website)
 
 ## Logo and fonts
 

@@ -283,7 +283,11 @@
       ],
       [
         "Aplikasinya",
-        "Runiyomi adalah pembaca manga dan berkas lain. Tidak ada biaya. Kodenya terbuka dengan Apache License 2.0, dan lisensi itulah yang berlaku untuk kodenya."
+        "Runiyomi adalah pembaca manga dan berkas lain. Tidak ada biaya. Kodenya terbuka dengan Apache License 2.0, dan lisensi itulah yang berlaku untuk kodenya. Jika Anda memakai kodenya, pertahankan pemberitahuan yang menyertainya: di dalamnya Rubiks disebut, dengan tautan ke {rubiks} dan {site}."
+      ],
+      [
+        "Donasi",
+        "Donasi adalah hadiah. Donasi membantu membiayai Runiyomi, tidak memberi hak tambahan, dan tidak membuka apa pun. Jika ada masalah dengan donasi, beri tahu kami lewat {contact}."
       ],
       [
         "Sumber dan ekstensi",
@@ -349,6 +353,33 @@
     "go": "Lanjutkan",
     "first": "Centang kotaknya dulu.",
     "old": "Ketentuannya baru saja berubah. Silakan muat ulang halaman ini."
+  },
+  "donate": {
+    "title": "Dukung Runiyomi",
+    "h1": "Dukung Runiyomi",
+    "intro": "Runiyomi gratis, tanpa iklan, dan akan tetap begitu. Jika Anda menyukainya, Anda bisa membantu membayar biaya operasionalnya.",
+    "parts": [
+      [
+        "Untuk apa",
+        "Ruang untuk pustaka dan, nanti, untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
+      ],
+      [
+        "Perlu diketahui",
+        "Donasi adalah hadiah. Semua orang mendapat aplikasi yang sama, memberi atau tidak. Anda membayar di situs layanan yang Anda pilih, dan kami tidak pernah melihat data kartu Anda. Jika ada masalah, tulis kepada kami lewat {contact}."
+      ]
+    ],
+    "contact": "formulir kontak",
+    "ways": {
+      "github": "Dengan kartu, sekali atau setiap bulan. Perlu akun GitHub.",
+      "paystack": "Dengan kartu atau transfer bank, juga dalam naira."
+    }
+  },
+  "rubiks": {
+    "apps": {
+      "transight": "Menerjemahkan teks, dokumen, suara, dan manga, di ponsel dan komputer.",
+      "verifirm": "Memeriksa plagiarisme dan tulisan AI dalam dokumen, lengkap dengan buktinya.",
+      "olopa": "Permainan kertas polisi dan pencuri dari sekolah, gratis di peramban."
+    }
   },
   "account": {
     "title": "Masuk | Runiyomi",

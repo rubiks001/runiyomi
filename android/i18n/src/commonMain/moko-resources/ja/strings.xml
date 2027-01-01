@@ -1388,6 +1388,13 @@
     <string name="survey_thanks">ご回答ありがとうございます</string>
     <string name="pref_ask_surveys">短い質問をする</string>
     <string name="pref_ask_surveys_summary">ときどき、それぞれ1回だけ</string>
+    <string name="support_runiyomi">Runiyomiを支援する</string>
+    <string name="support_runiyomi_summary">保存場所と次の機能の費用を支援</string>
+    <string name="more_from_rubiks">Rubiksのほかの作品</string>
+    <string name="more_from_rubiks_summary">無料のツールとゲーム</string>
+    <string name="rubiks_tools">ツール</string>
+    <string name="rubiks_games">ゲーム</string>
+    <string name="rubiks_website">rubiks.websiteを開く</string>
     <string name="notification_loading_synced">漫画を読み込み中：%s</string>
     <string name="whats_new_account">すべてのスマホで同じライブラリを：「その他」→「アカウント」から、Googleまたはメールで届くコードでログインできます。使うかどうかは自由で、ログインしなくてもすべて使えます</string>
     <string name="whats_new_phones">1台で読んだ章は、もう1台でも既読になります。読みかけの章は、止めたページから開きます</string>

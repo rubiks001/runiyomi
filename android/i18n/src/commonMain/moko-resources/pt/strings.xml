@@ -1336,6 +1336,13 @@
     <string name="survey_thanks">Obrigado pela sua resposta</string>
     <string name="pref_ask_surveys">Me fazer perguntas curtas</string>
     <string name="pref_ask_surveys_summary">De vez em quando, e cada uma só uma vez</string>
+    <string name="support_runiyomi">Apoie o Runiyomi</string>
+    <string name="support_runiyomi_summary">Ajude a pagar o espaço e o que vem depois</string>
+    <string name="more_from_rubiks">Mais da Rubiks</string>
+    <string name="more_from_rubiks_summary">Ferramentas e jogos grátis</string>
+    <string name="rubiks_tools">Ferramentas</string>
+    <string name="rubiks_games">Jogos</string>
+    <string name="rubiks_website">Visitar rubiks.website</string>
     <string name="notification_loading_synced">Carregando seus mangás: %s</string>
     <string name="whats_new_account">Sua biblioteca em todos os seus celulares: entre em Mais → Conta, com o Google ou com um código por e-mail. É opcional, e tudo também funciona sem isso</string>
     <string name="whats_new_phones">Um capítulo que você lê em um celular conta como lido no outro, que também o abre na página em que você parou</string>

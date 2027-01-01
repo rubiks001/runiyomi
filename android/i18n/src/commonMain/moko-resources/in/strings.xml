@@ -1417,6 +1417,13 @@
     <string name="survey_thanks">Terima kasih atas jawabanmu</string>
     <string name="pref_ask_surveys">Beri saya pertanyaan singkat</string>
     <string name="pref_ask_surveys_summary">Sesekali, dan masing-masing hanya sekali</string>
+    <string name="support_runiyomi">Dukung Runiyomi</string>
+    <string name="support_runiyomi_summary">Bantu membayar ruang penyimpanan dan fitur berikutnya</string>
+    <string name="more_from_rubiks">Lainnya dari Rubiks</string>
+    <string name="more_from_rubiks_summary">Alat dan gim gratis</string>
+    <string name="rubiks_tools">Alat</string>
+    <string name="rubiks_games">Gim</string>
+    <string name="rubiks_website">Kunjungi rubiks.website</string>
     <string name="notification_loading_synced">Memuat mangamu: %s</string>
     <string name="whats_new_account">Perpustakaanmu di semua ponselmu: masuk lewat Lainnya → Akun, dengan Google atau kode lewat email. Ini opsional, dan semuanya tetap berfungsi tanpanya</string>
     <string name="whats_new_phones">Bab yang kamu baca di satu ponsel dianggap sudah dibaca di ponsel lain, yang juga membukanya di halaman tempat kamu berhenti</string>

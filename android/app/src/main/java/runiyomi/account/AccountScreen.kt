@@ -187,7 +187,7 @@ private fun SignedOut(viewModel: AccountViewModel, state: AccountViewModel.State
             Doors(viewModel, state, usesEmail, useEmail = { usesEmail = true })
         }
     }
-    WhatIsSaved(Modifier.padding(top = 24.dp))
+    if (state.pending == null) WhatIsSaved(Modifier.padding(top = 24.dp))
 }
 
 @Composable

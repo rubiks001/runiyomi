@@ -1,0 +1,41 @@
+{
+ "intro": "Runiyomi مجاني وبلا إعلانات، وسيبقى كذلك. إذا أعجبك، يمكنك المساعدة في دفع تكاليف تشغيله.",
+ "parts": [
+  {
+   "title": "فيمَ يُستخدم",
+   "text": "مساحة للمكتبات، ولاحقًا لمانجا المؤلفين. وكذلك الرسائل والموقع والوقت اللازم لبناء ما هو قادم."
+  },
+  {
+   "title": "من الجيد أن تعرف",
+   "text": "التبرع هدية. يحصل الجميع على التطبيق نفسه، سواء تبرعوا أم لا. تدفع على موقع الخدمة التي تختارها، ولا نرى بيانات بطاقتك أبدًا. إذا حدث خطأ ما، راسلنا عبر نموذج الاتصال."
+  }
+ ],
+ "contact": "https://rubiks.website/contact?app=runiyomi",
+ "ways": [],
+ "apps": [
+  {
+   "id": "transight",
+   "kind": "tool",
+   "name": "Transight",
+   "url": "https://transight.rubiks.website",
+   "icon": "/brand/rubiks/transight.webp",
+   "text": "يترجم النصوص والمستندات والكلام والمانجا، على هاتفك وحاسوبك."
+  },
+  {
+   "id": "verifirm",
+   "kind": "tool",
+   "name": "Verifirm",
+   "url": "https://verifirm.rubiks.website",
+   "icon": "/brand/rubiks/verifirm.webp",
+   "text": "يفحص المستندات بحثًا عن الانتحال ونصوص الذكاء الاصطناعي، ويعرض الأدلة."
+  },
+  {
+   "id": "olopa",
+   "kind": "game",
+   "name": "Olopa",
+   "url": "https://games.rubiks.website/olopa/",
+   "icon": "/brand/rubiks/olopa.webp",
+   "text": "لعبة الأوراق المدرسية «الشرطي واللص»، مجانًا في متصفحك."
+  }
+ ]
+}

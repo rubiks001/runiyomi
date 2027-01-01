@@ -16,9 +16,11 @@ import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
+import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.Image
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
+import mihon.icons.materialsymbols.rounded.RocketLaunch
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
 import tachiyomi.core.common.Constants
@@ -45,6 +47,8 @@ fun MoreScreen(
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
     onClickAbout: () -> Unit,
+    onClickRubiks: () -> Unit,
+    onClickSupport: (() -> Unit)?,
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -170,6 +174,27 @@ fun MoreScreen(
                     title = stringResource(MR.strings.label_help),
                     icon = MaterialSymbols.AutoMirroredRounded.Help,
                     onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
+                )
+            }
+
+            item { HorizontalDivider() }
+
+            if (onClickSupport != null) {
+                item {
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.support_runiyomi),
+                        subtitle = stringResource(MR.strings.support_runiyomi_summary),
+                        icon = MaterialSymbols.Rounded.Favorite,
+                        onPreferenceClick = onClickSupport,
+                    )
+                }
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.more_from_rubiks),
+                    subtitle = stringResource(MR.strings.more_from_rubiks_summary),
+                    icon = MaterialSymbols.Rounded.RocketLaunch,
+                    onPreferenceClick = onClickRubiks,
                 )
             }
         }

@@ -283,7 +283,11 @@
       ],
       [
         "The app",
-        "Runiyomi is a reader for manga and other files. It costs nothing. Its code is open under the Apache License 2.0, and that license applies to the code."
+        "Runiyomi is a reader for manga and other files. It costs nothing. Its code is open under the Apache License 2.0, and that license applies to the code. If you use the code, keep the notice that comes with it: it credits Rubiks, with links to {rubiks} and {site}."
+      ],
+      [
+        "Donations",
+        "Donations are gifts. They help pay for Runiyomi, give no extra rights and unlock nothing. If something went wrong with one, tell us through the {contact}."
       ],
       [
         "Sources and extensions",
@@ -349,6 +353,33 @@
     "go": "Continue",
     "first": "Please tick the box first.",
     "old": "The terms have just changed. Load the page again, please."
+  },
+  "donate": {
+    "title": "Support Runiyomi",
+    "h1": "Support Runiyomi",
+    "intro": "Runiyomi is free, has no ads, and stays that way. If you like it, you can help pay for what it costs to run.",
+    "parts": [
+      [
+        "What it pays for",
+        "Room for libraries and, later, for the manga of authors. Also the emails, the website, and time to build what’s next."
+      ],
+      [
+        "Good to know",
+        "A donation is a gift. Everyone gets the same app, whether they give something or not. You pay on the website of the service you choose, and we never see your card details. If something went wrong, write to us through the {contact}."
+      ]
+    ],
+    "contact": "contact form",
+    "ways": {
+      "github": "With a card, once or every month. Needs a GitHub account.",
+      "paystack": "With a card or a bank transfer, also in naira."
+    }
+  },
+  "rubiks": {
+    "apps": {
+      "transight": "Translates text, documents, speech and manga, on your phone and your computer.",
+      "verifirm": "Checks documents for plagiarism and AI writing, and shows the evidence.",
+      "olopa": "The police catch thief paper game from school, free in your browser."
+    }
   },
   "account": {
     "title": "Sign in | Runiyomi",

@@ -283,7 +283,11 @@
       ],
       [
         "L’application",
-        "Runiyomi est un lecteur de mangas et d’autres fichiers. Il ne coûte rien. Son code est ouvert sous l’Apache License 2.0, et c’est cette licence qui vaut pour le code."
+        "Runiyomi est un lecteur de mangas et d’autres fichiers. Il ne coûte rien. Son code est ouvert sous l’Apache License 2.0, et c’est cette licence qui vaut pour le code. Si vous utilisez le code, gardez la mention qui l’accompagne : elle cite Rubiks, avec des liens vers {rubiks} et {site}."
+      ],
+      [
+        "Dons",
+        "Les dons sont des cadeaux. Ils aident à payer Runiyomi, ne donnent aucun droit supplémentaire et ne débloquent rien. En cas de problème avec un don, dites-le-nous par le {contact}."
       ],
       [
         "Sources et extensions",
@@ -349,6 +353,33 @@
     "go": "Continuer",
     "first": "Cochez d’abord la case.",
     "old": "Les conditions viennent de changer. Rechargez la page, s’il vous plaît."
+  },
+  "donate": {
+    "title": "Soutenir Runiyomi",
+    "h1": "Soutenir Runiyomi",
+    "intro": "Runiyomi est gratuit, sans publicité, et le restera. S’il vous plaît, vous pouvez aider à payer ce qu’il coûte.",
+    "parts": [
+      [
+        "À quoi ça sert",
+        "De la place pour les bibliothèques et, plus tard, pour les mangas des auteurs. Mais aussi les e-mails, le site et du temps pour créer la suite."
+      ],
+      [
+        "Bon à savoir",
+        "Un don est un cadeau. Tout le monde a la même application, avec ou sans don. Vous payez sur le site du service que vous choisissez, et nous ne voyons jamais les données de votre carte. Un problème ? Écrivez-nous par le {contact}."
+      ]
+    ],
+    "contact": "formulaire de contact",
+    "ways": {
+      "github": "Par carte, une fois ou chaque mois. Un compte GitHub est nécessaire.",
+      "paystack": "Par carte ou virement bancaire, aussi en nairas."
+    }
+  },
+  "rubiks": {
+    "apps": {
+      "transight": "Traduit textes, documents, voix et mangas, sur téléphone et ordinateur.",
+      "verifirm": "Vérifie si un document contient du plagiat ou du texte d’IA, preuves à l’appui.",
+      "olopa": "Le jeu de papiers du gendarme et du voleur, comme à l’école, gratuit dans le navigateur."
+    }
   },
   "account": {
     "title": "Se connecter | Runiyomi",

@@ -1,0 +1,41 @@
+{
+ "intro": "Runiyomi는 무료이고 광고가 없으며 앞으로도 그렇습니다. 마음에 드신다면 운영 비용을 도와주실 수 있습니다.",
+ "parts": [
+  {
+   "title": "어디에 쓰이나요",
+   "text": "라이브러리와 앞으로 작가들의 만화를 저장할 공간에 쓰입니다. 이메일, 웹사이트, 다음 기능을 만드는 시간에도 쓰입니다."
+  },
+  {
+   "title": "알아 두세요",
+   "text": "후원은 선물입니다. 후원 여부와 관계없이 모두 같은 앱을 사용합니다. 결제는 선택한 서비스의 웹사이트에서 이루어지며, 저희는 카드 정보를 볼 수 없습니다. 문제가 있으면 문의 양식으로 알려 주세요."
+  }
+ ],
+ "contact": "https://rubiks.website/contact?app=runiyomi",
+ "ways": [],
+ "apps": [
+  {
+   "id": "transight",
+   "kind": "tool",
+   "name": "Transight",
+   "url": "https://transight.rubiks.website",
+   "icon": "/brand/rubiks/transight.webp",
+   "text": "텍스트, 문서, 음성, 만화를 휴대전화와 컴퓨터에서 번역합니다."
+  },
+  {
+   "id": "verifirm",
+   "kind": "tool",
+   "name": "Verifirm",
+   "url": "https://verifirm.rubiks.website",
+   "icon": "/brand/rubiks/verifirm.webp",
+   "text": "문서의 표절과 AI 글쓰기를 확인하고 근거를 보여 줍니다."
+  },
+  {
+   "id": "olopa",
+   "kind": "game",
+   "name": "Olopa",
+   "url": "https://games.rubiks.website/olopa/",
+   "icon": "/brand/rubiks/olopa.webp",
+   "text": "학교에서 하던 경찰과 도둑 종이 게임을 브라우저에서 무료로."
+  }
+ ]
+}

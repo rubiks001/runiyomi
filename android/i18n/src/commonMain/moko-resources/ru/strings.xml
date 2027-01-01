@@ -1422,6 +1422,13 @@
     <string name="survey_thanks">Спасибо за ответ</string>
     <string name="pref_ask_surveys">Задавать мне короткие вопросы</string>
     <string name="pref_ask_surveys_summary">Время от времени, и каждый только один раз</string>
+    <string name="support_runiyomi">Поддержать Runiyomi</string>
+    <string name="support_runiyomi_summary">Помогите оплатить хранилище и новые функции</string>
+    <string name="more_from_rubiks">Другие проекты Rubiks</string>
+    <string name="more_from_rubiks_summary">Бесплатные инструменты и игры</string>
+    <string name="rubiks_tools">Инструменты</string>
+    <string name="rubiks_games">Игры</string>
+    <string name="rubiks_website">Открыть rubiks.website</string>
     <string name="notification_loading_synced">Загрузка вашей манги: %s</string>
     <string name="whats_new_account">Библиотека на всех ваших телефонах: войдите в разделе Больше → Аккаунт через Google или по коду из письма. Это необязательно, и всё работает и без входа</string>
     <string name="whats_new_phones">Глава, прочитанная на одном телефоне, считается прочитанной и на другом, а начатая откроется там на той же странице</string>

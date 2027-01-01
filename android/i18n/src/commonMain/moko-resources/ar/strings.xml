@@ -1361,6 +1361,13 @@
     <string name="survey_thanks">شكرًا على إجابتك</string>
     <string name="pref_ask_surveys">طرح أسئلة قصيرة عليّ</string>
     <string name="pref_ask_surveys_summary">من حين لآخر، وكل سؤال مرة واحدة فقط</string>
+    <string name="support_runiyomi">ادعم Runiyomi</string>
+    <string name="support_runiyomi_summary">ساعد في دفع تكاليف التخزين وما هو قادم</string>
+    <string name="more_from_rubiks">المزيد من Rubiks</string>
+    <string name="more_from_rubiks_summary">أدوات وألعاب مجانية</string>
+    <string name="rubiks_tools">أدوات</string>
+    <string name="rubiks_games">ألعاب</string>
+    <string name="rubiks_website">زيارة rubiks.website</string>
     <string name="notification_loading_synced">جارٍ تحميل المانجا: %s</string>
     <string name="whats_new_account">مكتبتك على كل هواتفك: سجّل الدخول من المزيد ← الحساب، باستخدام Google أو برمز يصل بالبريد الإلكتروني. هذا اختياري، وكل شيء يعمل بدونه أيضًا</string>
     <string name="whats_new_phones">الفصل الذي تقرؤه على هاتف يُحسب مقروءًا على الآخر، ويُفتح هناك عند الصفحة التي توقفت عندها</string>

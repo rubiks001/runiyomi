@@ -1,0 +1,41 @@
+{
+ "intro": "O Runiyomi é grátis, não tem anúncios e vai continuar assim. Se você gosta dele, pode ajudar a pagar o que ele custa.",
+ "parts": [
+  {
+   "title": "Para que serve",
+   "text": "Espaço para as bibliotecas e, mais tarde, para os mangás dos autores. Também os e-mails, o site e tempo para criar o que vem depois."
+  },
+  {
+   "title": "Bom saber",
+   "text": "Uma doação é um presente. Todos recebem o mesmo app, doando ou não. Você paga no site do serviço que escolher, e nunca vemos os dados do seu cartão. Se algo deu errado, escreva pelo formulário de contato."
+  }
+ ],
+ "contact": "https://rubiks.website/contact?app=runiyomi",
+ "ways": [],
+ "apps": [
+  {
+   "id": "transight",
+   "kind": "tool",
+   "name": "Transight",
+   "url": "https://transight.rubiks.website",
+   "icon": "/brand/rubiks/transight.webp",
+   "text": "Traduz textos, documentos, fala e mangás, no celular e no computador."
+  },
+  {
+   "id": "verifirm",
+   "kind": "tool",
+   "name": "Verifirm",
+   "url": "https://verifirm.rubiks.website",
+   "icon": "/brand/rubiks/verifirm.webp",
+   "text": "Verifica se documentos têm plágio ou texto de IA, e mostra as provas."
+  },
+  {
+   "id": "olopa",
+   "kind": "game",
+   "name": "Olopa",
+   "url": "https://games.rubiks.website/olopa/",
+   "icon": "/brand/rubiks/olopa.webp",
+   "text": "O jogo de papeizinhos de polícia e ladrão da escola, grátis no navegador."
+  }
+ ]
+}

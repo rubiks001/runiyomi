@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.ui.more
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,8 +37,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
+import mihon.app.di.appGraph
 import runiyomi.account.AccountScreen
 import runiyomi.account.accountSummary
+import runiyomi.rubiks.MoreFromRubiksScreen
+import runiyomi.rubiks.SupportScreen
 import runiyomi.saved.SavedPagesScreen
 import runiyomi.trash.TrashScreen
 import tachiyomi.i18n.MR
@@ -65,6 +71,10 @@ data object MoreTab : Tab {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = metroViewModel<MoreViewModel>()
+        val context = LocalContext.current
+        val pages = remember { context.appGraph.rubiksPages }
+        val page by pages.page.collectAsState()
+        LaunchedEffect(Unit) { pages.load() }
         val downloadQueueState by viewModel.downloadQueueState.collectAsState()
         MoreScreen(
             downloadQueueStateProvider = { downloadQueueState },
@@ -82,6 +92,8 @@ data object MoreTab : Tab {
             onClickDataAndStorage = { navigator.push(SettingsScreen(SettingsScreen.Destination.DataAndStorage)) },
             onClickSettings = { navigator.push(SettingsScreen()) },
             onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
+            onClickRubiks = { navigator.push(MoreFromRubiksScreen()) },
+            onClickSupport = { navigator.push(SupportScreen()) }.takeIf { page.takesDonations },
         )
     }
 }
