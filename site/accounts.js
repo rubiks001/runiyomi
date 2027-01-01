@@ -8,6 +8,7 @@ import { googleOn } from "./google.js";
 import { codeMail, signedInMail } from "./mail.js";
 import { PLAN_ROUTES } from "./plans.js";
 import { SURVEY_ROUTES } from "./surveys.js";
+import { agree, agreed, TERMS } from "./terms.js";
 
 const SECOND = 1000, MINUTE = 60 * SECOND, DAY = 86400 * SECOND;
 /** The largest library: more than 5,000 manga. */
@@ -235,13 +236,22 @@ async function account(request, env) {
   if (request.method === "DELETE") {
     const door = "(SELECT door FROM accounts WHERE id = ?)";
     await db.batch([
-      `DELETE FROM codes WHERE door = ${door}`, `DELETE FROM tickets WHERE door = ${door}`, "DELETE FROM saves WHERE account = ?",
+      `DELETE FROM codes WHERE door = ${door}`, `DELETE FROM tickets WHERE door = ${door}`, `DELETE FROM agreed WHERE door = ${door}`, "DELETE FROM saves WHERE account = ?",
       "DELETE FROM sessions WHERE account = ?", "DELETE FROM accounts WHERE id = ?",
     ].map((sql) => db.prepare(sql).bind(account)));
     return answer(204);
   }
   const save = await db.prepare("SELECT version, saved, length(data) AS size, older_saved FROM saves WHERE account = ?").bind(account).first();
-  return answer(200, { saved: save && { version: save.version, at: save.saved, size: save.size }, older: save?.older_saved ?? null });
+  return answer(200, { saved: save && { version: save.version, at: save.saved, size: save.size }, older: save?.older_saved ?? null, agreed: await agreed(env, await doorAt(env, account)) });
+}
+
+const doorAt = async (env, account) => (await env.ACCOUNTS.prepare("SELECT door FROM accounts WHERE id = ?").bind(account).first())?.door;
+
+async function accept(request, env) {
+  const { account } = await who(request, env), { terms } = await read(request), statement = agree(env, await doorAt(env, account), terms);
+  await spend(env, 1);
+  await statement.run();
+  return answer(204);
 }
 
 const whole = (text) => (/^\d{1,9}$/.test(text ?? "") ? Number(text) : null);
@@ -296,8 +306,8 @@ async function save(request, env) {
 }
 
 const ROUTES = () => ({
-  "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env) }),
-  "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout,
+  "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env), terms: TERMS }),
+  "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout, "POST /api/agree": accept,
   "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES,
 });
 
@@ -324,6 +334,7 @@ export async function clean(env) {
     db.prepare("DELETE FROM tickets WHERE expires <= ?").bind(now),
     db.prepare("DELETE FROM codes WHERE day < ?").bind(day),
     db.prepare("DELETE FROM visits WHERE day < ?").bind(day),
+    db.prepare(`DELETE FROM agreed WHERE door IN (SELECT door FROM accounts WHERE id IN ${unused})`),
     db.prepare(`DELETE FROM saves WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM sessions WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM accounts WHERE id IN ${unused}`),

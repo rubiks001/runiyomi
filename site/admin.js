@@ -3,6 +3,7 @@
 // find out who is one.
 import { address, ADMIN_LIMITS, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, once, quick, random, read, Refusal, sha, ticketTo, TOKEN } from "./accounts.js";
 import { codeMail, invitationMail, signedInMail } from "./mail.js";
+import { agree, agreed, TERMS } from "./terms.js";
 
 const STAY = 12 * 3600, MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
 /** What an admin can be allowed to do. Super admins can do all of it, and only they can change who is an admin. */
@@ -87,7 +88,7 @@ export async function admin(request, env) {
   const hash = await sha(token), found = await env.ACCOUNTS.prepare("SELECT door FROM admins WHERE token = ? AND expires > ?").bind(hash, Date.now()).first();
   const me = found && await adminAt(env, found.door);
   if (!me) throw new Refusal(401, "signed-out");
-  return { ...me, hash };
+  return { ...me, hash, door: found.door, agreed: await agreed(env, found.door) };
 }
 
 async function logout(request, env) {
@@ -97,13 +98,25 @@ async function logout(request, env) {
 }
 
 async function overview(request, env) {
-  const { email, super: first, rights } = await admin(request, env);
-  return answer(200, { email, super: first, rights });
+  const { email, super: first, rights, agreed: yes } = await admin(request, env);
+  return answer(200, { email, super: first, rights, agreed: yes, terms: TERMS });
+}
+
+/** Nothing else opens before an admin has accepted the terms, as they say how to handle what others wrote. */
+async function accept(request, env) {
+  const { email, door: at } = await admin(request, env), { terms } = await read(request), statement = agree(env, at, terms);
+  await env.ACCOUNTS.batch([env.ACCOUNTS.prepare("INSERT INTO activity (at, who, what, note) VALUES (?, ?, 'terms', ?)").bind(Date.now(), email, terms), statement]);
+  return answer(204);
+}
+async function ready(request, env) {
+  const me = await admin(request, env);
+  if (!me.agreed) throw new Refusal(403, "terms");
+  return me;
 }
 
 /** Who is asking, if they may do this. */
 export async function needs(request, env, right) {
-  const me = await admin(request, env);
+  const me = await ready(request, env);
   if (!me.rights.includes(right)) throw new Refusal(403, "right");
   return me;
 }
@@ -111,7 +124,7 @@ export async function needs(request, env, right) {
 // ---- Only for super admins ----
 
 async function superAdmin(request, env) {
-  const me = await admin(request, env);
+  const me = await ready(request, env);
   if (!me.super) throw new Refusal(403, "super");
   return me;
 }
@@ -138,7 +151,7 @@ async function remove(request, env) {
     db.prepare("DELETE FROM helpers WHERE id = ? RETURNING door").bind(id),
   ]);
   if (!gone) throw new Refusal(409, "changed");
-  await db.batch(["admins", "codes"].map((table) => db.prepare(`DELETE FROM ${table} WHERE door = ?`).bind(gone.door)));
+  await db.batch(["admins", "codes", "agreed"].map((table) => db.prepare(`DELETE FROM ${table} WHERE door = ?`).bind(gone.door)));
   return answer(204);
 }
 
@@ -185,5 +198,5 @@ async function activity(request, env) {
 /** Once a day, see accounts.js. */
 export const cleanActivity = (env) => env.ACCOUNTS.prepare("DELETE FROM activity WHERE at < ?").bind(Date.now() - KEEP);
 
-export const ADMIN_ROUTES = { "POST /api/admin/code": sendCode, "POST /api/admin/login": login, "POST /api/admin/logout": logout, "GET /api/admin": overview,
+export const ADMIN_ROUTES = { "POST /api/admin/code": sendCode, "POST /api/admin/login": login, "POST /api/admin/logout": logout, "GET /api/admin": overview, "POST /api/admin/agree": accept,
   "POST /api/admin/add": add, "POST /api/admin/remove": remove, "POST /api/admin/rights": change, "GET /api/admin/team": team, "GET /api/admin/log": activity };

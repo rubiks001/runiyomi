@@ -3,6 +3,7 @@
 import { adminList, here, needs } from "./admin.js";
 import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, NOTICES, once, quick, random, read, Refusal, scramble, sha, spend, TOKEN } from "./accounts.js";
 import { paused } from "./plans.js";
+import { agree } from "./terms.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
 const DAY = 86400_000, STAY = DAY / 2, TABS = 5, AGAIN = 30 * DAY, WAITING = 50, UNUSED = 90 * DAY;
@@ -95,6 +96,7 @@ async function remove(request, env) {
   await db.batch([
     ...codes.map((door) => db.prepare("DELETE FROM codes WHERE door = ?").bind(door)),
     db.prepare("DELETE FROM tickets WHERE door = ?").bind(author.door),
+    db.prepare("DELETE FROM agreed WHERE door = ?").bind(author.door),
     db.prepare("DELETE FROM author_sessions WHERE author = ?").bind(author.id),
     db.prepare(stays ? "UPDATE authors SET email = NULL, pen = NULL, link = NULL, about = NULL, note = NULL WHERE id = ?" : "DELETE FROM authors WHERE id = ?").bind(author.id),
   ]);
@@ -134,6 +136,7 @@ async function ask(request, env, context) {
   if (starts(author.state) && await paused(env)) throw new Refusal(503, "paused");
   const pen = long(sent.pen, 1, 40).replace(/\s+/g, " "), link = website(sent.link), about = long(sent.about, 10, 1200), email = address(sent.email);
   if (sent.mine !== true) throw new Refusal(400, "wrong");
+  const accepted = agree(env, author.door, sent.terms);
   let proof = null;
   if (email !== author.email && await mailDoor(env, email) !== author.door) {
     proof = /^\d{6}$/.test(sent.code) ? await byCode(env, await confirmDoor(env, author.id, email), sent) : null;
@@ -141,12 +144,13 @@ async function ask(request, env, context) {
   }
   const waiting = `(SELECT COUNT(*) FROM authors WHERE state = 'asked') < ${WAITING}`;
   if (!await db.prepare(`SELECT 1 AS room WHERE ${waiting}`).first()) throw new Refusal(429, "waiting");
-  await spend(env, 4);
+  await spend(env, 5);
   if (proof && !await proof.use()) throw new Refusal(401, "code");
   // The state once more, so that two tabs can't ask twice and nobody can slip past a decision.
   const { results } = await db.prepare(`UPDATE authors SET state = 'asked', pen = ?, link = ?, about = ?, email = ?, asked = ? WHERE id = ? AND state = ? AND ${waiting} RETURNING id`)
     .bind(pen, link, about, email, now, author.id, author.state).all();
   if (!results.length) throw new Refusal(409, "changed");
+  await accepted.run();
   const [to] = adminList(env);
   if (to) context.waitUntil(notice(env, () => requestMail(env, to, { pen, link, about })));
   return answer(204);
@@ -179,10 +183,12 @@ async function decide(request, env, context) {
   return answer(204);
 }
 
+const unused = "FROM authors WHERE state IN ('new', 'more', 'no') AND seen < ?1 AND COALESCE(decided, 0) < ?1 ORDER BY id LIMIT 300";
 /** Once a day, see accounts.js. Who was shut out stays known, without anything about them. */
 export const cleanAuthors = (env) => [
   env.ACCOUNTS.prepare("DELETE FROM author_sessions WHERE expires <= ?").bind(Date.now()),
-  env.ACCOUNTS.prepare("DELETE FROM authors WHERE id IN (SELECT id FROM authors WHERE state IN ('new', 'more', 'no') AND seen < ?1 AND COALESCE(decided, 0) < ?1 LIMIT 300)").bind(Date.now() - UNUSED),
+  env.ACCOUNTS.prepare(`DELETE FROM agreed WHERE door IN (SELECT door ${unused})`).bind(Date.now() - UNUSED),
+  env.ACCOUNTS.prepare(`DELETE FROM authors WHERE id IN (SELECT id ${unused})`).bind(Date.now() - UNUSED),
 ];
 
 export const AUTHOR_ROUTES = {

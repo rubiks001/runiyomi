@@ -237,7 +237,7 @@
       ],
       [
         "Como você entra",
-        "Com o Google recebemos apenas o número da sua conta, não seu nome nem seu e-mail. Com e-mail, usamos seu endereço só para enviar o código e, depois de entrar, uma mensagem com a hora, o dispositivo e o local aproximado, para você perceber se não foi você. Quem envia é o serviço de e-mail Resend, que mantém por um tempo seu próprio registro dos e-mails enviados. Não guardamos o dispositivo nem o local, e do seu endereço só uma forma embaralhada, suficiente para reconhecer você."
+        "Com o Google recebemos apenas o número da sua conta, não seu nome nem seu e-mail. Com e-mail, usamos seu endereço só para enviar o código e, depois de entrar, uma mensagem com a hora, o dispositivo e o local aproximado, para você perceber se não foi você. Quem envia é o serviço de e-mail Resend, que mantém por um tempo seu próprio registro dos e-mails enviados. Não guardamos o dispositivo nem o local, e do seu endereço só uma forma embaralhada, suficiente para reconhecer você. Com sua conta, guardamos quais termos você aceitou e quando."
       ],
       [
         "Quem pode ver",
@@ -253,7 +253,7 @@
       ],
       [
         "O que mais é enviado",
-        "Contamos os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias."
+        "Contamos os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias. Se você responder a uma pergunta no app, guardamos a resposta com o idioma e a versão do app, sem nada sobre você."
       ],
       [
         "Se você publica mangá",
@@ -267,6 +267,88 @@
     "account": "página da conta",
     "contact": "formulário de contato",
     "changed": "Última mudança: {date}"
+  },
+  "terms": {
+    "title": "Termos | Runiyomi",
+    "h1": "Termos de uso",
+    "intro": "As regras para usar o Runiyomi. Em resumo: é grátis, use de forma justa, e você é responsável pelo que abre e publica com ele.",
+    "parts": [
+      [
+        "Quem somos",
+        "O Runiyomi é um app gratuito e este site, feitos pela Rubiks. “Nós” significa Rubiks. Você pode falar com a gente pelo {contact}."
+      ],
+      [
+        "Quando estes termos valem",
+        "Você aceita estes termos quando usa o Runiyomi ou cria uma conta. Se não concordar, por favor não use. O que guardamos está na {privacy}."
+      ],
+      [
+        "O app",
+        "O Runiyomi é um leitor de mangás e outros arquivos. Ele não custa nada. O código é aberto sob a Apache License 2.0, e para o código vale essa licença."
+      ],
+      [
+        "Fontes e extensões",
+        "O app mostra o que você adiciona: arquivos do seu celular e fontes que você escolhe. Fontes, extensões e suas lojas, inclusive a loja que já vem na lista, são mantidas por outras pessoas. Não hospedamos, verificamos nem controlamos o que elas mostram. Você é responsável por ter o direito de ler ou baixar o que abre, conforme a lei de onde mora."
+      ],
+      [
+        "Sua conta",
+        "Você precisa ter pelo menos 16 anos para ter uma conta. Proteja seu e-mail, pois quem consegue ler suas mensagens consegue entrar. Você pode excluir sua conta quando quiser na {account}."
+      ],
+      [
+        "Uso justo",
+        "Não invada o Runiyomi, não o sobrecarregue nem contorne seus limites. Não crie contas, avaliações ou respostas com programas. Não use o Runiyomi para nada ilegal."
+      ],
+      [
+        "Obras para adultos",
+        "Obras marcadas como 18+ ficam ocultas até você ativá-las. Só faça isso se tiver pelo menos 18 anos e a idade exigida onde mora."
+      ],
+      [
+        "Para autores: sua obra",
+        "Você precisa ter pelo menos 18 anos para publicar. Publique só o que você mesmo fez ou tem permissão para publicar. Tudo continua sendo seu. Você nos permite guardar sua obra, adaptar o tamanho e o formato, e mostrá-la a leitores de qualquer lugar no Runiyomi, sem pagamento e enquanto estiver publicada aqui. Quando você a retira, isso termina. Cópias que leitores já salvaram no celular podem continuar lá."
+      ],
+      [
+        "Para autores: o que não é permitido",
+        "Nada sexual com menores, nem com pessoas reais sem o consentimento delas. Nada ilegal, sem ódio, sem ameaças e sem dados privados de outras pessoas. Marque obras para adultos como 18+ e diga se IA fez parte da arte."
+      ],
+      [
+        "Para autores: como decidimos",
+        "Confirmamos cada autor e podemos olhar as obras antes e depois da publicação. Podemos recusar, ocultar ou remover uma obra, ou encerrar uma conta de autor, se ela violar estes termos ou a lei. Dizemos o motivo, a menos que a lei proíba, e você pode responder pelo {contact}."
+      ],
+      [
+        "Denunciar algo",
+        "Algo publicado no Runiyomi usa sua obra sem permissão ou viola estes termos? Conte pelo {contact}: o que é, onde você viu e por quê. Vamos olhar e remover se você tiver razão. O que vem de outras fontes não podemos remover, então escreva para essa fonte."
+      ],
+      [
+        "Para administradores",
+        "Use seu acesso só para o Runiyomi e não deixe mais ninguém usá-lo. Guarde para si o que você vê, principalmente nomes e e-mails dos autores, sem copiar nem compartilhar. Tudo o que você faz fica registrado por um ano, e os superadministradores podem ver. Seu acesso pode terminar a qualquer momento."
+      ],
+      [
+        "Quando uma conta termina",
+        "Você pode parar quando quiser. Podemos limitar ou encerrar uma conta que viole estes termos. Talvez um dia também precisemos encerrar as contas ou o Runiyomi inteiro. Nesse caso, avisamos antes se pudermos, para você guardar um backup."
+      ],
+      [
+        "Sem garantias",
+        "O Runiyomi é grátis e você o recebe como ele é. Não podemos prometer que ele sempre funcione, não tenha erros ou nunca perca nada, então faça backups. Até onde a lei permite, não respondemos por danos causados pelo uso. Os direitos que a lei lhe dá e que ninguém pode tirar continuam valendo."
+      ],
+      [
+        "Mudanças",
+        "Podemos mudar estes termos. Se uma mudança for importante, pedimos a todos que têm conta que aceitem de novo. A data da última mudança está abaixo."
+      ],
+      [
+        "Lei e idioma",
+        "Vale a lei da Nigéria. Se a lei de onde você mora protege mais você como consumidor, essa proteção continua. Se uma parte destes termos não for válida, as outras continuam valendo. Se uma tradução disser algo diferente da versão em inglês, vale a versão em inglês."
+      ]
+    ],
+    "changed": "Última mudança em {date}",
+    "contact": "formulário de contato",
+    "privacy": "página de privacidade",
+    "account": "página da conta",
+    "link": "termos",
+    "agree_title": "Só mais uma coisa",
+    "agree": "Tenho pelo menos 16 anos e aceito os {terms}.",
+    "agree_text": "O que guardamos está na {privacy}.",
+    "go": "Continuar",
+    "first": "Marque a caixa primeiro.",
+    "old": "Os termos acabaram de mudar. Recarregue a página, por favor."
   },
   "account": {
     "title": "Entrar | Runiyomi",
@@ -342,7 +424,7 @@
     "rule_adult": "Marque obras adultas como 18+. Os leitores só as veem depois de ativar essa opção. Nada sexual com menores, nem com pessoas reais sem o consentimento delas.",
     "rule_ai": "Avise se alguma arte foi feita com IA.",
     "rule_rights": "Sua obra continua sendo sua, e você pode retirá-la quando quiser.",
-    "mine": "Esta obra é minha, ou tenho permissão para publicá-la, e sigo as regras.",
+    "mine": "Tenho pelo menos 18 anos, esta obra é minha ou tenho permissão para publicá-la, e aceito os {terms}.",
     "confirm_hint": "Escrevemos para este endereço sobre o seu pedido.",
     "confirm_send": "Enviar código",
     "send": "Enviar pedido",

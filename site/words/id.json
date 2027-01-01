@@ -237,7 +237,7 @@
       ],
       [
         "Cara Anda masuk",
-        "Dengan Google kami hanya menerima nomor akun, bukan nama atau alamat email Anda. Dengan email, alamat Anda hanya dipakai untuk mengirim kode dan, setelah masuk, pesan berisi waktu, perangkat, dan perkiraan tempat, agar Anda tahu jika itu bukan Anda. Layanan email Resend mengirimkannya dan untuk sementara menyimpan catatan email terkirim. Kami tidak menyimpan perangkat maupun tempatnya, dan dari alamat Anda hanya bentuk teracak yang cukup untuk mengenali Anda lagi."
+        "Dengan Google kami hanya menerima nomor akun, bukan nama atau alamat email Anda. Dengan email, alamat Anda hanya dipakai untuk mengirim kode dan, setelah masuk, pesan berisi waktu, perangkat, dan perkiraan tempat, agar Anda tahu jika itu bukan Anda. Layanan email Resend mengirimkannya dan untuk sementara menyimpan catatan email terkirim. Kami tidak menyimpan perangkat maupun tempatnya, dan dari alamat Anda hanya bentuk teracak yang cukup untuk mengenali Anda lagi. Bersama akun Anda, kami menyimpan ketentuan mana yang Anda terima dan kapan."
       ],
       [
         "Siapa yang bisa melihatnya",
@@ -253,7 +253,7 @@
       ],
       [
         "Apa lagi yang dikirim",
-        "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri."
+        "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri. Jika Anda menjawab pertanyaan di aplikasi, kami menyimpan jawabannya dengan bahasa dan versi aplikasi, tanpa apa pun tentang Anda."
       ],
       [
         "Jika Anda menerbitkan manga",
@@ -267,6 +267,88 @@
     "account": "halaman akun",
     "contact": "formulir kontak",
     "changed": "Terakhir diubah: {date}"
+  },
+  "terms": {
+    "title": "Ketentuan | Runiyomi",
+    "h1": "Ketentuan penggunaan",
+    "intro": "Aturan untuk memakai Runiyomi. Singkatnya: gratis, pakailah dengan wajar, dan Anda bertanggung jawab atas apa yang Anda buka dan terbitkan.",
+    "parts": [
+      [
+        "Siapa kami",
+        "Runiyomi adalah aplikasi gratis dan situs web ini, dibuat oleh Rubiks. “Kami” berarti Rubiks. Anda bisa menghubungi kami lewat {contact}."
+      ],
+      [
+        "Kapan ketentuan ini berlaku",
+        "Anda menerima ketentuan ini saat memakai Runiyomi atau membuat akun. Jika tidak setuju, mohon jangan memakainya. Apa yang kami simpan ada di {privacy}."
+      ],
+      [
+        "Aplikasinya",
+        "Runiyomi adalah pembaca manga dan berkas lain. Tidak ada biaya. Kodenya terbuka dengan Apache License 2.0, dan lisensi itulah yang berlaku untuk kodenya."
+      ],
+      [
+        "Sumber dan ekstensi",
+        "Aplikasi menampilkan apa yang Anda tambahkan: berkas di ponsel dan sumber yang Anda pilih. Sumber, ekstensi, dan tokonya, termasuk toko yang sudah ada sejak awal, dikelola oleh pihak lain. Kami tidak menyimpan, memeriksa, atau mengendalikan isinya. Anda bertanggung jawab untuk memiliki hak membaca atau mengunduh apa yang Anda buka, menurut hukum di tempat Anda tinggal."
+      ],
+      [
+        "Akun Anda",
+        "Anda harus berusia minimal 16 tahun untuk memiliki akun. Jaga kotak surat Anda, karena siapa pun yang bisa membaca email Anda bisa masuk. Anda bisa menghapus akun kapan saja di {account}."
+      ],
+      [
+        "Pemakaian yang wajar",
+        "Jangan membobol Runiyomi, membebaninya, atau mengakali batasnya. Jangan membuat akun, penilaian, atau jawaban dengan program. Jangan memakai Runiyomi untuk hal yang melanggar hukum."
+      ],
+      [
+        "Karya dewasa",
+        "Karya bertanda 18+ disembunyikan sampai Anda menyalakannya. Lakukan itu hanya jika Anda berusia minimal 18 tahun dan cukup umur menurut hukum di tempat Anda tinggal."
+      ],
+      [
+        "Untuk kreator: karya Anda",
+        "Anda harus berusia minimal 18 tahun untuk menerbitkan. Terbitkan hanya karya Anda sendiri atau yang Anda punya izinnya. Semuanya tetap milik Anda. Anda mengizinkan kami menyimpan karya Anda, menyesuaikan ukuran dan formatnya, dan menampilkannya kepada pembaca di mana saja di Runiyomi, tanpa bayaran, selama karya itu terbit di sini. Saat Anda menariknya, izin itu berakhir. Salinan yang sudah disimpan pembaca di ponselnya bisa tetap ada."
+      ],
+      [
+        "Untuk kreator: yang tidak boleh",
+        "Tidak ada hal seksual dengan anak di bawah umur, atau dengan orang sungguhan tanpa persetujuan mereka. Tidak ada yang melanggar hukum, kebencian, ancaman, atau data pribadi orang lain. Tandai karya dewasa dengan 18+, dan sebutkan jika AI membuat sebagian gambarnya."
+      ],
+      [
+        "Untuk kreator: cara kami memutuskan",
+        "Kami mengonfirmasi setiap kreator dan bisa memeriksa karya sebelum dan sesudah terbit. Kami bisa menolak, menyembunyikan, atau menghapus karya, atau menutup akun kreator, jika melanggar ketentuan ini atau hukum. Kami memberi tahu alasannya, kecuali dilarang hukum, dan Anda bisa menjawab lewat {contact}."
+      ],
+      [
+        "Melaporkan sesuatu",
+        "Apakah sesuatu yang terbit di Runiyomi memakai karya Anda tanpa izin atau melanggar ketentuan ini? Beri tahu kami lewat {contact}: apa itu, di mana Anda melihatnya, dan alasannya. Kami akan memeriksanya dan menghapusnya jika Anda benar. Yang berasal dari sumber lain tidak bisa kami hapus, jadi silakan hubungi sumber itu."
+      ],
+      [
+        "Untuk admin",
+        "Pakai akses Anda hanya untuk Runiyomi, dan jangan biarkan orang lain memakainya. Rahasiakan apa yang Anda lihat, terutama nama dan alamat email kreator, dan jangan menyalin atau membagikannya. Semua yang Anda lakukan dicatat selama satu tahun, dan super admin bisa melihatnya. Akses Anda bisa berakhir kapan saja."
+      ],
+      [
+        "Saat akun berakhir",
+        "Anda bisa berhenti kapan saja. Kami bisa membatasi atau menutup akun yang melanggar ketentuan ini. Suatu hari kami mungkin juga harus mengakhiri akun atau seluruh Runiyomi. Jika bisa, kami akan memberi tahu sebelumnya agar Anda bisa menyimpan cadangan."
+      ],
+      [
+        "Tanpa jaminan",
+        "Runiyomi gratis, dan Anda menerimanya apa adanya. Kami tidak bisa menjanjikan bahwa aplikasi ini selalu berfungsi, tanpa kesalahan, atau tidak pernah kehilangan sesuatu, jadi buatlah cadangan. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian karena pemakaiannya. Hak dari hukum yang tidak bisa dihapus siapa pun tetap berlaku."
+      ],
+      [
+        "Perubahan",
+        "Kami bisa mengubah ketentuan ini. Jika perubahannya penting, kami meminta semua pemilik akun untuk menerimanya lagi. Tanggal perubahan terakhir ada di bawah."
+      ],
+      [
+        "Hukum dan bahasa",
+        "Hukum Nigeria berlaku. Jika hukum di tempat Anda tinggal lebih melindungi Anda sebagai konsumen, perlindungan itu tetap berlaku. Jika satu bagian ketentuan ini tidak sah, bagian lain tetap berlaku. Jika terjemahan berbeda dari versi bahasa Inggris, yang berlaku adalah versi bahasa Inggris."
+      ]
+    ],
+    "changed": "Terakhir diubah pada {date}",
+    "contact": "formulir kontak",
+    "privacy": "halaman privasi",
+    "account": "halaman akun",
+    "link": "ketentuan",
+    "agree_title": "Satu hal lagi",
+    "agree": "Saya berusia minimal 16 tahun dan menerima {terms}.",
+    "agree_text": "Apa yang kami simpan ada di {privacy}.",
+    "go": "Lanjutkan",
+    "first": "Centang kotaknya dulu.",
+    "old": "Ketentuannya baru saja berubah. Silakan muat ulang halaman ini."
   },
   "account": {
     "title": "Masuk | Runiyomi",
@@ -342,7 +424,7 @@
     "rule_adult": "Tandai karya dewasa sebagai 18+. Pembaca hanya melihatnya setelah mengaktifkannya. Tidak boleh ada konten seksual dengan anak di bawah umur, atau dengan orang nyata tanpa persetujuan mereka.",
     "rule_ai": "Beri tahu jika ada gambar yang dibuat dengan AI.",
     "rule_rights": "Karya Anda tetap milik Anda, dan bisa Anda hapus kapan saja.",
-    "mine": "Ini karya saya, atau saya punya izin untuk menerbitkannya, dan saya mengikuti aturannya.",
+    "mine": "Saya berusia minimal 18 tahun, ini karya saya atau saya punya izin untuk menerbitkannya, dan saya menerima {terms}.",
     "confirm_hint": "Kami akan menulis ke alamat ini tentang permintaan Anda.",
     "confirm_send": "Kirim kode",
     "send": "Kirim permintaan",

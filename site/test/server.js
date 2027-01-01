@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { mock } from "node:test";
+import { TERMS } from "../terms.js";
 import worker from "../worker.js";
 
 Uint8Array.prototype.toHex ??= function () { return Buffer.from(this).toString("hex"); };
@@ -38,11 +39,13 @@ function d1(sqlite) {
   };
 }
 
-export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: more = {} } = {}) {
+export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: more = {}, agreed = true } = {}) {
   mock.timers.reset();
   mock.timers.enable({ apis: ["Date"], now: time });
   const sqlite = new DatabaseSync(":memory:");
   for (const file of ["accounts", "counts"]) sqlite.exec(readFileSync(new URL(`../${file}.sql`, import.meta.url), "utf8"));
+  // Most tests are about admins who have accepted the terms.
+  if (agreed) sqlite.exec(`CREATE TRIGGER accepts AFTER INSERT ON admins BEGIN INSERT OR IGNORE INTO agreed VALUES (NEW.door, '${TERMS}', 1); END`);
   const mails = [], asked = new Map(), server = { sqlite, mails, mailWorks: true, limit, people: {} };
   const env = {
     ACCOUNTS: d1(sqlite), COUNTS: d1(sqlite), ACCOUNTS_KEY: "k".repeat(64), GOOGLE_ID: "test-app", GOOGLE_SECRET: "test-secret", MAIL_KEY: "mail-key",

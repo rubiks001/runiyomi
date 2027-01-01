@@ -2,6 +2,7 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
 import { DAY, HOUR, library, MINUTE, sha, start } from "./server.js";
+import { TERMS } from "../terms.js";
 
 const saved = async (res) => ({ status: res.status, ...(await res.json()) });
 const bytes = async (res) => new Uint8Array(await res.arrayBuffer());
@@ -582,8 +583,8 @@ describe("cleaning up every day", () => {
 
 describe("what is switched on", () => {
   test("Google and email only show once their keys are there", async () => {
-    assert.deepEqual(await (await start().call("/api/options")).json(), { google: true, email: true });
-    assert.deepEqual(await (await start({ env: { MAIL_KEY: undefined } }).call("/api/options")).json(), { google: true, email: false });
+    assert.deepEqual(await (await start().call("/api/options")).json(), { google: true, email: true, terms: TERMS });
+    assert.deepEqual(await (await start({ env: { MAIL_KEY: undefined } }).call("/api/options")).json(), { google: true, email: false, terms: TERMS });
     const off = start({ env: { MAIL_KEY: undefined, GOOGLE_SECRET: undefined } });
     assert.equal((await off.post("/api/code", { email: "me@example.com" })).status, 503);
     assert.equal((await off.call(`/auth/google?challenge=${sha("x")}&to=app`)).status, 503);
@@ -591,7 +592,7 @@ describe("what is switched on", () => {
 
   test("without the key that scrambles addresses nothing is on", async () => {
     const s = start({ env: { ACCOUNTS_KEY: undefined } });
-    assert.deepEqual(await (await s.call("/api/options")).json(), { google: false, email: false });
+    assert.deepEqual(await (await s.call("/api/options")).json(), { google: false, email: false, terms: TERMS });
     assert.equal((await s.post("/api/code", { email: "me@example.com" })).status, 503);
   });
 

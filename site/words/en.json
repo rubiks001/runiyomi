@@ -237,7 +237,7 @@
       ],
       [
         "How you sign in",
-        "With Google we only get your account number, not your name or email address. With email we use your address only to send you the code and, after signing in, a message with the time, the device and the approximate place, so that you notice if it wasn’t you. The mail service Resend sends them and keeps its own record of sent emails for a while. We don’t keep the device or the place, and of your address only a scrambled form that is enough to recognise you again."
+        "With Google we only get your account number, not your name or email address. With email we use your address only to send you the code and, after signing in, a message with the time, the device and the approximate place, so that you notice if it wasn’t you. The mail service Resend sends them and keeps its own record of sent emails for a while. We don’t keep the device or the place, and of your address only a scrambled form that is enough to recognise you again. With your account we keep which terms you accepted, and when."
       ],
       [
         "Who can see it",
@@ -253,7 +253,7 @@
       ],
       [
         "What else is sent",
-        "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules."
+        "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules. If you answer a question in the app, we keep your answer with the language and version of the app, without anything about you."
       ],
       [
         "If you publish manga",
@@ -267,6 +267,88 @@
     "account": "account page",
     "contact": "contact form",
     "changed": "Last changed on {date}"
+  },
+  "terms": {
+    "title": "Terms | Runiyomi",
+    "h1": "Terms",
+    "intro": "The rules for using Runiyomi. In short: it’s free, please use it fairly, and you’re responsible for what you open and publish with it.",
+    "parts": [
+      [
+        "Who we are",
+        "Runiyomi is a free app and this website, made by Rubiks. “We” means Rubiks. You can reach us through the {contact}."
+      ],
+      [
+        "When these terms count",
+        "You accept these terms when you use Runiyomi or make an account. If you don’t agree with them, please don’t use it. What we save is on the {privacy}."
+      ],
+      [
+        "The app",
+        "Runiyomi is a reader for manga and other files. It costs nothing. Its code is open under the Apache License 2.0, and for the code that license counts."
+      ],
+      [
+        "Sources and extensions",
+        "The app shows what you add to it: files on your phone, and sources you choose. Sources, extensions and their stores, also the store that is listed from the start, are run by others. We don’t host, check or control what they show. You’re responsible for having the right to read or download what you open, by the law where you live."
+      ],
+      [
+        "Your account",
+        "You need to be at least 16 to have an account. Keep your mailbox safe, as whoever can read your emails can sign in. You can delete your account at any time on the {account}."
+      ],
+      [
+        "Fair use",
+        "Don’t break into Runiyomi, overload it or get around its limits. Don’t create accounts, ratings or answers with programs. Don’t use Runiyomi for anything illegal."
+      ],
+      [
+        "Adult work",
+        "Work marked 18+ is hidden until you turn it on. Only do that if you’re at least 18, and old enough for it where you live."
+      ],
+      [
+        "For authors: your work",
+        "You need to be at least 18 to publish. Only publish what you made yourself or have permission to publish. Everything stays yours. You allow us to store your work, to adapt its size and format, and to show it to readers everywhere in Runiyomi, without payment, for as long as it’s published here. When you take it down, that ends. Copies that readers saved on their phones before can stay there."
+      ],
+      [
+        "For authors: what isn’t allowed",
+        "Nothing sexual with minors, and nothing sexual with real people without their consent. Nothing illegal, no hate, no threats and no private details of others. Mark adult work as 18+, and say so if AI made any of the art."
+      ],
+      [
+        "For authors: how we decide",
+        "We confirm every author, and can look at work before and after it’s published. We can decline, hide or remove work, or close an author account, if it breaks these terms or the law. We tell you why, unless the law forbids it, and you can answer through the {contact}."
+      ],
+      [
+        "Report something",
+        "Does something that is published on Runiyomi use your work without permission, or break these terms? Tell us through the {contact}: what it is, where you saw it, and why. We’ll look at it and remove it if you’re right. What comes from other sources we can’t remove, so please write to that source."
+      ],
+      [
+        "For admins",
+        "Use your access only for Runiyomi, and don’t let anyone else use it. Keep what you see to yourself, above all the names and email addresses of authors, and don’t copy or share it. Everything you do is recorded for a year, and super admins can see it. Your access can end at any time."
+      ],
+      [
+        "When an account ends",
+        "You can stop at any time. We can limit or close an account that breaks these terms. We may also have to end accounts or Runiyomi as a whole one day. Then we’ll tell you beforehand if we can, so that you can keep a backup."
+      ],
+      [
+        "No guarantees",
+        "Runiyomi is free, and you get it as it is. We can’t promise that it always works, has no mistakes or never loses anything, so make backups. As far as the law allows, we aren’t liable for damage that comes from using it. Rights that the law gives you and that nobody can take away stay as they are."
+      ],
+      [
+        "Changes",
+        "We can change these terms. If a change matters, we ask everyone with an account to accept it again. The date of the last change is below."
+      ],
+      [
+        "Law and language",
+        "The law of Nigeria applies. If the law where you live protects you more as a consumer, that protection stays. If one part of these terms isn’t valid, the others still are. If a translation says something else than the English version, the English one counts."
+      ]
+    ],
+    "changed": "Last changed on {date}",
+    "contact": "contact form",
+    "privacy": "privacy page",
+    "account": "account page",
+    "link": "terms",
+    "agree_title": "One more thing",
+    "agree": "I’m at least 16, and I accept the {terms}.",
+    "agree_text": "What we save is on the {privacy}.",
+    "go": "Continue",
+    "first": "Please tick the box first.",
+    "old": "The terms have just changed. Load the page again, please."
   },
   "account": {
     "title": "Sign in | Runiyomi",
@@ -335,7 +417,7 @@
     "rule_adult": "Mark adult work as 18+. Readers only see it after turning it on. Nothing sexual with minors, or with real people without their consent.",
     "rule_ai": "Say so if AI made any of the art.",
     "rule_rights": "Your work stays yours, and you can take it down at any time.",
-    "mine": "This is my work, or I have permission to publish it, and I follow the rules.",
+    "mine": "I’m at least 18, this is my work or I have permission to publish it, and I accept the {terms}.",
     "confirm_hint": "We write to this address about your request.",
     "confirm_send": "Send code",
     "send": "Send request",

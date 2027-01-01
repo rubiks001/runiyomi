@@ -1,9 +1,10 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
 import { DAY, HOUR, library, MINUTE, sha, start } from "./server.js";
+import { TERMS } from "../terms.js";
 
 const BOSS = "boss@example.com", SITE = { Origin: "https://runiyomi.rubiks.website" }, ME = "me@example.com";
-const WORK = { pen: "Ada Ink", link: "https://example.com/ada", about: "A story about a lighthouse keeper and the sea.", mine: true };
+const WORK = { pen: "Ada Ink", link: "https://example.com/ada", about: "A story about a lighthouse keeper and the sea.", mine: true, terms: TERMS };
 const go = (env = {}) => start({ env: { ADMIN_EMAILS: BOSS, ...env } });
 const json = async (res) => ({ status: res.status, ...(res.status === 204 ? {} : await res.json()) });
 

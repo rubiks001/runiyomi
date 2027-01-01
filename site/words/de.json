@@ -237,7 +237,7 @@
       ],
       [
         "Wie du dich anmeldest",
-        "Mit Google bekommen wir nur deine Kontonummer, nicht deinen Namen oder deine E-Mail-Adresse. Mit E-Mail nutzen wir deine Adresse nur, um dir den Code zu senden und nach der Anmeldung eine Nachricht mit Uhrzeit, Gerät und ungefährem Ort, damit du merkst, wenn du es nicht warst. Der Maildienst Resend verschickt sie und hält eine Zeit lang selbst fest, welche Mails er verschickt hat. Gerät und Ort behalten wir nicht, und von deiner Adresse nur eine verschlüsselte Form, die reicht, um dich wiederzuerkennen."
+        "Mit Google bekommen wir nur deine Kontonummer, nicht deinen Namen oder deine E-Mail-Adresse. Mit E-Mail nutzen wir deine Adresse nur, um dir den Code zu senden und nach der Anmeldung eine Nachricht mit Uhrzeit, Gerät und ungefährem Ort, damit du merkst, wenn du es nicht warst. Der Maildienst Resend verschickt sie und hält eine Zeit lang selbst fest, welche Mails er verschickt hat. Gerät und Ort behalten wir nicht, und von deiner Adresse nur eine verschlüsselte Form, die reicht, um dich wiederzuerkennen. Zu deinem Konto speichern wir, welche Nutzungsbedingungen du wann angenommen hast."
       ],
       [
         "Wer es sehen kann",
@@ -253,7 +253,7 @@
       ],
       [
         "Was sonst gesendet wird",
-        "Wir zählen Downloads der App mit dem Land, aus dem sie kommen, und, wenn du ein Layout bewertest, die Bewertung, ohne Namen oder Adressen. Die App fragt diese Website nach Updates. Quellen und Erweiterungs-Stores werden von deinem Handy direkt angesprochen und haben eigene Regeln."
+        "Wir zählen Downloads der App mit dem Land, aus dem sie kommen, und, wenn du ein Layout bewertest, die Bewertung, ohne Namen oder Adressen. Die App fragt diese Website nach Updates. Quellen und Erweiterungs-Stores werden von deinem Handy direkt angesprochen und haben eigene Regeln. Wenn du in der App eine Frage beantwortest, speichern wir die Antwort mit Sprache und Version der App, ohne etwas über dich."
       ],
       [
         "Wenn du Manga veröffentlichst",
@@ -267,6 +267,88 @@
     "account": "Kontoseite",
     "contact": "Kontaktformular",
     "changed": "Zuletzt geändert am {date}"
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen | Runiyomi",
+    "h1": "Nutzungsbedingungen",
+    "intro": "Die Regeln für Runiyomi. Kurz gesagt: Es ist kostenlos, nutze es fair, und du bist selbst verantwortlich für das, was du damit öffnest und veröffentlichst.",
+    "parts": [
+      [
+        "Wer wir sind",
+        "Runiyomi ist eine kostenlose App und diese Website, gemacht von Rubiks. „Wir“ bedeutet Rubiks. Du erreichst uns über das {contact}."
+      ],
+      [
+        "Wann diese Bedingungen gelten",
+        "Du nimmst diese Bedingungen an, wenn du Runiyomi nutzt oder ein Konto erstellst. Wenn du nicht einverstanden bist, nutze es bitte nicht. Was wir speichern, steht auf der {privacy}."
+      ],
+      [
+        "Die App",
+        "Runiyomi ist ein Reader für Manga und andere Dateien. Er kostet nichts. Der Code ist unter der Apache License 2.0 offen, und für den Code gilt diese Lizenz."
+      ],
+      [
+        "Quellen und Erweiterungen",
+        "Die App zeigt, was du hinzufügst: Dateien auf deinem Handy und Quellen, die du auswählst. Quellen, Erweiterungen und ihre Stores, auch der Store, der von Anfang an eingetragen ist, werden von anderen betrieben. Wir hosten, prüfen und kontrollieren nicht, was sie zeigen. Du bist dafür verantwortlich, dass du nach dem Recht an deinem Wohnort lesen oder herunterladen darfst, was du öffnest."
+      ],
+      [
+        "Dein Konto",
+        "Für ein Konto musst du mindestens 16 sein. Schütze dein Postfach, denn wer deine E-Mails lesen kann, kann sich anmelden. Du kannst dein Konto jederzeit auf der {account} löschen."
+      ],
+      [
+        "Faire Nutzung",
+        "Brich nicht in Runiyomi ein, überlaste es nicht und umgehe keine Grenzen. Erstelle keine Konten, Bewertungen oder Antworten mit Programmen. Nutze Runiyomi für nichts Illegales."
+      ],
+      [
+        "Werke für Erwachsene",
+        "Werke mit der Kennzeichnung 18+ sind verborgen, bis du sie einschaltest. Tu das nur, wenn du mindestens 18 bist und es an deinem Wohnort darfst."
+      ],
+      [
+        "Für Autoren: dein Werk",
+        "Zum Veröffentlichen musst du mindestens 18 sein. Veröffentliche nur, was du selbst gemacht hast oder veröffentlichen darfst. Alles bleibt deins. Du erlaubst uns, dein Werk zu speichern, Größe und Format anzupassen und es Lesern überall in Runiyomi zu zeigen, ohne Bezahlung und solange es hier veröffentlicht ist. Wenn du es herunternimmst, endet das. Kopien, die Leser vorher auf ihrem Handy gespeichert haben, können dort bleiben."
+      ],
+      [
+        "Für Autoren: was nicht erlaubt ist",
+        "Nichts Sexuelles mit Minderjährigen und nichts Sexuelles mit echten Personen ohne deren Einwilligung. Nichts Illegales, kein Hass, keine Drohungen und keine privaten Daten anderer. Kennzeichne Werke für Erwachsene mit 18+ und sag dazu, wenn KI etwas davon gezeichnet hat."
+      ],
+      [
+        "Für Autoren: wie wir entscheiden",
+        "Wir bestätigen jeden Autor und können Werke vor und nach der Veröffentlichung ansehen. Wir können Werke ablehnen, verbergen oder entfernen oder ein Autorenkonto schließen, wenn sie gegen diese Bedingungen oder das Gesetz verstoßen. Wir sagen dir, warum, außer das Gesetz verbietet es, und du kannst über das {contact} antworten."
+      ],
+      [
+        "Etwas melden",
+        "Nutzt etwas, das auf Runiyomi veröffentlicht ist, dein Werk ohne Erlaubnis, oder verstößt es gegen diese Bedingungen? Schreib uns über das {contact}: was es ist, wo du es gesehen hast und warum. Wir sehen es uns an und entfernen es, wenn du recht hast. Was aus anderen Quellen kommt, können wir nicht entfernen, also wende dich bitte an diese Quelle."
+      ],
+      [
+        "Für Admins",
+        "Nutze deinen Zugang nur für Runiyomi und gib ihn niemandem. Behalte für dich, was du siehst, vor allem Namen und E-Mail-Adressen von Autoren, und kopiere oder teile es nicht. Alles, was du tust, wird ein Jahr lang aufgezeichnet, und Super-Admins können es sehen. Dein Zugang kann jederzeit enden."
+      ],
+      [
+        "Wenn ein Konto endet",
+        "Du kannst jederzeit aufhören. Wir können ein Konto einschränken oder schließen, das gegen diese Bedingungen verstößt. Vielleicht müssen wir eines Tages auch die Konten oder Runiyomi ganz beenden. Dann sagen wir es dir vorher, wenn wir können, damit du eine Sicherung behältst."
+      ],
+      [
+        "Keine Garantien",
+        "Runiyomi ist kostenlos, und du bekommst es so, wie es ist. Wir können nicht versprechen, dass es immer funktioniert, keine Fehler hat oder nie etwas verliert, also mach Sicherungen. Soweit das Gesetz es erlaubt, haften wir nicht für Schäden durch die Nutzung. Rechte, die dir das Gesetz gibt und die niemand ausschließen kann, bleiben bestehen."
+      ],
+      [
+        "Änderungen",
+        "Wir können diese Bedingungen ändern. Wenn eine Änderung wichtig ist, bitten wir alle mit Konto, sie neu anzunehmen. Das Datum der letzten Änderung steht unten."
+      ],
+      [
+        "Recht und Sprache",
+        "Es gilt das Recht von Nigeria. Wenn das Recht an deinem Wohnort dich als Verbraucher besser schützt, bleibt dieser Schutz. Ist ein Teil dieser Bedingungen ungültig, gelten die anderen weiter. Wenn eine Übersetzung etwas anderes sagt als die englische Fassung, zählt die englische."
+      ]
+    ],
+    "changed": "Zuletzt geändert am {date}",
+    "contact": "Kontaktformular",
+    "privacy": "Datenschutzseite",
+    "account": "Kontoseite",
+    "link": "Nutzungsbedingungen",
+    "agree_title": "Noch etwas",
+    "agree": "Ich bin mindestens 16 und nehme die {terms} an.",
+    "agree_text": "Was wir speichern, steht auf der {privacy}.",
+    "go": "Weiter",
+    "first": "Bitte setze zuerst das Häkchen.",
+    "old": "Die Bedingungen haben sich gerade geändert. Bitte lade die Seite neu."
   },
   "account": {
     "title": "Anmelden | Runiyomi",
@@ -342,7 +424,7 @@
     "rule_adult": "Kennzeichne Werke für Erwachsene mit 18+. Leser sehen sie erst, wenn sie das einschalten. Nichts Sexuelles mit Minderjährigen oder mit echten Personen ohne deren Zustimmung.",
     "rule_ai": "Sag dazu, wenn Zeichnungen von einer KI stammen.",
     "rule_rights": "Deine Werke bleiben deine, und du kannst sie jederzeit wieder entfernen.",
-    "mine": "Das ist mein Werk, oder ich darf es veröffentlichen, und ich halte mich an die Regeln.",
+    "mine": "Ich bin mindestens 18, das ist mein Werk oder ich darf es veröffentlichen, und ich nehme die {terms} an.",
     "confirm_hint": "An diese Adresse schreiben wir dir wegen deiner Anfrage.",
     "confirm_send": "Code senden",
     "send": "Anfrage senden",

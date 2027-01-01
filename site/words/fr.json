@@ -237,7 +237,7 @@
       ],
       [
         "Comment vous vous connectez",
-        "Avec Google, nous ne recevons que votre numéro de compte, pas votre nom ni votre adresse e-mail. Avec un e-mail, nous utilisons votre adresse seulement pour vous envoyer le code et, après la connexion, un message avec l’heure, l’appareil et le lieu approximatif, afin que vous remarquiez si ce n’était pas vous. Ils sont envoyés par le service Resend, qui garde un temps sa propre trace des e-mails envoyés. Nous ne gardons ni l’appareil ni le lieu, et de votre adresse seulement une forme brouillée qui suffit à vous reconnaître."
+        "Avec Google, nous ne recevons que votre numéro de compte, pas votre nom ni votre adresse e-mail. Avec un e-mail, nous utilisons votre adresse seulement pour vous envoyer le code et, après la connexion, un message avec l’heure, l’appareil et le lieu approximatif, afin que vous remarquiez si ce n’était pas vous. Ils sont envoyés par le service Resend, qui garde un temps sa propre trace des e-mails envoyés. Nous ne gardons ni l’appareil ni le lieu, et de votre adresse seulement une forme brouillée qui suffit à vous reconnaître. Avec votre compte, nous gardons quelles conditions vous avez acceptées, et quand."
       ],
       [
         "Qui peut le voir",
@@ -253,7 +253,7 @@
       ],
       [
         "Ce qui est envoyé d’autre",
-        "Nous comptons les téléchargements de l’application, avec le pays d’où ils viennent, et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles."
+        "Nous comptons les téléchargements de l’application, avec le pays d’où ils viennent, et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles. Si vous répondez à une question dans l’application, nous gardons votre réponse avec la langue et la version de l’application, sans rien sur vous."
       ],
       [
         "Si vous publiez des mangas",
@@ -267,6 +267,88 @@
     "account": "page du compte",
     "contact": "formulaire de contact",
     "changed": "Dernière modification : {date}"
+  },
+  "terms": {
+    "title": "Conditions | Runiyomi",
+    "h1": "Conditions d’utilisation",
+    "intro": "Les règles pour utiliser Runiyomi. En bref : c’est gratuit, utilisez-le de manière loyale, et vous êtes responsable de ce que vous ouvrez et publiez avec.",
+    "parts": [
+      [
+        "Qui nous sommes",
+        "Runiyomi est une application gratuite et ce site, créés par Rubiks. « Nous » désigne Rubiks. Vous pouvez nous joindre par le {contact}."
+      ],
+      [
+        "Quand ces conditions s’appliquent",
+        "Vous acceptez ces conditions lorsque vous utilisez Runiyomi ou créez un compte. Si vous n’êtes pas d’accord, merci de ne pas l’utiliser. Ce que nous conservons est indiqué sur la {privacy}."
+      ],
+      [
+        "L’application",
+        "Runiyomi est un lecteur de mangas et d’autres fichiers. Il ne coûte rien. Son code est ouvert sous l’Apache License 2.0, et c’est cette licence qui vaut pour le code."
+      ],
+      [
+        "Sources et extensions",
+        "L’application affiche ce que vous y ajoutez : des fichiers de votre téléphone et des sources que vous choisissez. Les sources, les extensions et leurs boutiques, y compris celle qui est indiquée dès le départ, sont gérées par d’autres. Nous n’hébergeons, ne vérifions et ne contrôlons pas ce qu’elles montrent. C’est à vous de vous assurer que vous avez le droit de lire ou de télécharger ce que vous ouvrez, selon la loi de votre lieu de résidence."
+      ],
+      [
+        "Votre compte",
+        "Vous devez avoir au moins 16 ans pour avoir un compte. Protégez votre messagerie, car quiconque peut lire vos e-mails peut se connecter. Vous pouvez supprimer votre compte à tout moment sur la {account}."
+      ],
+      [
+        "Utilisation loyale",
+        "Ne vous introduisez pas dans Runiyomi, ne le surchargez pas et ne contournez pas ses limites. Ne créez pas de comptes, de notes ou de réponses avec des programmes. N’utilisez pas Runiyomi pour quoi que ce soit d’illégal."
+      ],
+      [
+        "Œuvres pour adultes",
+        "Les œuvres marquées 18+ sont masquées jusqu’à ce que vous les activiez. Ne le faites que si vous avez au moins 18 ans et l’âge requis là où vous vivez."
+      ],
+      [
+        "Pour les auteurs : votre œuvre",
+        "Vous devez avoir au moins 18 ans pour publier. Ne publiez que ce que vous avez créé ou que vous avez le droit de publier. Tout reste à vous. Vous nous autorisez à conserver votre œuvre, à adapter sa taille et son format, et à la montrer aux lecteurs du monde entier dans Runiyomi, sans paiement, tant qu’elle est publiée ici. Quand vous la retirez, cela prend fin. Les copies que des lecteurs ont déjà enregistrées sur leur téléphone peuvent y rester."
+      ],
+      [
+        "Pour les auteurs : ce qui est interdit",
+        "Rien de sexuel avec des mineurs, ni avec de vraies personnes sans leur consentement. Rien d’illégal, pas de haine, pas de menaces et pas de données privées d’autrui. Marquez les œuvres pour adultes 18+ et indiquez si une IA a réalisé une partie des dessins."
+      ],
+      [
+        "Pour les auteurs : comment nous décidons",
+        "Nous confirmons chaque auteur et pouvons examiner les œuvres avant et après leur publication. Nous pouvons refuser, masquer ou retirer une œuvre, ou fermer un compte d’auteur, en cas de violation de ces conditions ou de la loi. Nous vous disons pourquoi, sauf si la loi l’interdit, et vous pouvez répondre par le {contact}."
+      ],
+      [
+        "Signaler quelque chose",
+        "Quelque chose qui est publié sur Runiyomi utilise votre œuvre sans autorisation ou enfreint ces conditions ? Dites-le-nous par le {contact} : ce que c’est, où vous l’avez vu et pourquoi. Nous l’examinerons et le retirerons si vous avez raison. Nous ne pouvons pas retirer ce qui vient d’autres sources : écrivez à la source concernée."
+      ],
+      [
+        "Pour les administrateurs",
+        "N’utilisez votre accès que pour Runiyomi et ne le laissez à personne d’autre. Gardez pour vous ce que vous voyez, surtout les noms et adresses e-mail des auteurs, sans le copier ni le partager. Tout ce que vous faites est enregistré pendant un an et visible par les super-administrateurs. Votre accès peut prendre fin à tout moment."
+      ],
+      [
+        "Quand un compte prend fin",
+        "Vous pouvez arrêter à tout moment. Nous pouvons limiter ou fermer un compte qui enfreint ces conditions. Un jour, nous devrons peut-être aussi mettre fin aux comptes ou à Runiyomi. Dans ce cas, nous vous préviendrons si possible, pour que vous gardiez une sauvegarde."
+      ],
+      [
+        "Aucune garantie",
+        "Runiyomi est gratuit et fourni tel quel. Nous ne pouvons pas promettre qu’il fonctionne toujours, qu’il n’a pas d’erreurs ou qu’il ne perd jamais rien : faites des sauvegardes. Dans les limites de la loi, nous ne sommes pas responsables des dommages liés à son utilisation. Les droits que la loi vous donne et que personne ne peut vous retirer restent inchangés."
+      ],
+      [
+        "Modifications",
+        "Nous pouvons modifier ces conditions. Si une modification est importante, nous demandons à tous ceux qui ont un compte de les accepter à nouveau. La date de la dernière modification figure ci-dessous."
+      ],
+      [
+        "Droit et langue",
+        "Le droit du Nigeria s’applique. Si la loi de votre lieu de résidence vous protège mieux en tant que consommateur, cette protection demeure. Si une partie de ces conditions n’est pas valable, les autres le restent. Si une traduction diffère de la version anglaise, c’est la version anglaise qui compte."
+      ]
+    ],
+    "changed": "Dernière modification le {date}",
+    "contact": "formulaire de contact",
+    "privacy": "page de confidentialité",
+    "account": "page du compte",
+    "link": "conditions",
+    "agree_title": "Encore une chose",
+    "agree": "J’ai au moins 16 ans et j’accepte les {terms}.",
+    "agree_text": "Ce que nous conservons est indiqué sur la {privacy}.",
+    "go": "Continuer",
+    "first": "Cochez d’abord la case.",
+    "old": "Les conditions viennent de changer. Rechargez la page, s’il vous plaît."
   },
   "account": {
     "title": "Se connecter | Runiyomi",
@@ -342,7 +424,7 @@
     "rule_adult": "Marquez les œuvres pour adultes 18+. Les lecteurs ne les voient qu’après l’avoir activé. Rien de sexuel avec des mineurs, ni avec des personnes réelles sans leur accord.",
     "rule_ai": "Précisez-le si des dessins ont été faits par une IA.",
     "rule_rights": "Votre œuvre reste la vôtre, et vous pouvez la retirer à tout moment.",
-    "mine": "C’est mon œuvre, ou j’ai le droit de la publier, et je respecte les règles.",
+    "mine": "J’ai au moins 18 ans, c’est mon œuvre ou j’ai le droit de la publier, et j’accepte les {terms}.",
     "confirm_hint": "Nous vous écrirons à cette adresse au sujet de votre demande.",
     "confirm_send": "Envoyer le code",
     "send": "Envoyer la demande",
