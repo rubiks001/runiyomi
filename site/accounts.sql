@@ -8,6 +8,8 @@ CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account);
 CREATE TABLE IF NOT EXISTS codes (door TEXT PRIMARY KEY, code TEXT NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID;
 -- Takes someone from Google back to the app. Only works with the secret that the app kept.
 CREATE TABLE IF NOT EXISTS tickets (ticket TEXT PRIMARY KEY, door TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
+-- Who is signed in as an admin, for twelve hours at most. Who may is in the secret ADMIN_EMAILS, and is asked again every time.
+CREATE TABLE IF NOT EXISTS admins (token TEXT PRIMARY KEY, door TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 -- How often each place did something today. The place is scrambled and gone the day after.
 CREATE TABLE IF NOT EXISTS visits (place TEXT NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (place, day, what)) WITHOUT ROWID;
 -- One library for each account, and one older copy of it.

@@ -1,5 +1,6 @@
 // Signing in, and the library each reader keeps: /api. Signing in with Google is in google.js.
 // Nothing here can overload the database: everything that writes has a limit for each person, for each place and for everyone together.
+import { ADMIN_ROUTES } from "./admin.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
 import { codeMail, signedInMail } from "./mail.js";
@@ -14,13 +15,16 @@ const KEEP_OLDER = 7 * DAY;
 const WRITES_A_DAY = 50_000, ROOM_FOR_NEW = 400e6, ROOM = 450e6;
 /** The mail service allows 100 a day and 3,000 a month. */
 const EMAILS_A_DAY = 80, EMAILS_A_MONTH = 2700;
+/** What is left for admins when everyone else has used up theirs. */
+export const ADMIN_LIMITS = { writes: 90_000, aDay: 95, aMonth: 2950, perDoor: 20 };
 /** From here on only codes are sent, as nobody gets in without them. */
 const NOTICES_A_DAY = 60, NOTICES_A_MONTH = 2000;
 const CODE_LIFE = 10 * MINUTE, CODE_TRIES = 5, CODE_PAUSE = MINUTE, CODES_A_DAY = 5;
 /** What one place, such as a home, can do in a day. */
-const PLACE = { code: 10, account: 20, login: 60 };
+const PLACE = { code: 10, account: 20, login: 60, admin: 10 };
+const READER_LIMITS = { writes: WRITES_A_DAY, aDay: EMAILS_A_DAY, aMonth: EMAILS_A_MONTH, perDoor: CODES_A_DAY };
 const PHONES = 10, STAY = 180 * DAY, WEB_STAY = 60 * MINUTE, UNUSED = 2 * 365 * DAY;
-const TOKEN = /^[\w-]{43}$/;
+export const TOKEN = /^[\w-]{43}$/;
 
 /** Says no, and why. The app shows its own words for the reason. */
 export class Refusal extends Error {
@@ -29,22 +33,22 @@ export class Refusal extends Error {
 
 export const random = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 export const sha = async (text) => hex(await crypto.subtle.digest("SHA-256", bytes(text)));
-async function scramble(env, text) {
+export async function scramble(env, text) {
   const key = await crypto.subtle.importKey("raw", bytes(env.ACCOUNTS_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, bytes(text)));
 }
-const emailOn = (env) => Boolean(env.ACCOUNTS_KEY && env.MAIL_KEY);
+export const emailOn = (env) => Boolean(env.ACCOUNTS_KEY && env.MAIL_KEY);
 const untilTomorrow = () => DAY - Date.now() % DAY;
-const answer = (status, body, headers) => new Response(body === undefined ? null : JSON.stringify(body), {
+export const answer = (status, body, headers) => new Response(body === undefined ? null : JSON.stringify(body), {
   status, headers: { ...(body !== undefined && { "Content-Type": "application/json" }), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers },
 });
 
 // ---- Limits ----
 
 /** Takes these writes from what everyone together has for today. Nothing is written once it's used up. */
-async function spend(env, writes) {
+async function spend(env, writes, limit = WRITES_A_DAY) {
   const { results } = await env.ACCOUNTS.prepare(`INSERT INTO days (day, writes) VALUES (?1, ?2)
-    ON CONFLICT (day) DO UPDATE SET writes = writes + ?2 WHERE writes < ${WRITES_A_DAY} RETURNING writes`).bind(today(), writes + 1).all();
+    ON CONFLICT (day) DO UPDATE SET writes = writes + ?2 WHERE writes < ?3 RETURNING writes`).bind(today(), writes + 1, limit).all();
   if (!results.length) throw new Refusal(429, "everyone", untilTomorrow());
 }
 
@@ -56,19 +60,19 @@ function network(address) {
   return all.slice(0, 4).join(":");
 }
 
-async function once(request, env, what) {
+export async function once(request, env, what) {
   const day = today(), place = await scramble(env, `place ${day} ${network(request.headers.get("CF-Connecting-IP") ?? "")}`);
   const { results } = await env.ACCOUNTS.prepare(`INSERT INTO visits VALUES (?1, ?2, ?3, 1)
     ON CONFLICT DO UPDATE SET n = n + 1 WHERE n < ?4 RETURNING n`).bind(place, day, what, PLACE[what]).all();
   if (!results.length) throw new Refusal(429, "place", untilTomorrow());
 }
 
-async function quick(request, env, key) {
+export async function quick(request, env, key) {
   const { success } = await env.LIMIT.limit({ key: `account ${key ?? request.headers.get("CF-Connecting-IP")}` });
   if (!success) throw new Refusal(429, "quick", MINUTE);
 }
 
-async function read(request) {
+export async function read(request) {
   if (!(Number(request.headers.get("Content-Length")) <= 2000)) throw new Refusal(413, "large");
   const text = await request.text();
   try {
@@ -80,16 +84,16 @@ async function read(request) {
 
 // ---- Signing in ----
 
-const doorOf = (env, kind, who) => scramble(env, `${kind} ${who}`);
+export const doorOf = (env, kind, who) => scramble(env, `${kind} ${who}`);
 
-function address(email) {
+export function address(email) {
   const clean = typeof email === "string" ? email.trim().toLowerCase().normalize("NFC") : "";
   if (clean.length > 254 || !/^[^\s@,;:<>()[\]\\"]+@[^\s@,;:<>()[\]\\"]+\.[^\s@,;:<>()[\]\\".]{2,}$/.test(clean)) throw new Refusal(400, "email");
   return clean;
 }
 
 /** @return whether one more can be sent today and this month. */
-async function countEmail(env, aDay, aMonth) {
+export async function countEmail(env, aDay, aMonth) {
   const day = today();
   const { results } = await env.ACCOUNTS.prepare(`UPDATE days SET emails = emails + 1 WHERE day = ?1 AND emails < ?3
     AND (SELECT SUM(emails) FROM days WHERE day >= ?2) < ?4 RETURNING emails`).bind(day, `${day.slice(0, 7)}-01`, aDay, aMonth).all();
@@ -98,19 +102,15 @@ async function countEmail(env, aDay, aMonth) {
 
 const accountAt = (env, door) => env.ACCOUNTS.prepare("SELECT id FROM accounts WHERE door = ?").bind(door).first();
 
-/** The answer is always the same. Only the email says whether there is an account, so nobody can find out about someone else. */
-async function sendCode(request, env) {
-  if (!emailOn(env)) throw new Refusal(503, "off");
-  await quick(request, env);
-  const sent = await read(request), email = address(sent.email), door = await doorOf(env, "email", email);
+/** A new code for this door, in place of the last one. The mail still has to be sent. */
+export async function newCode(env, door, limits = READER_LIMITS, before) {
   const db = env.ACCOUNTS, now = Date.now(), day = today();
   const last = await db.prepare("SELECT sent, day, n FROM codes WHERE door = ?").bind(door).first();
   if (last && last.sent > now - CODE_PAUSE) throw new Refusal(429, "code", last.sent + CODE_PAUSE - now);
-  if (last?.day === day && last.n >= CODES_A_DAY) throw new Refusal(429, "codes", untilTomorrow());
-
-  await once(request, env, "code");
-  await spend(env, 12);
-  if (!await countEmail(env, EMAILS_A_DAY, EMAILS_A_MONTH)) throw new Refusal(429, "emails", untilTomorrow());
+  if (last?.day === day && last.n >= limits.perDoor) throw new Refusal(429, "codes", untilTomorrow());
+  await before?.();
+  await spend(env, 12, limits.writes);
+  if (!await countEmail(env, limits.aDay, limits.aMonth)) throw new Refusal(429, "emails", untilTomorrow());
 
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
   // Asked again, in case the same address asked twice at the same moment.
@@ -118,14 +118,23 @@ async function sendCode(request, env) {
     SET code = ?2, tries = 0, sent = ?3, n = CASE day WHEN ?4 THEN n + 1 ELSE 1 END, day = ?4 WHERE sent <= ?5 RETURNING n`)
     .bind(door, await scramble(env, `code ${door} ${code}`), now, day, now - CODE_PAUSE).all();
   if (!results.length) throw new Refusal(429, "code", CODE_PAUSE);
+  return code;
+}
+
+/** The answer is always the same. Only the email says whether there is an account, so nobody can find out about someone else. */
+async function sendCode(request, env) {
+  if (!emailOn(env)) throw new Refusal(503, "off");
+  await quick(request, env);
+  const sent = await read(request), email = address(sent.email), door = await doorOf(env, "email", email);
+  const code = await newCode(env, door, READER_LIMITS, () => once(request, env, "code"));
   const kind = await accountAt(env, door) ? (sent.new === true ? "have" : "in") : sent.new === true ? "up" : "none";
   if (!await codeMail(env, email, code, sent.lang, kind)) throw new Refusal(502, "mail");
   return answer(204);
 }
 
 /** @return the door the code opens, and how to use the code up. Counts the try first, so that guessing at the same moment doesn't help. */
-async function byCode(env, sent) {
-  const door = await doorOf(env, "email", address(sent.email)), db = env.ACCOUNTS;
+export async function byCode(env, door, sent) {
+  const db = env.ACCOUNTS;
   const found = await db.prepare(`UPDATE codes SET tries = tries + 1 WHERE door = ? AND tries < ${CODE_TRIES} AND sent > ? RETURNING code`).bind(door, Date.now() - CODE_LIFE).first();
   // Both are scrambled, so the time it takes to compare them says nothing.
   if (!found || found.code !== await scramble(env, `code ${door} ${sent.code}`)) return null;
@@ -155,7 +164,7 @@ async function login(request, env, context) {
   const sent = await read(request), db = env.ACCOUNTS, now = Date.now();
   let proof = null;
   if (TOKEN.test(sent.ticket) && typeof sent.secret === "string") proof = await byTicket(env, sent);
-  else if (/^\d{6}$/.test(sent.code)) proof = await byCode(env, sent);
+  else if (/^\d{6}$/.test(sent.code)) proof = await byCode(env, await doorOf(env, "email", address(sent.email)), sent);
   if (!proof) throw new Refusal(401, "code");
 
   let account = await accountAt(env, proof.door);
@@ -278,16 +287,16 @@ async function save(request, env) {
   throw new Refusal(409, "changed");
 }
 
-const ROUTES = {
+const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env) }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save,
-};
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES,
+});
 
 export async function accounts(request, env, context) {
   const url = new URL(request.url), origin = request.headers.get("Origin");
   try {
-    const route = Object.hasOwn(ROUTES, `${request.method} ${url.pathname}`) && ROUTES[`${request.method} ${url.pathname}`];
+    const routes = ROUTES(), name = `${request.method} ${url.pathname}`, route = Object.hasOwn(routes, name) && routes[name];
     if (!route) throw new Refusal(404, "unknown");
     if (origin && origin !== url.origin) throw new Refusal(403, "origin");
     return await route(request, env, context);
@@ -303,6 +312,7 @@ export async function clean(env) {
   const db = env.ACCOUNTS, now = Date.now(), day = today(), unused = `(SELECT id FROM accounts WHERE seen < ${now - UNUSED} ORDER BY seen, id LIMIT 300)`;
   await db.batch([
     db.prepare("DELETE FROM sessions WHERE expires <= ?").bind(now),
+    db.prepare("DELETE FROM admins WHERE expires <= ?").bind(now),
     db.prepare("DELETE FROM tickets WHERE expires <= ?").bind(now),
     db.prepare("DELETE FROM codes WHERE day < ?").bind(day),
     db.prepare("DELETE FROM visits WHERE day < ?").bind(day),

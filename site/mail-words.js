@@ -134,3 +134,12 @@ export const MAIL_WORDS = {
     account: "打开账号", privacy: "隐私", report: "报告问题", why: "你收到这封邮件，是因为有人在 Runiyomi 中使用了这个邮箱地址。",
   },
 };
+
+/** For the admin sign-in, see admin.js. */
+export const ADMIN_WORDS = {
+  ...MAIL_WORDS.en,
+  in: ["{code} is your Runiyomi admin code", "Sign in as an admin", "Enter this code to open the admin page."],
+  alert: ["New admin sign-in to Runiyomi", "New admin sign-in", "Someone just signed in to the admin page with this address. If it was you, there is nothing to do."],
+  not_text: "Then someone else can read your emails. Change the password of your mailbox first, and take this address off the admin list until you have.",
+  account: "Open the admin page", why: "You get this email because this address is on Runiyomi’s admin list.",
+};

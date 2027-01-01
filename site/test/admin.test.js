@@ -1,0 +1,150 @@
+import test, { describe } from "node:test";
+import assert from "node:assert/strict";
+import { HOUR, MINUTE, sha, start } from "./server.js";
+
+const BOSS = "boss@example.com", LIST = { ADMIN_EMAILS: "Boss@Example.com, second@example.com\nthird@example.com" };
+const SITE = { Origin: "https://runiyomi.rubiks.website" };
+const ask = (s, email, more) => s.post("/api/admin/code", { email }, { headers: SITE, ...more });
+const enter = (s, email, code, more) => s.post("/api/admin/login", { email, code }, { headers: SITE, ...more });
+const look = (s, cookie) => s.call("/api/admin", { headers: { Cookie: cookie } });
+const cookieOf = (res) => res.headers.get("Set-Cookie")?.split(";")[0];
+async function admin(s, email = BOSS) {
+  await ask(s, email);
+  return cookieOf(await enter(s, email, s.lastCode()));
+}
+
+describe("the admin sign-in", () => {
+  test("an address on the list gets a code, and the code lets it in", async () => {
+    const s = start({ env: LIST });
+    assert.equal((await ask(s, " BOSS@example.com")).status, 204);
+    assert.deepEqual(s.mails[0].to, [BOSS]);
+    assert.match(s.mails[0].subject, /admin/i);
+    const res = await enter(s, BOSS, s.lastCode());
+    assert.equal(res.status, 204);
+    for (const part of ["HttpOnly", "Secure", "SameSite=Strict", "Path=/api/admin", "Max-Age=43200"]) assert.ok(res.headers.get("Set-Cookie").includes(part), part);
+    assert.equal((await look(s, cookieOf(res))).status, 200);
+  });
+
+  test("every address on the list can get in", async () => {
+    const s = start({ env: LIST });
+    for (const email of ["second@example.com", "third@example.com"]) assert.equal((await look(s, await admin(s, email))).status, 200, email);
+  });
+
+  test("any other address gets the same answer, but no email and no way in", async () => {
+    const s = start({ env: LIST }), yes = await ask(s, BOSS), no = await ask(s, "you@example.com", { ip: "2.2.2.2" });
+    assert.deepEqual([no.status, await no.text(), [...no.headers]], [yes.status, await yes.text(), [...yes.headers]]);
+    assert.equal(s.mails.length, 1);
+    assert.equal(s.count("codes"), 1);
+    const res = await enter(s, "you@example.com", s.lastCode());
+    assert.equal(res.status, 401);
+    assert.equal(cookieOf(res), undefined);
+  });
+
+  test("asking again at once gives the same answer for both, too", async () => {
+    const s = start({ env: LIST });
+    for (const email of [BOSS, "you@example.com"]) { await ask(s, email); assert.equal((await ask(s, email)).status, 204, email); }
+    assert.equal(s.mails.length, 1);
+  });
+
+  test("without a list nobody gets in", async () => {
+    for (const env of [{}, { ADMIN_EMAILS: "" }, { ADMIN_EMAILS: " , \n" }]) {
+      const s = start({ env });
+      assert.equal((await ask(s, BOSS)).status, 204);
+      assert.equal(s.mails.length, 0);
+      assert.equal((await enter(s, BOSS, "123456")).status, 401);
+    }
+  });
+
+  test("an address that is taken off the list loses access at once", async () => {
+    const s = start({ env: LIST }), cookie = await admin(s);
+    s.env.ADMIN_EMAILS = "second@example.com";
+    assert.equal((await look(s, cookie)).status, 401);
+  });
+
+  test("a code doesn't work any more once its address is off the list", async () => {
+    const s = start({ env: LIST });
+    await ask(s, BOSS);
+    s.env.ADMIN_EMAILS = "second@example.com";
+    assert.equal((await enter(s, BOSS, s.lastCode())).status, 401);
+  });
+
+  test("ends after 12 hours, even when it is used", async () => {
+    const s = start({ env: LIST }), cookie = await admin(s);
+    s.wait(11 * HOUR);
+    assert.equal((await look(s, cookie)).status, 200);
+    s.wait(HOUR + MINUTE);
+    assert.equal((await look(s, cookie)).status, 401);
+  });
+
+  test("a code works once, for ten minutes, and for five tries", async () => {
+    const s = start({ env: LIST });
+    await ask(s, BOSS);
+    const first = s.lastCode();
+    await enter(s, BOSS, first);
+    assert.equal((await enter(s, BOSS, first)).status, 401);
+    s.wait(2 * MINUTE);
+    await ask(s, BOSS);
+    s.wait(11 * MINUTE);
+    assert.equal((await enter(s, BOSS, s.lastCode())).status, 401);
+    await ask(s, BOSS);
+    const code = s.lastCode(), wrong = code === "000000" ? "000001" : "000000";
+    for (let i = 0; i < 5; i++) await enter(s, BOSS, wrong);
+    assert.equal((await enter(s, BOSS, code)).status, 401);
+  });
+
+  test("readers and admins are apart, even with the same address", async () => {
+    const s = start({ env: LIST }), token = await s.email(BOSS);
+    assert.equal((await s.call("/api/admin", { token })).status, 401);
+    assert.equal((await look(s, `__Secure-admin=${token}`)).status, 401);
+    s.wait(2 * MINUTE);
+    await ask(s, BOSS);
+    assert.equal((await s.post("/api/login", { email: BOSS, code: s.lastCode() })).status, 401);
+    const cookie = cookieOf(await enter(s, BOSS, s.lastCode()));
+    assert.equal((await s.call("/api/account", { token: cookie.split("=")[1] })).status, 401);
+    s.wait(2 * MINUTE);
+    await s.post("/api/code", { email: BOSS });
+    assert.equal((await enter(s, BOSS, s.lastCode())).status, 401);
+  });
+
+  test("an email tells about every admin sign-in, with the device", async () => {
+    const s = start({ env: LIST });
+    await ask(s, BOSS);
+    await enter(s, BOSS, s.lastCode(), { cf: { city: "Lagos", country: "NG", timezone: "Africa/Lagos" }, headers: { ...SITE, "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15) Firefox/140.0" } });
+    assert.match(s.mails[1].subject, /admin/i);
+    for (const part of ["Lagos, Nigeria", "Firefox (Mac)"]) assert.ok(s.mails[1].text.includes(part), part);
+  });
+
+  test("readers can't use up the emails that an admin needs", async () => {
+    const s = start({ env: LIST });
+    await s.email("me@example.com");
+    s.sqlite.exec("UPDATE days SET emails = 80");
+    assert.equal((await s.post("/api/code", { email: "you@example.com" }, { ip: "3.3.3.3" })).status, 429);
+    await ask(s, BOSS);
+    assert.deepEqual(s.mails.at(-1).to, [BOSS]);
+  });
+
+  test("one place can't ask for codes without end", async () => {
+    const s = start({ env: LIST }), seen = [];
+    for (let i = 0; i < 12; i++) seen.push((await ask(s, `someone${i}@example.com`)).status);
+    assert.deepEqual([seen[9], seen[10], seen[11]], [204, 429, 429]);
+  });
+
+  test("another website can't do anything in an admin's name", async () => {
+    const s = start({ env: LIST }), cookie = await admin(s);
+    for (const headers of [{}, { Origin: "https://example.com" }]) assert.equal((await s.post("/api/admin/logout", {}, { headers: { Cookie: cookie, ...headers } })).status, 403);
+    assert.equal((await look(s, cookie)).status, 200);
+  });
+
+  test("signing out ends it", async () => {
+    const s = start({ env: LIST }), cookie = await admin(s);
+    const res = await s.post("/api/admin/logout", {}, { headers: { Cookie: cookie, ...SITE } });
+    assert.match(res.headers.get("Set-Cookie"), /Max-Age=0/);
+    assert.equal((await look(s, cookie)).status, 401);
+  });
+
+  test("addresses, codes and sessions aren't readable in the database", async () => {
+    const s = start({ env: LIST }), cookie = await admin(s);
+    const all = ["codes", "admins", "visits", "days"].map((table) => JSON.stringify(s.sqlite.prepare(`SELECT * FROM ${table}`).all())).join();
+    for (const secret of ["example.com", sha(BOSS), s.lastCode(), cookie.split("=")[1]]) assert.ok(!all.includes(secret), secret);
+  });
+});
