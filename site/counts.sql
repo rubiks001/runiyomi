@@ -5,3 +5,9 @@ CREATE TABLE IF NOT EXISTS downloads (
 ) WITHOUT ROWID;
 -- Today's random number, for downloads without a mark. Yesterday's is thrown away, see counts.js.
 CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITHOUT ROWID;
+-- A rating of a layout. The mark is a random number for this layout on this phone, so ratings can't be put together to one person.
+CREATE TABLE IF NOT EXISTS ratings (
+  mark TEXT PRIMARY KEY, layout TEXT NOT NULL, cubes INTEGER NOT NULL, version TEXT NOT NULL, day TEXT NOT NULL
+) WITHOUT ROWID;
+-- How many ratings came from the same place today, see ratings.js. Yesterday's are thrown away.
+CREATE TABLE IF NOT EXISTS raters (who TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID;

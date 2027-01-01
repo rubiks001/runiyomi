@@ -61,6 +61,7 @@ import mihon.core.metro.metroGraph
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import runiyomi.brand.CubeScene
+import runiyomi.extension.RemovedStores
 import runiyomi.moment.CubeMoments
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -109,6 +110,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var updateMangaFromRemote: UpdateMangaFromRemote
 
     @Inject private lateinit var notifier: LibraryUpdateNotifier
+
+    @Inject private lateinit var removedStores: RemovedStores
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
@@ -189,6 +192,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
         val restrictions = libraryPreferences.autoUpdateMangaRestrictions.get()
         val skippedUpdates = mutableListOf<Pair<Manga, String?>>()
+        // They say so themselves, an error for each of them every time would only hide the others
+        val lostSources = removedStores.awaitLostSources()
         val timeZone = TimeZone.currentSystemDefault()
         val fetchWindowUpperBound = fetchInterval.getWindow(
             Clock.System.now().toLocalDateTime(timeZone).date,
@@ -198,6 +203,11 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         mangaToUpdate = listToUpdate
             .filter {
                 when {
+                    it.manga.source in lostSources -> {
+                        skippedUpdates.add(it.manga to context.stringResource(MR.strings.store_removed))
+                        false
+                    }
+
                     it.manga.updateStrategy == UpdateStrategy.ONLY_FETCH_ONCE && it.totalChapters > 0L -> {
                         skippedUpdates.add(
                             it.manga to context.stringResource(MR.strings.skipped_reason_not_always_update),
@@ -399,13 +409,14 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
         ensureActive()
 
-        updatingManga.remove(manga)
+        // Still with its name, as otherwise only the slowest ones are ever seen
         completed.incrementAndFetch()
         notifier.showProgressNotification(
             updatingManga,
             completed.load(),
             mangaToUpdate.size,
         )
+        updatingManga.remove(manga)
     }
 
     /**

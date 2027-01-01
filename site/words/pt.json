@@ -20,11 +20,17 @@
   "download": "Baixar",
   "early": "O Runiyomi é uma versão de teste inicial.",
   "new": "Novidades da {v}",
-  "news_version": "0.14.0",
+  "news_version": "0.15.0",
   "news": [
-    "O cubo agora mostra o que está acontecendo: quando uma página é salva, há capítulos novos, uma fonte é adicionada e mais. Você pode desligar isso em Configurações, Aparência",
-    "O que o Runiyomi acrescenta agora está em 11 idiomas",
-    "Algo não funciona? Toque em \"Relatar um problema\" em Mais, Sobre"
+    "Novo layout: Spotlight. O que você está lendo aparece primeiro, e um botão leva você de volta a partir de qualquer aba. Novos usuários começam com ele; o seu continua como está",
+    "Ordene por tamanho, maiores ou menores primeiro: arquivos locais, pastas, capítulos e vídeos",
+    "Filtros rápidos acima da biblioteca: No aparelho, Novos capítulos e Completo. E a página de cada mangá diz quanto tempo falta para terminar",
+    "As notificações mostram o andamento, com os nomes: atualizações e agora também seus arquivos locais e a conversão de capítulos, mesmo com o app minimizado. O Android precisa permitir, e o Runiyomi pergunta uma vez",
+    "Cada layout agora tem sua própria barra lateral: letras para ir direto a um ponto na biblioteca e nos seus arquivos locais, ou uma alça para arrastar. Nos arquivos locais, você pode segurar uma pasta para selecioná-la e apagar pastas inteiras",
+    "Os vídeos têm uma imagem e a duração na lista. Os três pontos no player mostram o nome e o tamanho do arquivo, e podem movê-lo para a lixeira ou apagá-lo. As atualizações podem ser limpas, como o histórico",
+    "A loja de extensões da comunidade Keiyoushi já vem no app. Ela não é mantida pelo Runiyomi, e você pode removê-la em Definições, Navegar",
+    "Ao remover uma loja de extensões, as extensões e os mangás dela agora mostram isso, e um toque traz tudo de volta",
+    "Depois de umas duas semanas com um layout, o Runiyomi pergunta uma vez o que você acha dele, com um a cinco cubos. Você pode pular ou desligar isso em Definições, Aparência"
   ],
   "features_title": "Já no aplicativo",
   "features_lead": "Parece o Tachiyomi e o Mihon desde o começo. Tudo o que eles fazem está aqui, e estas são as partes que adicionamos ou mudamos.",
@@ -43,7 +49,7 @@
     ],
     [
       "Extensões que você escolhe",
-      "Cole o link de um repositório de extensões do Tachiyomi ou do Mihon e instale as fontes que quiser. Nenhuma vem incluída."
+      "A loja da comunidade Keiyoushi já vem na lista. Instale as fontes que quiser, adicione outros repositórios do Tachiyomi ou do Mihon pelo link, ou remova a loja."
     ],
     [
       "Leia do seu jeito",
@@ -54,8 +60,8 @@
       "Guarde em um só lugar as páginas que você ama, organizadas por mangá. Amplie, corte, gire, renomeie, compartilhe ou apague."
     ],
     [
-      "Sete layouts",
-      "Fique com o visual clássico ou mude para capas grandes, estantes, quadros de mangá ou vidro fosco. Tudo funciona igual em cada um."
+      "Oito layouts",
+      "Comece com o Spotlight, em que aparece primeiro o que você está lendo, ou escolha o visual clássico, capas grandes, estantes, quadros de mangá ou vidro fosco. Tudo funciona igual em cada um."
     ],
     [
       "Um mangá, várias fontes",
@@ -79,10 +85,11 @@
     ]
   ],
   "layouts_title": "Escolha o seu layout",
-  "layouts_lead": "Escolha um ao abrir o aplicativo pela primeira vez, ou pule e fique com o Classic. Dá para trocar quando quiser.",
+  "layouts_lead": "Escolha um ao abrir o aplicativo pela primeira vez, ou pule e comece com o Spotlight. O Classic é como o Tachiyomi e o Mihon. Dá para trocar quando quiser.",
   "layouts_page": "Um mangá no Poster",
   "layouts_history": "Histórico no {n}",
   "layouts_alt": [
+    "Layout Spotlight: o mangá que você está lendo no topo, com os novos capítulos abaixo",
     "Layout Classic: uma grade de capas na biblioteca",
     "Layout Panels: linhas pretas e cantos inclinados, com o último capítulo no topo",
     "Layout Shelf: cada categoria é uma estante",
@@ -115,7 +122,7 @@
     ],
     [
       "Ele vem com mangás?",
-      "Não. O Runiyomi não traz mangás nem extensões. Você lê arquivos do seu celular ou adiciona os repositórios de extensões que escolher."
+      "Não. O Runiyomi não traz mangás, e nenhuma extensão é instalada até você escolher. Você lê arquivos do seu celular ou instala extensões. O app mostra a loja da comunidade Keiyoushi, que não é mantida pelo Runiyomi. Você pode removê-la e adicionar outras."
     ],
     [
       "Quais arquivos ele lê?",
@@ -135,7 +142,7 @@
     ],
     [
       "O Runiyomi sabe o que eu leio?",
-      "Não. O app não tem conta e não nos envia o que você lê. Contamos apenas os downloads do app: a versão, o arquivo e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Não guardamos nomes nem endereços IP."
+      "Não. O app não tem conta e não nos envia o que você lê. Contamos apenas os downloads do app: a versão, o arquivo e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebemos a avaliação, a versão do app e um número aleatório. Não guardamos nomes nem endereços IP."
     ]
   ],
   "source_title": "Código-fonte",
@@ -144,7 +151,7 @@
     "Algo não funciona?",
     "Relate um problema"
   ],
-  "disclaimer": "O Runiyomi não hospeda nem oferece mangás ou extensões. Ele é baseado no {mihon} e não é mantido pela equipe do Mihon.",
+  "disclaimer": "O Runiyomi não hospeda mangás nem extensões. A loja de extensões que ele mostra é mantida pela comunidade Keiyoushi. O Runiyomi é baseado no {mihon} e não é mantido pela equipe do Mihon.",
   "js": {
     "version": "Versão {v}, uma versão de teste inicial.",
     "latest": "Versão mais recente: {v}, uma versão de teste inicial.",

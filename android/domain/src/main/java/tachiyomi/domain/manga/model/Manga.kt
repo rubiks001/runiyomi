@@ -103,7 +103,9 @@ data class Manga(
         const val CHAPTER_SORTING_NUMBER = 0x00000100L
         const val CHAPTER_SORTING_UPLOAD_DATE = 0x00000200L
         const val CHAPTER_SORTING_ALPHABET = 0x00000300L
-        const val CHAPTER_SORTING_MASK = 0x00000300L
+        /** Only for local chapters. Apps that don't know it read the flags as [CHAPTER_SORTING_SOURCE]. */
+        const val CHAPTER_SORTING_SIZE = 0x00000400L
+        const val CHAPTER_SORTING_MASK = 0x00000700L
 
         const val CHAPTER_DISPLAY_NAME = 0x00000000L
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000L

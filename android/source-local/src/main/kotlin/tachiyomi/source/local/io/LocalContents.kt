@@ -25,10 +25,7 @@ data class LocalContents(
         fun read(all: List<LocalFile>, index: LocalFolderIndex, list: (LocalFile) -> List<LocalFile>): LocalContents {
             val files = all.filterNot { it.isHidden }
             val (folders, others) = files.partition { it.isDirectory }
-            val chapters = folders.map { folder ->
-                index.get(folder.uri.toString(), folder.lastModified) { Chapter.read(folder, list).save() }
-                    .let(Chapter::restore)
-            }
+            val chapters = folders.map { readChapter(it, index, list) }
             val hasImages = others.any { !it.isCover && it.isImage }
             val hasLooseVideos = others.any { VideoUtil.isVideo(it.name) }
             return LocalContents(
@@ -40,6 +37,14 @@ data class LocalContents(
                 hasLoosePages = hasImages,
             )
         }
+
+        /** How large the folder of one chapter is, with everything in it. */
+        fun sizeOf(folder: LocalFile, index: LocalFolderIndex, list: (LocalFile) -> List<LocalFile>): Long =
+            readChapter(folder, index, list).size
+
+        private fun readChapter(folder: LocalFile, index: LocalFolderIndex, list: (LocalFile) -> List<LocalFile>) =
+            index.get(folder.uri.toString(), folder.lastModified) { Chapter.read(folder, list).save() }
+                .let(Chapter::restore)
 
         private val LocalFile.isCover get() = nameWithoutExtension.equals("cover", ignoreCase = true)
 

@@ -2,8 +2,6 @@ package tachiyomi.source.local
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Color
-import android.media.MediaMetadataRetriever
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -67,6 +65,7 @@ import tachiyomi.source.local.filter.LocalFilters
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.filter.RememberOrder
 import tachiyomi.source.local.image.LocalCoverManager
+import tachiyomi.source.local.image.VideoFrame
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.ChapterOrders
 import tachiyomi.source.local.io.FileSwap
@@ -161,6 +160,16 @@ class LocalSource(
 
         MangasPage(mangas, mangaDirs.size > page * PAGE_SIZE)
     }
+
+    /**
+     * All that [getPopularManga], [getLatestUpdates] or, with a [query] or [filters], [getSearchManga] find page by page.
+     * In the same order, and as it was when the first page was read.
+     */
+    suspend fun findAll(isLatest: Boolean, query: String, filters: FilterList?): List<LocalMangaFolder> =
+        withContext(Dispatchers.IO) {
+            val used = filters ?: if (isLatest) LatestFilters else FilterList(createOrder())
+            (lastSnapshot ?: Snapshot()).find(query, used, isLatest)
+        }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -356,7 +365,8 @@ class LocalSource(
             if (cover != null) {
                 manga.thumbnail_url = cover.uri.toString()
             } else {
-                chapters.lastOrNull()?.let { chapter -> addCover(chapter, manga) }
+                // The first one may be broken, or a kind of video the phone can't read
+                chapters.asReversed().take(5).firstNotNullOfOrNull { chapter -> addCover(chapter, manga) }
             }
         }
 
@@ -571,6 +581,32 @@ class LocalSource(
         preferences.localOrder.set(if (isRemembered) OrderBy.save(order) else "")
     }
 
+    private fun readContents(manga: LocalMangaFolder): LocalContents {
+        val files = manga.directory.file?.let { fileSystem.listManga(manga.url, it) }.orEmpty()
+        return LocalContents.read(files, contentsIndex, ::listFolder)
+    }
+
+    private fun listFolder(folder: LocalFile) = folder.file?.let(fileSystem::list).orEmpty()
+
+    /** How large the manga is with everything in its folder. Takes longer the first time. */
+    suspend fun sizeOf(manga: LocalMangaFolder): Long = withContext(Dispatchers.IO) { readContents(manga).size }
+
+    /** How large each chapter or video is, by its url. */
+    suspend fun getChapterSizes(mangaUrl: String): Map<String, Long> = withContext(Dispatchers.IO) {
+        val files = fileSystem.getFilesInMangaDirectory(mangaUrl).filterNot { it.isHidden }
+        val (archives, loose) = files.filterNot { it.isDirectory }
+            .partition { Archive.isSupported(it) || it.extension.equals("epub", ignoreCase = true) }
+        val readers = Dispatchers.IO.limitedParallelism(8)
+        val folders = files.filter { it.isDirectory }
+            .map { async(readers) { it.name to LocalContents.sizeOf(it, contentsIndex, ::listFolder) } }
+            .awaitAll()
+        buildMap {
+            (archives + loose).forEach { put("$mangaUrl/${it.name}", it.size) }
+            folders.forEach { (name, size) -> put("$mangaUrl/$name", size) }
+            put("$mangaUrl/${LocalMangaUrl.LOOSE_PAGES}", loose.sumOf { it.size })
+        }
+    }
+
     /** All manga as they were when the first page was opened, so that none is repeated or missed in the next ones. */
     private inner class Snapshot {
         private val folders = fileSystem.getMangaFolders()
@@ -598,10 +634,7 @@ class LocalSource(
             val content = filters.firstInstanceOrNull<ContentFilter>()?.selected ?: ContentFilter.Content.ANY
             val order = filters.firstInstanceOrNull<OrderBy>()?.state ?: OrderBy.DEFAULT
             if (content != ContentFilter.Content.ANY || order.index == OrderBy.SIZE) {
-                found.readAll(contents) { manga ->
-                    val files = manga.directory.file?.let { fileSystem.listManga(manga.url, it) }.orEmpty()
-                    LocalContents.read(files, contentsIndex) { it.file?.let(fileSystem::list).orEmpty() }
-                }
+                found.readAll(contents, ::readContents)
                 found = found.filter { contents[it.url]?.matches(content) != false }
             }
 
@@ -707,37 +740,10 @@ class LocalSource(
 
     /** An image from the start of the video, for when there's nothing else to use as the cover. */
     private fun getVideoFrame(file: UniFile): InputStream? {
-        val retriever = MediaMetadataRetriever()
-        return try {
-            retriever.setDataSource(context, file.uri)
-            val length = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            // Videos often start in black, so later moments are tried until there's something to see
-            val frame = listOf(1_000L, length / 10, length / 4, length / 2)
-                .distinct()
-                .firstNotNullOfOrNull { moment ->
-                    retriever.getFrameAtTime(moment * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                        ?.takeUnless { it.isNearlyBlack() }
-                }
-                ?: retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                ?: return null
-            val output = ByteArrayOutputStream()
-            frame.compress(Bitmap.CompressFormat.JPEG, 90, output)
-            output.toByteArray().inputStream()
-        } catch (e: Exception) {
-            logcat(LogPriority.WARN, e) { "No cover from ${file.name}" }
-            null
-        } finally {
-            retriever.release()
-        }
-    }
-
-    private fun Bitmap.isNearlyBlack(): Boolean {
-        val small = Bitmap.createScaledBitmap(this, 16, 16, true)
-        val brightness = (0 until 256).sumOf { i ->
-            val color = small.getPixel(i % 16, i / 16)
-            maxOf(Color.red(color), Color.green(color), Color.blue(color))
-        } / 256
-        return brightness < 24
+        val frame = VideoFrame.read(context, file.uri).image ?: return null
+        val output = ByteArrayOutputStream()
+        frame.compress(Bitmap.CompressFormat.JPEG, 90, output)
+        return output.toByteArray().inputStream()
     }
 
     companion object {

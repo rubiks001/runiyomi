@@ -49,6 +49,9 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.removeCovers
 import eu.kanade.tachiyomi.util.system.toast
+import kotlin.math.floor
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +86,8 @@ import runiyomi.combine.MangaEntry
 import runiyomi.local.ChapterFormat
 import runiyomi.local.LocalMangaDetails
 import runiyomi.local.ManageLocalManga
+import runiyomi.notify.LongJobs
+import runiyomi.reading.TimeLeft
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -111,9 +116,8 @@ import tachiyomi.domain.manga.model.applyFilter
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.MR
+import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
-import kotlin.math.floor
-import kotlin.time.Duration.Companion.seconds
 
 @AssistedInject
 class MangaViewModel(
@@ -150,7 +154,10 @@ class MangaViewModel(
     private val refreshTracks: RefreshTracks,
     private val coverCache: CoverCache,
     private val manageLocalManga: ManageLocalManga,
+    private val longJobs: LongJobs,
     private val combinedEntries: CombinedEntries,
+    private val localSource: LocalSource,
+    private val timeLeft: TimeLeft,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -234,13 +241,16 @@ class MangaViewModel(
             .distinctUntilChanged(),
         downloadCache.changes.pausedWhileUnsubscribed(),
         downloadManager.queueState.pausedWhileUnsubscribed(),
-    ) { entry, _, _ ->
+        // An extension can come or go while the page is open
+        sourceManager.sources.pausedWhileUnsubscribed(),
+    ) { entry, _, _, _ ->
         memberIds.value = entry.members.map { it.id }
         val sources = entry.members.associate { it.id to sourceManager.getOrStub(it.source) }
         MangaAndChapters(
             entry = entry,
             sources = sources,
-            chapters = entry.toChapterListItems(sources),
+            chapters = entry.toChapterListItems(sources).withSizes(entry),
+            timeLeft = timeLeft.find(entry.members.map { it.id }, entry.chapters),
         )
     }
 
@@ -301,6 +311,7 @@ class MangaViewModel(
             isRefreshingData = isRefreshingData,
             dialog = dialog,
             hideMissingChapters = hideMissingChapters,
+            timeLeft = mangaAndChapters.timeLeft,
         )
     }
         // Composition would otherwise build these on first read, on the main thread, for every new state
@@ -615,6 +626,14 @@ class MangaViewModel(
         return downloadProgress[chapterId] ?: 0
     }
 
+    /** Looks up how large the chapters are, if they're sorted by it. */
+    private suspend fun List<ChapterList.Item>.withSizes(entry: MangaEntry): List<ChapterList.Item> {
+        if (entry.main.sorting != Manga.CHAPTER_SORTING_SIZE) return this
+        val sizes = entry.members.filter { it.isLocal() }.flatMap { localSource.getChapterSizes(it.url).entries }
+            .associate { it.key to it.value }
+        return map { item -> if (item.isLocal) item.copy(size = sizes[item.chapter.url]) else item }
+    }
+
     private fun MangaEntry.toChapterListItems(sources: Map<Long, Source>): List<ChapterList.Item> {
         val online = byOwner(chapters).filterKeys { !it.isLocal() }
         val queuedDownloads = if (online.isEmpty()) emptyMap() else downloadManager.getQueuedDownloadsByChapterId()
@@ -793,7 +812,13 @@ class MangaViewModel(
     fun markPreviousChapterRead(pointer: Chapter) {
         val manga = successState?.manga ?: return
         val chapters = filteredChapters.orEmpty().map { it.chapter }
-        val prevChapters = if (manga.sortDescending()) chapters.asReversed() else chapters
+        val prevChapters = when {
+            // The ones before it in the story, wherever they are in the list
+            manga.sorting == Manga.CHAPTER_SORTING_SIZE ->
+                chapters.sortedWith(getChapterSort(manga, sortDescending = false))
+            manga.sortDescending() -> chapters.asReversed()
+            else -> chapters
+        }
         val pointerPos = prevChapters.indexOf(pointer)
         if (pointerPos != -1) markChaptersRead(prevChapters.take(pointerPos), true)
     }
@@ -937,25 +962,39 @@ class MangaViewModel(
 
     fun convertLocalChapters(chapters: List<Chapter>, format: ChapterFormat) {
         val manga = successState?.entry?.ownerOf(chapters.first()) ?: return
-        writeLocalChapters(MR.strings.convert_chapters_failed) { onProgress ->
+        writeLocalChapters(manga, MR.strings.convert_chapters_failed) { onProgress ->
             manageLocalManga.convertChapters(manga, chapters, format, onProgress) == 0
         }
     }
 
     fun mergeLocalChapters(chapters: List<Chapter>, name: String, format: ChapterFormat) {
         val manga = successState?.entry?.ownerOf(chapters.first()) ?: return
-        writeLocalChapters(MR.strings.merge_chapters_failed) { onProgress ->
+        writeLocalChapters(manga, MR.strings.merge_chapters_failed) { onProgress ->
             manageLocalManga.mergeChapters(manga, chapters, name, format, onProgress)
         }
     }
 
     /** Shows how far it is, as writing many chapters takes a while. It goes on if that's closed. */
-    private fun writeLocalChapters(failureMessage: StringResource, change: suspend ((Float) -> Unit) -> Boolean) {
+    private fun writeLocalChapters(
+        manga: Manga,
+        failureMessage: StringResource,
+        change: suspend ((Float) -> Unit) -> Boolean,
+    ) {
         val progress = MutableStateFlow(0f)
         val writing = Dialog.WritingLocalChapters(progress)
         dialog.value = writing
         val close = { dialog.update { if (it === writing) null else it } }
-        launchLocalChange(failureMessage, onSuccess = close, onFailure = close) { change { progress.value = it } }
+        launchLocalChange(failureMessage, onSuccess = close, onFailure = close) {
+            longJobs.show(LongJobs.Kind.WRITING, LongJobs.Job(0f, manga.title))
+            try {
+                change {
+                    progress.value = it
+                    longJobs.show(LongJobs.Kind.WRITING, LongJobs.Job(it, manga.title))
+                }
+            } finally {
+                longJobs.finish(LongJobs.Kind.WRITING)
+            }
+        }
     }
 
     private fun launchLocalChange(
@@ -1262,6 +1301,7 @@ class MangaViewModel(
         val entry: MangaEntry,
         val sources: Map<Long, Source>,
         val chapters: List<ChapterList.Item>,
+        val timeLeft: Duration?,
     )
 
     private fun union(sets: Array<Set<String>>): Set<String> = sets.flatMapTo(mutableSetOf()) { it }
@@ -1283,6 +1323,7 @@ class MangaViewModel(
             val isRefreshingData: Boolean = false,
             val dialog: Dialog? = null,
             val hideMissingChapters: Boolean = false,
+            val timeLeft: Duration? = null,
         ) : State {
             val manga: Manga get() = entry.main
             val source: Source get() = sources.getValue(manga.id)
@@ -1313,7 +1354,8 @@ class MangaViewModel(
             }
 
             val chapterListItems by lazy {
-                if (hideMissingChapters) {
+                // Between chapters sorted by size there are gaps everywhere
+                if (hideMissingChapters || manga.sorting == Manga.CHAPTER_SORTING_SIZE) {
                     return@lazy processedChapters
                 }
 
@@ -1363,7 +1405,15 @@ class MangaViewModel(
                     .filter { (chapter) -> applyFilter(unreadFilter) { !chapter.read } }
                     .filter { (chapter) -> applyFilter(bookmarkedFilter) { chapter.bookmark } }
                     .filter { applyFilter(downloadedFilter) { it.isDownloaded || isLocalManga } }
-                    .sortedWith { (chapter1), (chapter2) -> chapterSort(chapter1, chapter2) }
+                    .let { items ->
+                        val byChapter = Comparator<ChapterList.Item> { a, b -> chapterSort(a.chapter, b.chapter) }
+                        if (manga.sorting != Manga.CHAPTER_SORTING_SIZE) return@let items.sortedWith(byChapter)
+                        val inOrder = getChapterSort(manga, sortDescending = false)
+                        items.sortedWith(
+                            bySize(manga.sortDescending(), ChapterList.Item::size)
+                                .thenComparing { a, b -> inOrder(a.chapter, b.chapter) },
+                        )
+                    }
             }
         }
     }
@@ -1385,8 +1435,14 @@ sealed class ChapterList {
         /** Only for manga that are combined from several. */
         val sourceName: String? = null,
         val selected: Boolean = false,
+        /** In bytes. Only known while the chapters are sorted by it. */
+        val size: Long? = null,
     ) : ChapterList() {
         val id = chapter.id
         val isDownloaded = downloadState == Download.State.DOWNLOADED
     }
 }
+
+/** What has no size comes last either way. */
+internal fun <T> bySize(largestFirst: Boolean, size: (T) -> Long?): Comparator<T> =
+    compareBy<T> { size(it) == null }.thenBy { item -> (size(item) ?: 0).let { if (largestFirst) -it else it } }

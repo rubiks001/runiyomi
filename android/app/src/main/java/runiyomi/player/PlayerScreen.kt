@@ -75,6 +75,7 @@ import mihon.icons.materialsymbols.rounded.VolumeOff
 import mihon.icons.materialsymbols.rounded.VolumeUp
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
+import runiyomi.trash.UndoMessages
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -95,7 +96,7 @@ interface PlayerWindow {
     fun close()
 }
 
-private enum class Sheet { EPISODES, TRACKS, SPEED, OPTIONS }
+private enum class Sheet { EPISODES, TRACKS, SPEED, OPTIONS, DETAILS }
 
 private class Level(val action: SwipeAction, val value: Float, val side: Side)
 
@@ -384,6 +385,7 @@ private fun BoxWithConstraintsScope.PlayerOverlay(
                     onTracks = { sheet = Sheet.TRACKS },
                     onSpeed = { sheet = Sheet.SPEED },
                     onOptions = { sheet = Sheet.OPTIONS },
+                    onDetails = { sheet = Sheet.DETAILS },
                 ),
                 onSeek = ::lookAt,
                 onSeekEnd = ::endLook,
@@ -464,6 +466,8 @@ private fun BoxWithConstraintsScope.PlayerOverlay(
         }
     }
 
+    UndoMessages(Modifier.align(Alignment.BottomCenter))
+
     val onDismiss: () -> Unit = {
         sheet = null
         touches++
@@ -476,6 +480,7 @@ private fun BoxWithConstraintsScope.PlayerOverlay(
         Sheet.TRACKS -> TracksSheet(state, viewModel, onDismiss)
         Sheet.SPEED -> SpeedSheet(state, viewModel, onDismiss)
         Sheet.OPTIONS -> OptionsSheet(state, viewModel, onDismiss)
+        Sheet.DETAILS -> VideoSheet(state, viewModel, onDismiss)
         null -> {}
     }
 }

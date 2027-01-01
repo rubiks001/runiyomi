@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.core.metro.AppCoroutineScope
 import runiyomi.player.chapterIntent
+import runiyomi.notify.LongJobs
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.chapter.interactor.GetChapter
 import tachiyomi.domain.chapter.interactor.UpdateChapter
@@ -82,6 +83,9 @@ class NotificationReceiver : BroadcastReceiver() {
             ACTION_CANCEL_RESTORE -> cancelRestore(context)
             // Cancel library update and dismiss notification
             ACTION_CANCEL_LIBRARY_UPDATE -> cancelLibraryUpdate(context)
+            // Stop reading the local folders
+            ACTION_STOP_LONG_JOB ->
+                context.appGraph.longJobs.stop(LongJobs.Kind.valueOf(intent.getStringExtra(EXTRA_LONG_JOB)!!))
             // Mark updated manga chapters as read
             ACTION_MARK_AS_READ -> {
                 val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
@@ -222,6 +226,9 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_CANCEL_RESTORE = "$ID.$NAME.CANCEL_RESTORE"
 
         private const val ACTION_CANCEL_LIBRARY_UPDATE = "$ID.$NAME.CANCEL_LIBRARY_UPDATE"
+
+        private const val ACTION_STOP_LONG_JOB = "$ID.$NAME.STOP_LONG_JOB"
+        private const val EXTRA_LONG_JOB = "$ID.$NAME.LONG_JOB"
 
         private const val ACTION_MARK_AS_READ = "$ID.$NAME.MARK_AS_READ"
         private const val ACTION_DOWNLOAD_CHAPTER = "$ID.$NAME.ACTION_DOWNLOAD_CHAPTER"
@@ -496,6 +503,20 @@ class NotificationReceiver : BroadcastReceiver() {
             return PendingIntent.getBroadcast(
                 context,
                 0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
+        /** Returns [PendingIntent] that stops one of the [LongJobs]. */
+        internal fun stopLongJobPendingBroadcast(context: Context, kind: LongJobs.Kind): PendingIntent {
+            val intent = Intent(context, NotificationReceiver::class.java).apply {
+                action = ACTION_STOP_LONG_JOB
+                putExtra(EXTRA_LONG_JOB, kind.name)
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                kind.notificationId,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )

@@ -1,4 +1,5 @@
 import { count, counts, download } from "./counts.js";
+import { ratings } from "./ratings.js";
 
 // Sends a visit to the home page to the visitor's language. Every other address is served as it is.
 // The choice made in the language menu counts first, then the country, then the browser's languages, then English.
@@ -44,6 +45,7 @@ export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
     if (url.pathname === "/counts") return counts(request, env);
+    if (url.pathname === "/ratings") return ratings(request, env);
     if (url.pathname.startsWith("/downloads/")) {
       const file = await env.ASSETS.fetch(request), found = file.ok && download(request);
       if (found) context.waitUntil(count(request, env, found));

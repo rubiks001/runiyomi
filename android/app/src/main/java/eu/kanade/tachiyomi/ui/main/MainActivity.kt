@@ -111,10 +111,14 @@ import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
 import runiyomi.brand.OpeningAnimation
+import runiyomi.layout.AppLayout
+import runiyomi.layout.RateLayoutDialog
 import runiyomi.local.FolderShelfScreen
 import runiyomi.local.LocalReader
 import runiyomi.local.SlimReaderProgress
+import runiyomi.moment.ConnectionMoments
 import runiyomi.moment.CubeMoments
+import runiyomi.notify.NotificationQuestion
 import runiyomi.theme.InkTransition
 import runiyomi.theme.OpeningMode
 import runiyomi.trash.UndoMessages
@@ -158,6 +162,8 @@ class MainActivity : BaseActivity() {
 
     private var navigator: Navigator? = null
 
+    private var layoutToRate by mutableStateOf<AppLayout?>(null)
+
     @Inject private lateinit var localReader: LocalReader
 
     @Inject private lateinit var uiPreferences: UiPreferences
@@ -198,6 +204,9 @@ class MainActivity : BaseActivity() {
         val showOpening = isLaunch && !isBenchmarkBuildType && intent.action == Intent.ACTION_MAIN &&
             opening != OpeningMode.NONE && ValueAnimator.areAnimatorsEnabled()
         val isLongOpening = opening == OpeningMode.LONG || !uiPreferences.shownLongOpening.get()
+
+        val isOpenedByUser = isLaunch && intent.action == Intent.ACTION_MAIN
+        if (isOpenedByUser && !preferences.showWhatsNew.get()) layoutToRate = graph.layoutRatings.toAsk()
 
         setComposeContent {
             val appMigrating by isAppMigrating.collectAsState()
@@ -289,6 +298,7 @@ class MainActivity : BaseActivity() {
                         UndoMessages(Modifier.align(Alignment.BottomCenter))
 
                         CubeMoments.Host(Modifier.align(Alignment.BottomCenter))
+                        ConnectionMoments()
 
                         val reading by localReader.progress.collectAsState()
                         // These show more than this themselves
@@ -364,7 +374,15 @@ class MainActivity : BaseActivity() {
                         },
                     )
                 } else if (navigator.lastItem !is OnboardingScreen) {
+                    val isNews by preferences.showWhatsNew.collectAsState()
                     WhatsNew.Dialog(preferences)
+                    // One question at a time, and not when someone comes to see something else
+                    val question = layoutToRate?.takeIf { navigator.lastItem is HomeScreen }
+                    if (question != null) {
+                        RateLayoutDialog(question, onClose = { layoutToRate = null })
+                    } else if (!isNews) {
+                        NotificationQuestion.Dialog(preferences)
+                    }
                 }
             }
         }
@@ -399,6 +417,11 @@ class MainActivity : BaseActivity() {
                 chapterCache.clear()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        graph.layoutRatings.opened()
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {
@@ -475,6 +498,7 @@ class MainActivity : BaseActivity() {
         // Extensions updates
         LaunchedEffect(Unit) {
             try {
+                graph.defaultExtensionStore.addOnce()
                 extensionManager.checkForUpdates()
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e)

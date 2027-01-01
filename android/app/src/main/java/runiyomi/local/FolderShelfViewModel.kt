@@ -22,16 +22,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.system.VideoUtil
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
-import tachiyomi.domain.manga.interactor.GetMangaByUrlAndSourceId
-import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.storage.service.FolderShelfSort
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.LocalSource
-import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.LocalMangaFolder
 import tachiyomi.source.local.io.LocalMangaUrl
 import tachiyomi.source.local.io.LocalSourceFileSystem
@@ -45,6 +44,9 @@ data class ShelfFolder(
     val total: Int,
     val videos: Int,
     val seen: Int,
+    val changed: Long,
+    /** In bytes, and only known while the folders are sorted by it. */
+    val size: Long?,
 ) {
     val isVideos: Boolean get() = videos > 0 && videos * 2 >= total
 }
@@ -62,18 +64,30 @@ data class Shelf(val id: String, val name: String?, val folders: List<ShelfFolde
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class FolderShelfViewModel(
     private val fileSystem: LocalSourceFileSystem,
-    private val coverManager: LocalCoverManager,
-    private val getManga: GetMangaByUrlAndSourceId,
     private val getChapters: GetChaptersByMangaId,
-    private val networkToLocalManga: NetworkToLocalManga,
     private val preferences: StoragePreferences,
+    private val actions: LocalFolderActions,
+    private val localSource: LocalSource,
     reader: LocalReader,
 ) : ViewModel() {
 
     data class State(val shelves: List<Shelf>, val hidden: List<Pair<String, String>>)
 
+    /** Backwards is from Z to A, or with the oldest or the smallest first. */
+    data class Order(val by: FolderShelfSort, val isReversed: Boolean)
+
     val progress = reader.progress
     private val refreshes = MutableStateFlow(0)
+
+    val order: StateFlow<Order> = combine(
+        preferences.folderShelfSort.changes(),
+        preferences.folderShelfReversed.changes(),
+        ::Order,
+    ).stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        Order(preferences.folderShelfSort.get(), preferences.folderShelfReversed.get()),
+    )
 
     /** Null until the folders are read the first time. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -82,20 +96,34 @@ class FolderShelfViewModel(
         preferences.localFolders.changes(),
         preferences.showPhoneVideos.changes(),
         preferences.hiddenLocalManga.changes(),
-        // Reading them can bring new covers and chapters
-        reader.progress.map { it == null }.distinctUntilChanged(),
+        // Reading them can bring new covers and chapters, and deleting one or undoing that takes a moment
+        merge(
+            reader.progress.map { it == null }.distinctUntilChanged(),
+            localSource.deletedManga,
+            order,
+        ),
     ) { _, _, _, hidden, _ -> hidden }
-        .mapLatest(::load)
+        .mapLatest { load(it, order.value) }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The same one again turns it around. */
+    fun sortBy(sort: FolderShelfSort) {
+        val (by, isReversed) = order.value
+        preferences.folderShelfReversed.set(by == sort && !isReversed)
+        preferences.folderShelfSort.set(sort)
+    }
 
     fun refresh() = refreshes.update { it + 1 }
 
     fun hide(url: String) = preferences.hiddenLocalManga.set(preferences.hiddenLocalManga.get() + url)
 
+    /** Deletes the real folder. Only call this once the user has confirmed it. */
+    fun delete(folder: ShelfFolder) = actions.delete { listOf(folder.manga) }
+
     fun show(url: String) = preferences.hiddenLocalManga.set(preferences.hiddenLocalManga.get() - url)
 
-    private suspend fun load(hidden: Set<String>): State = coroutineScope {
+    private suspend fun load(hidden: Set<String>, order: Order): State = coroutineScope {
         val names = fileSystem.getFolderNames(mainName = "").toMap()
         val (gone, here) = fileSystem.getMangaFolders(withHidden = true).partition { it.url in hidden }
         val readers = Dispatchers.IO.limitedParallelism(6)
@@ -104,15 +132,14 @@ class FolderShelfViewModel(
                 LocalMangaUrl.parse(folder.url)?.first.let { if (fileSystem.isPhoneFolder(it)) PHONE else it }
             }
             .map { (id, folders) ->
-                val cards = folders.map { async(readers) { read(it) } }.awaitAll()
+                val cards = folders.map { async(readers) { read(it, withSize = order.by == FolderShelfSort.SIZE) } }.awaitAll()
                 Shelf(
                     id = id.orEmpty(),
                     name = names[id]?.ifEmpty { null },
                     isPhone = id == PHONE,
                     // What lies in the folder itself comes first
                     folders = cards.sortedWith(
-                        compareBy<ShelfFolder> { !LocalMangaUrl.isLooseFiles(it.url) }
-                            .thenComparing { a, b -> a.title.compareToCaseInsensitiveNaturalOrder(b.title) },
+                        compareBy<ShelfFolder> { !LocalMangaUrl.isLooseFiles(it.url) }.then(order.comparator()),
                     ),
                 )
             }
@@ -129,20 +156,10 @@ class FolderShelfViewModel(
         return if (name == LocalMangaUrl.LOOSE_FILES) names[folder] ?: name else name
     }
 
-    private suspend fun read(folder: LocalMangaFolder): ShelfFolder {
+    private suspend fun read(folder: LocalMangaFolder, withSize: Boolean): ShelfFolder {
         val files = folder.directory.file?.let { fileSystem.listManga(folder.url, it) }.orEmpty()
             .filter { !it.isHidden && (it.isDirectory || LocalSourceFileSystem.isLooseFile(it) || it.extension.lowercase() in archives) }
-        // The first time it's shown, it may not have been read and have no cover yet
-        val manga = getManga.await(folder.url, LocalSource.ID)?.takeIf { it.thumbnailUrl != null }
-            ?: coverManager.findAddress(folder).let { cover ->
-                val found = Manga.create().copy(
-                    url = folder.url,
-                    title = folder.title,
-                    source = LocalSource.ID,
-                    thumbnailUrl = cover,
-                )
-                networkToLocalManga(found).let { if (it.thumbnailUrl == null) it.copy(thumbnailUrl = cover) else it }
-            }
+        val manga = actions.mangaOf(folder)
         val chapters = getChapters.await(manga.id)
         return ShelfFolder(
             url = folder.url,
@@ -157,6 +174,8 @@ class FolderShelfViewModel(
             },
             videos = files.count { VideoUtil.isVideo(it.name) },
             seen = chapters.count { it.read },
+            changed = folder.directory.lastModified,
+            size = if (withSize) localSource.sizeOf(folder) else null,
         )
     }
 
@@ -164,4 +183,14 @@ class FolderShelfViewModel(
         const val PHONE = "phone"
         val archives = setOf("zip", "rar", "7z", "tar")
     }
+}
+
+internal fun FolderShelfViewModel.Order.comparator(): Comparator<ShelfFolder> {
+    val byName = Comparator<ShelfFolder> { a, b -> a.title.compareToCaseInsensitiveNaturalOrder(b.title) }
+    val comparator: Comparator<ShelfFolder> = when (by) {
+        FolderShelfSort.NAME -> byName
+        FolderShelfSort.CHANGED -> compareByDescending { it.changed }
+        FolderShelfSort.SIZE -> compareByDescending { it.size ?: 0 }
+    }
+    return (if (isReversed) comparator.reversed() else comparator).then(byName)
 }

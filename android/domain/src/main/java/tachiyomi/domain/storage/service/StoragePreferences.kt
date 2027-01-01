@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
+import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.storage.FolderProvider
 
 @Inject
@@ -40,9 +41,17 @@ class StoragePreferences(
     /** The local manga the user hid, by their urls. */
     val hiddenLocalManga: Preference<Set<String>> = preferenceStore.getStringSet("hidden_local_manga", emptySet())
 
+    /** What the cards of the folders are sorted by. */
+    val folderShelfSort: Preference<FolderShelfSort> =
+        preferenceStore.getEnum("folder_shelf_sort", FolderShelfSort.NAME)
+
+    val folderShelfReversed: Preference<Boolean> = preferenceStore.getBoolean("folder_shelf_reversed", false)
+
     /** What the user filtered local manga by, which stays until it's changed or reset. */
     val localFilters: Preference<String> = preferenceStore.getString("local_filters", "")
 
     /** The order the user chose to keep for local manga. Empty for the usual one, by title. */
     val localOrder: Preference<String> = preferenceStore.getString("local_order", "")
 }
+
+enum class FolderShelfSort { NAME, CHANGED, SIZE }

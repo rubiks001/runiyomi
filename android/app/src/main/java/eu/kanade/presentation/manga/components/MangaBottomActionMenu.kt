@@ -59,6 +59,7 @@ import mihon.icons.materialsymbols.rounded.BookmarkRemove
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.DoneAll
 import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.Link
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.RemoveDone
@@ -368,6 +369,54 @@ fun LibraryBottomActionMenu(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** For whole folders of the local source. */
+@Composable
+fun LocalFoldersBottomActionMenu(
+    visible: Boolean,
+    onAddClicked: (() -> Unit)?,
+    onDeleteClicked: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(animationSpec = tween()),
+        exit = shrinkVertically(animationSpec = tween()),
+    ) {
+        Surface(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.large.copy(bottomEnd = ZeroCornerSize, bottomStart = ZeroCornerSize),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Row(
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
+            ) {
+                if (onAddClicked != null) {
+                    Button(
+                        title = stringResource(MR.strings.add_to_library),
+                        icon = MaterialSymbols.Rounded.Favorite,
+                        // With only two there is room for their names
+                        toConfirm = true,
+                        onLongClick = {},
+                        onClick = onAddClicked,
+                    )
+                }
+                if (onDeleteClicked != null) {
+                    Button(
+                        title = stringResource(MR.strings.local_action_delete),
+                        icon = MaterialSymbols.Rounded.Delete,
+                        // With only two there is room for their names
+                        toConfirm = true,
+                        onLongClick = {},
+                        onClick = onDeleteClicked,
+                    )
                 }
             }
         }

@@ -116,6 +116,20 @@ class LayoutTest {
     }
 
     @Test
+    fun `there are no letters for titles sorted by size`() {
+        // No letter comes twice, but they aren't in the order of the alphabet either
+        val bySize = listOf("Cat", "Caminandes", "Give", "Pepper", "Little", "Hokusai", "Tagosaku", "Amber", "Amber 2", "Black")
+        findLetters(bySize) shouldBe emptyList()
+        findLetters(bySize.reversed()) shouldBe emptyList()
+    }
+
+    @Test
+    fun `titles in other scripts have letters as well`() {
+        val titles = listOf("Akira", "Berserk", "Claymore", "Ёлка", "Жук", "Зима", "أمل", "بحر", "あさ", "かぜ", "さくら")
+        findLetters(titles).size shouldBe 11
+    }
+
+    @Test
     fun `letters are spread evenly when there is no room for all`() {
         val marks = List(26) { LetterMark(('A' + it).toString(), it) }
         marks.thinOut(30) shouldBe marks

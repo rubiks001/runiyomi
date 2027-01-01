@@ -65,10 +65,14 @@ import runiyomi.combine.CombineSheet
 import runiyomi.layout.AppLayout
 import runiyomi.layout.KeepReadingPanel
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.QuickFilters
+import runiyomi.layout.SpotlightTop
+import runiyomi.layout.pickForSpotlight
 import runiyomi.moment.CubeMoments
 import runiyomi.player.chapterIntent
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -128,7 +132,7 @@ data object LibraryTab : Tab {
         val layout = LocalAppLayout.current
         val displayMode by remember { viewModel.getDisplayMode() }
         val showAllCategories = state.showAllCategories ||
-            (layout.showsAllCategories && (layout.ignoresDisplayMode || !displayMode.isList))
+            (layout.showsAllCategories && (layout != AppLayout.SHELF || !displayMode.isList))
 
         val keepReadingMode by remember { context.appGraph.uiPreferences.keepReading }.collectAsState()
         val showKeepReading = keepReadingMode.resolve(inLayout = layout.showsKeepReading) && layout != AppLayout.DECK
@@ -143,8 +147,28 @@ data object LibraryTab : Tab {
                 isKeepReadingKnown = true
             }
         }
+        val picks = remember(layout, showKeepReading, state.libraryData, state.hasActiveFilters, keepReading) {
+            if (layout != AppLayout.SPOTLIGHT || !showKeepReading || state.hasActiveFilters) return@remember null
+            pickForSpotlight(
+                items = state.displayedCategories.flatMap { state.getItemsForCategory(it) },
+                lastRead = keepReading?.manga?.id,
+                manga = LibraryItem::libraryManga,
+            ).takeIf { it.onStage.isNotEmpty() }
+        }
         // So the library doesn't jump down right after it appears
         val isLoading = state.isLoading || (showKeepReading && !isKeepReadingKnown)
+
+        val onContinue: (LibraryManga) -> Unit = {
+            scope.launch {
+                val chapter = keepReading?.takeIf { reading -> reading.manga.id == it.id }?.chapter
+                    ?: viewModel.getNextUnreadChapter(it.manga)
+                if (chapter != null) {
+                    context.startActivity(chapterIntent(context, chapter.mangaId, chapter.id, chapter.url))
+                } else {
+                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.no_next_chapter))
+                }
+            }
+        }
 
         val toolbar: @Composable (TopAppBarScrollBehavior?) -> Unit = { scrollBehavior ->
             val title = state.getToolbarTitle(
@@ -236,20 +260,31 @@ data object LibraryTab : Tab {
                         onChangeCurrentPage = viewModel::updateActiveCategoryIndex,
                         onClickManga = { navigator.push(MangaScreen(it)) },
                         showContinueButton = state.showMangaContinueButton,
-                        onContinueReadingClicked = {
-                            scope.launch {
-                                val chapter = viewModel.getNextUnreadChapter(it.manga)
-                                if (chapter != null) {
-                                    context.startActivity(
-                                        chapterIntent(context, chapter.mangaId, chapter.id, chapter.url),
+                        onContinueReadingClicked = onContinue,
+                        quickFilters = {
+                            QuickFilters(
+                                preferences = settingsViewModel.libraryPreferences,
+                                downloadedOnly = settingsViewModel.preferences.downloadedOnly.collectAsState().value,
+                            )
+                        },
+                        keepReading = if (layout == AppLayout.SPOTLIGHT) {
+                            picks?.takeIf { state.searchQuery.isNullOrEmpty() }?.let {
+                                {
+                                    SpotlightTop(
+                                        picks = it,
+                                        reading = keepReading,
+                                        selection = state.selection,
+                                        onSelect = { manga ->
+                                            val category = state.displayedCategories.find { it.id in manga.categories }
+                                                ?: state.displayedCategories.first()
+                                            viewModel.toggleSelection(category, manga)
+                                        },
+                                        onOpen = { navigator.push(MangaScreen(it.manga.id)) },
+                                        onContinue = onContinue,
                                     )
-                                } else {
-                                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.no_next_chapter))
                                 }
                             }
-                            Unit
-                        },
-                        keepReading = keepReading
+                        } else keepReading
                             ?.takeIf { showKeepReading && state.searchQuery.isNullOrEmpty() }
                             ?.let { item ->
                                 {

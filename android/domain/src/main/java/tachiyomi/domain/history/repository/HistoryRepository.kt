@@ -13,6 +13,9 @@ interface HistoryRepository {
 
     suspend fun getTotalReadDuration(): Long
 
+    /** How long the chapters that were finished last took in milliseconds, with the URL of each. */
+    suspend fun getRecentReadDurations(limit: Long): List<Pair<String, Long>>
+
     suspend fun getHistoryByMangaId(mangaId: Long): List<History>
 
     suspend fun getHistoryByMangaIds(mangaIds: List<Long>): Map<Long, List<History>>

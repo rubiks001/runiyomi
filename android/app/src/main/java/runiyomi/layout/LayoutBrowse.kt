@@ -59,7 +59,7 @@ import kotlin.math.absoluteValue
 internal val AppLayout.sourcesPerRow: Int
     get() = when (this) {
         AppLayout.CLASSIC, AppLayout.INDEX, AppLayout.DECK -> 1
-        AppLayout.PANELS, AppLayout.POSTER, AppLayout.GLASS -> 2
+        AppLayout.SPOTLIGHT, AppLayout.PANELS, AppLayout.POSTER, AppLayout.GLASS -> 2
         AppLayout.SHELF -> 3
     }
 
@@ -71,6 +71,8 @@ internal fun Modifier.browseRow(layout: AppLayout): Modifier {
         AppLayout.CLASSIC -> this
         AppLayout.PANELS -> padding(horizontal = 12.dp, vertical = 4.dp).border(panelLine, lineColor)
             .background(colors.card)
+        AppLayout.SPOTLIGHT -> padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(18.dp))
+            .background(colors.surfaceContainer)
         AppLayout.SHELF -> padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(18.dp))
             .background(colors.card)
         AppLayout.POSTER -> padding(horizontal = 12.dp, vertical = 4.dp).clip(MaterialTheme.shapes.large)
@@ -131,6 +133,7 @@ internal fun SourceTiles(
             val tap = Modifier.combinedClickable(onClick = { onClick(source) }, onLongClick = { onLongClick(source) })
             val tile = Tile(source, language(source), tap, { latest(source) }, { pin(source) })
             when (layout) {
+                AppLayout.SPOTLIGHT -> StageTile(tile)
                 AppLayout.SHELF -> ShelfTile(tile)
                 AppLayout.POSTER -> PosterTile(tile)
                 AppLayout.GLASS -> GlassTile(tile)
@@ -170,6 +173,34 @@ private fun RowScope.PanelTile(tile: Tile) {
         }
         TileTexts(tile, Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp))
         Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { tile.latest() }
+    }
+}
+
+/** The icon with a glow behind it. */
+@Composable
+private fun RowScope.StageTile(tile: Tile) {
+    val colors = stageColors()
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .clip(MaterialTheme.shapes.large)
+            .stage(
+                colors = colors,
+                center = { Offset(size.width / 2, 54.dp.toPx()) },
+                radius = { 100.dp.toPx() },
+            )
+            .then(tile.tap),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides colors.text) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                SourceIcon(tile.source, Modifier.padding(top = 26.dp).size(56.dp))
+                TileTexts(tile, Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp), TextAlign.Center)
+                Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+                    WithPrimary(colors.accent, tile.latest)
+                }
+            }
+            Box(Modifier.align(Alignment.TopEnd)) { WithPrimary(colors.accent, tile.pin) }
+        }
     }
 }
 

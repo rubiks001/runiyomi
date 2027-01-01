@@ -16,6 +16,7 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.updates.UpdateScreen
+import eu.kanade.presentation.updates.UpdatesClearDialog
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
 import eu.kanade.presentation.util.Tab
@@ -79,6 +80,7 @@ data object UpdatesTab : Tab {
             },
             onCalendarClicked = { navigator.push(UpcomingScreen()) },
             onFilterClicked = viewModel::showFilterDialog,
+            onClearClicked = { viewModel.setDialog(UpdatesViewModel.Dialog.ClearAll) },
             hasActiveFilters = state.hasActiveFilters,
         )
 
@@ -95,6 +97,9 @@ data object UpdatesTab : Tab {
                     onDismissRequest = onDismissDialog,
                     viewModel = settingsViewModel,
                 )
+            }
+            is UpdatesViewModel.Dialog.ClearAll -> {
+                UpdatesClearDialog(onDismissRequest = onDismissDialog, onConfirm = viewModel::clearAll)
             }
             null -> {}
         }

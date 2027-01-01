@@ -100,6 +100,14 @@ class LibraryPreferences(
         TriState.DISABLED,
     )
 
+    val filterNewChapters: Preference<TriState> = preferenceStore.getEnum(
+        "pref_filter_library_new_chapters",
+        TriState.DISABLED,
+    )
+
+    /** Shows the filters that are used most above the library. */
+    val quickFilters: Preference<Boolean> = preferenceStore.getBoolean("pref_library_quick_filters", true)
+
     val filterIntervalCustom: Preference<TriState> = preferenceStore.getEnum(
         "pref_filter_library_interval_custom",
         TriState.DISABLED,

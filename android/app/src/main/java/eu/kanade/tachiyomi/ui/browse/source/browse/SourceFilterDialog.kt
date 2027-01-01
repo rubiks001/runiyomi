@@ -29,6 +29,7 @@ import tachiyomi.presentation.core.components.TextItem
 import tachiyomi.presentation.core.components.TriStateItem
 import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.source.local.filter.OrderBy
 
 @Composable
 fun SourceFilterDialog(
@@ -136,6 +137,9 @@ private fun FilterItem(filter: Filter<*>, onUpdate: () -> Unit) {
                             onClick = {
                                 val ascending = if (index == filter.state?.index) {
                                     !filter.state!!.ascending
+                                } else if (filter is OrderBy && index == OrderBy.SIZE) {
+                                    // The largest first
+                                    false
                                 } else {
                                     filter.state?.ascending ?: true
                                 }

@@ -64,6 +64,9 @@ class PlayerPreferences(preferenceStore: PreferenceStore) {
 
     // endregion
 
+    /** A picture of every video in the list of episodes. */
+    val listPictures: Preference<Boolean> = preferenceStore.getBoolean("player_list_pictures", true)
+
     // region Sound and subtitles
 
     val soundStart: Preference<SoundStart> = preferenceStore.getEnum("player_sound_start", SoundStart.REMEMBER)

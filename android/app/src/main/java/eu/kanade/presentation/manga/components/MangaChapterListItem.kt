@@ -3,11 +3,13 @@ package eu.kanade.presentation.manga.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -23,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,6 +72,7 @@ fun MangaChapterListItem(
     onChapterSwipe: (LibraryPreferences.ChapterSwipeAction) -> Unit,
     modifier: Modifier = Modifier,
     number: String? = null,
+    picture: (@Composable () -> Unit)? = null,
     isCurrent: Boolean = false,
 ) {
     val start = getSwipeAction(
@@ -107,6 +111,17 @@ fun MangaChapterListItem(
                     )
                     .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
             ) {
+                if (picture != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterVertically)
+                            .padding(end = 12.dp)
+                            .width(120.dp)
+                            .alpha(if (read) SECONDARY_ALPHA else 1f),
+                    ) {
+                        picture()
+                    }
+                }
                 if (number != null) {
                     Text(
                         text = number,
@@ -120,7 +135,7 @@ fun MangaChapterListItem(
                     )
                 }
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).align(if (picture != null) Alignment.CenterVertically else Alignment.Top),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(
@@ -150,7 +165,8 @@ fun MangaChapterListItem(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1,
+                            // Names of videos tend to be long, and next to a picture there's room for more
+                            maxLines = if (picture != null) 3 else 1,
                             overflow = TextOverflow.Ellipsis,
                             onTextLayout = { textHeight = it.size.height },
                             color = LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f),

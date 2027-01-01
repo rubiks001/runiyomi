@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,7 @@ internal fun DeckLibrary(
     val books = sections.flatMap { section -> section.items.map { section to it } }
     val pagerState = rememberPagerState { books.size }
     val scope = rememberCoroutineScope()
+    val showLetters = showsLetters()
     val current = books.getOrNull(pagerState.currentPage) ?: books.last()
     val category = current.first.category
     LaunchedEffect(category.id) { onCategoryVisible(category) }
@@ -141,6 +143,21 @@ internal fun DeckLibrary(
                         OtherBadges(item, Modifier.align(Alignment.TopStart).padding(16.dp))
                         UnreadCircle(item, Modifier.align(Alignment.TopEnd).padding(16.dp))
                     }
+                }
+                val letters = remember(current.first, showLetters) {
+                    if (showLetters) findLetters(current.first.items.map { it.libraryManga.manga.title }) else emptyList()
+                }
+                if (letters.isNotEmpty()) {
+                    // The first one of this category
+                    val start = sections.takeWhile { it !== current.first }.sumOf { it.items.size }
+                    AlphabetBar(
+                        marks = letters,
+                        currentIndex = { pagerState.currentPage - start },
+                        isScrolling = { pagerState.isScrollInProgress },
+                        onLetter = { pagerState.requestScrollToPage(start + it.index) },
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        isOnCovers = true,
+                    )
                 }
             }
 

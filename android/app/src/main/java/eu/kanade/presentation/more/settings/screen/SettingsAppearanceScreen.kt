@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.core.app.ActivityCompat
@@ -31,6 +34,7 @@ import runiyomi.brand.CubeScene
 import runiyomi.layout.AppLayout
 import runiyomi.layout.ByLayout
 import runiyomi.layout.LayoutPicker
+import runiyomi.layout.RateLayoutDialog
 import runiyomi.moment.CubeMoments
 import runiyomi.theme.OpeningMode
 import tachiyomi.i18n.MR
@@ -59,6 +63,10 @@ object SettingsAppearanceScreen : SearchableSettings {
     private fun getLayoutGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
         val context = LocalContext.current
         val layout by uiPreferences.appLayout.collectAsState()
+        val ratings = remember { context.appGraph.layoutRatings }
+        val use by remember(layout) { ratings.use(layout) }.collectAsState()
+        var isRating by rememberSaveable { mutableStateOf(false) }
+        if (isRating) RateLayoutDialog(layout, onClose = { isRating = false })
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_layout),
             preferenceItems = listOf(
@@ -80,17 +88,27 @@ object SettingsAppearanceScreen : SearchableSettings {
                     // Has a button for it on every cover
                     visible = layout != AppLayout.DECK,
                 ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = uiPreferences.alphabetBar,
-                    entries = ByLayout.entries.associateWith { stringResource(it.titleRes) },
-                    title = stringResource(MR.strings.pref_alphabet_bar),
-                    // One shelf is moved sideways
-                    visible = layout != AppLayout.DECK && layout != AppLayout.SHELF,
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.sideLetters,
+                    title = stringResource(MR.strings.pref_side_letters),
+                    subtitle = stringResource(MR.strings.pref_side_letters_summary),
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.foldUpdates,
                     entries = ByLayout.entries.associateWith { stringResource(it.titleRes) },
                     title = stringResource(MR.strings.pref_fold_updates),
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.pref_rate_layout, stringResource(layout.titleRes)),
+                    subtitle = if (use.cubes > 0) stringResource(MR.strings.layout_rating_cubes, use.cubes) else null,
+                    // An opinion takes a while
+                    visible = use.isKnown || use.cubes > 0,
+                    onClick = { isRating = true },
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.askLayoutRating,
+                    title = stringResource(MR.strings.pref_ask_layout_rating),
+                    subtitle = stringResource(MR.strings.pref_ask_layout_rating_summary),
                 ),
                 Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_layout_summary)),
             ),
@@ -180,6 +198,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.smallAnimations,
                     title = stringResource(MR.strings.pref_small_animations),
                     subtitle = stringResource(MR.strings.pref_small_animations_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.timeLeft,
+                    title = stringResource(MR.strings.pref_time_left),
+                    subtitle = stringResource(MR.strings.pref_time_left_summary),
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),

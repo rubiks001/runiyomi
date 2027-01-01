@@ -214,6 +214,28 @@ class ChapterEditorTest {
     }
 
     @Test
+    fun `a video goes where the user chose, whatever the setting for the trash says`() = runBlocking<Unit> {
+        page("Season 1/1.mp4")
+        page("Season 1/2.mp4")
+        page("Film.mp4")
+        val before = files()
+
+        hasTrash = false
+        manage.deletePages(manga, "Naruto/Season 1", listOf("1.mp4"), toTrash = true) shouldBe true
+        trash.undo(trash.notice.value!!) shouldBe true
+        files() shouldBe before
+        manage.deleteChapters(manga, listOf(chapter(9, "Film.mp4")), toTrash = true) shouldBe 0
+        trash.undo(trash.notice.value!!) shouldBe true
+        files() shouldBe before
+
+        hasTrash = true
+        manage.deletePages(manga, "Naruto/Season 1", listOf("1.mp4"), toTrash = false) shouldBe true
+        manage.deleteChapters(manga, listOf(chapter(9, "Film.mp4")), toTrash = false) shouldBe 0
+        files() shouldBe before - "Season 1/1.mp4" - "Film.mp4"
+        trash.list().shouldBeEmpty()
+    }
+
+    @Test
     fun `nothing changes if an archive can't be written`() = runBlocking<Unit> {
         val before = files()
         listOf<() -> Unit>({ archives.failsAfter = 1 }, { archives.failsAfter = 9; archives.isDamaging = true }).forEach {

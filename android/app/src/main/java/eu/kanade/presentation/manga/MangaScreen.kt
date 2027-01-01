@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga
 
+import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
@@ -64,6 +65,8 @@ import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlin.time.Instant
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import runiyomi.extension.LocalLostSources
+import runiyomi.extension.RemovedStoreCard
 import runiyomi.layout.AppLayout
 import runiyomi.layout.ContinueBar
 import runiyomi.layout.CoverTheme
@@ -73,8 +76,10 @@ import runiyomi.layout.rememberBackdrop
 import runiyomi.layout.seenThrough
 import runiyomi.layout.showsChapterNumbers
 import runiyomi.layout.withoutNumber
+import runiyomi.player.EpisodePictureBox
 import runiyomi.player.chapterProgress
 import runiyomi.player.isEpisode
+import runiyomi.player.showsEpisodePictures
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
@@ -318,6 +323,7 @@ private fun MangaScreenSmallImpl(
     }
 
     val layout = LocalAppLayout.current
+    val removedStore = LocalLostSources.current[state.manga.source]
     val backdrop = rememberBackdrop()
     val nextChapter = remember(state) { state.chapters.getNextUnread(state.manga) }
 
@@ -455,6 +461,15 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
+                    if (removedStore != null) {
+                        item(
+                            key = MangaScreenItem.REMOVED_STORE,
+                            contentType = MangaScreenItem.REMOVED_STORE,
+                        ) {
+                            RemovedStoreCard(removedStore, onMigrateClicked, Modifier.animateItem())
+                        }
+                    }
+
                     item(
                         key = MangaScreenItem.ACTION_ROW,
                         contentType = MangaScreenItem.ACTION_ROW,
@@ -497,6 +512,7 @@ private fun MangaScreenSmallImpl(
                             chapterCount = chapters.size,
                             areEpisodes = chapters.isNotEmpty() && chapters.fastAll { it.chapter.isEpisode },
                             missingChapterCount = state.missingChapterCount,
+                            timeLeft = state.timeLeft,
                             onClick = onFilterClicked,
                         )
                     }
@@ -579,6 +595,7 @@ fun MangaScreenLargeImpl(
     onAllChapterSelected: (Boolean) -> Unit,
     onInvertSelection: () -> Unit,
 ) {
+    val removedStore = LocalLostSources.current[state.manga.source]
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
@@ -702,6 +719,7 @@ fun MangaScreenLargeImpl(
                             onCoverClick = onCoverClicked,
                             doSearch = onSearch,
                         )
+                        if (removedStore != null) RemovedStoreCard(removedStore, onMigrateClicked)
                         MangaActionRow(
                             favorite = state.manga.favorite,
                             trackingCount = state.trackingCount,
@@ -747,6 +765,7 @@ fun MangaScreenLargeImpl(
                                     chapterCount = chapters.size,
                                     areEpisodes = chapters.isNotEmpty() && chapters.fastAll { it.chapter.isEpisode },
                                     missingChapterCount = state.missingChapterCount,
+                                    timeLeft = state.timeLeft,
                                     onClick = onFilterButtonClicked,
                                 )
                             }
@@ -854,11 +873,18 @@ private fun LazyListScope.sharedChapterItems(
                 MissingChapterCountListItem(count = item.count, areEpisodes = areEpisodes, modifier = rowModifier)
             }
             is ChapterList.Item -> {
+                val hasPicture = item.chapter.isEpisode && showsEpisodePictures()
                 val number = item.chapter.chapterNumber
-                    .takeIf { layout.showsChapterNumbers && item.chapter.isRecognizedNumber }
+                    // There's only room for one of them
+                    .takeIf { !hasPicture && layout.showsChapterNumbers && item.chapter.isRecognizedNumber }
                 MangaChapterListItem(
                     modifier = rowModifier,
                     number = number?.let(::formatChapterNumber),
+                    picture = if (hasPicture) {
+                        { EpisodePictureBox(item.chapter) }
+                    } else {
+                        null
+                    },
                     isCurrent = layout == AppLayout.PANELS && item.id == currentChapterId && !item.selected,
                     title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
                         stringResource(
@@ -874,7 +900,11 @@ private fun LazyListScope.sharedChapterItems(
                     readProgress = item.chapter.lastPageRead
                         .takeIf { !item.chapter.read && it > 0L }
                         ?.let { chapterProgress(item.chapter.url, it) },
-                    scanlator = listOfNotNull(item.sourceName, item.chapter.scanlator)
+                    scanlator = listOfNotNull(
+                        item.size?.let { Formatter.formatShortFileSize(LocalContext.current, it) },
+                        item.sourceName,
+                        item.chapter.scanlator,
+                    )
                         .filter { it.isNotBlank() }
                         .joinToString(" • ")
                         .ifEmpty { null },

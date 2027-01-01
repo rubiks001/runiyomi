@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -51,14 +52,15 @@ import coil3.size.Precision
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.util.lang.toTimestampString
+import java.time.format.DateTimeFormatter
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import runiyomi.extension.lostSource
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
-import java.time.format.DateTimeFormatter
 
 /**
  * One manga in the history, in every layout but Classic. All of them have the same buttons: the cover opens the manga's
@@ -97,6 +99,7 @@ internal fun LayoutHistoryItem(
     val resume = Modifier.clickable(onClickLabel = stringResource(MR.strings.action_resume), onClick = onClickResume)
     when (layout) {
         AppLayout.CLASSIC, AppLayout.PANELS -> PanelEntry(entry, resume, modifier, actions)
+        AppLayout.SPOTLIGHT -> StageEntry(entry, resume, modifier, actions)
         AppLayout.SHELF -> ShelfEntry(entry, resume, modifier, actions)
         AppLayout.POSTER -> PosterEntry(entry, resume, modifier, actions)
         AppLayout.INDEX -> TimelineEntry(entry, isFirst, isLast, resume, modifier, actions)
@@ -160,6 +163,44 @@ private fun PanelEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier
             Caption(entry.time)
         }
         Column { actions() }
+    }
+}
+
+/** A card in the colour of the cover, with a glow behind it. */
+@Composable
+private fun StageEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier, actions: @Composable () -> Unit) {
+    val colors = stageColors(rememberCoverTone(entry.cover, entry.cover.run { "$mangaId;$url;$lastModified" }))
+    Row(
+        modifier = modifier
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .stage(
+                colors = colors,
+                center = {
+                    val x = 46.dp.toPx()
+                    Offset(if (layoutDirection == LayoutDirection.Ltr) x else size.width - x, size.height / 2)
+                },
+                radius = { 130.dp.toPx() },
+            )
+            .then(resume)
+            .padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MangaCover.Book(
+            data = entry.cover,
+            modifier = Modifier.width(68.dp).shadow(5.dp, CoverShape).background(colors.back),
+            shape = CoverShape,
+            onClick = entry.onClickCover,
+        )
+        CompositionLocalProvider(LocalContentColor provides colors.text) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Title(entry.title, MaterialTheme.typography.titleMedium)
+                Caption(entry.subtitle)
+            }
+            Column { actions() }
+        }
     }
 }
 
@@ -392,7 +433,7 @@ private val GlassCoverShape = RoundedCornerShape(12.dp)
 private fun CoverCrop(entry: HistoryEntry, modifier: Modifier) = AsyncImage(
     model = entry.cover,
     contentDescription = null,
-    modifier = modifier,
+    modifier = modifier.lostSource(entry.cover),
     alignment = BiasAlignment(0f, -0.4f),
     contentScale = ContentScale.Crop,
 )

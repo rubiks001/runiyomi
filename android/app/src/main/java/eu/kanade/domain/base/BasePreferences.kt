@@ -58,6 +58,18 @@ class BasePreferences(
     /** Whether the notes of the version the user updated to are still to be shown. */
     val showWhatsNew: Preference<Boolean> = preferenceStore.getBoolean(Preference.appStateKey("show_whats_new"), false)
 
+    /** Whether the user was asked to allow notifications, apart from the first setup. */
+    val askedForNotifications: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("asked_for_notifications"),
+        false,
+    )
+
+    /** Whether the extension store that comes with the app was added. It stays away if the user removes it. */
+    val addedDefaultStore: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("added_default_store"),
+        false,
+    )
+
     /** The last version the user was told about, so that they only hear of it once. */
     val appUpdateTold: Preference<String> = preferenceStore.getString(Preference.appStateKey("app_update_told"), "")
 

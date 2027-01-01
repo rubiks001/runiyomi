@@ -2,7 +2,6 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,9 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -62,6 +60,9 @@ import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
 import runiyomi.brand.CubeScene
+import runiyomi.extension.RemovedStore
+import runiyomi.extension.RemovedStoreDialog
+import runiyomi.extension.bringBack
 import runiyomi.layout.BrowseHeader
 import runiyomi.layout.LocalAppLayout
 import tachiyomi.core.common.i18n.stringResource
@@ -156,6 +157,7 @@ private fun ExtensionContent(
 ) {
     val context = LocalContext.current
     var notLoadedState by remember { mutableStateOf<Extension.NotLoaded?>(null) }
+    var removedStoreState by remember { mutableStateOf<RemovedStore?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
 
     FastScrollLazyColumn(
@@ -206,6 +208,17 @@ private fun ExtensionContent(
                             modifier = Modifier.animateItem(),
                         )
                     }
+                    is ExtensionUiModel.Header.Removed -> {
+                        ExtensionHeader(
+                            textRes = MR.strings.store_removed,
+                            modifier = Modifier.animateItem(),
+                            action = {
+                                Button(onClick = { context.bringBack(header.store) }) {
+                                    Text(stringResource(MR.strings.store_removed_add_back))
+                                }
+                            },
+                        )
+                    }
                 }
             }
 
@@ -229,6 +242,7 @@ private fun ExtensionContent(
                             is Extension.Loaded -> onOpenExtension(it)
                             is Extension.NotLoaded -> {
                                 notLoadedState = it
+                                removedStoreState = item.removedStore
                             }
                         }
                     },
@@ -239,6 +253,7 @@ private fun ExtensionContent(
                             is Extension.Loaded -> onOpenExtension(it)
                             is Extension.NotLoaded -> {
                                 notLoadedState = it
+                                removedStoreState = item.removedStore
                             }
                         }
                     },
@@ -258,6 +273,7 @@ private fun ExtensionContent(
                                     onUpdateExtension(it)
                                 } else {
                                     notLoadedState = it
+                                    removedStoreState = item.removedStore
                                 }
                             }
                         }
@@ -268,7 +284,15 @@ private fun ExtensionContent(
     }
     notLoadedState?.let { extension ->
         val dismiss = { notLoadedState = null }
-        if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
+        val removedStore = removedStoreState
+        if (removedStore != null) {
+            RemovedStoreDialog(
+                store = removedStore,
+                onTrust = { onTrustExtension(extension) },
+                onUninstall = { onUninstallExtension(extension) },
+                onDismissRequest = dismiss,
+            )
+        } else if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
             ExtensionTrustDialog(
                 onClickConfirm = {
                     onTrustExtension(extension)
@@ -303,7 +327,7 @@ private fun ExtensionItem(
     onClickItemSecondaryAction: (Extension) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val (extension, installStep) = item
+    val (extension, installStep, removedStore) = item
     val store = when (extension) {
         is Extension.Available -> extension.store
         is Extension.Installed -> extension.store
@@ -314,12 +338,13 @@ private fun ExtensionItem(
         onClickItem = { onClickItem(extension) },
         onLongClickItem = { onLongClickItem(extension) },
         icon = {
-            ExtensionItemIcon(extension = extension, installStep = installStep)
+            ExtensionItemIcon(extension = extension, installStep = installStep, isLost = item.isLost)
         },
         action = {
             ExtensionItemActions(
                 extension = extension,
                 installStep = installStep,
+                isLost = item.isLost,
                 onClickItemCancel = onClickItemCancel,
                 onClickItemAction = onClickItemAction,
                 onClickItemSecondaryAction = onClickItemSecondaryAction,
@@ -330,6 +355,7 @@ private fun ExtensionItem(
             extension = extension,
             installStep = installStep,
             store = store,
+            removedStore = removedStore,
             modifier = Modifier.weight(1f),
         )
     }
@@ -340,6 +366,7 @@ private fun ExtensionItemContent(
     extension: Extension,
     installStep: InstallStep,
     store: ExtensionStore?,
+    removedStore: RemovedStore?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -362,7 +389,22 @@ private fun ExtensionItemContent(
             )
         }
 
-        ExtensionItemMetadata(extension = extension, installStep = installStep)
+        if (removedStore != null) {
+            Text(
+                text = removedStore.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textDecoration = TextDecoration.LineThrough,
+            )
+        }
+
+        ExtensionItemMetadata(
+            extension = extension,
+            installStep = installStep,
+            isStoreRemoved = removedStore != null,
+        )
     }
 }
 
@@ -370,6 +412,7 @@ private fun ExtensionItemContent(
 private fun ExtensionItemIcon(
     extension: Extension,
     installStep: InstallStep,
+    isLost: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -393,9 +436,14 @@ private fun ExtensionItemIcon(
             modifier = Modifier
                 .matchParentSize()
                 .padding(padding),
+            isLost = isLost,
         )
     }
 }
+
+/** Whether it's switched off because its store was removed, and not kept by trusting it. */
+private val ExtensionUiModel.Item.isLost
+    get() = removedStore != null && extension is Extension.NotLoaded
 
 /**
  * Plain text for what an extension simply is, pills for the few things worth noticing about it.
@@ -405,6 +453,7 @@ private fun ExtensionItemIcon(
 private fun ExtensionItemMetadata(
     extension: Extension,
     installStep: InstallStep,
+    isStoreRemoved: Boolean,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(
@@ -438,6 +487,7 @@ private fun ExtensionItemMetadata(
                 else -> null
             }?.let { it to MaterialTheme.colorScheme.primary },
             when {
+                isStoreRemoved -> MR.strings.store_removed to MaterialTheme.colorScheme.error
                 extension is Extension.NotLoaded ->
                     extension.reason.labelRes?.let { it to MaterialTheme.colorScheme.error }
                 extension is Extension.Loaded && extension.isObsolete ->
@@ -459,6 +509,7 @@ private fun ExtensionItemMetadata(
 private fun ExtensionItemActions(
     extension: Extension,
     installStep: InstallStep,
+    isLost: Boolean,
     modifier: Modifier = Modifier,
     onClickItemCancel: (Extension) -> Unit = {},
     onClickItemAction: (Extension) -> Unit = {},
@@ -485,7 +536,7 @@ private fun ExtensionItemActions(
                     .takeIf { extension.sources.isNotEmpty() }
             }
             is Extension.Loaded -> MaterialSymbols.Rounded.Settings to MR.strings.action_settings
-            is Extension.NotLoaded -> if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
+            is Extension.NotLoaded -> if (extension.reason is Extension.NotLoaded.Reason.Untrusted && !isLost) {
                 MaterialSymbols.Rounded.VerifiedUser to MR.strings.ext_trust
             } else {
                 MaterialSymbols.Rounded.Info to MR.strings.ext_not_loaded_details

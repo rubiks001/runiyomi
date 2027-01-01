@@ -124,6 +124,12 @@ private fun ColumnScope.FilterPage(
         state = filterVideos,
         onClick = { viewModel.toggleFilter(LibraryPreferences::filterVideos) },
     )
+    val filterNewChapters by viewModel.libraryPreferences.filterNewChapters.collectAsState()
+    TriStateItem(
+        label = stringResource(MR.strings.spotlight_new_chapters),
+        state = filterNewChapters,
+        onClick = { viewModel.toggleFilter(LibraryPreferences::filterNewChapters) },
+    )
     // TODO: re-enable when custom intervals are ready for stable
     if ((!isReleaseBuildType) && LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in autoUpdateMangaRestrictions) {
         val filterIntervalCustom by viewModel.libraryPreferences.filterIntervalCustom.collectAsState()
@@ -312,6 +318,11 @@ private fun ColumnScope.DisplayPage(
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_continue_reading_button),
         pref = viewModel.libraryPreferences.showContinueReadingButton,
+    )
+
+    CheckboxItem(
+        label = stringResource(MR.strings.pref_quick_filters),
+        pref = viewModel.libraryPreferences.quickFilters,
     )
 
     HeadingItem(MR.strings.tabs_header)

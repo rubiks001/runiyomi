@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
+import runiyomi.extension.lostSource
 
 enum class MangaCover(val ratio: Float) {
     Square(1f / 1f),
@@ -45,7 +46,8 @@ enum class MangaCover(val ratio: Float) {
                     } else {
                         Modifier
                     },
-                ),
+                )
+                .lostSource(data),
             contentScale = ContentScale.Crop,
         )
     }

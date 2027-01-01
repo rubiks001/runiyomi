@@ -14,12 +14,16 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,14 +35,24 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import mihon.app.di.appGraph
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 /** Every layout as a small drawing of the library. */
 @Composable
 internal fun LayoutPicker(value: AppLayout, onItemClick: (AppLayout) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val ratings = remember { context.appGraph.layoutRatings }
+    val best by ratings.bestName.collectAsState()
+    LaunchedEffect(ratings) { ratings.refreshBest() }
+
     LazyRow(
         modifier = modifier.selectableGroup(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -59,6 +73,7 @@ internal fun LayoutPicker(value: AppLayout, onItemClick: (AppLayout) -> Unit, mo
             ) {
                 LayoutPreview(layout, isSelected = layout == value)
                 Text(stringResource(layout.titleRes), style = MaterialTheme.typography.titleSmall)
+                if (layout.name == best) HighestRated()
                 Text(
                     text = stringResource(layout.summaryRes),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -69,6 +84,18 @@ internal fun LayoutPicker(value: AppLayout, onItemClick: (AppLayout) -> Unit, mo
             }
         }
     }
+}
+
+@Composable
+private fun HighestRated() {
+    Text(
+        text = stringResource(MR.strings.layout_highest_rated),
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.primary, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+        color = MaterialTheme.colorScheme.onPrimary,
+        style = MaterialTheme.typography.labelSmall,
+    )
 }
 
 @Composable
@@ -119,6 +146,26 @@ private fun DrawScope.drawLibrary(layout: AppLayout, colors: ColorScheme) {
 
     val ink = Color(0xFF111111)
     when (layout) {
+        AppLayout.SPOTLIGHT -> {
+            val isDark = colors.background.luminance() < 0.5f
+            val back = if (isDark) Color(0xFF2E2442) else Color(0xFFEFE8FE)
+            box(text, 8f, 9f, 36f, 6f, 2f)
+            box(back, 6f, 20f, 88f, 62f, 7f)
+            repeat(3) { drawCircle(colors.primary, 25f - it * 4f, Offset(28f, 51f), alpha = 0.12f) }
+            box(colors.primaryContainer, 16f, 33f, 24f, 36f, 2f)
+            box(text, 50f, 38f, 36f, 5f, 2f)
+            box(text.copy(alpha = 0.5f), 50f, 47f, 27f, 3f, 1.5f)
+            box(if (isDark) Color.White else colors.primary, 50f, 57f, 30f, 11f, 5.5f)
+            box(text, 8f, 90f, 28f, 4f, 2f)
+            repeat(4) { box(covers[(it + 1) % 6], 8f + it * 26f, 98f, 22f, 32f, 3f) }
+            box(colors.surfaceContainer, 6f, 138f, 68f, 17f, 7f)
+            box(colors.primary.copy(alpha = 0.25f), 8f, 140f, 15f, 13f, 5f)
+            repeat(5) {
+                drawCircle(if (it == 0) colors.primary else colors.outline, 2.5f, Offset(15.5f + it * 12.5f, 146.5f))
+            }
+            drawCircle(colors.primary, 8.5f, Offset(86f, 146.5f))
+            drawCircle(covers[2], 7f, Offset(86f, 146.5f))
+        }
         AppLayout.CLASSIC -> {
             box(text, 8f, 9f, 36f, 6f, 2f)
             repeat(6) { box(covers[it], 8f + it % 3 * 29f, 24f + it / 3 * 48f, 26f, 40f, 3f) }

@@ -7,6 +7,7 @@ import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import mihon.domain.extension.model.ContentWarning
 import mihon.domain.migration.models.MigrationFlag
+import runiyomi.extension.RemovedStore
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -45,7 +46,7 @@ class SourcePreferences(
 
     val enabledContentWarnings: Preference<Set<ContentWarning>> = preferenceStore.getEnumSet(
         "enabled_content_warnings",
-        setOf(ContentWarning.SAFE, ContentWarning.MIXED, ContentWarning.NSFW),
+        setOf(ContentWarning.SAFE, ContentWarning.MIXED),
     )
 
     val applyContentWarningsToInstalled: Preference<Boolean> = preferenceStore.getBoolean(
@@ -72,6 +73,13 @@ class SourcePreferences(
     val trustedExtensions: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("trusted_extensions"),
         emptySet(),
+    )
+
+    val removedStores: Preference<List<RemovedStore>> = preferenceStore.getObjectFromString(
+        key = "removed_extension_stores",
+        defaultValue = emptyList(),
+        serializer = RemovedStore::serialize,
+        deserializer = RemovedStore::deserialize,
     )
 
     val globalSearchFilterState: Preference<Boolean> = preferenceStore.getBoolean(

@@ -59,6 +59,11 @@ object Notifications {
     const val ID_BACKUP_COMPLETE = -502
     const val ID_RESTORE_COMPLETE = -504
 
+    /** Work on the user's own files, see [runiyomi.notify.LongJobs]. */
+    const val CHANNEL_LOCAL_PROGRESS = "local_progress_channel"
+    const val ID_LOCAL_READING = -601
+    const val ID_LOCAL_WRITING = -602
+
     /**
      * Notification channel used for Incognito Mode
      */
@@ -80,7 +85,6 @@ object Notifications {
         "downloader_complete_channel",
         "backup_restore_complete_channel",
         "library_channel",
-        "library_progress_channel",
         "updates_ext_channel",
         "downloader_cache_renewal",
         "crash_logs_channel",
@@ -155,6 +159,10 @@ object Notifications {
                     setGroup(GROUP_BACKUP_RESTORE)
                     setShowBadge(false)
                     setSound(null, null)
+                },
+                buildNotificationChannel(CHANNEL_LOCAL_PROGRESS, IMPORTANCE_LOW) {
+                    setName(context.stringResource(MR.strings.local_source))
+                    setShowBadge(false)
                 },
                 buildNotificationChannel(CHANNEL_INCOGNITO_MODE, IMPORTANCE_LOW) {
                     setName(context.stringResource(MR.strings.pref_incognito_mode))

@@ -20,11 +20,17 @@
   "download": "Unduh",
   "early": "Runiyomi masih versi uji awal.",
   "new": "Baru di {v}",
-  "news_version": "0.14.0",
+  "news_version": "0.15.0",
   "news": [
-    "Kubus kini menunjukkan apa yang terjadi: saat halaman disimpan, ada bab baru, sumber ditambahkan, dan lainnya. Kamu bisa mematikannya di Pengaturan, Tampilan",
-    "Yang ditambahkan Runiyomi kini tersedia dalam 11 bahasa",
-    "Ada yang tidak berfungsi? Ketuk \"Laporkan masalah\" di Lainnya, Tentang"
+    "Tata letak baru: Spotlight. Yang sedang kamu baca tampil paling atas, dan satu tombol membawamu kembali dari tab mana pun. Pengguna baru mulai dengan ini, punyamu tetap seperti semula",
+    "Urutkan menurut ukuran, terbesar atau terkecil dulu: berkas lokal, folder, bab, dan video",
+    "Filter cepat di atas pustaka: Di perangkat, Bab baru, dan Selesai. Halaman setiap manga juga menunjukkan berapa lama lagi sampai selesai dibaca",
+    "Notifikasi menampilkan sejauh mana prosesnya beserta namanya: pembaruan, dan kini juga berkas lokalmu serta konversi bab, bahkan saat aplikasi diperkecil. Android harus mengizinkannya, dan Runiyomi bertanya sekali",
+    "Setiap tata letak kini punya bilah sampingnya sendiri: huruf untuk melompat di pustaka dan berkas lokalmu, atau pegangan untuk digeser. Di berkas lokal, kamu bisa menahan sebuah folder untuk memilihnya, dan menghapus seluruh folder",
+    "Video kini punya gambar dan durasinya di daftar. Tiga titik di pemutar menampilkan nama dan ukuran berkas, dan bisa memindahkannya ke tempat sampah atau menghapusnya. Pembaruan bisa dibersihkan, seperti riwayat",
+    "Toko ekstensi milik komunitas Keiyoushi sudah ada sejak awal. Toko ini tidak dikelola Runiyomi, dan kamu bisa menghapusnya di Pengaturan, Jelajahi",
+    "Jika kamu menghapus toko ekstensi, ekstensi dan manganya kini menunjukkannya, dan satu ketukan mengembalikan semuanya",
+    "Setelah sekitar dua minggu memakai sebuah tata letak, Runiyomi bertanya sekali bagaimana pendapatmu, dengan satu sampai lima kubus. Kamu bisa melewatinya atau mematikannya di Pengaturan, Tampilan"
   ],
   "features_title": "Sudah ada di aplikasi",
   "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",
@@ -43,7 +49,7 @@
     ],
     [
       "Ekstensi pilihanmu",
-      "Tempel tautan repo ekstensi Tachiyomi atau Mihon, lalu pasang sumber yang kamu mau. Tidak ada yang disertakan."
+      "Toko milik komunitas Keiyoushi sudah tercantum sejak awal. Pasang sumber yang kamu mau, tambahkan repo Tachiyomi atau Mihon lain lewat tautannya, atau hapus toko itu."
     ],
     [
       "Baca sesukamu",
@@ -54,8 +60,8 @@
       "Simpan halaman favoritmu di satu tempat, diurutkan per manga. Perbesar, potong, putar, ganti nama, bagikan, atau hapus."
     ],
     [
-      "Tujuh tata letak",
-      "Tetap dengan tampilan klasik, atau ganti ke sampul besar, rak buku, panel manga, atau kaca buram. Semuanya bekerja dengan cara yang sama."
+      "Delapan tata letak",
+      "Mulai dengan Spotlight, yang menampilkan bacaanmu saat ini paling atas, atau pilih tampilan klasik, sampul besar, rak buku, panel manga, atau kaca buram. Semuanya bekerja dengan cara yang sama."
     ],
     [
       "Satu manga, banyak sumber",
@@ -79,10 +85,11 @@
     ]
   ],
   "layouts_title": "Pilih tata letakmu",
-  "layouts_lead": "Pilih saat pertama kali membuka aplikasi, atau lewati dan tetap memakai Classic. Kamu bisa mengganti kapan saja.",
+  "layouts_lead": "Pilih saat pertama kali membuka aplikasi, atau lewati dan mulai dengan Spotlight. Classic tampil seperti Tachiyomi dan Mihon. Kamu bisa mengganti kapan saja.",
   "layouts_page": "Sebuah manga di Poster",
   "layouts_history": "Riwayat di {n}",
   "layouts_alt": [
+    "Tata letak Spotlight: manga yang sedang dibaca di atas, dengan bab baru di bawahnya",
     "Tata letak Classic: kisi sampul di pustaka",
     "Tata letak Panels: garis hitam tebal dan sudut miring, dengan bab terakhir di atas",
     "Tata letak Shelf: setiap kategori adalah rak buku",
@@ -115,7 +122,7 @@
     ],
     [
       "Apakah sudah ada manganya?",
-      "Tidak. Runiyomi tidak berisi manga maupun ekstensi. Kamu membaca file di ponselmu, atau menambahkan repo ekstensi pilihanmu."
+      "Tidak. Runiyomi tidak berisi manga, dan tidak ada ekstensi yang terpasang sebelum kamu memilihnya. Kamu membaca file di ponselmu atau memasang ekstensi. Aplikasi ini mencantumkan toko milik komunitas Keiyoushi, yang tidak dikelola Runiyomi. Kamu bisa menghapusnya dan menambahkan yang lain."
     ],
     [
       "File apa saja yang bisa dibaca?",
@@ -135,7 +142,7 @@
     ],
     [
       "Apakah Runiyomi tahu apa yang saya baca?",
-      "Tidak. Aplikasi ini tidak memakai akun dan tidak mengirimkan apa yang Anda baca kepada kami. Kami hanya menghitung unduhan aplikasi: versinya, berkasnya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Nama dan alamat IP tidak disimpan."
+      "Tidak. Aplikasi ini tidak memakai akun dan tidak mengirimkan apa yang Anda baca kepada kami. Kami hanya menghitung unduhan aplikasi: versinya, berkasnya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
     ]
   ],
   "source_title": "Kode sumber",
@@ -144,7 +151,7 @@
     "Ada yang tidak berfungsi?",
     "Laporkan masalah"
   ],
-  "disclaimer": "Runiyomi tidak menyimpan atau menyediakan manga maupun ekstensi. Aplikasi ini berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
+  "disclaimer": "Runiyomi tidak menyimpan manga maupun ekstensi. Toko ekstensi yang tercantum dikelola komunitas Keiyoushi. Runiyomi berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
   "js": {
     "version": "Versi {v}, masih versi uji awal.",
     "latest": "Versi terbaru: {v}, masih versi uji awal.",

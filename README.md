@@ -14,13 +14,14 @@ so it feels familiar from the start while adding more control.
 
 ## Features
 
-- Read manga stored on your phone or from extensions
+- Read manga stored on your phone or from extensions. The store of the Keiyoushi community, which isn't run by
+  Runiyomi, is listed from the start
 - Rename or delete local chapters and pages, rearrange pages, and edit manga details
 - Join pages that belong together, or read two pages side by side
 - Bring back deleted manga, chapters and pages from the trash
 - Watch videos next to your manga as episodes, with gestures, subtitles and a small window
 - Combine the same manga from several sources into one entry
-- Choose from seven layouts, from the classic grid to frosted glass
+- Choose from eight layouts, from one that puts what you are reading first to the classic grid and frosted glass
 - Keep every page you save in a gallery sorted by manga, and crop, rotate or share it
 - Sort and filter local manga
 - Get told when a new version is out, and install it from the app

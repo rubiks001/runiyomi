@@ -37,7 +37,7 @@
     ],
     [
       "Extensions you choose",
-      "Paste the link of a Tachiyomi or Mihon extension repo, then install the sources you want. None are included."
+      "The store of the Keiyoushi community is listed from the start. Install the sources you want, add other Tachiyomi or Mihon repos by their link, or remove it."
     ],
     [
       "Read your way",
@@ -48,8 +48,8 @@
       "Keep the pages you love in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them."
     ],
     [
-      "Seven layouts",
-      "Keep the classic look, or switch to big covers, bookshelves, manga panels or frosted glass. Everything works the same in each one."
+      "Eight layouts",
+      "Start with Spotlight, where what you’re reading comes first, or pick the classic look, big covers, bookshelves, manga panels or frosted glass. Everything works the same in each one."
     ],
     [
       "One manga, many sources",
@@ -73,10 +73,11 @@
     ]
   ],
   "layouts_title": "Pick your layout",
-  "layouts_lead": "Choose one when you first open the app, or skip it and keep Classic. You can switch at any time.",
+  "layouts_lead": "Choose one when you first open the app, or skip it and start with Spotlight. Classic looks like Tachiyomi and Mihon. You can switch at any time.",
   "layouts_page": "A manga in Poster",
   "layouts_history": "History in {n}",
   "layouts_alt": [
+    "Spotlight layout: the manga you are reading at the top, with new chapters below",
     "Classic layout: a grid of covers in the library",
     "Panels layout: bold black lines and slanted corners, with the last chapter on top",
     "Shelf layout: every category is a bookshelf",
@@ -109,7 +110,7 @@
     ],
     [
       "Does it come with manga?",
-      "No. Runiyomi has no manga and no extensions in it. You read files on your phone, or add the extension repos you choose."
+      "No. Runiyomi has no manga in it, and no extension is installed until you choose one. You read files on your phone, or install extensions. The app lists the store of the Keiyoushi community, which isn’t run by Runiyomi. You can remove it and add others."
     ],
     [
       "Which files can it read?",
@@ -129,7 +130,7 @@
     ],
     [
       "Does Runiyomi know what I read?",
-      "No. The app has no account and doesn’t send us what you read. We only count downloads of the app: the version, the file, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. No names and no IP addresses are kept."
+      "No. The app has no account and doesn’t send us what you read. We only count downloads of the app: the version, the file, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. If you rate a layout, we also get the rating, the app’s version and a random number. No names and no IP addresses are kept."
     ]
   ],
   "source_title": "Source code",
@@ -138,7 +139,7 @@
     "Something not working?",
     "Report a problem"
   ],
-  "disclaimer": "Runiyomi does not host or provide any manga or extensions. It is based on {mihon} and is not run by the Mihon team.",
+  "disclaimer": "Runiyomi does not host any manga or extensions. The extension store it lists is run by the Keiyoushi community. Runiyomi is based on {mihon} and is not run by the Mihon team.",
   "js": {
     "version": "Version {v}, an early test version.",
     "latest": "Latest version: {v}, an early test version.",

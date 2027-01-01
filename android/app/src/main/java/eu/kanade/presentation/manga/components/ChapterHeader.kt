@@ -9,13 +9,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.util.toDurationString
+import runiyomi.reading.rounded
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.time.Duration
 
 @Composable
 fun ChapterHeader(
@@ -25,6 +29,7 @@ fun ChapterHeader(
     missingChapterCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    timeLeft: Duration? = null,
 ) {
     Column(
         modifier = modifier
@@ -49,6 +54,17 @@ fun ChapterHeader(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
+
+        if (timeLeft != null) {
+            Text(
+                text = stringResource(
+                    if (areEpisodes) MR.strings.time_left_to_watch else MR.strings.time_left_to_read,
+                    timeLeft.rounded().toDurationString(LocalContext.current, fallback = ""),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         MissingChaptersWarning(missingChapterCount, areEpisodes)
     }

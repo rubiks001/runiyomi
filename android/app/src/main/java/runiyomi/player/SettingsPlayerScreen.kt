@@ -30,6 +30,10 @@ object SettingsPlayerScreen : SearchableSettings {
                 preference = preferences.autoNext,
                 title = stringResource(MR.strings.player_auto_next),
             ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = preferences.listPictures,
+                title = stringResource(MR.strings.player_list_pictures),
+            ),
             Preference.PreferenceItem.ListPreference(
                 preference = preferences.soundStart,
                 entries = SoundStart.entries.associateWith { stringResource(it.label) },

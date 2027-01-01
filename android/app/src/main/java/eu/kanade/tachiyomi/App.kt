@@ -24,6 +24,7 @@ import coil3.util.DebugLogger
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
@@ -72,6 +73,8 @@ import mihon.core.migration.Migrator
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
 import mihon.telemetry.TelemetryConfig
 import org.conscrypt.Conscrypt
+import runiyomi.extension.DefaultExtensionStore
+import runiyomi.layout.LayoutRatings
 import runiyomi.trash.Trash
 import runiyomi.update.WhatsNew
 import tachiyomi.core.common.i18n.stringResource
@@ -100,6 +103,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Inject private lateinit var networkPreferences: NetworkPreferences
 
     @Inject private lateinit var uiPreferences: UiPreferences
+
+    @Inject private lateinit var sourcePreferences: SourcePreferences
 
     // Lazy: only the image loader uses these, and process starts without UI (workers, receivers) never build it
     @Inject private lateinit var coverCache: Lazy<CoverCache>
@@ -235,6 +240,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             "Migration from ${preference.get()} to ${BuildConfig.VERSION_CODE} with ${migrations.size} migration(s)"
         }
         WhatsNew.prepare(preference.get(), basePreferences)
+        LayoutRatings.keepLayout(preference.get(), uiPreferences)
+        DefaultExtensionStore.keepContentWarnings(preference.get(), sourcePreferences)
         Migrator.initialize(
             old = preference.get(),
             new = BuildConfig.VERSION_CODE,

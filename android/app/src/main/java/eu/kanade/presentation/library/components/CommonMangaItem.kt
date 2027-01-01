@@ -54,6 +54,7 @@ import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import runiyomi.extension.lostSource
 import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BadgeGroup
@@ -278,7 +279,8 @@ fun MangaStaggeredGridItem(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(MaterialTheme.shapes.extraSmall)
-                            .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
+                            .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha)
+                            .lostSource(coverData),
                     )
                 },
                 badgesStart = coverBadgeStart,

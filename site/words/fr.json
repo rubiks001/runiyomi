@@ -20,11 +20,17 @@
   "download": "Télécharger",
   "early": "Runiyomi est une première version de test.",
   "new": "Nouveautés de la {v}",
-  "news_version": "0.14.0",
+  "news_version": "0.15.0",
   "news": [
-    "Le cube montre maintenant ce qui se passe : une page enregistrée, de nouveaux chapitres, une source ajoutée et plus encore. Vous pouvez le désactiver dans Paramètres, Apparence",
-    "Ce que Runiyomi ajoute est maintenant disponible en 11 langues",
-    "Quelque chose ne marche pas ? Appuyez sur « Signaler un problème » sous Plus, À propos"
+    "Nouvelle présentation : Spotlight. Ce que vous lisez passe en premier, et un bouton vous y ramène depuis chaque onglet. Les nouveaux utilisateurs commencent avec elle, la vôtre ne change pas",
+    "Trier par taille, les plus grands ou les plus petits d’abord : fichiers locaux, dossiers, chapitres et vidéos",
+    "Filtres rapides au-dessus de la bibliothèque : Sur l’appareil, Nouveaux chapitres et Terminé. Et la page de chaque manga indique le temps qu’il vous reste à lire",
+    "Les notifications montrent où en sont les choses, avec les noms : les mises à jour, et maintenant aussi vos fichiers locaux et la conversion des chapitres, même quand l’appli est réduite. Android doit l’autoriser, et Runiyomi le demande une seule fois",
+    "Chaque disposition a maintenant sa propre barre latérale : des lettres où aller directement dans la bibliothèque et dans vos fichiers locaux, ou une poignée à faire glisser. Dans vos fichiers locaux, un appui long sur un dossier le sélectionne, et vous pouvez supprimer des dossiers entiers",
+    "Les vidéos ont une image et leur durée dans la liste. Les trois points du lecteur vidéo montrent le nom et la taille du fichier, et permettent de le mettre à la corbeille ou de le supprimer. Les mises à jour peuvent être effacées, comme l’historique",
+    "Le magasin d’extensions de la communauté Keiyoushi est présent dès le départ. Il n’est pas géré par Runiyomi, et vous pouvez le retirer dans Paramètres, Explorer",
+    "Quand vous retirez un magasin d’extensions, ses extensions et ses mangas le montrent, et un seul geste fait tout revenir",
+    "Après environ deux semaines avec une disposition, Runiyomi vous demande une seule fois votre avis, avec un à cinq cubes. Vous pouvez passer la question ou la désactiver dans Paramètres, Apparence"
   ],
   "features_title": "Déjà dans l’application",
   "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",
@@ -43,7 +49,7 @@
     ],
     [
       "Les extensions de votre choix",
-      "Collez le lien d’un dépôt d’extensions Tachiyomi ou Mihon, puis installez les sources voulues. Aucune n’est incluse."
+      "Le magasin de la communauté Keiyoushi est présent dès le départ. Installez les sources voulues, ajoutez d’autres dépôts Tachiyomi ou Mihon avec leur lien, ou retirez-le."
     ],
     [
       "Lisez à votre façon",
@@ -54,8 +60,8 @@
       "Gardez au même endroit les pages que vous aimez, classées par manga. Zoomez, recadrez, tournez, renommez, partagez ou supprimez-les."
     ],
     [
-      "Sept présentations",
-      "Gardez l’aspect classique, ou passez aux grandes couvertures, aux étagères, aux cases de manga ou au verre dépoli. Tout fonctionne de la même façon."
+      "Huit présentations",
+      "Commencez avec Spotlight, où ce que vous lisez passe en premier, ou choisissez l’aspect classique, les grandes couvertures, les étagères, les cases de manga ou le verre dépoli. Tout fonctionne de la même façon."
     ],
     [
       "Un manga, plusieurs sources",
@@ -79,10 +85,11 @@
     ]
   ],
   "layouts_title": "Choisissez votre présentation",
-  "layouts_lead": "Choisissez-en une à la première ouverture, ou passez l’étape et gardez Classic. Vous pouvez changer à tout moment.",
+  "layouts_lead": "Choisissez-en une à la première ouverture, ou passez l’étape et commencez avec Spotlight. Classic ressemble à Tachiyomi et Mihon. Vous pouvez changer à tout moment.",
   "layouts_page": "Un manga dans Poster",
   "layouts_history": "Historique dans {n}",
   "layouts_alt": [
+    "Présentation Spotlight : le manga en cours en haut, avec les nouveaux chapitres en dessous",
     "Présentation Classic : une grille de couvertures dans la bibliothèque",
     "Présentation Panels : traits noirs et coins inclinés, avec le dernier chapitre en haut",
     "Présentation Shelf : chaque catégorie est une étagère",
@@ -115,7 +122,7 @@
     ],
     [
       "Des mangas sont-ils fournis ?",
-      "Non. Runiyomi ne contient ni manga ni extension. Vous lisez les fichiers de votre téléphone, ou ajoutez les dépôts d’extensions de votre choix."
+      "Non. Runiyomi ne contient aucun manga, et aucune extension n’est installée avant que vous la choisissiez. Vous lisez les fichiers de votre téléphone ou installez des extensions. L’application affiche le magasin de la communauté Keiyoushi, qui n’est pas géré par Runiyomi. Vous pouvez le retirer et en ajouter d’autres."
     ],
     [
       "Quels fichiers peut-il lire ?",
@@ -135,7 +142,7 @@
     ],
     [
       "Runiyomi sait-il ce que je lis ?",
-      "Non. L’application n’a pas de compte et ne nous envoie pas ce que vous lisez. Nous comptons seulement les téléchargements de l’application : la version, le fichier, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Aucun nom ni aucune adresse IP n’est conservé."
+      "Non. L’application n’a pas de compte et ne nous envoie pas ce que vous lisez. Nous comptons seulement les téléchargements de l’application : la version, le fichier, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, nous recevons aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé."
     ]
   ],
   "source_title": "Code source",
@@ -144,7 +151,7 @@
     "Quelque chose ne marche pas ?",
     "Signaler un problème"
   ],
-  "disclaimer": "Runiyomi n’héberge et ne fournit ni manga ni extension. Il est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
+  "disclaimer": "Runiyomi n’héberge ni manga ni extension. Le magasin d’extensions affiché est géré par la communauté Keiyoushi. Runiyomi est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
   "js": {
     "version": "Version {v}, une première version de test.",
     "latest": "Dernière version : {v}, une première version de test.",

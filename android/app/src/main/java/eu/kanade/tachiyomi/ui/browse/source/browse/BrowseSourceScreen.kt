@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.paging.LoadState
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
@@ -39,7 +41,10 @@ import eu.kanade.presentation.browse.MissingSourceScreen
 import eu.kanade.presentation.browse.components.BrowseSourceToolbar
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.manga.DuplicateMangaDialog
+import eu.kanade.presentation.manga.components.LocalFoldersBottomActionMenu
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -57,10 +62,13 @@ import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.Folder
+import mihon.icons.materialsymbols.rounded.SelectAll
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.local.FolderShelfScreen
 import runiyomi.local.LocalFoldersScreen
 import runiyomi.local.LocalReaderProgress
@@ -73,6 +81,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.filter.LocalFilters
+import tachiyomi.source.local.io.LocalMangaUrl
 
 data class BrowseSourceScreen(
     val sourceId: Long,
@@ -130,6 +139,13 @@ data class BrowseSourceScreen(
             )
         }
 
+        val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
+        val localFolders by viewModel.localFolders.collectAsState()
+        val isRead = mangaList.loadState.refresh is LoadState.NotLoading
+        LaunchedEffect(isRead, state.listing) { if (isRead) viewModel.findLocalFolders() }
+        val isSelecting = state.selection.isNotEmpty()
+        BackHandler(enabled = isSelecting, onBack = viewModel::clearSelection)
+
         LaunchedEffect(source) {
             assistUrl = (source as? HttpSource)?.getHomeUrl()
         }
@@ -141,19 +157,43 @@ data class BrowseSourceScreen(
                         .background(MaterialTheme.colorScheme.surface)
                         .pointerInput(Unit) {},
                 ) {
-                    BrowseSourceToolbar(
-                        searchQuery = state.toolbarQuery,
-                        onSearchQueryChange = viewModel::setToolbarQuery,
-                        source = source,
-                        displayMode = viewModel.displayMode,
-                        onDisplayModeChange = { viewModel.displayMode = it },
-                        navigateUp = navigateUp,
-                        onWebViewClick = onWebViewClick,
-                        onHelpClick = onHelpClick,
-                        onLocalFoldersClick = { navigator.push(LocalFoldersScreen()) },
-                        onSettingsClick = { navigator.push(SourcePreferencesScreen(sourceId)) },
-                        onSearch = viewModel::search,
-                    )
+                    if (isSelecting) {
+                        AppBar(
+                            titleContent = { Text(text = state.selection.size.toString()) },
+                            actions = {
+                                AppBarActions(
+                                    listOf(
+                                        AppBar.Action(
+                                            title = stringResource(MR.strings.action_select_all),
+                                            icon = MaterialSymbols.Rounded.SelectAll,
+                                            onClick = viewModel::selectAll,
+                                        ),
+                                        AppBar.Action(
+                                            title = stringResource(MR.strings.action_select_inverse),
+                                            icon = MaterialSymbols.Rounded.FlipToBack,
+                                            onClick = viewModel::invertSelection,
+                                        ),
+                                    ),
+                                )
+                            },
+                            isActionMode = true,
+                            onCancelActionMode = viewModel::clearSelection,
+                        )
+                    } else {
+                        BrowseSourceToolbar(
+                            searchQuery = state.toolbarQuery,
+                            onSearchQueryChange = viewModel::setToolbarQuery,
+                            source = source,
+                            displayMode = viewModel.displayMode,
+                            onDisplayModeChange = { viewModel.displayMode = it },
+                            navigateUp = navigateUp,
+                            onWebViewClick = onWebViewClick,
+                            onHelpClick = onHelpClick,
+                            onLocalFoldersClick = { navigator.push(LocalFoldersScreen()) },
+                            onSettingsClick = { navigator.push(SourcePreferencesScreen(sourceId)) },
+                            onSearch = viewModel::search,
+                        )
+                    }
 
                     Row(
                         modifier = Modifier
@@ -265,11 +305,23 @@ data class BrowseSourceScreen(
                     HorizontalDivider()
                 }
             },
+            bottomBar = {
+                if (source !is LocalSource) return@Scaffold
+                val isAdded = { url: String ->
+                    mangaList.itemSnapshotList.any { it != null && it.value.url == url && it.value.favorite }
+                }
+                LocalFoldersBottomActionMenu(
+                    visible = isSelecting,
+                    onAddClicked = viewModel::addSelectedToLibrary.takeUnless { state.selection.all(isAdded) },
+                    onDeleteClicked = viewModel::askToDeleteSelected
+                        .takeUnless { state.selection.all(LocalMangaUrl::isLooseFiles) },
+                )
+            },
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         ) { paddingValues ->
             BrowseSourceContent(
                 source = source,
-                mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
+                mangaList = mangaList,
                 columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
                 displayMode = viewModel.displayMode,
                 snackbarHostState = snackbarHostState,
@@ -277,8 +329,17 @@ data class BrowseSourceScreen(
                 onWebViewClick = onWebViewClick,
                 onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
                 onLocalSourceHelpClick = onHelpClick,
-                onMangaClick = { navigator.push((MangaScreen(it.id, true))) },
-                onMangaLongClick = { manga ->
+                onMangaClick = {
+                    if (isSelecting) viewModel.toggleSelection(it.url) else navigator.push(MangaScreen(it.id, true))
+                },
+                folders = localFolders,
+                selection = state.selection,
+                onMangaLongClick = f@{ manga ->
+                    if (source is LocalSource) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        viewModel.toggleSelection(manga.url, isRange = true)
+                        return@f
+                    }
                     scope.launch(Dispatchers.IO) {
                         val duplicates = viewModel.getDuplicateLibraryManga(manga)
                         when {
@@ -333,14 +394,25 @@ data class BrowseSourceScreen(
                     mangaToRemove = dialog.manga,
                 )
             }
+            is BrowseSourceViewModel.Dialog.DeleteFolders -> {
+                DeleteLocalFilesDialog(
+                    message = dialog.folders.singleOrNull()
+                        ?.let { stringResource(MR.strings.local_delete_manga, it.title) }
+                        ?: stringResource(MR.strings.local_delete_folders, dialog.folders.size),
+                    onDismissRequest = onDismissRequest,
+                    onConfirm = { viewModel.deleteFolders(dialog.folders) },
+                )
+            }
             is BrowseSourceViewModel.Dialog.ChangeMangaCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
                     onDismissRequest = onDismissRequest,
                     onEditCategories = { navigator.push(CategoryScreen()) },
                     onConfirm = { include, _ ->
-                        viewModel.changeMangaFavorite(dialog.manga)
-                        viewModel.moveMangaToCategories(dialog.manga, include)
+                        dialog.mangas.forEach {
+                            viewModel.changeMangaFavorite(it)
+                            viewModel.moveMangaToCategories(it, include)
+                        }
                     },
                 )
             }

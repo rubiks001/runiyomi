@@ -57,7 +57,7 @@ internal fun Modifier.listRow(layout: AppLayout, isFirst: Boolean, isLast: Boole
         AppLayout.CLASSIC -> this
         AppLayout.PANELS -> bottomLine(lineColor, 2.dp)
         AppLayout.POSTER, AppLayout.INDEX -> if (isLast) this else bottomLine(colors.outlineVariant, 1.dp, 16.dp)
-        AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS -> {
+        AppLayout.SPOTLIGHT, AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS -> {
             val radius = 20.dp
             val shape = RoundedCornerShape(
                 topStart = if (isFirst) radius else 0.dp,
@@ -112,7 +112,7 @@ internal fun ContinueBar(
     val shape = when (layout) {
         AppLayout.CLASSIC, AppLayout.PANELS -> SlantedEnd
         AppLayout.SHELF, AppLayout.DECK -> RoundedCornerShape(20.dp)
-        AppLayout.POSTER, AppLayout.GLASS -> CircleShape
+        AppLayout.SPOTLIGHT, AppLayout.POSTER, AppLayout.GLASS -> CircleShape
         AppLayout.INDEX -> MaterialTheme.shapes.small
     }
     val interactionSource = remember { MutableInteractionSource() }

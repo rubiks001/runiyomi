@@ -2,12 +2,7 @@ package tachiyomi.presentation.core.components
 
 import android.view.ViewConfiguration
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -21,13 +16,10 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -35,16 +27,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
@@ -85,6 +71,7 @@ fun VerticalFastScroller(
     endContentPadding: Dp = Dp.Hairline,
     content: @Composable () -> Unit,
 ) {
+    val currentThumbAllowed by rememberUpdatedState(thumbAllowed)
     SubcomposeLayout(modifier = modifier) { constraints ->
         val contentPlaceable = subcompose("content", content).map { it.measure(constraints) }
         val contentHeight = contentPlaceable.fastMaxBy { it.height }?.height ?: 0
@@ -188,7 +175,7 @@ fun VerticalFastScroller(
                 scrolled
                     .sample(0.1.seconds)
                     .collectLatest {
-                        if (thumbAllowed()) {
+                        if (currentThumbAllowed()) {
                             alpha.snapTo(1f)
                             delay(ScrollBarVisibilityDuration)
                             alpha.animateTo(0f, animationSpec = ImmediateFadeOutAnimationSpec)
@@ -228,9 +215,9 @@ fun VerticalFastScroller(
                         },
                     )
                     .height(ThumbLength)
-                    .padding(horizontal = 8.dp)
+                    .padding(start = 8.dp, end = if (LocalHandleStyle.current.isAtEdge) 0.dp else 8.dp)
                     .padding(end = endContentPadding)
-                    .thumb(thumbColor, LocalGlassThumb.current, isThumbDragged) { alpha.value },
+                    .scrollHandle(LocalHandleStyle.current, thumbColor, isThumbDragged) { alpha.value },
             )
         }.map { it.measure(scrollerConstraints) }
         val scrollerWidth = scrollerPlaceable.fastMaxBy { it.width }?.width ?: 0
@@ -300,6 +287,7 @@ fun VerticalGridFastScroller(
         horizontalArrangement = arrangement,
         contentPadding = contentPadding,
     )
+    val currentThumbAllowed by rememberUpdatedState(thumbAllowed)
 
     SubcomposeLayout(modifier = modifier) { constraints ->
         val contentPlaceable = subcompose("content", content).map { it.measure(constraints) }
@@ -334,7 +322,10 @@ fun VerticalGridFastScroller(
             val trackHeightPx = heightPx - thumbHeightPx
 
             val columnCount = remember(columns) { slotSizesSums(constraints).size.coerceAtLeast(1) }
-            val scrollRange = remember(columns) { computeGridScrollRange(state = state, columnCount = columnCount) }
+            // The list gets longer while more of it is loaded
+            val scrollRange = remember(columns, layoutInfo.totalItemsCount) {
+                computeGridScrollRange(state = state, columnCount = columnCount)
+            }
 
             // When thumb dragged
             LaunchedEffect(thumbOffsetY) {
@@ -376,7 +367,7 @@ fun VerticalGridFastScroller(
                 scrolled
                     .sample(0.1.seconds)
                     .collectLatest {
-                        if (thumbAllowed()) {
+                        if (currentThumbAllowed()) {
                             alpha.snapTo(1f)
                             delay(ScrollBarVisibilityDuration)
                             alpha.animateTo(0f, animationSpec = ImmediateFadeOutAnimationSpec)
@@ -417,7 +408,7 @@ fun VerticalGridFastScroller(
                     )
                     .height(ThumbLength)
                     .padding(end = endContentPadding)
-                    .thumb(thumbColor, LocalGlassThumb.current, isThumbDragged) { alpha.value },
+                    .scrollHandle(LocalHandleStyle.current, thumbColor, isThumbDragged) { alpha.value },
             )
         }.map { it.measure(scrollerConstraints) }
         val scrollerWidth = scrollerPlaceable.fastMaxBy { it.width }?.width ?: 0
@@ -468,11 +459,9 @@ object Scroller {
     const val STICKY_HEADER_KEY_PREFIX = "sticky:"
 }
 
-private val ThumbLength = 48.dp
-private val ThumbThickness = 12.dp
-private val ThumbShape = RoundedCornerShape(ThumbThickness / 2)
-private val ScrollBarVisibilityDuration = 2.seconds
-private val ImmediateFadeOutAnimationSpec = tween<Float>(
+internal val ThumbLength = 48.dp
+internal val ScrollBarVisibilityDuration = 2.seconds
+internal val ImmediateFadeOutAnimationSpec = tween<Float>(
     durationMillis = ViewConfiguration.getScrollBarFadeDuration(),
 )
 
@@ -481,36 +470,3 @@ private val LazyListItemInfo.top: Int
 
 private val LazyListItemInfo.bottom: Int
     get() = offset + size
-
-/** Whether the thumb looks like a piece of glass. */
-val LocalGlassThumb = staticCompositionLocalOf { false }
-
-/** As glass it floats above the page, and swells while it is held. */
-@Composable
-private fun Modifier.thumb(color: Color, isGlass: Boolean, isHeld: Boolean, alpha: () -> Float): Modifier {
-    if (!isGlass) return alpha(alpha()).width(ThumbThickness).background(color = color, shape = ThumbShape)
-    val held by animateFloatAsState(if (isHeld) 1f else 0f, spring(0.5f, Spring.StiffnessMediumLow), label = "held")
-    val shine = Brush.horizontalGradient(
-        0f to Color.White.copy(alpha = 0.7f),
-        0.5f to Color.White.copy(alpha = 0.1f),
-        1f to Color.White.copy(alpha = 0.35f),
-    )
-    return width(16.dp)
-        .graphicsLayer {
-            this.alpha = alpha()
-            // The shadow is outside of the thumb, where a layer of its own would cut it off
-            compositingStrategy = CompositingStrategy.ModulateAlpha
-            scaleX = 1f + 0.35f * held
-            scaleY = 1f + 0.12f * held
-        }
-        .dropShadow(CircleShape) {
-            radius = 10.dp.toPx()
-            offset = Offset(0f, (4.dp + 4.dp * held).toPx())
-            this.color = Color.Black
-            this.alpha = 0.4f
-        }
-        .background(MaterialTheme.colorScheme.background, CircleShape)
-        .background(color.copy(alpha = 0.5f), CircleShape)
-        .background(shine, CircleShape)
-        .border(1.dp, Color.White.copy(alpha = 0.75f), CircleShape)
-}

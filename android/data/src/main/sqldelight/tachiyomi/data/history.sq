@@ -52,6 +52,14 @@ ON CONFLICT(chapter_id) DO UPDATE SET
     read_at = excluded.read_at,
     read_duration = read_duration + excluded.read_duration;
 
+getRecentReadDurations:
+SELECT chapter.remote_url, history.read_duration
+FROM history
+JOIN chapter ON chapter.id = history.chapter_id
+WHERE chapter.user_read = 1 AND history.read_duration > 0
+ORDER BY history.read_at DESC
+LIMIT :limit;
+
 getReadDuration:
 SELECT coalesce(sum(read_duration), 0)
 FROM history;

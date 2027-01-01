@@ -17,7 +17,7 @@ CODE = "https://github.com/rubiks001/runiyomi"
 LANGUAGES = {"en": "en_GB", "es": "es_ES", "pt": "pt_BR", "fr": "fr_FR", "de": "de_DE", "id": "id_ID",
              "ru": "ru_RU", "ar": "ar_AR", "ja": "ja_JP", "ko": "ko_KR", "zh": "zh_CN"}
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
-SHOTS = ["classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
+SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 WORKS = {"bj": "Give My Regards to Black Jack", "pc": "Pepper&Carrot", "cam": "Caminandes", "nemo": "Little Nemo",
          "hok": "Hokusai Manga", "tago": "Tagosaku to Mokube"}
 WORKS_IN = {"ja": {"bj": "『ブラックジャックによろしく』", "pc": "『Pepper&Carrot』", "cam": "『Caminandes』", "nemo": "『リトル・ニモ』",

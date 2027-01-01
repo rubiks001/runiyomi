@@ -62,6 +62,7 @@ import runiyomi.combine.CombineChoice
 import runiyomi.combine.CombinedEntries
 import runiyomi.combine.MangaEntry
 import runiyomi.layout.KeepReading
+import runiyomi.layout.KeepReadingFinder
 import runiyomi.local.ManageLocalManga
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
@@ -74,8 +75,6 @@ import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.history.interactor.GetNextChapters
-import tachiyomi.domain.history.model.HistoryWithRelations
-import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.model.LibrarySort
@@ -100,7 +99,7 @@ class LibraryViewModel(
     private val getCategories: GetCategories,
     private val getTracksPerManga: GetTracksPerManga,
     private val getNextChapters: GetNextChapters,
-    private val historyRepository: HistoryRepository,
+    private val keepReadingFinder: KeepReadingFinder,
     private val setReadStatus: SetReadStatus,
     private val updateManga: UpdateManga,
     private val setMangaCategories: SetMangaCategories,
@@ -145,6 +144,7 @@ class LibraryViewModel(
             prefs.filterBookmarked,
             prefs.filterCompleted,
             prefs.filterVideos,
+            prefs.filterNewChapters,
             prefs.filterIntervalCustom,
             *trackFilters.values.toTypedArray(),
         )
@@ -250,6 +250,7 @@ class LibraryViewModel(
         val filterBookmarked = preferences.filterBookmarked
         val filterCompleted = preferences.filterCompleted
         val filterVideos = preferences.filterVideos
+        val filterNewChapters = preferences.filterNewChapters
         val filterIntervalCustom = preferences.filterIntervalCustom
 
         val isNotLoggedInAnyTrack = trackingFilter.isEmpty()
@@ -282,6 +283,10 @@ class LibraryViewModel(
             applyFilter(filterVideos) { it.hasEpisodes }
         }
 
+        val filterFnNewChapters: (LibraryItem) -> Boolean = {
+            applyFilter(filterNewChapters) { it.libraryManga.hasNewChapters }
+        }
+
         val filterFnIntervalCustom: (LibraryItem) -> Boolean = {
             if (skipOutsideReleasePeriod) {
                 applyFilter(filterIntervalCustom) { it.libraryManga.manga.fetchInterval < 0 }
@@ -308,6 +313,7 @@ class LibraryViewModel(
                 filterFnBookmarked(it) &&
                 filterFnCompleted(it) &&
                 filterFnVideos(it) &&
+                filterFnNewChapters(it) &&
                 filterFnIntervalCustom(it) &&
                 filterFnTracking(it)
         }
@@ -424,6 +430,7 @@ class LibraryViewModel(
             libraryPreferences.filterIntervalCustom.changes(),
             libraryPreferences.filterVideos.changes(),
             libraryPreferences.combinedBadge.changes(),
+            libraryPreferences.filterNewChapters.changes(),
         ) {
             ItemPreferences(
                 downloadBadge = it[0] as Boolean,
@@ -440,6 +447,7 @@ class LibraryViewModel(
                 filterIntervalCustom = it[11] as TriState,
                 filterVideos = it[12] as TriState,
                 combinedBadge = it[13] as Boolean,
+                filterNewChapters = it[14] as TriState,
             )
         }
     }
@@ -566,22 +574,8 @@ class LibraryViewModel(
     private val _keepReading = MutableStateFlow<KeepReading?>(null)
     val keepReading = _keepReading.asStateFlow()
 
-    /** Looks up what the user read last, or the most recent manga that still has something to read. */
     suspend fun refreshKeepReading() {
-        val last = historyRepository.getLastHistory()
-        _keepReading.value = last?.let { getKeepReading(it) }
-            ?: historyRepository.getHistory("").first()
-                .distinctBy { it.mangaId }
-                .take(KEEP_READING_LOOKBACK)
-                .firstNotNullOfOrNull { getKeepReading(it) }
-    }
-
-    private suspend fun getKeepReading(history: HistoryWithRelations): KeepReading? {
-        val manga = combinedEntries.getMain(history.mangaId)
-        if (!manga.favorite) return null
-        val chapter = getNextChapters.await(history.mangaId, history.chapterId, onlyUnread = false)
-            .firstOrNull { !it.read }
-        return chapter?.let { KeepReading(manga, it) }
+        _keepReading.value = keepReadingFinder.find()
     }
 
     /**
@@ -909,6 +903,7 @@ class LibraryViewModel(
         val filterCompleted: TriState,
         val filterIntervalCustom: TriState,
         val filterVideos: TriState,
+        val filterNewChapters: TriState,
     )
 
     @Immutable
@@ -988,5 +983,3 @@ class LibraryViewModel(
         }
     }
 }
-
-private const val KEEP_READING_LOOKBACK = 10

@@ -113,7 +113,7 @@ class MangaScreen(
         }
 
         val successState = state as MangaViewModel.State.Success
-        val isHttpSource = remember { successState.source is HttpSource }
+        val isHttpSource = remember(successState.sources) { successState.source is HttpSource }
         val isLocal = successState.manga.isLocal()
         val isOnline = successState.sources.values.any { !it.isLocalOrStub() }
         // Only the files of one manga can be changed together
@@ -349,6 +349,7 @@ class MangaScreen(
                 onUnreadFilterChanged = viewModel::setUnreadFilter,
                 onBookmarkedFilterChanged = viewModel::setBookmarkedFilter,
                 onSortModeChanged = viewModel::setSorting,
+                canSortBySize = successState.chapters.any { it.isLocal },
                 onDisplayModeChanged = viewModel::setDisplayMode,
                 onSetAsDefault = viewModel::setCurrentSettingsAsDefault,
                 onResetToDefault = viewModel::resetToDefaultSettings,

@@ -302,16 +302,29 @@ fun SearchToolbar(
     val focusRequester = remember { FocusRequester() }
     val searchFieldState = rememberTextFieldState(searchQuery.orEmpty())
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
+    val currentSearchQuery by rememberUpdatedState(searchQuery)
     val searchOpen by rememberUpdatedState(searchQuery != null)
+    // Runiyomi: what was typed comes back as the query a moment later. By then there may be more letters already, which
+    // must not be replaced with the older text.
+    val typedQueries = remember { ArrayDeque<String>() }
 
     LaunchedEffect(searchFieldState) {
         snapshotFlow { searchFieldState.text.toString() }
             .drop(1)
-            .collect { if (searchOpen) currentOnChangeSearchQuery(it) }
+            .collect {
+                if (!searchOpen) return@collect
+                if (it != currentSearchQuery) typedQueries += it
+                currentOnChangeSearchQuery(it)
+            }
     }
     LaunchedEffect(searchQuery) {
+        val typed = typedQueries.lastIndexOf(searchQuery)
         when {
-            searchQuery == null -> searchFieldState.clearText()
+            searchQuery == null -> {
+                typedQueries.clear()
+                searchFieldState.clearText()
+            }
+            typed >= 0 -> repeat(typed + 1) { typedQueries.removeFirst() }
             searchQuery != searchFieldState.text.toString() -> {
                 searchFieldState.setTextAndPlaceCursorAtEnd(searchQuery)
             }

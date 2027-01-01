@@ -138,6 +138,17 @@ enum class CubeScene(
         )
     }),
 
+    /** The top drifts away without its colour, nearly makes it back and drifts off again. */
+    DISCONNECTED(6.6f, 4.2f, { t, _ ->
+        val away = part(t, 0.4f, 1.3f) - 0.6f * part(t, 2f, 2.6f) + 0.6f * part(t, 2.65f, 3.4f) - part(t, 5f, 5.8f)
+        CubePose(
+            top = 10 * away,
+            topShift = Offset(44 * away, (-22 + 4 * sin(t * 2.4f)) * away),
+            dim = part(t, 0.5f, 1.4f) - part(t, 5.3f, 6.1f),
+            squash = 0.04f * bump(t, 5.75f, 6.1f),
+        )
+    }),
+
     /** Pages fall into it. */
     DOWNLOADING(3.6f, 1.9f, { t, _ ->
         val sheets = if (t > 0.75f && t < 2.5f) {

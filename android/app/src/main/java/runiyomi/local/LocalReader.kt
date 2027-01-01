@@ -23,6 +23,7 @@ import kotlinx.coroutines.yield
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.source.interactor.UpdateMangaFromRemote
+import runiyomi.notify.LongJobs
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetMangaByUrlAndSourceId
 import tachiyomi.domain.storage.service.StorageManager
@@ -46,6 +47,7 @@ class LocalReader(
     private val getManga: GetMangaByUrlAndSourceId,
     private val updateManga: UpdateMangaFromRemote,
     private val preferences: StoragePreferences,
+    private val jobs: LongJobs,
     storageManager: StorageManager,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) {
@@ -59,6 +61,9 @@ class LocalReader(
     private val index by lazy { LocalFolderIndex(File(context.filesDir, "local-read.jsonl")) }
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private var lastStart = 0L
+
+    @Volatile
+    private var isStopped = false
 
     init {
         scope.launch(Dispatchers.IO) { for (request in requests) read() }
@@ -80,7 +85,13 @@ class LocalReader(
         requests.trySend(Unit)
     }
 
+    /** What's left is read when the app opens the next time. */
+    fun stop() {
+        isStopped = true
+    }
+
     private suspend fun read() {
+        isStopped = false
         try {
             readChanged()
         } catch (e: CancellationException) {
@@ -89,6 +100,7 @@ class LocalReader(
             logcat(LogPriority.ERROR, e) { "Couldn't read the local folders" }
         } finally {
             progress.value = null
+            jobs.finish(LongJobs.Kind.READING)
         }
     }
 
@@ -100,8 +112,9 @@ class LocalReader(
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
         changed.forEachIndexed { i, folder ->
             // The user chose other folders, so what's left here may not matter anymore
-            if (!requests.isEmpty) return
+            if (isStopped || !requests.isEmpty) return
             progress.value = Progress(i, changed.size, folder.title)
+            jobs.show(LongJobs.Kind.READING, LongJobs.Job(i / changed.size.toFloat(), folder.title, ::stop))
             try {
                 read(folder)
             } catch (e: CancellationException) {

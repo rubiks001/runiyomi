@@ -9,6 +9,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import runiyomi.notify.LongJobs
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.LocalFile
@@ -41,6 +43,7 @@ class LocalReaderTest {
     /** The date of each folder. */
     private val dates = Collections.synchronizedMap(mutableMapOf("b" to 10L, "C" to 10L, "a" to 10L))
     private val read = Collections.synchronizedList(mutableListOf<String>())
+    private val jobs = mockk<LongJobs>(relaxed = true)
     private var whileReading: suspend (String) -> Unit = {}
 
     @AfterEach
@@ -70,6 +73,7 @@ class LocalReaderTest {
                 every { localFolders } returns mockk { every { changes() } returns flowOf(emptySet()) }
                 every { showPhoneVideos } returns mockk { every { changes() } returns flowOf(false) }
             },
+            jobs = jobs,
             storageManager = mockk<StorageManager> { every { changes } returns storageChanges },
             scope = scope,
         )
@@ -95,6 +99,26 @@ class LocalReaderTest {
         reader()
         readAll()
         read.toList() shouldBe listOf("a", "b", "C")
+    }
+
+    @Test
+    fun `tells the notifications how far it is`(): Unit = runBlocking {
+        reader()
+        readAll()
+        listOf("a", "b", "C").forEachIndexed { i, name ->
+            verify { jobs.show(LongJobs.Kind.READING, match { it.name == name && it.part == i / 3f && it.stop != null }) }
+        }
+        verify { jobs.finish(LongJobs.Kind.READING) }
+    }
+
+    @Test
+    fun `reads the rest the next time after it was stopped`(): Unit = runBlocking {
+        val reader = reader()
+        whileReading = { if (it == "a") reader.stop() }
+        readAll()
+        read.toList() shouldBe listOf("a")
+        readAll()
+        read.toList() shouldBe listOf("b", "C")
     }
 
     @Test

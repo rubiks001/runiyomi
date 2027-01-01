@@ -25,7 +25,10 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
+import mihon.icons.materialsymbols.rounded.Undo
 import runiyomi.brand.CubeScene
+import runiyomi.extension.LocalLostSources
+import runiyomi.extension.bringBack
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.data.source.NoResultsException
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -38,6 +41,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.io.LocalMangaFolder
 
 @Composable
 fun BrowseSourceContent(
@@ -52,6 +56,8 @@ fun BrowseSourceContent(
     onLocalSourceHelpClick: () -> Unit,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    folders: List<LocalMangaFolder> = emptyList(),
+    selection: Set<String> = emptySet(),
 ) {
     val context = LocalContext.current
 
@@ -134,6 +140,8 @@ fun BrowseSourceContent(
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,
                 onMangaLongClick = onMangaLongClick,
+                folders = folders,
+                selection = selection,
             )
         }
         LibraryDisplayMode.ComfortableGrid -> {
@@ -143,6 +151,8 @@ fun BrowseSourceContent(
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,
                 onMangaLongClick = onMangaLongClick,
+                folders = folders,
+                selection = selection,
             )
         }
         LibraryDisplayMode.List, LibraryDisplayMode.DetailedList -> {
@@ -151,6 +161,8 @@ fun BrowseSourceContent(
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,
                 onMangaLongClick = onMangaLongClick,
+                folders = folders,
+                selection = selection,
             )
         }
         LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> {
@@ -161,6 +173,8 @@ fun BrowseSourceContent(
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,
                 onMangaLongClick = onMangaLongClick,
+                folders = folders,
+                selection = selection,
             )
         }
     }
@@ -180,6 +194,26 @@ internal fun MissingSourceScreen(
             )
         },
     ) { paddingValues ->
+        val removedStore = LocalLostSources.current[source.id]
+        if (removedStore != null) {
+            val context = LocalContext.current
+            EmptyScreen(
+                message = stringResource(MR.strings.store_removed_extension, removedStore.name),
+                modifier = Modifier.padding(paddingValues),
+                actions = listOf(
+                    EmptyScreenAction(
+                        stringRes = MR.strings.store_removed_add_back,
+                        icon = MaterialSymbols.Rounded.Undo,
+                        onClick = {
+                            context.bringBack(removedStore)
+                            navigateUp()
+                        },
+                    ),
+                ),
+                scene = CubeScene.DISCONNECTED,
+            )
+            return@Scaffold
+        }
         EmptyScreen(
             message = stringResource(MR.strings.source_not_installed, source.toString()),
             modifier = Modifier.padding(paddingValues),

@@ -35,6 +35,7 @@ import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import runiyomi.extension.lostSource
 import runiyomi.player.chapterProgress
 import runiyomi.player.isEpisode
 import tachiyomi.domain.chapter.model.Chapter
@@ -45,7 +46,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** The chapter the user would go on with. */
 data class KeepReading(val manga: Manga, val chapter: Chapter)
 
-private val KeepReading.progress: List<String>
+internal val KeepReading.progress: List<String>
     @Composable get() = listOfNotNull(
         chapter.name,
         chapter.lastPageRead.takeIf { it > 0 }?.let { chapterProgress(chapter.url, it) },
@@ -165,7 +166,7 @@ private fun Cover(manga: Manga, modifier: Modifier) {
         placeholder = ColorPainter(CoverPlaceholderColor),
         error = rememberResourceBitmapPainter(id = R.drawable.cover_error),
         contentDescription = null,
-        modifier = modifier,
+        modifier = modifier.lostSource(manga),
         // Faces are rather in the upper part of a cover
         alignment = BiasAlignment(0f, -0.4f),
         contentScale = ContentScale.Crop,

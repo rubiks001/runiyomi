@@ -47,14 +47,14 @@ internal class LayoutTab(
     val badge: (@Composable () -> Unit)?,
 )
 
-/** The bar at the bottom in every layout but Classic, which has Material's, and Glass. */
+/** The bar at the bottom in every layout but Classic, which has Material's, and those where it floats. */
 @Composable
 internal fun LayoutNavigationBar(layout: AppLayout, tabs: List<LayoutTab>) {
     val colors = MaterialTheme.colorScheme
     val line = lineColor
     val bar = Modifier.fillMaxWidth().background(colors.background)
     when (layout) {
-        AppLayout.CLASSIC, AppLayout.GLASS, AppLayout.PANELS -> TabRow(
+        AppLayout.CLASSIC, AppLayout.SPOTLIGHT, AppLayout.GLASS, AppLayout.PANELS -> TabRow(
             modifier = bar
                 .drawBehind { drawRect(line, size = size.copy(height = panelLine.toPx())) }
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)

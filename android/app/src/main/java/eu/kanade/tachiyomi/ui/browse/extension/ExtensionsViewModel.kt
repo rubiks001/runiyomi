@@ -37,6 +37,9 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import runiyomi.brand.CubeScene
+import runiyomi.extension.RemovedStore
+import runiyomi.extension.RemovedStores
+import runiyomi.extension.storeOf
 import runiyomi.moment.CubeMoments
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
@@ -51,6 +54,7 @@ class ExtensionsViewModel(
     basePreferences: BasePreferences,
     private val extensionManager: ExtensionManager,
     private val getExtensions: GetExtensionsByType,
+    removedStores: RemovedStores,
     private val context: Context,
 ) : ViewModel() {
 
@@ -66,8 +70,11 @@ class ExtensionsViewModel(
 
     private val isRefreshing = MutableStateFlow(false)
 
-    private fun extensionMapper(map: Map<String, InstallStep>): (Extension) -> ExtensionUiModel.Item = {
-        ExtensionUiModel.Item(it, map[it.pkgName] ?: InstallStep.Idle)
+    private fun extensionMapper(
+        map: Map<String, InstallStep>,
+        removed: List<RemovedStore> = emptyList(),
+    ): (Extension) -> ExtensionUiModel.Item = {
+        ExtensionUiModel.Item(it, map[it.pkgName] ?: InstallStep.Idle, removed.storeOf(it))
     }
 
     @Suppress("LocalVariableName")
@@ -78,19 +85,26 @@ class ExtensionsViewModel(
             .map { searchQueryPredicate(it ?: "") },
         currentDownloads,
         getExtensions.subscribe(),
-    ) { predicate, downloads, (_updates, _loaded, _available, _notLoaded) ->
+        removedStores.stores,
+    ) { predicate, downloads, (_updates, _loaded, _available, _notLoaded), removed ->
         buildMap {
             val updates = _updates.filter(predicate).map(extensionMapper(downloads))
             if (updates.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_updates_pending), updates)
             }
 
-            val notLoaded = _notLoaded.filter(predicate).map(extensionMapper(downloads))
+            val (untrusted, otherNotLoaded) = _notLoaded.filter(predicate)
+                .partition { it.reason is Extension.NotLoaded.Reason.Untrusted && removed.storeOf(it) != null }
+            untrusted.map(extensionMapper(downloads, removed))
+                .groupBy { ExtensionUiModel.Header.Removed(it.removedStore!!) }
+                .let(::putAll)
+
+            val notLoaded = otherNotLoaded.map(extensionMapper(downloads))
             if (notLoaded.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_not_loaded), notLoaded)
             }
 
-            val loaded = _loaded.filter(predicate).map(extensionMapper(downloads))
+            val loaded = _loaded.filter(predicate).map(extensionMapper(downloads, removed))
             if (loaded.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_installed), loaded)
             }
@@ -260,10 +274,12 @@ object ExtensionUiModel {
     sealed interface Header {
         data class Resource(val textRes: StringResource) : Header
         data class Text(val text: String) : Header
+        data class Removed(val store: RemovedStore) : Header
     }
 
     data class Item(
         val extension: Extension,
         val installStep: InstallStep,
+        val removedStore: RemovedStore? = null,
     )
 }

@@ -15,6 +15,9 @@ class UpdatesPreferences(
     preferenceStore: PreferenceStore,
 ) {
 
+    /** When the user last cleared the list, in milliseconds. What was found until then isn't shown any more. */
+    val clearedAt: Preference<Long> = preferenceStore.getLong(Preference.appStateKey("updates_cleared_at"), 0)
+
     val filterDownloaded: Preference<TriState> = preferenceStore.getEnum(
         "pref_filter_updates_downloaded",
         TriState.DISABLED,

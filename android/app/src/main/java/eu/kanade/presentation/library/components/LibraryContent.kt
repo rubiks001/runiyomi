@@ -40,6 +40,7 @@ fun LibraryContent(
     showContinueButton: Boolean,
     onContinueReadingClicked: (LibraryManga) -> Unit,
     keepReading: (@Composable () -> Unit)?,
+    quickFilters: @Composable () -> Unit,
     onToggleSelection: (Category, LibraryManga) -> Unit,
     onToggleRangeSelection: (Category, LibraryManga) -> Unit,
     onRefresh: suspend () -> Boolean,
@@ -57,6 +58,8 @@ fun LibraryContent(
             end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
         ),
     ) {
+        quickFilters()
+
         val pagerState = rememberPagerState(currentPage) { categories.size }
 
         val scope = rememberCoroutineScope()

@@ -20,11 +20,17 @@
   "download": "Herunterladen",
   "early": "Runiyomi ist eine frühe Testversion.",
   "new": "Neu in {v}",
-  "news_version": "0.14.0",
+  "news_version": "0.15.0",
   "news": [
-    "Der Würfel zeigt jetzt, was gerade passiert: wenn eine Seite gespeichert wird, es neue Kapitel gibt, eine Quelle dazukommt und mehr. Abschalten kannst du das unter Einstellungen, Erscheinungsbild",
-    "Was Runiyomi ergänzt, gibt es jetzt in 11 Sprachen",
-    "Etwas geht nicht? Tippe unter Mehr, Über auf „Problem melden“"
+    "Neues Layout: Spotlight. Was du gerade liest, steht ganz oben, und ein Knopf bringt dich von jedem Tab dorthin zurück. Neue Nutzer starten damit, deins bleibt, wie es ist",
+    "Nach Größe sortieren, die größten oder kleinsten zuerst: lokale Dateien, Ordner, Kapitel und Videos",
+    "Schnellfilter über der Bibliothek: Auf dem Gerät, Neue Kapitel und Abgeschlossen. Und auf der Seite jedes Mangas steht, wie lange du für den Rest brauchst",
+    "Die Benachrichtigungen zeigen mit Namen, wie weit alles ist: Aktualisierungen und jetzt auch deine lokalen Dateien und das Umwandeln von Kapiteln, auch wenn die App minimiert ist. Android muss das erlauben, und Runiyomi fragt einmal danach",
+    "Jedes Layout hat jetzt seine eigene Seitenleiste: Buchstaben zum Springen in der Bibliothek und in deinen lokalen Dateien oder einen Griff zum Ziehen. In deinen lokalen Dateien kannst du einen Ordner gedrückt halten, um ihn auszuwählen, und ganze Ordner löschen",
+    "Videos haben in der Liste ein Bild und ihre Länge. Die drei Punkte im Player zeigen Name und Größe der Datei und können sie in den Papierkorb legen oder löschen. „Neues“ lässt sich jetzt leeren, wie der Verlauf",
+    "Der Erweiterungs-Store der Keiyoushi-Community ist von Anfang an da. Er wird nicht von Runiyomi betrieben, und du kannst ihn unter Einstellungen, Stöbern entfernen",
+    "Wenn du einen Erweiterungs-Store entfernst, sieht man das jetzt an seinen Erweiterungen und Manga, und ein Tipp holt alles zurück",
+    "Nach etwa zwei Wochen mit einem Layout fragt Runiyomi einmal, wie es dir gefällt, mit einem bis fünf Würfeln. Du kannst die Frage überspringen oder unter Einstellungen, Erscheinungsbild abschalten"
   ],
   "features_title": "Schon in der App",
   "features_lead": "Es fühlt sich von Anfang an wie Tachiyomi und Mihon an. Alles, was sie können, ist da. Das hier haben wir ergänzt oder verändert.",
@@ -43,7 +49,7 @@
     ],
     [
       "Erweiterungen deiner Wahl",
-      "Füge den Link zu einem Erweiterungs-Repo von Tachiyomi oder Mihon ein und installiere die Quellen, die du möchtest. Es sind keine enthalten."
+      "Der Store der Keiyoushi-Community ist von Anfang an eingetragen. Installiere die Quellen, die du möchtest, füge andere Repos von Tachiyomi oder Mihon über ihren Link hinzu oder entferne ihn."
     ],
     [
       "Lies, wie du magst",
@@ -54,8 +60,8 @@
       "Sammle deine Lieblingsseiten an einem Ort, nach Manga sortiert. Zoome, schneide zu, drehe, benenne um, teile oder lösche sie."
     ],
     [
-      "Sieben Layouts",
-      "Bleib beim klassischen Aussehen oder wechsle zu großen Titelbildern, Bücherregalen, Manga-Panels oder Milchglas. Alles funktioniert überall gleich."
+      "Acht Layouts",
+      "Starte mit Spotlight, wo ganz oben steht, was du gerade liest, oder nimm das klassische Aussehen, große Titelbilder, Bücherregale, Manga-Panels oder Milchglas. Alles funktioniert überall gleich."
     ],
     [
       "Ein Manga, viele Quellen",
@@ -79,10 +85,11 @@
     ]
   ],
   "layouts_title": "Wähle dein Layout",
-  "layouts_lead": "Wähle beim ersten Öffnen eins aus oder überspringe es und behalte Classic. Du kannst jederzeit wechseln.",
+  "layouts_lead": "Wähle beim ersten Öffnen eins aus oder überspringe es und starte mit Spotlight. Classic sieht aus wie Tachiyomi und Mihon. Du kannst jederzeit wechseln.",
   "layouts_page": "Ein Manga in Poster",
   "layouts_history": "Verlauf in {n}",
   "layouts_alt": [
+    "Layout Spotlight: Oben der Manga, den du gerade liest, darunter neue Kapitel",
     "Layout Classic: ein Raster aus Titelbildern in der Bibliothek",
     "Layout Panels: kräftige schwarze Linien und schräge Ecken, das letzte Kapitel oben",
     "Layout Shelf: Jede Kategorie ist ein Bücherregal",
@@ -115,7 +122,7 @@
     ],
     [
       "Sind Manga dabei?",
-      "Nein. Runiyomi enthält weder Manga noch Erweiterungen. Du liest Dateien auf deinem Handy oder fügst Erweiterungs-Repos deiner Wahl hinzu."
+      "Nein. Runiyomi enthält keine Manga, und keine Erweiterung ist installiert, bevor du sie auswählst. Du liest Dateien auf deinem Handy oder installierst Erweiterungen. Die App zeigt den Store der Keiyoushi-Community, der nicht von Runiyomi betrieben wird. Du kannst ihn entfernen und andere hinzufügen."
     ],
     [
       "Welche Dateien kann es lesen?",
@@ -135,7 +142,7 @@
     ],
     [
       "Weiß Runiyomi, was ich lese?",
-      "Nein. Die App hat kein Konto und schickt uns nicht, was du liest. Wir zählen nur, wie oft die App heruntergeladen wird: die Version, die Datei und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Namen und IP-Adressen werden nicht gespeichert."
+      "Nein. Die App hat kein Konto und schickt uns nicht, was du liest. Wir zählen nur, wie oft die App heruntergeladen wird: die Version, die Datei und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Wenn du ein Layout bewertest, bekommen wir außerdem die Bewertung, die Version der App und eine Zufallszahl. Namen und IP-Adressen werden nicht gespeichert."
     ]
   ],
   "source_title": "Quellcode",
@@ -144,7 +151,7 @@
     "Etwas geht nicht?",
     "Problem melden"
   ],
-  "disclaimer": "Runiyomi hostet und liefert weder Manga noch Erweiterungen. Es basiert auf {mihon} und wird nicht vom Mihon-Team betrieben.",
+  "disclaimer": "Runiyomi hostet weder Manga noch Erweiterungen. Der eingetragene Erweiterungs-Store wird von der Keiyoushi-Community betrieben. Runiyomi basiert auf {mihon} und wird nicht vom Mihon-Team betrieben.",
   "js": {
     "version": "Version {v}, eine frühe Testversion.",
     "latest": "Neueste Version: {v}, eine frühe Testversion.",

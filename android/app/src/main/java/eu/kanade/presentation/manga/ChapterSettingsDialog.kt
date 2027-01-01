@@ -55,6 +55,8 @@ fun ChapterSettingsDialog(
     onDisplayModeChanged: (Long) -> Unit,
     onSetAsDefault: (applyToExistingManga: Boolean) -> Unit,
     onResetToDefault: () -> Unit,
+    /** Only what is on the phone has a size. */
+    canSortBySize: Boolean = false,
 ) {
     var showSetAsDefaultDialog by rememberSaveable { mutableStateOf(false) }
     if (showSetAsDefaultDialog) {
@@ -115,6 +117,7 @@ fun ChapterSettingsDialog(
                         sortingMode = manga?.sorting ?: 0,
                         sortDescending = manga?.sortDescending() ?: false,
                         onItemSelected = onSortModeChanged,
+                        canSortBySize = canSortBySize,
                     )
                 }
                 2 -> {
@@ -194,12 +197,14 @@ private fun ColumnScope.SortPage(
     sortingMode: Long,
     sortDescending: Boolean,
     onItemSelected: (Long) -> Unit,
+    canSortBySize: Boolean,
 ) {
-    listOf(
+    listOfNotNull(
         MR.strings.sort_by_source to Manga.CHAPTER_SORTING_SOURCE,
         MR.strings.sort_by_number to Manga.CHAPTER_SORTING_NUMBER,
         MR.strings.sort_by_upload_date to Manga.CHAPTER_SORTING_UPLOAD_DATE,
         MR.strings.action_sort_alpha to Manga.CHAPTER_SORTING_ALPHABET,
+        (MR.strings.local_order_size to Manga.CHAPTER_SORTING_SIZE).takeIf { canSortBySize },
     ).map { (titleRes, mode) ->
         SortItem(
             label = stringResource(titleRes),

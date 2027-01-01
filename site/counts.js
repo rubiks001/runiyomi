@@ -1,9 +1,10 @@
 // Counts the downloads of the app: once for each device, version, file and device type. No names and no addresses are kept.
+import { best, ENOUGH, LAYOUTS, rank, sums } from "./ratings.js";
 import { ROBOT } from "./worker.js";
 
 const FILE = /^\/downloads\/runiyomi-(\d+(?:\.\d+)*)-(arm64|arm32)\.apk$/;
-const MARK = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const today = () => new Date().toISOString().slice(0, 10);
+export const MARK = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+export const today = () => new Date().toISOString().slice(0, 10);
 const bytes = (text) => new TextEncoder().encode(text);
 const hex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 
@@ -27,8 +28,8 @@ export function download(request) {
   };
 }
 
-/** Downloads without a mark: the same device counts once a day. The number it's mixed with is gone the day after, so it can't be traced back. */
-async function dayMark(request, db, day) {
+/** Who is asking, without a mark: the same device is the same all day. The number it's mixed with is gone the day after, so it can't be traced back. */
+export async function dayMark(request, db, day) {
   const [, , { results }] = await db.batch([
     db.prepare("DELETE FROM salts WHERE day < ?").bind(day),
     db.prepare("INSERT OR IGNORE INTO salts VALUES (?, ?)").bind(day, crypto.randomUUID()),
@@ -144,7 +145,15 @@ function parts(title, rows, key, names, order) {
   return `<section><h2>${title}</h2><dl>${sums.map(([name, n]) => `<div><dt>${NAMES[name] ?? name}</dt><dd><svg aria-hidden="true"><rect width="${100 * n / most}%" height="14" rx="4"/></svg></dd><dd>${number(n)}</dd></div>`).join("")}</dl></section>`;
 }
 
-export function show(all, asked, now) {
+function layouts(rows) {
+  const ranked = rank(rows), first = best(ranked), fewest = Math.max(0, ENOUGH - ranked[0].n);
+  const note = first ? `${LAYOUTS[first]} is clearly ahead: a good time to make it the one new users start with.`
+    : !ranked[0].n ? "No ratings yet." : fewest ? `Not enough to decide yet: ${LAYOUTS[ranked[0].layout]} is first, and needs ${number(fewest)} more ratings.` : "Too close to decide.";
+  return `<section><h2>Layout ratings, last 12 months</h2><dl>${ranked.filter(({ n }) => n).map(({ layout, n, average }) =>
+    `<div><dt>${LAYOUTS[layout]}</dt><dd><svg aria-hidden="true"><rect width="${20 * average}%" height="14" rx="4"/></svg></dd><dd>${average.toFixed(1)} of 5 <small>(${number(n)})</small></dd></div>`).join("")}</dl><p class="quiet">${note}</p></section>`;
+}
+
+export function show(all, asked, now, rated = []) {
   const versions = [...new Set(all.map((row) => row.version))].sort(newest), version = versions.includes(asked) ? asked : null;
   const rows = version ? all.filter((row) => row.version === version) : all;
   const since = (days) => new Date(Date.parse(now) - (days - 1) * 86400000).toISOString().slice(0, 10);
@@ -164,6 +173,7 @@ export function show(all, asked, now) {
 <div class="split">${version ? "" : parts("Version", rows, "version", versions)}${parts("File", rows, "file", ["arm64", "arm32"])}${parts("Device", rows, "device", ["phone", "tablet", "computer"], true)}${parts("From", rows, "via", ["website", "app", "link"], true)}</div>
 <section><h2>All numbers</h2>${table.length ? `<div class="scroll"><table><thead><tr><th>Version</th><th>File</th><th>Device</th><th>From</th><th>Count</th></tr></thead>
 <tbody>${table.map(([name, file, on, via, n]) => `<tr><td>${name}</td><td>${NAMES[file]}</td><td>${NAMES[on]}</td><td>${NAMES[via]}</td><td>${number(n)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="quiet">No downloads yet.</p>`}</section>
+${version ? "" : layouts(rated)}
 <section class="quiet"><p>“Direct link” is a download without a mark: a copied link, a browser without scripts, or an update from version 0.12.0 or older. Those count once a day for each device.</p></section></main>`;
 }
 
@@ -194,6 +204,7 @@ export async function counts(request, env) {
   }
   const [, until, signed] = /(?:^|;\s*)counts=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(request.headers.get("Cookie") ?? "") ?? [];
   if (!until || until * 1000 < Date.now() || !await same(password, signed, await sign(password, `until ${until}`))) return enter("", 200);
+  const rated = await sums(env.COUNTS, true);
   const { results } = await env.COUNTS.prepare("SELECT version, file, device, via, day, COUNT(*) AS n FROM downloads GROUP BY version, file, device, via, day").all();
-  return page("Runiyomi downloads", show(results, url.searchParams.get("version"), today()));
+  return page("Runiyomi downloads", show(results, url.searchParams.get("version"), today(), rated));
 }

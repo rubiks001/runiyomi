@@ -34,18 +34,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.presentation.category.visualName
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import kotlinx.coroutines.flow.distinctUntilChanged
-import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import runiyomi.layout.AlphabetBar
-import runiyomi.layout.AlphabetBarWidth
+import runiyomi.layout.AlphabetBarRoom
 import runiyomi.layout.AppLayout
 import runiyomi.layout.DeckLibrary
 import runiyomi.layout.IndexCell
@@ -53,15 +51,17 @@ import runiyomi.layout.LocalAppLayout
 import runiyomi.layout.PanelCell
 import runiyomi.layout.PosterCell
 import runiyomi.layout.ShelfLibrary
+import runiyomi.layout.SpotlightCell
 import runiyomi.layout.coverData
 import runiyomi.layout.findLetters
+import runiyomi.layout.showsLetters
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
+import tachiyomi.presentation.core.components.StaggeredGridFastScroller
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.plus
 
 internal data class LibrarySection(
@@ -219,7 +219,7 @@ internal fun LibrarySections(
         if (hasAlphabet) width - 8.dp else width
     }
 
-    val showAlphabet = showsAlphabet()
+    val showAlphabet = showsLetters()
 
     if (!isList && (displayMode == LibraryDisplayMode.StaggeredGrid || layout == AppLayout.POSTER)) {
         val state = rememberLazyStaggeredGridState()
@@ -236,37 +236,44 @@ internal fun LibrarySections(
             isScrolling = { state.isScrollInProgress },
             onScrollTo = { state.requestScrollToItem(it) },
         ) { contentPadding, hasAlphabet ->
-            LazyVerticalStaggeredGrid(
+            StaggeredGridFastScroller(
                 state = state,
-                columns = if (columns == 0) StaggeredGridCells.Adaptive(coverWidth(hasAlphabet)) else StaggeredGridCells.Fixed(columns),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = contentPadding + PaddingValues(8.dp),
-                verticalItemSpacing = CommonMangaItemDefaults.GridVerticalSpacer,
-                horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
+                thumbAllowed = { !hasAlphabet },
+                topContentPadding = contentPadding.calculateTopPadding(),
+                bottomContentPadding = contentPadding.calculateBottomPadding(),
             ) {
-                if (showSearchItem) {
-                    item(span = StaggeredGridItemSpan.FullLine) {
-                        GlobalSearchItem(searchQuery = searchQuery.orEmpty(), onClick = onGlobalSearchClicked)
-                    }
-                }
-                if (keepReading != null) {
-                    item(span = StaggeredGridItemSpan.FullLine, contentType = "keep_reading") { keepReading() }
-                }
-                sections.forEach { section ->
-                    if (showHeaders) {
-                        item(span = StaggeredGridItemSpan.FullLine, contentType = "library_header") {
-                            LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
+                LazyVerticalStaggeredGrid(
+                    state = state,
+                    columns = if (columns == 0) StaggeredGridCells.Adaptive(coverWidth(hasAlphabet)) else StaggeredGridCells.Fixed(columns),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = contentPadding + PaddingValues(8.dp),
+                    verticalItemSpacing = CommonMangaItemDefaults.GridVerticalSpacer,
+                    horizontalArrangement = Arrangement.spacedBy(CommonMangaItemDefaults.GridHorizontalSpacer),
+                ) {
+                    if (showSearchItem) {
+                        item(span = StaggeredGridItemSpan.FullLine) {
+                            GlobalSearchItem(searchQuery = searchQuery.orEmpty(), onClick = onGlobalSearchClicked)
                         }
                     }
-                    items(items = section.visibleItems, contentType = { displayMode }) { item ->
-                        LibraryCell(
-                            displayMode = displayMode,
-                            item = item,
-                            isSelected = item.id in selection,
-                            onClick = { onClick(section.category, item.libraryManga) },
-                            onLongClick = { onLongClick(section.category, item.libraryManga) },
-                            onClickContinueReading = onClickContinueReading,
-                        )
+                    if (keepReading != null) {
+                        item(span = StaggeredGridItemSpan.FullLine, contentType = "keep_reading") { keepReading() }
+                    }
+                    sections.forEach { section ->
+                        if (showHeaders) {
+                            item(span = StaggeredGridItemSpan.FullLine, contentType = "library_header") {
+                                LibrarySectionHeader(section, onClick = { onHeaderClick(section.category) })
+                            }
+                        }
+                        items(items = section.visibleItems, contentType = { displayMode }) { item ->
+                            LibraryCell(
+                                displayMode = displayMode,
+                                item = item,
+                                isSelected = item.id in selection,
+                                onClick = { onClick(section.category, item.libraryManga) },
+                                onLongClick = { onLongClick(section.category, item.libraryManga) },
+                                onClickContinueReading = onClickContinueReading,
+                            )
+                        }
                     }
                 }
             }
@@ -291,6 +298,7 @@ internal fun LibrarySections(
         FastScrollLazyVerticalGrid(
             state = state,
             thumbAllowed = { !hasAlphabet },
+            topContentPadding = contentPadding.calculateTopPadding(),
             columns = when {
                 layout == AppLayout.INDEX -> GridCells.Adaptive(360.dp)
                 isList -> GridCells.Fixed(1)
@@ -331,13 +339,6 @@ internal fun LibrarySections(
     }
 }
 
-@Composable
-internal fun showsAlphabet(): Boolean {
-    val context = LocalContext.current
-    val mode by remember { context.appGraph.uiPreferences.alphabetBar }.collectAsState()
-    return mode.resolve(inLayout = LocalAppLayout.current.showsAlphabet)
-}
-
 /** Puts letters next to the category that is on the screen, if it is sorted by title. */
 @Composable
 private fun WithAlphabet(
@@ -364,7 +365,7 @@ private fun WithAlphabet(
     }
     val hasAlphabet = marks.any { it.isNotEmpty() }
     Box {
-        content(if (hasAlphabet) contentPadding + PaddingValues(end = AlphabetBarWidth - 6.dp) else contentPadding, hasAlphabet)
+        content(if (hasAlphabet) contentPadding + PaddingValues(end = AlphabetBarRoom) else contentPadding, hasAlphabet)
         val letters = marks.getOrNull(current).orEmpty()
         if (letters.isEmpty()) return@Box
         // The first title of this category
@@ -463,6 +464,17 @@ private fun LibraryCell(
                 coverData = coverData,
                 showTitle = displayMode != LibraryDisplayMode.CoverOnlyGrid,
                 ownRatio = displayMode == LibraryDisplayMode.StaggeredGrid,
+                isSelected = isSelected,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onContinue = onContinue,
+            )
+        }
+        // With a flexible grid, covers have their own shape and the title on them
+        AppLayout.SPOTLIGHT -> if (!displayMode.isList && displayMode != LibraryDisplayMode.StaggeredGrid) {
+            return SpotlightCell(
+                item = item,
+                showTitle = displayMode != LibraryDisplayMode.CoverOnlyGrid,
                 isSelected = isSelected,
                 onClick = onClick,
                 onLongClick = onLongClick,

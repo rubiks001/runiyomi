@@ -42,6 +42,8 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   `LocalSource` finishes or takes back if the app was stopped halfway. `ChapterOrders` keeps the user's order of chapters.
 - Sorting and filtering local manga (`OrderBy`, `LocalFilters`): `LocalContents` adds up sizes and remembers them,
   `LocalAddedDates` keeps when a manga was first seen, as Android has no date for that. Title stays the default.
+- Chapters sorted by size: `Manga.CHAPTER_SORTING_SIZE` uses a bit that Mihon doesn't, so its sorting mask is wider here.
+  It only orders the list; `getChapterSort` treats it like the source's order, so reading goes on with the next chapter.
 - Page order (`runiyomi.pages`): `PageArranger` sorts the pages when a chapter loads. Orders set by hand are kept in the
   app's `page-orders.json`; files are never renamed.
 - Two pages side by side: `PagerViewerAdapter` puts pages in a `PagePair`, which is one item of the pager. Whether a page
@@ -97,5 +99,5 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
 0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
-0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52 and 0.14.0 is 53. When merging a newer Mihon, check
+0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53 and 0.15.0 is 54. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

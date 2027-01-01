@@ -42,6 +42,7 @@ import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.library.LibraryItem
+import runiyomi.extension.lostSource
 import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BadgeGroup
@@ -100,7 +101,8 @@ internal fun PanelCell(
                     modifier = Modifier
                         .padding(panelLine)
                         .fillMaxSize()
-                        .alpha(if (isSelected) SELECTED_COVER_ALPHA else 1f),
+                        .alpha(if (isSelected) SELECTED_COVER_ALPHA else 1f)
+                        .lostSource(coverData),
                 )
                 OtherBadges(item, Modifier.padding(6.dp).align(Alignment.TopEnd))
                 item.unreadLabel?.let { label ->
@@ -171,7 +173,10 @@ internal fun PosterCell(
                 contentDescription = null,
                 onSuccess = ratio::onSuccess,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().alpha(if (isSelected) SELECTED_COVER_ALPHA else 1f),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(if (isSelected) SELECTED_COVER_ALPHA else 1f)
+                    .lostSource(coverData),
             )
             OtherBadges(item, Modifier.padding(10.dp).align(Alignment.TopEnd))
             val label = item.unreadLabel

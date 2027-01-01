@@ -53,10 +53,11 @@ class SetMangaChapterFlags(
                 }
                 it.setFlag(orderFlag, Manga.CHAPTER_SORT_DIR_MASK)
             } else {
-                // Set new flag with ascending order
+                // Set new flag with ascending order, but with the largest first
+                val orderFlag = if (flag == Manga.CHAPTER_SORTING_SIZE) Manga.CHAPTER_SORT_DESC else Manga.CHAPTER_SORT_ASC
                 it
                     .setFlag(flag, Manga.CHAPTER_SORTING_MASK)
-                    .setFlag(Manga.CHAPTER_SORT_ASC, Manga.CHAPTER_SORT_DIR_MASK)
+                    .setFlag(orderFlag, Manga.CHAPTER_SORT_DIR_MASK)
             }
         }
         return mangaRepository.update(

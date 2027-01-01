@@ -48,6 +48,12 @@ import mihon.domain.extension.repository.ExtensionStoreRepository
 import nl.adaptivity.xmlutil.serialization.XML
 import runiyomi.combine.CombinedEntries
 import runiyomi.combine.CombinedManga
+import runiyomi.extension.DefaultExtensionStore
+import runiyomi.extension.RemovedStores
+import runiyomi.layout.KeepReadingFinder
+import runiyomi.layout.LayoutRatings
+import runiyomi.notify.LongJobs
+import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
@@ -109,6 +115,11 @@ interface AppGraph : ViewModelGraph {
     val downloadManager: DownloadManager
 
     val updateChecker: AppUpdateChecker
+    val layoutRatings: LayoutRatings
+    val keepReadingFinder: KeepReadingFinder
+    val longJobs: LongJobs
+    val defaultExtensionStore: DefaultExtensionStore
+    val removedStores: RemovedStores
 
     val trustExtension: TrustExtension
     val extensionStoreRepository: ExtensionStoreRepository
@@ -119,6 +130,7 @@ interface AppGraph : ViewModelGraph {
     val trackerManager: TrackerManager
     val extensionManager: ExtensionManager
     val chapterCache: ChapterCache
+    val episodePictures: EpisodePictures
     val coverCache: CoverCache
     val downloadCache: DownloadCache
 

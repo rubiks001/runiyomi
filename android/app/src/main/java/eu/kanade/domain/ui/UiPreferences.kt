@@ -34,7 +34,13 @@ class UiPreferences(
         AppTheme.DEFAULT,
     )
 
-    val appLayout: Preference<AppLayout> = preferenceStore.getEnum("pref_app_layout", AppLayout.CLASSIC)
+    val appLayout: Preference<AppLayout> = preferenceStore.getEnum("pref_app_layout", AppLayout.DEFAULT)
+
+    /** Whether to ask once, after two weeks, how a layout is. */
+    val askLayoutRating: Preference<Boolean> = preferenceStore.getBoolean("pref_ask_layout_rating", true)
+
+    /** Whether a manga's page says how long the rest of it takes. */
+    val timeLeft: Preference<Boolean> = preferenceStore.getBoolean("pref_time_left", true)
 
     val openingAnimation: Preference<OpeningMode> =
         preferenceStore.getEnum("pref_opening_animation", OpeningMode.SHORT)
@@ -48,7 +54,13 @@ class UiPreferences(
 
     val keepReading: Preference<ByLayout> = preferenceStore.getEnum("pref_keep_reading", ByLayout.AS_LAYOUT)
 
-    val alphabetBar: Preference<ByLayout> = preferenceStore.getEnum("pref_alphabet_bar", ByLayout.AS_LAYOUT)
+    /** Letters at the side of lists that are sorted by title. Was up to the layout before, unless it was set. */
+    val sideLetters: Preference<Boolean> = preferenceStore.getObjectFromString(
+        key = "pref_alphabet_bar",
+        defaultValue = true,
+        serializer = { (if (it) ByLayout.ALWAYS else ByLayout.NEVER).name },
+        deserializer = { it != ByLayout.NEVER.name },
+    )
 
     val foldUpdates: Preference<ByLayout> = preferenceStore.getEnum("pref_fold_updates", ByLayout.AS_LAYOUT)
 

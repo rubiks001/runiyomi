@@ -125,4 +125,34 @@ class PlayerTest {
     fun `the sides leave room for the middle`() {
         listOf(0.1f, 0.5f, 0.9f).map(::sideOf) shouldBe listOf(Side.LEFT, Side.CENTER, Side.RIGHT)
     }
+
+    @Test
+    fun `The folder of a file is shown like in a file manager`() {
+        folderOf("/storage/emulated/0/Movies/Trips/Film.mp4") shouldBe "Movies/Trips"
+        folderOf("/storage/emulated/0/Film.mp4") shouldBe ""
+        folderOf("/storage/1A2B-3C4D/Movies/Film.mp4") shouldBe "1A2B-3C4D/Movies"
+        folderOf("primary:Runi/local/Film: The end.mp4") shouldBe "Runi/local"
+        folderOf("primary:Film.mp4") shouldBe ""
+        folderOf("1A2B-3C4D:Movies/Film.mp4") shouldBe "1A2B-3C4D/Movies"
+        folderOf("1A2B-3C4D:Film.mp4") shouldBe "1A2B-3C4D"
+        folderOf("raw:/storage/emulated/0/Download/Film.mp4") shouldBe "Download"
+        folderOf("msf:1000") shouldBe null
+        folderOf("1000") shouldBe null
+    }
+
+    @Test
+    fun `The type says the format and what is in it`() {
+        describeType("Film.mp4", "video/avc") shouldBe "MP4 · H.264"
+        describeType("Film.mkv", null) shouldBe "MKV"
+        describeType("Film", "video/x-unknown") shouldBe "UNKNOWN"
+        describeType("A film. The end", null) shouldBe null
+        describeType(null, null) shouldBe null
+    }
+
+    @Test
+    fun `A folder only goes with its video if nothing else is in it`() {
+        isAloneIn("Film.mp4", listOf("Film.mp4", "Film.en.srt", ".nomedia")) shouldBe true
+        isAloneIn("Film.mp4", listOf("Film.mp4", "Notes.pdf")) shouldBe false
+        isAloneIn("Film.mp4", listOf("Film.mp4", "Other.srt")) shouldBe false
+    }
 }

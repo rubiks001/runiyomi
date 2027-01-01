@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.HandleStyle
 
 /**
  * How the library, the page of a manga, Updates and the bar at the bottom are arranged.
@@ -20,6 +21,7 @@ import tachiyomi.i18n.MR
  * Only the looks differ. What can be tapped, held and swiped is the same in all of them.
  */
 enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResource) {
+    SPOTLIGHT(MR.strings.layout_spotlight, MR.strings.layout_spotlight_summary),
     CLASSIC(MR.strings.layout_classic, MR.strings.layout_classic_summary),
     PANELS(MR.strings.layout_panels, MR.strings.layout_panels_summary),
     SHELF(MR.strings.layout_shelf, MR.strings.layout_shelf_summary),
@@ -32,7 +34,7 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
     val isClassic get() = this == CLASSIC
 
     /** Has all categories on one page, whatever is set for the tabs. */
-    val showsAllCategories get() = this == SHELF || this == DECK
+    val showsAllCategories get() = this == SPOTLIGHT || this == SHELF || this == DECK
 
     /** Has one arrangement for the library, so there is no display mode to choose. */
     val ignoresDisplayMode get() = this == INDEX || this == DECK
@@ -43,16 +45,30 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
     /** Has a search field that is always there, instead of a button for it. */
     val hasSearchField get() = this == SHELF || this == POSTER
 
-    val showsKeepReading get() = this == PANELS || this == SHELF || this == INDEX || this == GLASS
+    val showsKeepReading get() = this == SPOTLIGHT || this == PANELS || this == SHELF || this == INDEX || this == GLASS
 
-    val showsAlphabet get() = this == INDEX || this == GLASS
+    /** Has a bar at the bottom that lies on top of the page. */
+    val hasFloatingBar get() = this == SPOTLIGHT || this == GLASS
+
+    /** What long lists are dragged by where there are no letters. */
+    internal val handleStyle get() = when (this) {
+        SPOTLIGHT -> HandleStyle.LAMP
+        CLASSIC -> HandleStyle.PILL
+        PANELS -> HandleStyle.PANEL
+        SHELF -> HandleStyle.BOOKMARK
+        POSTER -> HandleStyle.LINE
+        INDEX -> HandleStyle.TAB
+        DECK -> HandleStyle.CARDS
+        GLASS -> HandleStyle.GLASS
+    }
 
     /** The list of chapters is on a card. */
-    val usesCards get() = this == SHELF || this == DECK || this == GLASS
+    val usesCards get() = this == SPOTLIGHT || this == SHELF || this == DECK || this == GLASS
 
     /** Null for Material's own. */
     internal val shapes: Shapes? get() = when (this) {
         CLASSIC -> null
+        SPOTLIGHT -> shapes(10.dp, 14.dp, 16.dp, 22.dp, 28.dp)
         PANELS -> shapes(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
         SHELF -> shapes(8.dp, 12.dp, 18.dp, 24.dp, 32.dp)
         POSTER -> shapes(14.dp, 18.dp, 20.dp, 24.dp, 32.dp)
@@ -71,6 +87,11 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
             surfaceContainer = colors.surfaceContainerLowest,
             surfaceContainerHigh = colors.surfaceContainerLowest,
         )
+    }
+
+    companion object {
+        /** For people who are new. Whoever has used the app before keeps what they have. */
+        val DEFAULT = SPOTLIGHT
     }
 }
 

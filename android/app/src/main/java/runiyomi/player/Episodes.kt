@@ -63,6 +63,19 @@ class Episodes(private val fileSystem: LocalSourceFileSystem) {
         chapters.map { async(readers) { read(it, files) } }.awaitAll().flatten()
     }
 
+    /** Whether nothing would be left of the chapter without this video, apart from its subtitles. */
+    suspend fun isWholeChapter(episode: Episode): Boolean = withContext(Dispatchers.IO) {
+        if (episode.isWholeChapter) return@withContext true
+        if (episode.count > 1) return@withContext false
+        val folder = fileSystem.getChapterFile(episode.chapterUrl) ?: return@withContext false
+        isAloneIn(episode.fileName, fileSystem.list(folder).map { it.name })
+    }
+
+    /** Whether the series is a folder that Android found, which the app can only change by asking Android. */
+    suspend fun isOnPhone(mangaUrl: String): Boolean = withContext(Dispatchers.IO) {
+        LocalMangaUrl.parse(mangaUrl)?.first?.let(fileSystem::isPhoneFolder) == true
+    }
+
     private fun read(chapter: Chapter, mangaFiles: List<LocalFile>): List<Episode> {
         val (_, name) = LocalMangaUrl.splitChapter(chapter.url) ?: return emptyList()
         val file = mangaFiles.find { it.name == name } ?: return emptyList()
@@ -109,6 +122,10 @@ internal fun <T> getVideosToWatch(files: List<T>, getName: (T) -> String): List<
     return files.filter { !getName(it).startsWith('.') && VideoUtil.isVideo(getName(it)) }
         .sortedWith { a, b -> getName(a).compareToCaseInsensitiveNaturalOrder(getName(b)) }
 }
+
+/** Whether the folder with these [files] has nothing besides the [video] and its subtitles. */
+internal fun isAloneIn(video: String, files: List<String>): Boolean =
+    files.all { it == video || it.startsWith('.') || matchSubtitle(video, it) != null }
 
 /**
  * Whether [file] holds subtitles for [video], which has to start with the same name: "Episode 1.srt" and

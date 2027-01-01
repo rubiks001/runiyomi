@@ -20,11 +20,17 @@
   "download": "Descargar",
   "early": "Runiyomi es una versión de prueba temprana.",
   "new": "Novedades de la {v}",
-  "news_version": "0.14.0",
+  "news_version": "0.15.0",
   "news": [
-    "El cubo ahora muestra lo que pasa: cuando se guarda una página, hay capítulos nuevos, se añade una fuente y más. Puedes desactivarlo en Ajustes, Apariencia",
-    "Lo que Runiyomi añade ya está en 11 idiomas",
-    "¿Algo no funciona? Toca \"Informar de un problema\" en Más, Acerca de"
+    "Nuevo diseño: Spotlight. Lo que estás leyendo aparece primero y un botón te lleva de vuelta desde cualquier pestaña. Los usuarios nuevos empiezan con él; el tuyo no cambia",
+    "Ordenar por tamaño, primero los más grandes o los más pequeños: archivos locales, carpetas, capítulos y vídeos",
+    "Filtros rápidos sobre la biblioteca: En el dispositivo, Capítulos nuevos y Completados. Y la página de cada manga dice cuánto te queda por leer",
+    "Las notificaciones muestran cómo va todo, con nombres: las actualizaciones y ahora también tus archivos locales y la conversión de capítulos, incluso con la app minimizada. Android tiene que permitirlo, y Runiyomi lo pregunta una vez",
+    "Cada diseño tiene ahora su propia barra lateral: letras a las que saltar en la biblioteca y en tus archivos locales, o un tirador para arrastrar. En tus archivos locales puedes mantener pulsada una carpeta para seleccionarla y borrar carpetas enteras",
+    "Los vídeos tienen una imagen y su duración en la lista. Los tres puntos del reproductor muestran el nombre y el tamaño del archivo, y pueden moverlo a la papelera o borrarlo. Las actualizaciones se pueden vaciar, como el historial",
+    "La tienda de extensiones de la comunidad Keiyoushi está desde el principio. No la gestiona Runiyomi, y puedes quitarla en Ajustes, Explorar",
+    "Si eliminas una tienda de extensiones, ahora se ve en sus extensiones y mangas, y con un toque vuelve todo",
+    "Tras unas dos semanas con un diseño, Runiyomi pregunta una vez qué te parece, con uno a cinco cubos. Puedes omitirlo o desactivarlo en Ajustes, Apariencia"
   ],
   "features_title": "Ya en la aplicación",
   "features_lead": "Se siente como Tachiyomi y Mihon desde el principio. Todo lo que hacen está aquí, y esto es lo que añadimos o cambiamos.",
@@ -43,7 +49,7 @@
     ],
     [
       "Las extensiones que elijas",
-      "Pega el enlace de un repositorio de extensiones de Tachiyomi o Mihon e instala las fuentes que quieras. No se incluye ninguna."
+      "La tienda de la comunidad Keiyoushi aparece desde el principio. Instala las fuentes que quieras, añade otros repositorios de Tachiyomi o Mihon con su enlace, o quítala."
     ],
     [
       "Lee a tu manera",
@@ -54,8 +60,8 @@
       "Guarda en un solo lugar las páginas que te encantan, ordenadas por manga. Amplía, recorta, gira, renombra, comparte o bórralas."
     ],
     [
-      "Siete diseños",
-      "Conserva el aspecto clásico o cambia a portadas grandes, estanterías, viñetas de manga o cristal esmerilado. Todo funciona igual en cada uno."
+      "Ocho diseños",
+      "Empieza con Spotlight, donde lo que estás leyendo aparece primero, o elige el aspecto clásico, portadas grandes, estanterías, viñetas de manga o cristal esmerilado. Todo funciona igual en cada uno."
     ],
     [
       "Un manga, muchas fuentes",
@@ -79,10 +85,11 @@
     ]
   ],
   "layouts_title": "Elige tu diseño",
-  "layouts_lead": "Elige uno al abrir la aplicación por primera vez, o sáltalo y quédate con Classic. Puedes cambiar cuando quieras.",
+  "layouts_lead": "Elige uno al abrir la aplicación por primera vez, o sáltalo y empieza con Spotlight. Classic se ve como Tachiyomi y Mihon. Puedes cambiar cuando quieras.",
   "layouts_page": "Un manga en Poster",
   "layouts_history": "Historial en {n}",
   "layouts_alt": [
+    "Diseño Spotlight: el manga que estás leyendo arriba, con los capítulos nuevos debajo",
     "Diseño Classic: una cuadrícula de portadas en la biblioteca",
     "Diseño Panels: líneas negras y esquinas inclinadas, con el último capítulo arriba",
     "Diseño Shelf: cada categoría es una estantería",
@@ -115,7 +122,7 @@
     ],
     [
       "¿Trae mangas?",
-      "No. Runiyomi no incluye mangas ni extensiones. Lees archivos de tu teléfono o añades los repositorios de extensiones que elijas."
+      "No. Runiyomi no incluye mangas, y no se instala ninguna extensión hasta que la eliges. Lees archivos de tu teléfono o instalas extensiones. La aplicación muestra la tienda de la comunidad Keiyoushi, que no gestiona Runiyomi. Puedes quitarla y añadir otras."
     ],
     [
       "¿Qué archivos puede leer?",
@@ -135,7 +142,7 @@
     ],
     [
       "¿Sabe Runiyomi lo que leo?",
-      "No. La aplicación no tiene cuentas y no nos envía lo que lees. Solo contamos las descargas de la aplicación: la versión, el archivo y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. No guardamos nombres ni direcciones IP."
+      "No. La aplicación no tiene cuentas y no nos envía lo que lees. Solo contamos las descargas de la aplicación: la versión, el archivo y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. Si valoras un diseño, también recibimos la valoración, la versión de la aplicación y un número aleatorio. No guardamos nombres ni direcciones IP."
     ]
   ],
   "source_title": "Código fuente",
@@ -144,7 +151,7 @@
     "¿Algo no funciona?",
     "Informa de un problema"
   ],
-  "disclaimer": "Runiyomi no aloja ni ofrece mangas ni extensiones. Se basa en {mihon} y no lo gestiona el equipo de Mihon.",
+  "disclaimer": "Runiyomi no aloja mangas ni extensiones. La tienda de extensiones que muestra la gestiona la comunidad Keiyoushi. Runiyomi se basa en {mihon} y no lo gestiona el equipo de Mihon.",
   "js": {
     "version": "Versión {v}, una versión de prueba temprana.",
     "latest": "Última versión: {v}, una versión de prueba temprana.",

@@ -46,7 +46,7 @@ fun OnboardingScreen(
     val isLastStep = currentStep == steps.lastIndex
     val context = LocalContext.current
     val appLayout = remember { context.appGraph.uiPreferences.appLayout }
-    // Classic, unless the user goes through the setup again later
+    // The default, unless the user goes through the setup again later
     val previousLayout = rememberSaveable { appLayout.get() }
 
     BackHandler(enabled = currentStep != 0) {

@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.Dangerous
 import mihon.icons.materialsymbols.roundedfilled.Warning
+import runiyomi.brand.halvesApart
 import tachiyomi.domain.source.model.Source
 import tachiyomi.source.local.isLocal
 
@@ -68,7 +69,17 @@ fun ExtensionIcon(
     extension: Extension,
     modifier: Modifier = Modifier,
     density: Int = DisplayMetrics.DENSITY_DEFAULT,
+    isLost: Boolean = false,
 ) {
+    if (isLost) {
+        AsyncImage(
+            model = InstalledExtensionIcon(extension.pkgName, extension.versionCode, density),
+            contentDescription = null,
+            error = painterResource(R.mipmap.ic_default_source),
+            modifier = modifier.halvesApart(hasSign = false),
+        )
+        return
+    }
     when (extension) {
         is Extension.Available -> {
             AsyncImage(

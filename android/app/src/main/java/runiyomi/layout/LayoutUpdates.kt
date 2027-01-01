@@ -46,6 +46,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import mihon.icons.materialsymbols.roundedfilled.Bookmark
+import runiyomi.extension.lostSource
 import runiyomi.player.chapterProgress
 import runiyomi.player.isEpisodeUrl
 import tachiyomi.i18n.MR
@@ -374,7 +375,7 @@ private fun CoverTile(
         AsyncImage(
             model = item.update.coverData,
             contentDescription = null,
-            modifier = Modifier.matchParentSize(),
+            modifier = Modifier.matchParentSize().lostSource(item.update.coverData, hasSign = false),
             alignment = BiasAlignment(0f, -0.4f),
             contentScale = ContentScale.Crop,
         )

@@ -12,7 +12,8 @@ fun getChapterSort(
     Chapter,
 ) -> Int {
     return when (manga.sorting) {
-        Manga.CHAPTER_SORTING_SOURCE -> when (sortDescending) {
+        // The list can start with the largest, but reading goes on with the next chapter
+        Manga.CHAPTER_SORTING_SOURCE, Manga.CHAPTER_SORTING_SIZE -> when (sortDescending) {
             true -> { c1, c2 -> c1.sourceOrder.compareTo(c2.sourceOrder) }
             false -> { c1, c2 -> c2.sourceOrder.compareTo(c1.sourceOrder) }
         }

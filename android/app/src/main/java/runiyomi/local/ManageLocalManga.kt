@@ -40,11 +40,18 @@ class ManageLocalManga(
     private val trashPreferences: TrashPreferences,
 ) {
 
-    /** @return the number of chapters that couldn't be deleted. */
-    suspend fun deleteChapters(manga: Manga, chapters: List<Chapter>): Int {
+    /**
+     * @param toTrash only given if the user chose between the trash and deleting for good.
+     * @return the number of chapters that couldn't be deleted.
+     */
+    suspend fun deleteChapters(
+        manga: Manga,
+        chapters: List<Chapter>,
+        toTrash: Boolean = trashPreferences.isEnabled.get(),
+    ): Int {
         if (!manga.isLocal()) return chapters.size
         val own = chapters.filter { it.mangaId == manga.id }
-        val deleted = if (trashPreferences.isEnabled.get()) {
+        val deleted = if (toTrash) {
             trash.putChapters(manga, own)
         } else {
             own.filter { localSource.deleteChapter(it.url) }
@@ -52,6 +59,9 @@ class ManageLocalManga(
         removeFromLibrary(deleted)
         return chapters.size - deleted.size
     }
+
+    /** For chapters whose files Android itself deleted after asking the user. */
+    suspend fun forgetChapters(chapters: List<Chapter>) = removeFromLibrary(chapters)
 
     /** @return whether all of them could be deleted. */
     suspend fun deleteManga(mangas: List<Manga>): Boolean {
@@ -70,12 +80,18 @@ class ManageLocalManga(
 
     /**
      * @param names the pages' files in the chapter's folder or archive.
+     * @param toTrash only given if the user chose between the trash and deleting for good.
      * @return whether all of them could be deleted.
      */
-    suspend fun deletePages(manga: Manga, chapterUrl: String, names: List<String>): Boolean {
+    suspend fun deletePages(
+        manga: Manga,
+        chapterUrl: String,
+        names: List<String>,
+        toTrash: Boolean = trashPreferences.isEnabled.get(),
+    ): Boolean {
         if (!manga.isLocal() || names.isEmpty()) return false
         return when {
-            trashPreferences.isEnabled.get() -> trash.putPages(manga, chapterUrl, names) == names.size
+            toTrash -> trash.putPages(manga, chapterUrl, names) == names.size
             ChapterEditor.canEdit(chapterUrl) && localSource.isFile(chapterUrl) -> {
                 chapterEditor.removePages(chapterUrl, names.toSet())
                 true

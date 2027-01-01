@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import runiyomi.trash.TrashedItem.Kind
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.VideoUtil
 import tachiyomi.i18n.MR
 import kotlin.time.Clock
 
@@ -54,7 +55,8 @@ fun UndoMessages(modifier: Modifier = Modifier, onUndone: () -> Unit = {}) {
                     message = when {
                         notice.count > 1 -> context.stringResource(MR.strings.trash_deleted_count, notice.count)
                         notice.kind == Kind.MANGA -> context.stringResource(MR.strings.trash_deleted_manga)
-                        notice.kind == Kind.PAGE -> context.stringResource(MR.strings.trash_deleted_page)
+                        notice.kind == Kind.PAGE && !VideoUtil.isVideo(notice.title) ->
+                            context.stringResource(MR.strings.trash_deleted_page)
                         else -> context.stringResource(MR.strings.trash_deleted)
                     },
                     actionLabel = context.stringResource(MR.strings.action_undo),

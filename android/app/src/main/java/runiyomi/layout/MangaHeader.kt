@@ -43,6 +43,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.manga.components.MangaCover
+import runiyomi.extension.lostSource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -84,6 +85,37 @@ internal fun LayoutMangaHeader(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) { info(typography.headlineSmall, null) }
+                }
+            }
+        }
+
+        AppLayout.SPOTLIGHT -> {
+            val stage = stageColors(rememberCoverTone(manga))
+            val shape = MaterialTheme.shapes.small
+            Column(
+                modifier = Modifier
+                    .padding(start = 12.dp, end = 12.dp, top = appBarPadding, bottom = 8.dp)
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .stage(
+                        colors = stage,
+                        center = { Offset(size.width / 2, 142.dp.toPx()) },
+                        radius = { 240.dp.toPx() },
+                    )
+                    .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                MangaCover.Book(
+                    data = ImageRequest.Builder(LocalContext.current).data(manga).crossfade(true).build(),
+                    modifier = Modifier.width(160.dp).shadow(10.dp, shape).background(stage.glow, shape),
+                    contentDescription = stringResource(MR.strings.manga_cover),
+                    shape = shape,
+                    onClick = onCoverClick,
+                )
+                Spacer(Modifier.height(16.dp))
+                CompositionLocalProvider(LocalContentColor provides stage.text) {
+                    info(typography.headlineSmall, TextAlign.Center)
                 }
             }
         }
@@ -181,11 +213,9 @@ private fun WideCover(manga: Manga, onClick: (() -> Unit)?, modifier: Modifier) 
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current).data(manga).crossfade(true).build(),
         contentDescription = if (onClick != null) stringResource(MR.strings.manga_cover) else null,
-        modifier = if (onClick != null) {
-            modifier.clickable(role = Role.Button, onClick = onClick)
-        } else {
-            modifier
-        },
+        modifier = modifier
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .lostSource(manga, hasSign = false),
         // Faces are rather in the upper part of a cover
         alignment = BiasAlignment(0f, -0.6f),
         contentScale = ContentScale.Crop,
@@ -230,7 +260,7 @@ internal fun Modifier.onCover(layout: AppLayout, visibility: () -> Float): Modif
 @Composable
 internal fun Modifier.actionRow(layout: AppLayout): Modifier = when (layout) {
     AppLayout.PANELS -> border(panelLine, lineColor).padding(panelLine)
-    AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS -> background(MaterialTheme.colorScheme.card, MaterialTheme.shapes.large)
-        .padding(4.dp)
+    AppLayout.SPOTLIGHT, AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS ->
+        background(MaterialTheme.colorScheme.card, MaterialTheme.shapes.large).padding(4.dp)
     else -> this
 }

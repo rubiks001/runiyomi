@@ -154,7 +154,11 @@ class ReaderActivity : BaseActivity() {
 
     private var watchedClip: PageVideo? = null
     private val clipPlayer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        result.data?.let { watchedClip?.position = PlayerActivity.getPosition(it) }
+        result.data?.let { data ->
+            watchedClip?.position = PlayerActivity.getPosition(data)
+            val page = watchedClip?.let(viewModel::findPage)
+            PlayerActivity.getRemoval(data)?.let { toTrash -> page?.let { viewModel.deleteFile(it, toTrash) } }
+        }
         watchedClip = null
     }
 
@@ -173,7 +177,10 @@ class ReaderActivity : BaseActivity() {
     fun openClip(video: PageVideo, uri: Uri) {
         watchedClip = video
         val title = viewModel.state.value.currentChapter?.chapter?.name.orEmpty()
-        clipPlayer.launch(PlayerActivity.newClipIntent(this, uri, title, video.position))
+        val page = viewModel.findPage(video)
+        clipPlayer.launch(
+            PlayerActivity.newClipIntent(this, uri, title, video.position, page?.fileName, page?.canDelete == true),
+        )
     }
 
     /** Before Android 10 saving to the shared pictures needs the user's permission. */

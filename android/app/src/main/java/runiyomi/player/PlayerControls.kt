@@ -49,6 +49,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.AspectRatio
 import mihon.icons.materialsymbols.rounded.Lock
+import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.PictureInPictureAlt
 import mihon.icons.materialsymbols.rounded.Replay
 import mihon.icons.materialsymbols.rounded.ScreenRotation
@@ -75,6 +76,7 @@ class PlayerActions(
     val onTracks: () -> Unit,
     val onSpeed: () -> Unit,
     val onOptions: () -> Unit,
+    val onDetails: () -> Unit,
 )
 
 @Composable
@@ -140,6 +142,11 @@ fun PlayerControls(
                 MaterialSymbols.Rounded.Tune,
                 stringResource(MR.strings.player_options),
                 onClick = actions.onOptions,
+            )
+            PlayerButton(
+                MaterialSymbols.Rounded.MoreVert,
+                stringResource(MR.strings.video_details),
+                onClick = actions.onDetails,
             )
         }
 

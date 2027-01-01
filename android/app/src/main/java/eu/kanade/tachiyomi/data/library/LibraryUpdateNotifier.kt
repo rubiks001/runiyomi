@@ -73,7 +73,11 @@ class LibraryUpdateNotifier(
      */
     val progressNotificationBuilder by lazy {
         context.notificationBuilder(Notifications.CHANNEL_LIBRARY_PROGRESS) {
-            setContentTitle(context.stringResource(MR.strings.app_name))
+            setContentTitle(context.stringResource(MR.strings.updating_library))
+            setProgress(0, 0, true)
+            // Android otherwise holds it back for some seconds, and short updates never showed
+            setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            setContentIntent(NotificationHandler.openUpdatesPendingActivity(context))
             setSmallIcon(MaterialSymbolsR.drawable.rounded_refresh)
             setLargeIcon(notificationBitmap)
             setOngoing(true)
@@ -114,7 +118,10 @@ class LibraryUpdateNotifier(
 
         if (!securityPreferences.hideNotificationContent.get()) {
             val updatingText = manga.joinToString("\n") { it.title.chop(40) }
-            progressNotificationBuilder.setStyle(NotificationCompat.BigTextStyle().bigText(updatingText))
+            progressNotificationBuilder
+                // Without unfolding it there's only room for one line
+                .setContentText(manga.asReversed().joinToString { it.title.chop(40) })
+                .setStyle(NotificationCompat.BigTextStyle().bigText(updatingText))
         }
 
         context.notify(

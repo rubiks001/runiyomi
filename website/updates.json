@@ -1,15 +1,21 @@
 {
   "android": {
-    "version": "0.14.0",
-    "news": "The cube shows what’s going on, and what Runiyomi adds is in 11 languages.",
+    "version": "0.15.0",
+    "news": "A new layout, Spotlight, puts what you’re reading first. See how long a manga still takes, sort local files by size, jump by letter, and see the progress in your notifications.",
     "notes": [
-      "The cube shows what’s going on: when a page is saved, new chapters are found, a source is added and more. You can turn this off under Settings, Appearance",
-      "What Runiyomi adds is now in 11 languages",
-      "Something not working? Tap “Report a problem” under More, About"
+      "New layout: Spotlight. What you’re reading comes first, and a button brings you back to it from every tab. New users start with it, yours stays as it is",
+      "Sort by size, largest or smallest first: your local files, folders, chapters and videos",
+      "Quick filters above the library: On device, New chapters and Completed. And each manga’s page says how long the rest of it takes you",
+      "The notifications show how far things are, with names: updates, and now also your local files and converting chapters, also while the app is minimized. Android has to allow it, and Runiyomi asks once",
+      "Every layout now has its own side bar: letters to jump to in the library and your local files, or a handle to drag. In your local files you can hold a folder to select it, and delete whole folders",
+      "Videos have a picture and their length in the list. The three dots in the player show the file’s name and size, and can move it to the trash or delete it. Updates can be cleared, like History",
+      "The extension store of the Keiyoushi community is there from the start. It isn’t run by Runiyomi, and you can remove it under Settings, Browse",
+      "When you remove an extension store, its extensions and manga now show it, and one tap brings everything back",
+      "After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. You can skip it, or turn it off under Settings, Appearance"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.14.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.14.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.15.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.15.0-arm32.apk"
     }
   }
 }

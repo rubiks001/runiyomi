@@ -6,6 +6,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -29,9 +30,10 @@ import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
 import runiyomi.brand.RuniyomiTypography
+import runiyomi.extension.LocalLostSources
 import runiyomi.layout.AppLayout
 import runiyomi.layout.LocalAppLayout
-import tachiyomi.presentation.core.components.LocalGlassThumb
+import tachiyomi.presentation.core.components.LocalHandleStyle
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
@@ -43,12 +45,14 @@ fun TachiyomiTheme(
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
     val layout by uiPreferences.appLayout.collectAsState()
+    val lostSources by remember { context.appGraph.removedStores.lostSources }.collectAsState()
     BaseTachiyomiTheme(
         layout = layout,
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalLostSources provides lostSources, content = content)
+    }
 }
 
 @Composable
@@ -82,7 +86,7 @@ private fun BaseTachiyomiTheme(
     ) {
         CompositionLocalProvider(
             LocalAppLayout provides layout,
-            LocalGlassThumb provides (layout == AppLayout.GLASS),
+            LocalHandleStyle provides layout.handleStyle,
             content = content,
         )
     }

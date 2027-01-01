@@ -1,7 +1,9 @@
 package tachiyomi.source.local.io
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.Context
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.MediaStore
@@ -33,6 +35,33 @@ class PhoneVideos(private val context: Context) {
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "Android can't list the videos" }
             emptySet()
+        }
+    }
+
+    /**
+     * What to show the user so that Android deletes the video at [path], or puts it in the phone's own trash, where it
+     * stays for 30 days. Null if there's no way to ask.
+     */
+    fun requestRemoval(path: String, toTrash: Boolean): IntentSender? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !isAllowed()) return null
+        return try {
+            val videos = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+
+            @Suppress("DEPRECATION")
+            val column = MediaStore.Video.Media.DATA
+            val id = context.contentResolver
+                .query(videos, arrayOf(MediaStore.Video.Media._ID), "$column = ?", arrayOf(path), null)
+                ?.use { if (it.moveToFirst()) it.getLong(0) else null }
+                ?: return null
+            val video = listOf(ContentUris.withAppendedId(videos, id))
+            if (toTrash) {
+                MediaStore.createTrashRequest(context.contentResolver, video, true)
+            } else {
+                MediaStore.createDeleteRequest(context.contentResolver, video)
+            }.intentSender
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Android can't delete the video" }
+            null
         }
     }
 

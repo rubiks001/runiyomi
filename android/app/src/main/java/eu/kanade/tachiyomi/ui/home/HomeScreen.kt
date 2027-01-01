@@ -34,9 +34,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -48,6 +50,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
@@ -70,13 +75,17 @@ import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import runiyomi.layout.AppLayout
 import runiyomi.layout.GlassNavigationBar
+import runiyomi.layout.KeepReading
 import runiyomi.layout.LayoutNavigationBar
 import runiyomi.layout.LayoutTab
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.SpotlightNavigationBar
 import runiyomi.layout.glassBarSpace
 import runiyomi.layout.rememberBackdrop
 import runiyomi.layout.seenThrough
+import runiyomi.layout.spotlightBarSpace
 import runiyomi.layout.tabLabelSize
+import runiyomi.player.chapterIntent
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
@@ -176,13 +185,15 @@ object HomeScreen : Screen() {
                     )
                 }
 
-                if (hasOwnBar && layout == AppLayout.GLASS) {
+                if (hasOwnBar && layout.hasFloatingBar) {
+                    val isGlass = layout == AppLayout.GLASS
                     val backdrop = rememberBackdrop()
                     val isBarShown = navigationSuiteState.targetValue == NavigationSuiteScaffoldValue.Visible
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                        Box(Modifier.seenThrough(backdrop)) {
+                        Box(if (isGlass) Modifier.seenThrough(backdrop) else Modifier) {
+                            val space = if (isGlass) glassBarSpace else spotlightBarSpace
                             CompositionLocalProvider(
-                                LocalBarOverContent provides if (isBarShown) glassBarSpace else 0.dp,
+                                LocalBarOverContent provides if (isBarShown) space else 0.dp,
                                 content = tabContent,
                             )
                         }
@@ -192,7 +203,23 @@ object HomeScreen : Screen() {
                                 // Jumps up from below the edge, shadow and all
                                 enter = slideInVertically(spring(0.6f, Spring.StiffnessMediumLow)) { it * 5 / 4 },
                                 exit = slideOutVertically { it * 5 / 4 },
-                            ) { GlassNavigationBar(TABS.fastMap { layoutTab(it) }, backdrop) }
+                            ) {
+                                val tabs = TABS.fastMap { layoutTab(it) }
+                                if (isGlass) {
+                                    GlassNavigationBar(tabs, backdrop)
+                                } else {
+                                    SpotlightNavigationBar(
+                                        tabs = tabs,
+                                        reading = rememberKeepReading(tabNavigator.current),
+                                        onContinue = {
+                                            context.startActivity(
+                                                chapterIntent(context, it.manga.id, it.chapter.id, it.chapter.url),
+                                            )
+                                        },
+                                        onOpen = { navigator.push(MangaScreen(it.manga.id)) },
+                                    )
+                                }
+                            }
                         }
                     }
                 } else if (hasOwnBar) {
@@ -271,6 +298,22 @@ object HomeScreen : Screen() {
                 }
             }
         }
+    }
+
+    /** What to go on with, looked up again whenever the user comes back or changes the tab. */
+    @Composable
+    private fun rememberKeepReading(tab: Any): KeepReading? {
+        val context = LocalContext.current
+        val mode by remember { context.appGraph.uiPreferences.keepReading }.collectAsState()
+        val isWanted = mode.resolve(inLayout = true)
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        var reading by remember { mutableStateOf<KeepReading?>(null) }
+        LaunchedEffect(tab, isWanted) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                reading = if (isWanted) context.appGraph.keepReadingFinder.find() else null
+            }
+        }
+        return reading
     }
 
     @Composable

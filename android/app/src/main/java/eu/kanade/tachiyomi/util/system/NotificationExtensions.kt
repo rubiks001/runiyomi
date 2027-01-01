@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat.NotificationWithIdAndTag
 import androidx.core.content.PermissionChecker
 import androidx.core.content.getSystemService
 import eu.kanade.tachiyomi.R
+import runiyomi.notify.NotificationQuestion
 
 val Context.notificationManager: NotificationManager
     get() = getSystemService()!!
@@ -30,6 +31,7 @@ fun Context.notify(id: Int, notification: Notification) {
             Manifest.permission.POST_NOTIFICATIONS,
         ) != PermissionChecker.PERMISSION_GRANTED
     ) {
+        NotificationQuestion.missed(notification.channelId)
         return
     }
 

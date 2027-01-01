@@ -32,8 +32,10 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.util.removeCovers
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,10 +53,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.local.LocalFolderActions
 import runiyomi.local.LocalReader
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
@@ -69,6 +74,7 @@ import tachiyomi.domain.source.interactor.GetRemoteManga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.io.LocalMangaFolder
 
 @AssistedInject
 class BrowseSourceViewModel(
@@ -88,8 +94,9 @@ class BrowseSourceViewModel(
     private val updateManga: UpdateManga,
     private val addTracks: AddTracks,
     getIncognitoState: GetIncognitoState,
-    localSource: LocalSource,
+    private val localSource: LocalSource,
     localReader: LocalReader,
+    private val localFolderActions: LocalFolderActions,
     storagePreferences: StoragePreferences,
 ) : ViewModel() {
 
@@ -176,6 +183,76 @@ class BrowseSourceViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
 
+    /** Every folder of the local source that is listed, also those on pages that aren't loaded yet. */
+    val localFolders: StateFlow<List<LocalMangaFolder>>
+        field = MutableStateFlow<List<LocalMangaFolder>>(emptyList())
+
+    /** Only once the first page is there, as this uses what was read for it. */
+    fun findLocalFolders() {
+        if (sourceId != LocalSource.ID) return
+        findingFolders?.cancel()
+        findingFolders = viewModelScope.launch(Dispatchers.IO) {
+            val folders = try {
+                when (val listing = state.value.listing) {
+                    Listing.Popular -> localSource.findAll(isLatest = false, query = "", filters = null)
+                    Listing.Latest -> localSource.findAll(isLatest = true, query = "", filters = null)
+                    is Listing.Search -> localSource.findAll(false, listing.query.orEmpty(), listing.filters)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e)
+                emptyList()
+            }
+            localSource.deletedManga.collect { deleted -> localFolders.value = folders.filter { it.url !in deleted } }
+        }
+    }
+
+    private var findingFolders: Job? = null
+
+    /** @param isRange to also take all those between this one and the last that was selected. */
+    fun toggleSelection(url: String, isRange: Boolean = false) {
+        state.update { state ->
+            state.copy(selection = toggled(state.selection, url, isRange) { localFolders.value.map { it.url } })
+        }
+    }
+
+    fun selectAll() = state.update { state -> state.copy(selection = localFolders.value.mapTo(LinkedHashSet()) { it.url }) }
+
+    fun invertSelection() = state.update { state ->
+        state.copy(selection = localFolders.value.map { it.url }.filterTo(LinkedHashSet()) { it !in state.selection })
+    }
+
+    fun clearSelection() = state.update { it.copy(selection = emptySet()) }
+
+    private fun selectedFolders() = state.value.selection.let { selection -> localFolders.value.filter { it.url in selection } }
+
+    fun addSelectedToLibrary() {
+        val folders = selectedFolders()
+        clearSelection()
+        viewModelScope.launch(Dispatchers.IO) {
+            val manga = folders.map { localFolderActions.mangaOf(it) }.filterNot { it.favorite }
+            val duplicates = manga.singleOrNull()?.let { getDuplicateLibraryManga(it) }.orEmpty()
+            when {
+                manga.isEmpty() -> {}
+                duplicates.isNotEmpty() -> setDialog(Dialog.AddDuplicateManga(manga.single(), duplicates))
+                else -> addFavorites(manga)
+            }
+        }
+    }
+
+    fun askToDeleteSelected() {
+        // What lies in the chosen folder itself isn't in one of its own
+        val folders = selectedFolders().filterNot { it.isLooseFiles }
+        if (folders.isNotEmpty()) setDialog(Dialog.DeleteFolders(folders))
+    }
+
+    /** Deletes the real folders. Only call this once the user has confirmed it. */
+    fun deleteFolders(folders: List<LocalMangaFolder>) {
+        clearSelection()
+        localFolderActions.delete { folders.map { localFolderActions.mangaOf(it) } }
+    }
+
     fun getColumnsPreference(orientation: Int): GridCells {
         val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
         val columns = if (isLandscape) {
@@ -194,7 +271,7 @@ class BrowseSourceViewModel(
     }
 
     fun setListing(listing: Listing) {
-        state.update { it.copy(listing = listing, toolbarQuery = null) }
+        state.update { it.copy(listing = listing, toolbarQuery = null, selection = emptySet()) }
     }
 
     fun setFilters(filters: FilterList) {
@@ -216,6 +293,7 @@ class BrowseSourceViewModel(
                     filters = filters ?: input.filters,
                 ),
                 toolbarQuery = query ?: input.query,
+                selection = emptySet(),
             )
         }
     }
@@ -283,7 +361,9 @@ class BrowseSourceViewModel(
         }
     }
 
-    fun addFavorite(manga: Manga) {
+    fun addFavorite(manga: Manga) = addFavorites(listOf(manga))
+
+    private fun addFavorites(mangas: List<Manga>) {
         viewModelScope.launch {
             val categories = getCategories()
             val defaultCategoryId = libraryPreferences.defaultCategory.get()
@@ -292,24 +372,28 @@ class BrowseSourceViewModel(
             when {
                 // Default category set
                 defaultCategory != null -> {
-                    moveMangaToCategories(manga, defaultCategory)
+                    mangas.forEach {
+                        moveMangaToCategories(it, defaultCategory)
 
-                    changeMangaFavorite(manga)
+                        changeMangaFavorite(it)
+                    }
                 }
 
                 // Automatic 'Default' or no categories
                 defaultCategoryId == 0 || categories.isEmpty() -> {
-                    moveMangaToCategories(manga)
+                    mangas.forEach {
+                        moveMangaToCategories(it)
 
-                    changeMangaFavorite(manga)
+                        changeMangaFavorite(it)
+                    }
                 }
 
                 // Choose a category
                 else -> {
-                    val preselectedIds = getCategories.await(manga.id).map { it.id }
+                    val preselectedIds = mangas.singleOrNull()?.let { getCategories.await(it.id) }.orEmpty().map { it.id }
                     setDialog(
                         Dialog.ChangeMangaCategory(
-                            manga,
+                            mangas,
                             categories.mapAsCheckboxState { it.id in preselectedIds },
                         ),
                     )
@@ -382,8 +466,9 @@ class BrowseSourceViewModel(
         data object Filter : Dialog
         data class RemoveManga(val manga: Manga) : Dialog
         data class AddDuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
+        data class DeleteFolders(val folders: List<LocalMangaFolder>) : Dialog
         data class ChangeMangaCategory(
-            val manga: Manga,
+            val mangas: List<Manga>,
             val initialSelection: List<CheckboxState.State<Category>>,
         ) : Dialog
         data class Migrate(val target: Manga, val current: Manga) : Dialog
@@ -396,7 +481,20 @@ class BrowseSourceViewModel(
         val filters: FilterList = FilterList(),
         val toolbarQuery: String? = null,
         val dialog: Dialog? = null,
+        /** Addresses of the local folders that are selected, the last one last. */
+        val selection: Set<String> = emptySet(),
     ) {
         val isUserQuery get() = listing is Listing.Search && !listing.query.isNullOrEmpty()
     }
+}
+
+/** [selection] after [url] was tapped, or held down for a range from the one before. [all] of them are in their order. */
+internal fun toggled(selection: Set<String>, url: String, isRange: Boolean, all: () -> List<String>): Set<String> {
+    if (!isRange || selection.isEmpty()) return if (url in selection) selection - url else selection + url
+    val urls = all()
+    val from = urls.indexOf(selection.last())
+    val to = urls.indexOf(url)
+    if (from == -1 || to == -1) return selection + url
+    val range = if (from <= to) urls.subList(from, to + 1) else urls.subList(to, from + 1).asReversed()
+    return selection - url + range
 }

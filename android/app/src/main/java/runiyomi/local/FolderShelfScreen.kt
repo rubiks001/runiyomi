@@ -1,5 +1,6 @@
 package runiyomi.local
 
+import android.text.format.Formatter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,12 +57,17 @@ import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.automirroredrounded.Sort
 import mihon.icons.materialsymbols.rounded.Settings
+import tachiyomi.domain.storage.service.FolderShelfSort
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
+import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.source.local.io.LocalMangaUrl
 
 /** Every folder that is read, as a card with its videos or chapters and how far they were watched. */
 class FolderShelfScreen : Screen() {
@@ -70,6 +78,7 @@ class FolderShelfScreen : Screen() {
         val viewModel = metroViewModel<FolderShelfViewModel>()
         val state by viewModel.state.collectAsState()
         val progress by viewModel.progress.collectAsState()
+        val order by viewModel.order.collectAsState()
 
         // Coming back from an episode changes how far a folder was watched
         val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -82,6 +91,7 @@ class FolderShelfScreen : Screen() {
                         title = stringResource(MR.strings.folder_shelf),
                         navigateUp = navigator::pop,
                         actions = {
+                            SortButton(order, viewModel::sortBy)
                             AppBarActions(
                                 persistentListOf(
                                     AppBar.Action(
@@ -114,7 +124,17 @@ class FolderShelfScreen : Screen() {
         viewModel: FolderShelfViewModel,
         onOpen: (Long) -> Unit,
     ) {
-        LazyVerticalGrid(
+        var deleting by remember { mutableStateOf<ShelfFolder?>(null) }
+        deleting?.let { folder ->
+            DeleteLocalFilesDialog(
+                message = stringResource(MR.strings.local_delete_manga, folder.title),
+                onDismissRequest = { deleting = null },
+                onConfirm = { viewModel.delete(folder) },
+            )
+        }
+
+        FastScrollLazyVerticalGrid(
+            topContentPadding = contentPadding.calculateTopPadding(),
             columns = GridCells.Adaptive(156.dp),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -139,6 +159,8 @@ class FolderShelfScreen : Screen() {
                         folder = folder,
                         onOpen = { onOpen(folder.manga.id) },
                         onHide = { viewModel.hide(folder.url) },
+                        // What lies in the chosen folder itself isn't in one of its own
+                        onDelete = { deleting = folder }.takeUnless { LocalMangaUrl.isLooseFiles(folder.url) },
                         modifier = Modifier.animateItem(),
                     )
                 }
@@ -173,7 +195,13 @@ class FolderShelfScreen : Screen() {
     }
 
     @Composable
-    private fun FolderCard(folder: ShelfFolder, onOpen: () -> Unit, onHide: () -> Unit, modifier: Modifier = Modifier) {
+    private fun FolderCard(
+        folder: ShelfFolder,
+        onOpen: () -> Unit,
+        onHide: () -> Unit,
+        onDelete: (() -> Unit)?,
+        modifier: Modifier = Modifier,
+    ) {
         val haptic = LocalHapticFeedback.current
         var isMenuOpen by remember { mutableStateOf(false) }
         Surface(
@@ -183,7 +211,7 @@ class FolderShelfScreen : Screen() {
                 .clip(RoundedCornerShape(16.dp))
                 .combinedClickable(
                     onClick = onOpen,
-                    onLongClickLabel = stringResource(MR.strings.folder_shelf_hide),
+                    onLongClickLabel = stringResource(MR.strings.label_more),
                     onLongClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         isMenuOpen = true
@@ -210,11 +238,13 @@ class FolderShelfScreen : Screen() {
                         minLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val seen = when {
+                        folder.isVideos -> stringResource(MR.strings.folder_shelf_watched, folder.seen, folder.total)
+                        else -> stringResource(MR.strings.folder_shelf_read, folder.seen, folder.total)
+                    }
+                    val size = folder.size?.let { Formatter.formatShortFileSize(LocalContext.current, it) }
                     Text(
-                        text = when {
-                            folder.isVideos -> stringResource(MR.strings.folder_shelf_watched, folder.seen, folder.total)
-                            else -> stringResource(MR.strings.folder_shelf_read, folder.seen, folder.total)
-                        },
+                        text = listOfNotNull(size, seen).joinToString(" • "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -233,8 +263,42 @@ class FolderShelfScreen : Screen() {
                                 onHide()
                             },
                         )
+                        if (onDelete != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(MR.strings.local_action_delete)) },
+                                onClick = {
+                                    isMenuOpen = false
+                                    onDelete()
+                                },
+                            )
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The arrow points up from A to Z, and down from the largest to the smallest. */
+@Composable
+private fun SortButton(order: FolderShelfViewModel.Order, onSort: (FolderShelfSort) -> Unit) {
+    var isOpen by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { isOpen = true }) {
+            Icon(MaterialSymbols.AutoMirroredRounded.Sort, stringResource(MR.strings.action_sort))
+        }
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            listOf(
+                MR.strings.title to FolderShelfSort.NAME,
+                MR.strings.local_order_changed to FolderShelfSort.CHANGED,
+                MR.strings.local_order_size to FolderShelfSort.SIZE,
+            ).forEach { (label, sort) ->
+                val isDescending = (sort != FolderShelfSort.NAME) != order.isReversed
+                SortItem(
+                    label = stringResource(label),
+                    sortDescending = isDescending.takeIf { order.by == sort },
+                    onClick = { onSort(sort) },
+                )
             }
         }
     }

@@ -1,7 +1,7 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,7 +13,9 @@ import eu.kanade.presentation.library.components.MangaListItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.util.plus
+import tachiyomi.source.local.io.LocalMangaFolder
 
 @Composable
 fun BrowseSourceList(
@@ -21,28 +23,44 @@ fun BrowseSourceList(
     contentPadding: PaddingValues,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    folders: List<LocalMangaFolder> = emptyList(),
+    selection: Set<String> = emptySet(),
 ) {
-    LazyColumn(
-        contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
-    ) {
-        item {
-            if (mangaList.loadState.prepend is LoadState.Loading) {
-                BrowseSourceLoadingItem()
+    val state = rememberLazyListState()
+    WithFolderLetters(
+        mangaList = mangaList,
+        folders = folders,
+        contentPadding = contentPadding,
+        leadingItems = 1,
+        firstVisibleItemIndex = { state.firstVisibleItemIndex },
+        isScrolling = { state.isScrollInProgress },
+        onScrollTo = { state.requestScrollToItem(it) },
+    ) { contentPadding, hasLetters ->
+        FastScrollLazyColumn(
+            state = state,
+            thumbAllowed = { !hasLetters },
+            contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
+        ) {
+            item {
+                if (mangaList.loadState.prepend is LoadState.Loading) {
+                    BrowseSourceLoadingItem()
+                }
             }
-        }
 
-        items(count = mangaList.itemCount) { index ->
-            val manga by mangaList[index]?.collectAsState() ?: return@items
-            BrowseSourceListItem(
-                manga = manga,
-                onClick = { onMangaClick(manga) },
-                onLongClick = { onMangaLongClick(manga) },
-            )
-        }
+            items(count = mangaList.itemCount) { index ->
+                val manga by mangaList[index]?.collectAsState() ?: return@items
+                BrowseSourceListItem(
+                    manga = manga,
+                    isSelected = manga.url in selection,
+                    onClick = { onMangaClick(manga) },
+                    onLongClick = { onMangaLongClick(manga) },
+                )
+            }
 
-        item {
-            if (mangaList.loadState.refresh is LoadState.Loading || mangaList.loadState.append is LoadState.Loading) {
-                BrowseSourceLoadingItem()
+            item {
+                if (mangaList.loadState.refresh is LoadState.Loading || mangaList.loadState.append is LoadState.Loading) {
+                    BrowseSourceLoadingItem()
+                }
             }
         }
     }
@@ -51,10 +69,12 @@ fun BrowseSourceList(
 @Composable
 private fun BrowseSourceListItem(
     manga: Manga,
+    isSelected: Boolean,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
 ) {
     MangaListItem(
+        isSelected = isSelected,
         title = manga.title,
         coverData = MangaCover(
             mangaId = manga.id,

@@ -22,6 +22,7 @@ import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import runiyomi.brand.CubeScene
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.showsLetters
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
@@ -82,7 +83,7 @@ fun LibraryPager(
         val onClickManga: (LibraryManga) -> Unit = { onClickManga(category, it) }
         val onLongClickManga: (LibraryManga) -> Unit = { onLongClickManga(category, it) }
 
-        if (!isClassic || keepReading != null || showsAlphabet()) {
+        if (!isClassic || keepReading != null || showsLetters()) {
             LibrarySections(
                 sections = listOf(LibrarySection(category, items)),
                 showHeaders = false,

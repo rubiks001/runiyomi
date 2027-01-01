@@ -4,17 +4,14 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -33,23 +30,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.text.Normalizer
-import kotlin.math.exp
 import kotlin.math.roundToInt
+import mihon.app.di.appGraph
+import tachiyomi.core.common.util.lang.compareToWithCollator
+import tachiyomi.presentation.core.util.collectAsState
 
 /** @param index of the first title that starts with [letter]. */
 internal data class LetterMark(val letter: String, val index: Int)
@@ -75,7 +70,19 @@ internal fun findLetters(titles: List<String>): List<LetterMark> {
             else -> marks += LetterMark(letter, index)
         }
     }
-    return marks.takeIf { it.size >= MIN_LETTERS }.orEmpty()
+    return marks.takeIf { it.size >= MIN_LETTERS && it.isAlphabetical() }.orEmpty()
+}
+
+/**
+ * Forwards or backwards. The library is sorted by the rules of the phone's language and local folders by the plain
+ * characters, which puts some scripts in another order.
+ */
+private fun List<LetterMark>.isAlphabetical(): Boolean {
+    val letters = map { it.letter }.filter { it != OTHER }
+    return listOf<Comparator<String>>(naturalOrder(), Comparator(String::compareToWithCollator)).any { order ->
+        val steps = letters.zipWithNext(order::compare)
+        steps.all { it <= 0 } || steps.all { it >= 0 }
+    }
 }
 
 private fun firstLetter(title: String): String {
@@ -89,19 +96,26 @@ internal fun List<LetterMark>.thinOut(max: Int): List<LetterMark> {
     return List(max) { this[(it * (size - 1f) / (max - 1)).roundToInt()] }.distinct()
 }
 
-private val BubbleShine = Brush.verticalGradient(
-    0f to Color.White.copy(alpha = 0.5f),
-    0.5f to Color.Transparent,
-    1f to Color.White.copy(alpha = 0.15f),
-)
-
 internal val AlphabetBarWidth = 22.dp
 
+/** How much narrower a list gets for the letters. Their own room is partly the margin that is there anyway. */
+internal val AlphabetBarRoom = 16.dp
+
+/** Whether the user wants letters where a list is sorted by title. */
+@Composable
+internal fun showsLetters(): Boolean {
+    val context = LocalContext.current
+    val isOn by remember { context.appGraph.uiPreferences.sideLetters }.collectAsState()
+    return isOn
+}
+
 /**
- * The letters along the edge. They make room for the finger like a wave, and a bubble shows the one it is at.
+ * The letters along the edge. They make room for the finger, and the one it is at is shown larger. How they do that is up
+ * to the layout, see [LetterMotion].
  *
  * @param currentIndex the title at the top of the page, to mark its letter.
  * @param isScrolling by hand. Until then the letter that was picked stays marked, even if the page is too short for it.
+ * @param isOnCovers without room of their own, the letters need something behind them to be read.
  */
 @Composable
 internal fun AlphabetBar(
@@ -110,14 +124,16 @@ internal fun AlphabetBar(
     isScrolling: () -> Boolean,
     onLetter: (LetterMark) -> Unit,
     modifier: Modifier = Modifier,
+    isOnCovers: Boolean = false,
 ) {
+    val layout = LocalAppLayout.current
     val colors = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else -1f
     val currentOnLetter by rememberUpdatedState(onLetter)
     val currentIsScrolling by rememberUpdatedState(isScrolling)
 
-    BoxWithConstraints(modifier.fillMaxHeight(), contentAlignment = Alignment.CenterEnd) {
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         val shown = remember(marks, maxHeight) { marks.thinOut((maxHeight / 17.dp).toInt()) }
         if (shown.isEmpty()) return@BoxWithConstraints
         val rowHeight = minOf(maxHeight / shown.size, 24.dp)
@@ -128,16 +144,31 @@ internal fun AlphabetBar(
         var chosen by remember(shown) { mutableIntStateOf(-1) }
         val wave = animateFloatAsState(
             targetValue = if (isTouched) 1f else 0f,
-            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
+            animationSpec = spring(layout.letterDamping, Spring.StiffnessMediumLow),
             label = "wave",
         )
         LaunchedEffect(shown) { snapshotFlow { currentIsScrolling() }.collect { if (it && !isTouched) chosen = -1 } }
         val current = shown.indexOfLast { it.index <= currentIndex() }.coerceAtLeast(0)
 
+        // Behind the letters, as it can be as wide as the page
+        if (wave.value > 0.01f && chosen in shown.indices) {
+            val top = (maxHeight - rowHeight * shown.size) / 2
+            ChosenLetter(
+                layout = layout,
+                letter = shown[chosen].letter,
+                index = chosen,
+                y = { top.toPx() + finger * rowHeight.toPx() },
+                appear = { wave.value },
+            )
+        }
+
         Column(
             modifier = Modifier
                 .width(AlphabetBarWidth)
                 .height(rowHeight * shown.size)
+                .then(
+                    if (isOnCovers) Modifier.background(colors.background.copy(alpha = 0.85f), CircleShape) else Modifier,
+                )
                 .systemGestureExclusion()
                 .clearAndSetSemantics {}
                 .pointerInput(shown) {
@@ -168,33 +199,33 @@ internal fun AlphabetBar(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            shown.forEachIndexed { index, mark ->
+            shown.forEachIndexed { index, letter ->
                 val isCurrent = index == if (chosen >= 0) chosen else current
-                val bulge = {
-                    val distance = index + 0.5f - finger
-                    wave.value * exp(-distance * distance / 7f)
-                }
+                val motion = { layout.letterMotion(index + 0.5f - finger, wave.value) }
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .width(AlphabetBarWidth)
                         .graphicsLayer {
-                            val bulge = bulge()
-                            translationX = -direction * bulge * 46.dp.toPx()
-                            scaleX = 1f + bulge * 0.9f
-                            scaleY = 1f + bulge * 0.9f
-                            transformOrigin = TransformOrigin(0.5f, 0.5f)
+                            val now = motion()
+                            translationX = -direction * now.away.toPx()
+                            scaleX = now.scale
+                            scaleY = now.scale
+                            rotationZ = direction * now.turn
+                            alpha = now.alpha
                         },
                     contentAlignment = Alignment.Center,
                 ) {
+                    val shape = layout.letterShape
                     // The letter is over a cover while it makes room
                     Box(
                         Modifier
                             .size(18.dp)
-                            .graphicsLayer { alpha = (bulge() * 2.5f).coerceIn(0f, 0.88f) }
-                            .background(colors.background, CircleShape),
+                            .graphicsLayer { alpha = (motion().away / 18.dp).coerceIn(0f, 0.9f) }
+                            .background(colors.background, shape),
                     )
                     val pop by animateFloatAsState(if (isCurrent) 1f else 0f, label = "current")
+                    val mark = if (layout == AppLayout.PANELS) colors.ink else colors.primaryContainer
                     Box(
                         Modifier
                             .size(17.dp)
@@ -203,45 +234,19 @@ internal fun AlphabetBar(
                                 scaleX = 0.5f + 0.5f * pop
                                 scaleY = 0.5f + 0.5f * pop
                             }
-                            .background(colors.primaryContainer, CircleShape),
+                            .background(mark, shape),
                     )
                     Text(
-                        text = mark.letter,
-                        color = if (isCurrent) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        text = letter.letter,
+                        color = when {
+                            !isCurrent -> colors.onSurfaceVariant
+                            layout == AppLayout.PANELS -> colors.onInk
+                            else -> colors.onPrimaryContainer
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                     )
                 }
-            }
-        }
-
-        if (wave.value > 0.01f && chosen in shown.indices) {
-            val top = (maxHeight - rowHeight * shown.size) / 2
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset { IntOffset(0, (top.toPx() + finger * rowHeight.toPx() - 32.dp.toPx()).roundToInt()) }
-                    .padding(end = 96.dp)
-                    .graphicsLayer {
-                        val scale = wave.value.coerceAtLeast(0f)
-                        alpha = scale.coerceAtMost(1f)
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin = TransformOrigin(if (direction > 0) 1f else 0f, 0.5f)
-                    }
-                    .size(64.dp)
-                    .floating(CircleShape, colors.background.luminance() < 0.5f) { wave.value }
-                    .background(colors.primaryContainer, CircleShape)
-                    .background(BubbleShine, CircleShape)
-                    .border(1.dp, BubbleShine, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = shown[chosen].letter,
-                    color = colors.onPrimaryContainer,
-                    style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 1,
-                )
             }
         }
     }

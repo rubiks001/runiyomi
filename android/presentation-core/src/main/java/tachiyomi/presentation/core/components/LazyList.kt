@@ -60,6 +60,7 @@ fun ScrollbarLazyColumn(
 fun FastScrollLazyColumn(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
+    thumbAllowed: () -> Boolean = { true },
     contentPadding: PaddingValues = PaddingValues(0.dp),
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
@@ -71,6 +72,7 @@ fun FastScrollLazyColumn(
     VerticalFastScroller(
         listState = state,
         modifier = modifier,
+        thumbAllowed = thumbAllowed,
         topContentPadding = contentPadding.calculateTopPadding(),
         endContentPadding = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
     ) {

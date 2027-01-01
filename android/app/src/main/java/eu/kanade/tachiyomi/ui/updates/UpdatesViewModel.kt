@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.ui.updates
 
 import android.content.Context
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -48,6 +50,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
@@ -64,6 +67,7 @@ import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.domain.updates.service.UpdatesPreferences
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import tachiyomi.i18n.MR
 
 @Inject
 @ViewModelKey
@@ -480,6 +484,21 @@ class UpdatesViewModel(
         }
     }
 
+    /** Empties the list, but leaves the chapters and what was read alone. */
+    fun clearAll() {
+        toggleAllSelection(false)
+        val before = updatesPreferences.clearedAt.get()
+        updatesPreferences.clearedAt.set(Clock.System.now().toEpochMilliseconds())
+        viewModelScope.launch {
+            val result = snackbarHostState.showSnackbar(
+                message = context.stringResource(MR.strings.updates_cleared),
+                actionLabel = context.stringResource(MR.strings.action_undo),
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) updatesPreferences.clearedAt.set(before)
+        }
+    }
+
     fun showFilterDialog() {
         dialog.update { Dialog.FilterSheet }
     }
@@ -523,6 +542,7 @@ class UpdatesViewModel(
     sealed interface Dialog {
         data class DeleteConfirmation(val toDelete: List<UpdatesItem>) : Dialog
         data object FilterSheet : Dialog
+        data object ClearAll : Dialog
     }
 
     sealed interface Event {

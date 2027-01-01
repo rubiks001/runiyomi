@@ -90,6 +90,8 @@ import runiyomi.pages.PagePair
 import runiyomi.pages.fileNames
 import runiyomi.player.getVideosToWatch
 import runiyomi.stats.ReadingLog
+import runiyomi.trash.TrashPreferences
+import runiyomi.video.PageVideo
 import runiyomi.video.VideoPageLoader
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
@@ -140,6 +142,7 @@ class ReaderViewModel(
     private val libraryPreferences: LibraryPreferences,
     private val coverManager: LocalCoverManager,
     private val manageLocalManga: ManageLocalManga,
+    private val trashPreferences: TrashPreferences,
     private val updateManga: UpdateManga,
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
@@ -1031,12 +1034,21 @@ class ReaderViewModel(
      */
     fun deletePage() {
         val page = (state.value.dialog as? Dialog.PageActions)?.page ?: return
+        deleteFile(page, toTrash = trashPreferences.isEnabled.get())
+    }
+
+    /** The page that shows the [video]. */
+    fun findPage(video: PageVideo): ReaderPage? = state.value.viewerChapters
+        ?.run { listOfNotNull(currChapter, prevChapter, nextChapter) }
+        ?.firstNotNullOfOrNull { chapter -> chapter.pages?.find { it.video === video } }
+
+    fun deleteFile(page: ReaderPage, toTrash: Boolean) {
         val name = page.fileName?.takeIf { page.canDelete } ?: return
         val manga = entry.ownerOf(page.chapter.chapter)
         viewModelScope.launch {
             val deleted = appScope.async(Dispatchers.IO) {
                 try {
-                    manageLocalManga.deletePages(manga, page.chapter.chapter.url, listOf(name))
+                    manageLocalManga.deletePages(manga, page.chapter.chapter.url, listOf(name), toTrash)
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e)
                     false

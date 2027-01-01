@@ -91,7 +91,7 @@ Added in 0.11.0:
 - The same manga from several sources as one entry: select them in the library and tap Combine. Each chapter is shown once,
   from the source you put first, and is read if you read any copy of it. Choose which one gives the title and cover, open
   one source on its own, or take them apart again at any time with all progress kept
-- Seven layouts to choose from: Classic, which stays the default, Panels, Shelf, Poster, Index, Deck and Glass. They change the
+- Eight layouts to choose from: Spotlight, which new users start with, Classic, as in Tachiyomi and Mihon, Panels, Shelf, Poster, Index, Deck and Glass. They change the
   library, a manga's page, Updates and the bar at the bottom. Tapping, holding, swiping and the reader stay the same. Pick
   one in the first setup or skip it, and switch at any time under Settings, Appearance or in the library's display sheet
 - "Keep reading" at the top of the library, and several new chapters of a manga folded into one entry in Updates. Some
@@ -103,6 +103,43 @@ Added in 0.11.0:
 - Fixed: local chapters named after a date, such as "1905-11-26", no longer count as chapter 1905.11
 - Fixed: a cover you put in a manga's folder is no longer replaced by the first page when the manga comes from a backup
 - Covers made from a video skip black frames, and the library of a new install starts at A
+
+Added in 0.15.0:
+
+- Spotlight, a new layout and the one new users start with. What you are reading comes first, on a card in the colours of
+  its cover with a soft glow behind it: pale in the light theme, deep in the dark one. Swipe for the next one. Below it are the manga with new chapters, those you haven't
+  started, and all your categories. Next to the floating bar is a button with the cover of what you read last, one tap
+  away on every tab. Whoever used Runiyomi before keeps their layout
+- Sorting by size, with the largest first and the smallest first with a second tap: for the local files, for "Folders", and
+  for the chapters or videos of a manga (filter button, Sort). The sizes are then shown too. Reading still goes on with the
+  next chapter, and nothing is sorted by size unless you choose it
+- Quick filters above the library: On device, New chapters and Completed. They are the same as in the filter sheet, where
+  "New chapters" is new, and can be turned off under Display
+- A manga's page says how long the rest of it takes, from how long you took for its chapters before, or for those of other
+  manga if it's new to you. Can be turned off under Settings, Appearance
+- The cube falls asleep when the Internet connection is lost while the app is open, and tells when it's back
+- Progress in the notifications, also while the app is minimized: updates with the names of the manga, reading the local
+  folders, and converting or merging chapters. Tapping one opens the app, and reading and updates can be cancelled there
+- If Android doesn't allow notifications, Runiyomi asks once, when there would have been something to see
+- The extension store of the Keiyoushi community is listed from the start. It isn't run by Runiyomi, and once removed it
+  stays away. New users don't see 18+ extensions until they turn them on under Settings, Browse
+- When an extension store is removed, its extensions and manga show it: covers lose their colour and come apart in two halves
+  like the cube, and the manga page and the extension list say why. Downloaded chapters still open, library updates skip
+  these manga, and "Add it back" or adding the store by hand restores everything
+- Every layout has its own side bar. Where the library or the local files are sorted by title, it has letters to jump to:
+  a drop in Classic, slanted panels in Panels, a bookmark and leaning books in Shelf, a letter across the page in
+  Poster, a ruler in Index, a fan of cards in Deck and floating glass in Glass. Everywhere else, and with the letters
+  turned off under Settings, Appearance, there is a handle to drag, which also looks different in each of them
+- Holding a folder in the local files selects it, like in the library. The selected ones can be added to the library or
+  deleted from the phone with everything in them, first to the trash. "Folders" can delete a folder too
+- Videos have a picture, their length and how much was watched in the list of episodes, so they can be told apart. It can be
+  turned off under Settings, Player
+- The three dots in the player show the video's name, size, length, resolution, type, folder and date. The real file can be
+  moved to the trash, with undo, or deleted forever there, and the next video plays. For videos Android found on the phone,
+  the phone's own trash is used and Android asks first, which needs Android 11
+- Updates can be cleared, like History, and it can be undone. The chapters themselves stay as they are
+- After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
+- The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
 Added in 0.14.0:
 
@@ -187,7 +224,7 @@ Added in 0.12.0:
 ## 5. Extensions
 
 - [ ] Compatible with Tachiyomi/Mihon extensions
-- [ ] Users add their own repository URLs; none are bundled or linked
+- [x] The Keiyoushi community's repository is listed from the start; users can remove it and add others
 - [ ] Install, update, trust and uninstall inside the app
 - [ ] Browse, global search and source migration
 

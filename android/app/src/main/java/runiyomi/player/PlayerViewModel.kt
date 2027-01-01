@@ -2,7 +2,9 @@ package runiyomi.player
 
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
@@ -39,9 +41,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -49,7 +57,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
+import runiyomi.local.ManageLocalManga
 import runiyomi.stats.ReadingLog
+import runiyomi.trash.Trash
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
@@ -61,6 +71,7 @@ import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.source.local.io.PhoneVideos
 import tachiyomi.source.local.isLocal
 import java.util.Locale
 import kotlin.time.Clock
@@ -89,6 +100,9 @@ class PlayerViewModel(
     private val trackPreferences: TrackPreferences,
     private val trackChapter: TrackChapter,
     private val libraryPreferences: LibraryPreferences,
+    private val manageLocalManga: ManageLocalManga,
+    private val phoneVideos: PhoneVideos,
+    private val trash: Trash,
 ) : ViewModel(), Player.Listener {
 
     @AssistedFactory
@@ -105,7 +119,25 @@ class PlayerViewModel(
     /** What to open. A clip isn't part of the list of episodes and has no progress of its own. */
     sealed interface Request {
         data class Chapter(val mangaId: Long, val chapterId: Long) : Request
-        data class Clip(val uri: Uri, val title: String, val position: Long) : Request
+        data class Clip(
+            val uri: Uri,
+            val title: String,
+            val position: Long,
+            /** What the file is called. Null if there's only a copy of it that the app made to play it. */
+            val fileName: String?,
+            val canRemove: Boolean,
+        ) : Request
+    }
+
+    /** What happened to the video's file, or has to happen outside of the player. */
+    sealed interface Event {
+        /** Android deletes the video itself and wants to ask the user. Needs [onAndroidAnswered]. */
+        data class AskAndroid(val request: IntentSender) : Event
+
+        /** The chapter that is being read has the clip, so the reader has to delete it. */
+        data class RemoveClip(val toTrash: Boolean) : Event
+        data class Removed(val toTrash: Boolean, val isOnPhone: Boolean, val isLast: Boolean) : Event
+        data object RemovingFailed : Event
     }
 
     /** A soundtrack or subtitles that can be picked. */
@@ -152,6 +184,10 @@ class PlayerViewModel(
         /** Set if this isn't something to watch after all, so the reader has to open it. */
         val chapterToRead: Request.Chapter? = null,
         val couldNotOpen: Boolean = false,
+        /** Whether the video's real file can be deleted. */
+        val canRemove: Boolean = false,
+        /** Whether Android found the video, so it goes to the phone's own trash instead of Runiyomi's. */
+        val isOnPhone: Boolean = false,
     ) {
         private val position = episodes.indexOfFirst { it.key == current?.key }
         val previous = if (position > 0) episodes[position - 1] else null
@@ -171,6 +207,14 @@ class PlayerViewModel(
         .build()
 
     private val context = context.applicationContext
+
+    private val eventChannel = Channel<Event>(Channel.BUFFERED)
+    val events = eventChannel.receiveAsFlow()
+
+    private var removal: Job? = null
+
+    /** What Android is asking the user about. */
+    private var askedAbout: Pair<Episode, Boolean>? = null
 
     private var request: Request? = null
     private var isIncognito = false
@@ -200,6 +244,10 @@ class PlayerViewModel(
             .build()
         player.setPlaybackSpeed(preferences.speed.get() / 100f)
         requestFrom(savedState)?.let(::open)
+        // Something was put back
+        trash.taken.drop(1)
+            .onEach { if (removal?.isActive != true) state.value.current?.let { loadEpisodes(it.chapterId) } }
+            .launchIn(viewModelScope)
     }
 
     // region Opening
@@ -211,6 +259,8 @@ class PlayerViewModel(
                 uri = clip.toUri(),
                 title = saved.get<String>(EXTRA_TITLE).orEmpty(),
                 position = saved.get<Long>(EXTRA_POSITION) ?: 0L,
+                fileName = saved.get<String>(EXTRA_FILE_NAME),
+                canRemove = saved.get<Boolean>(EXTRA_CAN_REMOVE) == true,
             )
         }
         val mangaId = saved.get<Long>(EXTRA_MANGA) ?: return null
@@ -225,7 +275,16 @@ class PlayerViewModel(
         val saved = SavedStateHandle(extras.keySet().associateWith { extras.get(it) })
         val request = requestFrom(saved) ?: return
         if (request == this.request && !state.value.hasFailed) return
-        listOf(EXTRA_CLIP, EXTRA_TITLE, EXTRA_POSITION, EXTRA_MANGA, EXTRA_CHAPTER, EXTRA_FILE).forEach { key ->
+        listOf(
+            EXTRA_CLIP,
+            EXTRA_TITLE,
+            EXTRA_POSITION,
+            EXTRA_FILE_NAME,
+            EXTRA_CAN_REMOVE,
+            EXTRA_MANGA,
+            EXTRA_CHAPTER,
+            EXTRA_FILE,
+        ).forEach { key ->
             savedState[key] = saved.get<Any>(key)
         }
         open(request)
@@ -255,8 +314,8 @@ class PlayerViewModel(
     }
 
     private fun openClip(clip: Request.Clip) {
-        state.update { it.copy(isClip = true, title = clip.title) }
-        play(Episode(-1, "", "", clip.uri.toString(), clip.uri, emptyList()), clip.position)
+        state.update { it.copy(isClip = true, title = clip.title, canRemove = clip.canRemove) }
+        play(Episode(-1, "", "", clip.fileName.orEmpty(), clip.uri, emptyList()), clip.position)
     }
 
     private suspend fun openChapter(request: Request.Chapter) {
@@ -271,7 +330,17 @@ class PlayerViewModel(
         }
         isIncognito = getIncognitoState.await(manga.source)
         all.associateByTo(chapters) { it.id }
-        state.update { it.copy(manga = manga, title = manga.title, episodes = found) }
+        val isOnPhone = episodes.isOnPhone(manga.url)
+        state.update {
+            it.copy(
+                manga = manga,
+                title = manga.title,
+                episodes = found,
+                // Before Android 11 there's no good way to ask for it
+                canRemove = !isOnPhone || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
+                isOnPhone = isOnPhone,
+            )
+        }
 
         // What was playing when Android closed the app, or where the user left off
         val current = found.find { it.fileName == savedState.get<String>(EXTRA_FILE) }
@@ -715,6 +784,114 @@ class PlayerViewModel(
 
     // endregion
 
+    // region The file itself
+
+    suspend fun readDetails(): VideoDetails? {
+        val episode = state.value.current ?: return null
+        val file = VideoDetails.read(context, episode.uri)
+        val size = player.videoSize
+        // A clip may play from a copy with a name and place that say nothing to the user
+        val isCopy = state.value.isClip && file.name != episode.fileName
+        val name = if (isCopy) episode.fileName.ifEmpty { null } else file.name ?: episode.fileName
+        return file.copy(
+            name = name,
+            modified = if (isCopy) 0 else file.modified,
+            folder = if (isCopy) null else file.folder,
+            seconds = state.value.duration / 1000,
+            width = size.width,
+            height = size.height,
+            type = describeType(name, player.videoFormat?.sampleMimeType),
+        )
+    }
+
+    /**
+     * Deletes the real file of what is playing, and goes on with the next one.
+     * Only call this once the user has chosen it, and for good only once they have confirmed it too.
+     */
+    fun remove(toTrash: Boolean) {
+        val episode = state.value.current ?: return
+        if (!state.value.canRemove || removal?.isActive == true) return
+        pause()
+        stopCountdown()
+        removal = viewModelScope.launch {
+            when {
+                state.value.isClip -> eventChannel.send(Event.RemoveClip(toTrash))
+                state.value.isOnPhone -> {
+                    val request = withContext(Dispatchers.IO) {
+                        phoneVideos.requestRemoval(episode.uri.path.orEmpty(), toTrash)
+                    }
+                    askedAbout = (episode to toTrash).takeIf { request != null }
+                    eventChannel.send(if (request != null) Event.AskAndroid(request) else Event.RemovingFailed)
+                }
+                else -> takeAway(episode, toTrash) { manga, chapter ->
+                    if (episodes.isWholeChapter(episode)) {
+                        manageLocalManga.deleteChapters(manga, listOf(chapter), toTrash) == 0
+                    } else {
+                        manageLocalManga.deletePages(manga, chapter.url, listOf(episode.fileName), toTrash)
+                    }
+                }
+            }
+        }
+    }
+
+    /** @param isRemoved whether the user agreed, in which case the file is gone already. */
+    fun onAndroidAnswered(isRemoved: Boolean) {
+        val (episode, toTrash) = askedAbout ?: return
+        askedAbout = null
+        if (!isRemoved) return
+        removal = viewModelScope.launch {
+            takeAway(episode, toTrash) { _, chapter ->
+                manageLocalManga.forgetChapters(listOf(chapter))
+                true
+            }
+        }
+    }
+
+    private suspend fun takeAway(episode: Episode, toTrash: Boolean, remove: suspend (Manga, Chapter) -> Boolean) {
+        val manga = state.value.manga ?: return
+        val chapter = chapters[episode.chapterId] ?: return
+        val following = state.value.next ?: state.value.previous
+        val stoppedAt = position.value
+        leaveEpisode()
+        player.stop()
+        player.clearMediaItems()
+        // Finishes even if the player is closed, and after the progress was saved, as the trash keeps that too
+        val isRemoved = appScope.async {
+            progressWrites.withLock {
+                try {
+                    withContext(Dispatchers.IO) { remove(manga, chapter) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e)
+                    false
+                }
+            }
+        }.await()
+        if (!isRemoved) {
+            eventChannel.send(Event.RemovingFailed)
+            play(episode, stoppedAt)
+            player.pause()
+            return
+        }
+        if (following != null) loadEpisodes(following.chapterId)
+        val next = state.value.episodes.find { it.key == following?.key && it.key != episode.key }
+        eventChannel.send(Event.Removed(toTrash, state.value.isOnPhone, isLast = next == null))
+        if (next != null) play(next) else state.update { it.copy(current = null) }
+    }
+
+    /** Finds the episodes again after some came or went. */
+    private suspend fun loadEpisodes(chapterId: Long) {
+        val manga = state.value.manga ?: return
+        val all = getChaptersByMangaId.await(manga.id)
+        val opened = all.find { it.id == chapterId } ?: return
+        all.forEach { if (it.id !in chapters) chapters[it.id] = it }
+        val list = episodes.ofAll(manga.url, getChaptersToWatch(manga, all, opened))
+        state.update { it.copy(episodes = list) }
+    }
+
+    // endregion
+
     override fun onCleared() {
         leaveEpisode()
         player.removeListener(this)
@@ -727,6 +904,8 @@ class PlayerViewModel(
         const val EXTRA_CLIP = "clip"
         const val EXTRA_TITLE = "title"
         const val EXTRA_POSITION = "position"
+        const val EXTRA_FILE_NAME = "file_name"
+        const val EXTRA_CAN_REMOVE = "can_remove"
         private const val EXTRA_FILE = "file"
 
         private const val TICK_MILLIS = 250L

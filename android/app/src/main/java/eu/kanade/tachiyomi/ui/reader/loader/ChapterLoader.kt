@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import mihon.app.di.appGraph
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
 import runiyomi.local.ChapterEditor
@@ -133,7 +134,16 @@ class ChapterLoader(
                 }
             }
             source is HttpSource -> HttpPageLoader(chapter, source, chapterCache, appScope, canLoadAhead)
-            source is StubSource -> error(context.stringResource(MR.strings.source_not_installed, source.toString()))
+            source is StubSource -> {
+                val removedStore = context.appGraph.removedStores.awaitLostSources()[source.id]
+                error(
+                    if (removedStore != null) {
+                        context.stringResource(MR.strings.store_removed_manga, removedStore.name)
+                    } else {
+                        context.stringResource(MR.strings.source_not_installed, source.toString())
+                    },
+                )
+            }
             else -> error(context.stringResource(MR.strings.loader_not_implemented_error))
         }
     }

@@ -22,6 +22,8 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,11 +33,13 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -56,6 +60,7 @@ class PlayerActivity : BaseActivity(), PlayerWindow {
     companion object {
         private const val ACTION_CONTROL = "runiyomi.player.CONTROL"
         private const val EXTRA_CONTROL = "control"
+        private const val EXTRA_TO_TRASH = "to_trash"
 
         fun newIntent(context: Context, mangaId: Long, chapterId: Long): Intent {
             return Intent(context, PlayerActivity::class.java)
@@ -64,12 +69,25 @@ class PlayerActivity : BaseActivity(), PlayerWindow {
         }
 
         /** Plays a clip from a chapter. The result says how far it got, see [getPosition]. */
-        fun newClipIntent(context: Context, uri: Uri, title: String, position: Long): Intent {
+        fun newClipIntent(
+            context: Context,
+            uri: Uri,
+            title: String,
+            position: Long,
+            fileName: String?,
+            canRemove: Boolean,
+        ): Intent {
             return Intent(context, PlayerActivity::class.java)
                 .putExtra(PlayerViewModel.EXTRA_CLIP, uri.toString())
                 .putExtra(PlayerViewModel.EXTRA_TITLE, title)
                 .putExtra(PlayerViewModel.EXTRA_POSITION, position)
+                .putExtra(PlayerViewModel.EXTRA_FILE_NAME, fileName)
+                .putExtra(PlayerViewModel.EXTRA_CAN_REMOVE, canRemove)
         }
+
+        /** Whether the user wants the clip in the trash or deleted for good. Null if it stays. */
+        fun getRemoval(result: Intent): Boolean? =
+            if (result.hasExtra(EXTRA_TO_TRASH)) result.getBooleanExtra(EXTRA_TO_TRASH, true) else null
 
         fun getPosition(result: Intent): Long = result.getLongExtra(PlayerViewModel.EXTRA_POSITION, 0)
     }
@@ -85,6 +103,12 @@ class PlayerActivity : BaseActivity(), PlayerWindow {
     private val isSmallWindow = MutableStateFlow(false)
     private val hasSmallWindow by lazy {
         packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    }
+
+    private var clipRemoval: Boolean? = null
+
+    private val androidQuestion = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        viewModel.onAndroidAnswered(isRemoved = it.resultCode == RESULT_OK)
     }
 
     /** The buttons in the small window. */
@@ -137,6 +161,8 @@ class PlayerActivity : BaseActivity(), PlayerWindow {
             }
             .launchIn(lifecycleScope)
 
+        viewModel.events.flowWithLifecycle(lifecycle).onEach(::onEvent).launchIn(lifecycleScope)
+
         combine(preferences.rotation.changes(), viewModel.state.map { it.ratio }.distinctUntilChanged(), ::Pair)
             .distinctUntilChanged()
             .onEach { (rotation, ratio) -> applyRotation(rotation, ratio) }
@@ -173,12 +199,32 @@ class PlayerActivity : BaseActivity(), PlayerWindow {
     override fun finish() {
         if (viewModel.state.value.isClip) {
             val position = if (viewModel.state.value.isEnded) 0L else viewModel.position.value
-            setResult(RESULT_OK, Intent().putExtra(PlayerViewModel.EXTRA_POSITION, position))
+            val result = Intent().putExtra(PlayerViewModel.EXTRA_POSITION, position)
+            clipRemoval?.let { result.putExtra(EXTRA_TO_TRASH, it) }
+            setResult(RESULT_OK, result)
         }
         super.finish()
     }
 
     override fun close() = finish()
+
+    private fun onEvent(event: PlayerViewModel.Event) {
+        when (event) {
+            is PlayerViewModel.Event.AskAndroid ->
+                androidQuestion.launch(IntentSenderRequest.Builder(event.request).build())
+            is PlayerViewModel.Event.RemoveClip -> {
+                clipRemoval = event.toTrash
+                finish()
+            }
+            is PlayerViewModel.Event.Removed -> {
+                // The app's own trash offers to undo it, which says enough
+                if (!event.toTrash) toast(MR.strings.trash_deleted)
+                if (event.toTrash && event.isOnPhone) toast(MR.strings.video_in_phone_trash)
+                if (event.isLast) finish()
+            }
+            PlayerViewModel.Event.RemovingFailed -> toast(MR.strings.local_delete_failed)
+        }
+    }
 
     // region Screen
 
