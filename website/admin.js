@@ -42,7 +42,7 @@ function make(tag, { text, ...more } = {}, ...inner) {
 }
 const day = (at) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(at);
 const language = new Intl.DisplayNames("en", { type: "language" });
-const GROUPS = [["asked", "Waiting for you"], ["more", "You asked something"], ["yes", "Authors"], ["no", "Declined"], ["out", "Shut out"]];
+const GROUPS = [["asked", "Waiting for you"], ["more", "Waiting for an answer"], ["yes", "Authors"], ["no", "Declined"], ["out", "Shut out"]];
 const CHOICES = {
   asked: [["yes", "Accept"], ["more", "Ask something"], ["no", "Decline"]], more: [["yes", "Accept"], ["no", "Decline"]],
   yes: [["out", "Shut out"]], no: [["yes", "Accept after all"]], out: [["yes", "Let back in"]],
@@ -63,7 +63,7 @@ function card(author) {
   const facts = `${author.email} · ${language.of(author.lang)} · asked ${day(author.asked)}${author.decided && author.state !== "asked" ? ` · decided ${day(author.decided)}${author.by ? ` by ${author.by}` : ""}` : ""}`;
   return make("article", { className: "author" }, make("h3", { text: author.pen }), make("p", { className: "about", text: author.about }),
     make("p", {}, make("a", { href: author.link, text: author.link, target: "_blank", rel: "noopener noreferrer nofollow" })), make("p", { className: "hint", text: facts }),
-    ...(author.note ? [make("blockquote", {}, make("strong", { text: "Your last message" }), make("span", { text: author.note }))] : []), note, make("p", { className: "actions" }, ...buttons));
+    ...(author.note ? [make("blockquote", {}, make("strong", { text: "Last message to the author" }), make("span", { text: author.note }))] : []), note, make("p", { className: "actions" }, ...buttons));
 }
 
 /** Asks once more before someone loses access. */
