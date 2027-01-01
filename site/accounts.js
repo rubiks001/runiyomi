@@ -1,6 +1,7 @@
 // Signing in, and the library each reader keeps: /api. Signing in with Google is in google.js.
 // Nothing here can overload the database: everything that writes has a limit for each person, for each place and for everyone together.
 import { ADMIN_ROUTES } from "./admin.js";
+import { AUTHOR_ROUTES, cleanAuthors } from "./authors.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
 import { codeMail, signedInMail } from "./mail.js";
@@ -18,7 +19,7 @@ const EMAILS_A_DAY = 80, EMAILS_A_MONTH = 2700;
 /** What is left for admins when everyone else has used up theirs. */
 export const ADMIN_LIMITS = { writes: 90_000, aDay: 95, aMonth: 2950, perDoor: 20 };
 /** From here on only codes are sent, as nobody gets in without them. */
-const NOTICES_A_DAY = 60, NOTICES_A_MONTH = 2000;
+export const NOTICES = { aDay: 60, aMonth: 2000 };
 const CODE_LIFE = 10 * MINUTE, CODE_TRIES = 5, CODE_PAUSE = MINUTE, CODES_A_DAY = 5;
 /** What one place, such as a home, can do in a day. */
 const PLACE = { code: 10, account: 20, login: 60, admin: 10 };
@@ -46,7 +47,7 @@ export const answer = (status, body, headers) => new Response(body === undefined
 // ---- Limits ----
 
 /** Takes these writes from what everyone together has for today. Nothing is written once it's used up. */
-async function spend(env, writes, limit = WRITES_A_DAY) {
+export async function spend(env, writes, limit = WRITES_A_DAY) {
   const { results } = await env.ACCOUNTS.prepare(`INSERT INTO days (day, writes) VALUES (?1, ?2)
     ON CONFLICT (day) DO UPDATE SET writes = writes + ?2 WHERE writes < ?3 RETURNING writes`).bind(today(), writes + 1, limit).all();
   if (!results.length) throw new Refusal(429, "everyone", untilTomorrow());
@@ -72,11 +73,11 @@ export async function quick(request, env, key) {
   if (!success) throw new Refusal(429, "quick", MINUTE);
 }
 
-export async function read(request) {
-  if (!(Number(request.headers.get("Content-Length")) <= 2000)) throw new Refusal(413, "large");
+export async function read(request, most = 2000) {
+  if (!(Number(request.headers.get("Content-Length")) <= most)) throw new Refusal(413, "large");
   const text = await request.text();
   try {
-    const sent = text.length <= 2000 && JSON.parse(text);
+    const sent = text.length <= most && JSON.parse(text);
     if (sent && typeof sent === "object") return sent;
   } catch { /* Said below. */ }
   throw new Refusal(400, "wrong");
@@ -141,20 +142,21 @@ export async function byCode(env, door, sent) {
   return { door, use: () => db.prepare("UPDATE codes SET code = '', tries = 99 WHERE door = ? AND code = ? RETURNING door").bind(door, found.code).first() };
 }
 
-async function byTicket(env, { ticket, secret }) {
+/** @param where what the ticket is for: nothing for readers, or author. A ticket for one doesn't open the other. */
+export async function byTicket(env, { ticket, secret }, where = "") {
   const hash = await sha(ticket), use = () => env.ACCOUNTS.prepare("DELETE FROM tickets WHERE ticket = ? RETURNING door").bind(hash).first();
   const found = await env.ACCOUNTS.prepare("SELECT door, challenge, expires FROM tickets WHERE ticket = ?").bind(hash).first();
-  if (found && found.expires > Date.now() && found.challenge === await sha(secret)) return { door: found.door, use };
+  if (found && found.expires > Date.now() && found.challenge === where + await sha(secret)) return { door: found.door, use };
   // Whoever has the ticket without its secret stole it.
   if (found) await use();
   return null;
 }
 
 /** For google.js, when someone comes back from there. */
-export async function newTicket(env, id, challenge) {
+export async function newTicket(env, id, challenge, where = "") {
   await spend(env, 4);
   const ticket = random();
-  await env.ACCOUNTS.prepare("INSERT INTO tickets VALUES (?, ?, ?, ?)").bind(await sha(ticket), await doorOf(env, "google", id), challenge, Date.now() + CODE_LIFE).run();
+  await env.ACCOUNTS.prepare("INSERT INTO tickets VALUES (?, ?, ?, ?)").bind(await sha(ticket), await doorOf(env, `${where && `${where} `}google`, id), where + challenge, Date.now() + CODE_LIFE).run();
   return ticket;
 }
 
@@ -191,7 +193,7 @@ async function login(request, env, context) {
 /** The email after signing in. Signing in itself never waits for it or fails because of it. */
 async function tellAbout(request, env, sent, made) {
   try {
-    if (await countEmail(env, NOTICES_A_DAY, NOTICES_A_MONTH)) await signedInMail(env, address(sent.email), sent.lang, { made, device: sent.device, request });
+    if (await countEmail(env, NOTICES.aDay, NOTICES.aMonth)) await signedInMail(env, address(sent.email), sent.lang, { made, device: sent.device, request });
   } catch (error) { console.error("The email after signing in:", error); }
 }
 
@@ -290,7 +292,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env) }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...AUTHOR_ROUTES,
 });
 
 export async function accounts(request, env, context) {
@@ -319,5 +321,6 @@ export async function clean(env) {
     db.prepare(`DELETE FROM saves WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM sessions WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM accounts WHERE id IN ${unused}`),
+    ...cleanAuthors(env),
   ]);
 }

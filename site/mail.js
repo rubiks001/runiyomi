@@ -1,4 +1,5 @@
 // The emails about signing in: the code, the welcome, and who signed in when, where and on what.
+import { AUTHOR_WORDS } from "./author-words.js";
 import { ADMIN_WORDS, MAIL_WORDS } from "./mail-words.js";
 
 const FROM = "Runiyomi <runiyomi@rubiks.website>", SITE = "https://runiyomi.rubiks.website", MAKER = "https://rubiks.website";
@@ -8,9 +9,9 @@ export const BACK = {
 };
 
 /** Admins read English. Everyone else gets their own language. */
-const wordsFor = (lang, who) => (who === "admin" ? ADMIN_WORDS : MAIL_WORDS[lang]);
-const PAGE = { reader: "account", admin: "admin" };
-const known = (lang) => Object.hasOwn(MAIL_WORDS, String(lang));
+const wordsFor = (lang, who) => (who === "admin" ? ADMIN_WORDS : (who === "author" ? AUTHOR_WORDS : MAIL_WORDS)[lang]);
+const PAGE = { reader: "account", admin: "admin", author: "authors" };
+export const known = (lang) => Object.hasOwn(MAIL_WORDS, String(lang));
 const safe = (text) => String(text).replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
 /** The first of a browser's languages that there are words in. */
 export const languageOf = (request) => (request.headers.get("Accept-Language") ?? "").toLowerCase().split(",").map((one) => one.trim().slice(0, 2)).find(known) ?? "en";
@@ -117,4 +118,20 @@ export function signedInMail(env, to, asked, { made, device, request, who = "rea
     + quiet(words.near, "margin-bottom:22px;font-size:13px") + paragraph(`<strong>${words.not}</strong> ${words.not_text}`, "font-size:15px;margin-bottom:22px")
     + button(home, words.account);
   return send(env, to, subject, `${title}\n\n${text}\n\n${rows.map((row) => row.join(": ")).join("\n")}\n${words.near}\n\n${words.not} ${words.not_text}\n${home}${foot(words)}`, letter(lang, words, { title, first: `${rows.map((row) => safe(row[1])).join(" · ")}. ${text}`, body }));
+}
+
+const lines = (text) => safe(text).replace(/\n/g, "<br>");
+
+/** Tells an author what an admin decided: yes, more, no or out, see author-words.js. */
+export function decisionMail(env, to, lang, state, note) {
+  const words = wordsFor(lang, "author"), [subject, title, text] = words[state], home = `${SITE}${lang === "en" ? "" : `/${lang}`}/authors/`;
+  const said = note && box(quiet(words.note, "margin-bottom:6px;font-size:13px") + paragraph(lines(note), "margin-bottom:0"), "padding:16px 20px");
+  return send(env, to, subject, `${title}\n\n${text}\n${note && `\n${words.note}:\n${note}\n`}\n${home}${foot(words)}`, letter(lang, words, { title, first: text, body: paragraph(text) + said + button(home, words.account) }));
+}
+
+/** Tells the first admin on the list that an author is waiting. */
+export function requestMail(env, to, { pen, link, about }) {
+  const words = ADMIN_WORDS, home = `${SITE}/admin/`, title = "An author asks to publish", text = `${pen} would like to publish on Runiyomi.`;
+  const body = paragraph(safe(text)) + box(quiet("About the manga", "margin-bottom:6px;font-size:13px") + paragraph(lines(about)) + quiet(safe(link), "word-break:break-all"), "padding:16px 20px") + button(home, words.account);
+  return send(env, to, `${pen} asks to publish on Runiyomi`, `${title}\n\n${text}\n\n${about}\n\n${link}\n\n${home}${foot(words)}`, letter("en", words, { title, first: safe(text), body }));
 }

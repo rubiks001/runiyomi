@@ -10,8 +10,8 @@ const MINUTES = 10;
 const APPS = { app: "runiyomi", dev: "runiyomi-dev" };
 const place = (to) => {
   if (Object.hasOwn(APPS, to)) return `${APPS[to]}://account/`;
-  const lang = /^web-([a-z]{2})$/.exec(to)?.[1];
-  return lang && Object.hasOwn(PLACES, lang) ? `${lang === "en" ? "" : `/${lang}`}/account/#google=` : null;
+  const [, who, lang] = /^(web|author)-([a-z]{2})$/.exec(to) ?? [];
+  return lang && Object.hasOwn(PLACES, lang) ? `${lang === "en" ? "" : `/${lang}`}/${who === "web" ? "account" : "authors"}/#google=` : null;
 };
 const cookie = (value, age) => `google=${value}; Path=/auth; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 const back = (url) => `${url.origin}/auth/callback`;
@@ -53,7 +53,7 @@ async function callback(request, url, env) {
     else if (code) {
       try {
         const id = await person(code, verifier, url, env);
-        if (id) result = await newTicket(env, id, challenge);
+        if (id) result = await newTicket(env, id, challenge, to.startsWith("author-") ? "author" : "");
       } catch (error) {
         if (error instanceof Refusal) result = "later"; else console.error("google", error);
       }
