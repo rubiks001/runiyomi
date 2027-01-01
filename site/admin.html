@@ -6,20 +6,8 @@
     <form id="ask" hidden><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><button class="button">Send code</button></form>
     <form id="enter" hidden><p>If this address is on the admin list, a code is on its way. It works for ten minutes.</p><label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="button">Sign in</button><button class="quiet" id="other" type="button">Use another address</button></form>
     <section id="inside" hidden>
-      <p class="signed"><span id="who"></span><a href="/counts">Downloads</a><button class="quiet" id="out" type="button">Sign out</button></p>
-      <div id="groups"></div>
-      <div id="log" hidden>
-        <h2>Activity</h2>
-        <p class="hint">What every admin did in the last year, super admins included. Only super admins see this, and nobody can change it here.</p>
-        <label>Show<select id="whose"></select></label>
-        <ol id="entries"></ol>
-        <button class="button plainly" id="older" type="button" hidden>Show older</button>
-      </div>
-      <div id="team" hidden>
-        <h2>Admins</h2>
-        <p class="hint">Super admins can add and remove admins, and see the activity of everyone. Admins can do everything else.</p>
-        <ul id="people"></ul>
-        <form id="add"><label>Add an admin<input name="email" type="email" autocomplete="off" maxlength="254" placeholder="name@example.com" required></label><button class="button">Add and send an email</button></form>
-      </div>
+      <nav id="menu" aria-label="Sections"></nav>
+      <p class="signed"><span id="who"></span><button class="quiet" id="out" type="button">Sign out</button></p>
+      <div id="part" tabindex="-1"></div>
     </section>
   </div>

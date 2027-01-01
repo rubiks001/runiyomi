@@ -144,7 +144,10 @@ Added in 0.15.0:
 Being built for 0.17.0:
 
 - [x] Author accounts on the website, apart from those for reading: ask to publish, and an admin accepts, asks something or declines
-- [x] An admin page with a sign-in by email only. Super admins add and remove admins, and see what every admin did
+- [x] An admin page with a sign-in by email or Google, in sections: overview, authors, analytics, activity and admins
+- [x] Super admins add and remove admins, and choose what each of them may use. New admins can only decide about authors
+- [x] Analytics with downloads, countries, accounts, layout ratings and how full the free plan is, and reports to keep as PDF or CSV
+- [x] The activity of every admin, by person, action and day
 - [ ] Uploading chapters, reading them in the app, an 18+ switch and reports
 
 Added in 0.16.0:
