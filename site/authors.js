@@ -6,7 +6,9 @@ import { paused } from "./plans.js";
 import { agree } from "./terms.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
-const DAY = 86400_000, STAY = DAY / 2, TABS = 5, AGAIN = 30 * DAY, WAITING = 50, UNUSED = 90 * DAY;
+/** How long someone stays signed in. A phone is one person's, so the app asks less often than a browser does. */
+const DAY = 86400_000, STAY = DAY / 2, APP_STAY = 30 * DAY;
+const TABS = 5, AGAIN = 30 * DAY, WAITING = 50, UNUSED = 90 * DAY;
 /** The longest a request can be, in bytes. Some letters take up four. */
 const LARGEST = 8000;
 /** What an admin can decide, and from where. */
@@ -48,7 +50,7 @@ async function login(request, env, context) {
   }
   const token = random();
   await db.batch([
-    db.prepare("INSERT INTO author_sessions VALUES (?, ?, ?)").bind(await sha(token), author.id, now + STAY),
+    db.prepare("INSERT INTO author_sessions VALUES (?, ?, ?)").bind(await sha(token), author.id, now + (sent.app === true ? APP_STAY : STAY)),
     db.prepare(`DELETE FROM author_sessions WHERE author = ?1 AND token NOT IN (SELECT token FROM author_sessions WHERE author = ?1 ORDER BY expires DESC LIMIT ${TABS})`).bind(author.id),
     db.prepare("UPDATE authors SET seen = ?, lang = ? WHERE id = ?").bind(now, lang, author.id),
   ]);

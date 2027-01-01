@@ -81,3 +81,16 @@ describe("Google leads back to the screen in the app", () => {
     for (const to of ["app-boss", "web-admin", "evil-admin", "app-"]) assert.equal((await start().call(`/auth/google?challenge=${sha("x")}&to=${to}`)).status, 400, to);
   });
 });
+
+describe("an author in the app", () => {
+  test("stays signed in for 30 days, and in a browser for 12 hours as before", async () => {
+    const s = start(), ME = "me@example.com", sign = async (more) => { await s.post("/api/author/code", { email: ME, new: true }); return (await json(await s.post("/api/author/login", { email: ME, code: s.lastCode(), new: true, ...more }))).token; };
+    const phone = await sign({ app: true });
+    s.wait(DAY);
+    const tab = await sign({});
+    s.wait(DAY);
+    assert.deepEqual([(await s.call("/api/author", { token: phone })).status, (await s.call("/api/author", { token: tab })).status], [200, 401]);
+    s.wait(29 * DAY);
+    assert.equal((await s.call("/api/author", { token: phone })).status, 401);
+  });
+});
