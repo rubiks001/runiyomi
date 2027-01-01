@@ -38,6 +38,7 @@ class AccountViewModel(
      * @param isNew whether someone is creating an account, not signing in to one.
      * @param codeFor the address a code was sent to.
      * @param unknown what was right, but belongs to no account yet.
+     * @param pending an account that is signed in to, but has to accept the terms before anything is saved in it.
      * @param hadOne whether someone created an account that was there already.
      * @param info what the website says is saved, null while that isn't known.
      */
@@ -47,12 +48,15 @@ class AccountViewModel(
         val isNew: Boolean = false,
         val codeFor: String? = null,
         val unknown: Proof? = null,
+        val pending: Pending? = null,
         val error: StringResource? = null,
         val info: AccountInfo? = null,
         val waiting: Int = 0,
         val wasDeleted: Boolean = false,
         val hadOne: Boolean = false,
     )
+
+    data class Pending(val token: String, val door: String, val isMade: Boolean)
 
     private val mutableState = MutableStateFlow(State())
     val state: StateFlow<State> = mutableState.asStateFlow()
@@ -116,8 +120,34 @@ class AccountViewModel(
             is Proof.Google -> GOOGLE
         }
         preferences.googleSecret.delete()
-        sync.signedIn(signedIn.token, door)
         mutableState.update { it.copy(codeFor = null, unknown = null, hadOne = isNew && !signedIn.made) }
+        if (signedIn.agreed) {
+            sync.signedIn(signedIn.token, door)
+        } else {
+            mutableState.update { it.copy(pending = Pending(signedIn.token, door, signedIn.made)) }
+        }
+    }
+
+    /** Accepts the terms, for the account that waits for it or the one that is used already. */
+    fun agree() = work {
+        val pending = mutableState.value.pending
+        val terms = (mutableState.value.doors ?: website.doors()).terms
+        try {
+            website.agree(terms, pending?.token ?: preferences.token.get())
+        } catch (e: AccountRefusal) {
+            // They changed while someone was reading them
+            if (e.reason == TERMS) website.doors().let { doors -> mutableState.update { it.copy(doors = doors) } }
+            throw e
+        }
+        mutableState.update { it.copy(pending = null, info = it.info?.copy(agreed = true)) }
+        if (pending != null) sync.signedIn(pending.token, pending.door)
+    }
+
+    /** Leaves nothing behind of an account that was made just now. */
+    fun decline() {
+        val pending = mutableState.value.pending ?: return
+        mutableState.update { it.copy(pending = null, hadOne = false) }
+        work { if (pending.isMade) website.delete(pending.token) else website.signOut(pending.token) }
     }
 
     fun useOtherEmail() = mutableState.update { it.copy(codeFor = null, error = null) }
@@ -176,6 +206,7 @@ class AccountViewModel(
         const val GOOGLE = "google"
         private const val TICKET_LENGTH = 43
         private const val NO_ACCOUNT = "none"
+        private const val TERMS = "terms"
 
         /** Enough to recognise one's own address, and not for anyone who looks over the shoulder. */
         internal fun hide(email: String): String {
@@ -186,6 +217,7 @@ class AccountViewModel(
         internal fun errorText(reason: String) = when (reason) {
             "email" -> MR.strings.account_error_email
             "code", "signed-out" -> MR.strings.account_error_code
+            TERMS -> MR.strings.account_terms_changed
             "codes" -> MR.strings.account_error_codes
             "quick", "place" -> MR.strings.account_error_quick
             "emails", "everyone", "mail", "off" -> MR.strings.account_not_open

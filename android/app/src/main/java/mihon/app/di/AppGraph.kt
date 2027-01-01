@@ -57,6 +57,7 @@ import runiyomi.layout.LayoutRatings
 import runiyomi.notify.LongJobs
 import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
+import runiyomi.today.Today
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
 import runiyomi.update.AppUpdateTimes
@@ -121,6 +122,7 @@ interface AppGraph : ViewModelGraph {
 
     val appUpdateTimes: AppUpdateTimes
     val layoutRatings: LayoutRatings
+    val today: Today
     val keepReadingFinder: KeepReadingFinder
     val longJobs: LongJobs
     val accountSync: AccountSync

@@ -58,7 +58,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -89,7 +88,6 @@ import mihon.icons.materialsymbols.rounded.Sync
 import mihon.icons.materialsymbols.rounded.Undo
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
-import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -168,12 +166,18 @@ private fun SignedOut(viewModel: AccountViewModel, state: AccountViewModel.State
         ) {
             CubeAnimation(CubeScene.SAVED, Modifier.padding(top = 8.dp).height(if (isTyping) 64.dp else 112.dp), runs = 2)
             Text(
-                text = stringResource(if (state.isNew) MR.strings.account_create_title else MR.strings.account_sign_in_title),
+                text = stringResource(
+                    when {
+                        state.pending != null -> MR.strings.terms_account_title
+                        state.isNew -> MR.strings.account_create_title
+                        else -> MR.strings.account_sign_in_title
+                    },
+                ),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
-            if (!isTyping) {
+            if (!isTyping && state.pending == null) {
                 Text(
                     text = stringResource(if (wasSignedOut) MR.strings.account_was_signed_out else MR.strings.account_intro),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -191,6 +195,10 @@ private fun ColumnScope.Doors(viewModel: AccountViewModel, state: AccountViewMod
     val context = LocalContext.current
     val doors = state.doors
     when {
+        state.pending != null -> {
+            AcceptTerms(state.error, state.isBusy) { viewModel.agree() }
+            TextButton(onClick = { viewModel.decline() }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
+        }
         doors == null && state.isBusy -> CircularProgressIndicator()
         doors == null -> {
             ErrorText(state.error)
@@ -260,7 +268,7 @@ private fun ColumnScope.NoAccount(viewModel: AccountViewModel, state: AccountVie
 }
 
 @Composable
-private fun ColumnScope.ErrorText(error: StringResource?) {
+internal fun ColumnScope.ErrorText(error: StringResource?) {
     if (error == null) return
     Text(
         text = stringResource(error),
@@ -330,7 +338,7 @@ private const val CODE_LENGTH = 6
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BusyButton(title: StringResource, isBusy: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun BusyButton(title: StringResource, isBusy: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val place = remember { BringIntoViewRequester() }
     val hasKeyboard = WindowInsets.isImeVisible
     LaunchedEffect(hasKeyboard) { if (hasKeyboard) place.bringIntoView() }
@@ -341,17 +349,12 @@ private fun BusyButton(title: StringResource, isBusy: Boolean, enabled: Boolean,
 
 @Composable
 private fun WhatIsSaved(modifier: Modifier = Modifier) {
-    val uriHandler = LocalUriHandler.current
     Column(modifier.then(widest).padding(horizontal = MaterialTheme.padding.medium), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InfoCard(MaterialSymbols.Rounded.Sync, MR.strings.account_saved_title, MR.strings.account_saved_text)
         InfoCard(MaterialSymbols.Rounded.CloudOff, MR.strings.account_never_title, MR.strings.account_never_text)
-        TextButton(onClick = { uriHandler.openUri("$PRIVACY?lang=${websiteLanguage()}") }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text(stringResource(MR.strings.account_privacy))
-        }
+        TermsLinks(Modifier.align(Alignment.CenterHorizontally))
     }
 }
-
-private const val PRIVACY = "${Constants.URL_WEBSITE}/privacy/"
 
 @Composable
 private fun InfoCard(icon: ImageVector, title: StringResource, text: StringResource) {
@@ -401,9 +404,18 @@ private fun SignedIn(viewModel: AccountViewModel, state: AccountViewModel.State)
     )
 
     Column(widest.padding(horizontal = MaterialTheme.padding.medium), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val hasAccepted = state.info?.agreed != false
+        if (!hasAccepted) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(MR.strings.terms_account_title), style = MaterialTheme.typography.titleMedium)
+                    AcceptTerms(state.error, state.isBusy) { viewModel.agree() }
+                }
+            }
+        }
         question?.let { Question(it, isWorking, viewModel::syncNow) }
         AccountViewModel.problemText(problem)?.let { ErrorText(it) }
-        ErrorText(state.error)
+        if (hasAccepted) ErrorText(state.error)
         if (nextSave > System.currentTimeMillis()) {
             Text(
                 text = stringResource(MR.strings.account_next_save, DateFormat.getTimeFormat(context).format(nextSave)),

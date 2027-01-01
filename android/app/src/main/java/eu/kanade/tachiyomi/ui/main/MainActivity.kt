@@ -125,6 +125,8 @@ import runiyomi.theme.InkTransition
 import runiyomi.theme.OpeningMode
 import runiyomi.trash.UndoMessages
 import runiyomi.update.AppUpdateWorker
+import runiyomi.today.Survey
+import runiyomi.today.SurveyDialog
 import runiyomi.update.WhatsNew
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
@@ -165,6 +167,7 @@ class MainActivity : BaseActivity() {
     private var navigator: Navigator? = null
 
     private var layoutToRate by mutableStateOf<AppLayout?>(null)
+    private var surveyToAsk by mutableStateOf<Survey?>(null)
 
     @Inject private lateinit var localReader: LocalReader
 
@@ -218,7 +221,10 @@ class MainActivity : BaseActivity() {
         val isLongOpening = opening == OpeningMode.LONG || !uiPreferences.shownLongOpening.get()
 
         val isOpenedByUser = isLaunch && intent.action == Intent.ACTION_MAIN
-        if (isOpenedByUser && !preferences.showWhatsNew.get()) layoutToRate = graph.layoutRatings.toAsk()
+        if (isOpenedByUser && !preferences.showWhatsNew.get()) {
+            layoutToRate = graph.layoutRatings.toAsk()
+            if (layoutToRate == null) surveyToAsk = graph.today.toAsk()
+        }
 
         setComposeContent {
             val appMigrating by isAppMigrating.collectAsState()
@@ -389,9 +395,13 @@ class MainActivity : BaseActivity() {
                     val isNews by preferences.showWhatsNew.collectAsState()
                     WhatsNew.Dialog(preferences)
                     // One question at a time, and not when someone comes to see something else
-                    val question = layoutToRate?.takeIf { navigator.lastItem is HomeScreen }
+                    val isHome = navigator.lastItem is HomeScreen
+                    val question = layoutToRate?.takeIf { isHome }
+                    val survey = surveyToAsk?.takeIf { isHome }
                     if (question != null) {
                         RateLayoutDialog(question, onClose = { layoutToRate = null })
+                    } else if (survey != null) {
+                        SurveyDialog(survey, onClose = { surveyToAsk = null })
                     } else if (!isNews) {
                         NotificationQuestion.Dialog(preferences)
                     }
@@ -434,6 +444,7 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         graph.layoutRatings.opened()
+        graph.today.opened()
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {

@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,9 +35,15 @@ fun OnboardingScreen(
 ) {
     val slideDistance = rememberSlideDistance()
 
+    val context = LocalContext.current
+    val graph = remember { context.appGraph }
+    // Someone can go through the setup again later, and has accepted the terms and chosen a layout by then
+    val isFirstTime = remember { !graph.basePreferences.shownOnboardingFlow.get() }
+
     var currentStep by rememberSaveable { mutableIntStateOf(0) }
     val steps = remember {
-        listOf(
+        listOfNotNull(
+            TermsStep().takeIf { isFirstTime },
             LayoutStep(),
             ThemeStep(),
             StorageStep(),
@@ -44,10 +52,18 @@ fun OnboardingScreen(
         )
     }
     val isLastStep = currentStep == steps.lastIndex
-    val context = LocalContext.current
-    val appLayout = remember { context.appGraph.uiPreferences.appLayout }
+    val appLayout = remember { graph.uiPreferences.appLayout }
     // The default, unless the user goes through the setup again later
-    val previousLayout = rememberSaveable { appLayout.get() }
+    var previousLayout by rememberSaveable { mutableStateOf(appLayout.get()) }
+    LaunchedEffect(Unit) {
+        if (!isFirstTime) return@LaunchedEffect
+        graph.today.refresh()
+        val start = graph.today.startLayout()
+        if (start != null && !appLayout.isSet()) {
+            previousLayout = start
+            appLayout.set(start)
+        }
+    }
 
     BackHandler(enabled = currentStep != 0) {
         currentStep--
@@ -58,10 +74,10 @@ fun OnboardingScreen(
         headingText = stringResource(MR.strings.onboarding_heading),
         subtitleText = stringResource(MR.strings.onboarding_description),
         acceptText = stringResource(
-            if (isLastStep) {
-                MR.strings.onboarding_action_finish
-            } else {
-                MR.strings.onboarding_action_next
+            when {
+                steps[currentStep] is TermsStep -> MR.strings.terms_start_accept
+                isLastStep -> MR.strings.onboarding_action_finish
+                else -> MR.strings.onboarding_action_next
             },
         ),
         canAccept = steps[currentStep].isComplete,

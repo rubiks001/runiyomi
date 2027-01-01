@@ -110,6 +110,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_ask_layout_rating),
                     subtitle = stringResource(MR.strings.pref_ask_layout_rating_summary),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.askSurveys,
+                    title = stringResource(MR.strings.pref_ask_surveys),
+                    subtitle = stringResource(MR.strings.pref_ask_surveys_summary),
+                ),
                 Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.pref_layout_summary)),
             ),
         )

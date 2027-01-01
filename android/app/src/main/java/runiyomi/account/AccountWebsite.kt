@@ -28,9 +28,13 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 
-/** Ways to sign in that are switched on. */
+/**
+ * Ways to sign in that are switched on.
+ *
+ * @param terms which terms count now.
+ */
 @Serializable
-data class AccountDoors(val google: Boolean = false, val email: Boolean = false)
+data class AccountDoors(val google: Boolean = false, val email: Boolean = false, val terms: String = "")
 
 /** What shows that someone is who they say: the code from the email, or the ticket Google's answer led to. */
 sealed interface Proof {
@@ -38,13 +42,16 @@ sealed interface Proof {
     data class Google(val ticket: String, val secret: String) : Proof
 }
 
-/** @param made whether the account is new. */
+/**
+ * @param made whether the account is new.
+ * @param agreed whether the account has accepted the terms.
+ */
 @Serializable
-class SignedIn(val token: String, val made: Boolean = false)
+class SignedIn(val token: String, val made: Boolean = false, val agreed: Boolean = true)
 
 /** What the account says about itself. Times are in milliseconds since 1970. */
 @Serializable
-data class AccountInfo(val saved: Saved? = null, val older: Long? = null) {
+data class AccountInfo(val saved: Saved? = null, val older: Long? = null, val agreed: Boolean = true) {
     @Serializable
     data class Saved(val at: Long = 0, val size: Int = 0)
 }
@@ -59,11 +66,7 @@ class AccountWebsite(
     private val json: Json,
 ) : AccountServer {
 
-    /** Builds for trying things out can use a server on the computer. */
-    private val address by lazy {
-        val other = File(context.filesDir, "account-server.txt")
-        if (BuildConfig.DEBUG && other.exists()) other.readText().trim() else Constants.URL_WEBSITE
-    }
+    private val address by lazy { websiteAddress(context) }
 
     suspend fun doors(): AccountDoors = json.decodeFromString(text("GET", "/api/options"))
 
@@ -96,9 +99,13 @@ class AccountWebsite(
 
     suspend fun info(): AccountInfo = json.decodeFromString(text("GET", "/api/account"))
 
-    suspend fun signOut() = call("POST", "/api/logout", ByteArray(0).toRequestBody()) {}
+    /** @param token of an account that isn't used on this phone yet. This is the same for the others below. */
+    suspend fun agree(terms: String, token: String? = null) =
+        call("POST", "/api/agree", json.encodeToString(Agreement(terms)).toRequestBody(jsonMime), token) {}
 
-    suspend fun delete() = call("DELETE", "/api/account") {}
+    suspend fun signOut(token: String? = null) = call("POST", "/api/logout", ByteArray(0).toRequestBody(), token) {}
+
+    suspend fun delete(token: String? = null) = call("DELETE", "/api/account", token = token) {}
 
     override suspend fun load(have: Int?): Loaded = call("GET", if (have == null) "/api/library" else "/api/library?have=$have") {
         val which = it.header("X-Account") ?: throw IOException("Not an answer of the website")
@@ -117,12 +124,18 @@ class AccountWebsite(
     }
 
     /** @param read what to take from the answer. It may still be on its way, so reading it is for the background too. */
-    private suspend fun <T> call(method: String, path: String, body: RequestBody? = null, read: (Response) -> T): T = withContext(Dispatchers.IO) {
+    private suspend fun <T> call(
+        method: String,
+        path: String,
+        body: RequestBody? = null,
+        token: String? = null,
+        read: (Response) -> T,
+    ): T = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(address + path)
             .method(method, body)
             .cacheControl(CacheControl.FORCE_NETWORK)
-            .apply { preferences.token.get().let { if (it.isNotEmpty()) header("Authorization", "Bearer $it") } }
+            .apply { (token ?: preferences.token.get()).let { if (it.isNotEmpty()) header("Authorization", "Bearer $it") } }
             .build()
         network.client.newCall(request).await().use {
             if (it.code < 400) return@withContext read(it)
@@ -148,10 +161,19 @@ class AccountWebsite(
     )
 
     @Serializable
+    private class Agreement(val terms: String)
+
+    @Serializable
     private class NewVersion(val version: Int)
 
     @Serializable
     private class Reason(val error: String = "broken")
+}
+
+/** Builds for trying things out can use a server on the computer. */
+internal fun websiteAddress(context: Context): String {
+    val other = File(context.filesDir, "account-server.txt")
+    return if (BuildConfig.DEBUG && other.exists()) other.readText().trim() else Constants.URL_WEBSITE
 }
 
 /** The app's language as the website writes it. Android still uses an old code for Indonesian. */

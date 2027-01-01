@@ -1,6 +1,7 @@
 package runiyomi.account
 
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -125,5 +126,63 @@ class AccountSignInTest {
         state.unknown shouldBe null
         state.codeFor shouldBe "me@example.com"
         state.error shouldBe MR.strings.account_error_code
+    }
+
+    private fun withoutTerms(made: Boolean) {
+        coEvery { website.doors() } returns AccountDoors(email = true, terms = "2027-01-01")
+        coEvery { website.signIn(any(), any(), true) } returns SignedIn("token", made = made, agreed = false)
+        viewModel.choose(isNew = true)
+        enterCode()
+    }
+
+    @Test
+    fun `Nothing is synced before the terms are accepted`() {
+        withoutTerms(made = true)
+        state.pending shouldNotBe null
+        verify(exactly = 0) { sync.signedIn(any(), any()) }
+
+        viewModel.agree()
+        coVerify(exactly = 1) { website.agree("2027-01-01", "token") }
+        verify(exactly = 1) { sync.signedIn("token", "m…@example.com") }
+        state.pending shouldBe null
+    }
+
+    @Test
+    fun `Who doesn't accept them has no new account, and keeps an old one`() {
+        withoutTerms(made = true)
+        viewModel.decline()
+        coVerify(exactly = 1) { website.delete("token") }
+        state.pending shouldBe null
+
+        withoutTerms(made = false)
+        viewModel.decline()
+        coVerify(exactly = 1) { website.delete(any()) }
+        coVerify(exactly = 1) { website.signOut("token") }
+        verify(exactly = 0) { sync.signedIn(any(), any()) }
+    }
+
+    @Test
+    fun `Terms that have just changed are asked for again`() {
+        withoutTerms(made = true)
+        coEvery { website.agree(any(), any()) } throws AccountRefusal("terms", 409, null)
+        coEvery { website.doors() } returns AccountDoors(email = true, terms = "2027-02-02")
+        viewModel.agree()
+        state.error shouldBe MR.strings.account_terms_changed
+        state.pending shouldNotBe null
+
+        coEvery { website.agree(any(), any()) } returns Unit
+        viewModel.agree()
+        coVerify(exactly = 1) { website.agree("2027-02-02", "token") }
+        verify(exactly = 1) { sync.signedIn("token", any()) }
+    }
+
+    @Test
+    fun `Who was signed in already can accept them without signing in again`() {
+        preferences.token.set("mine")
+        every { sync.isSignedIn } returns flowOf(true)
+        coEvery { website.doors() } returns AccountDoors(email = true, terms = "2027-01-01")
+        viewModel.agree()
+        coVerify(exactly = 1) { website.agree("2027-01-01", "mine") }
+        verify(exactly = 0) { sync.signedIn(any(), any()) }
     }
 }

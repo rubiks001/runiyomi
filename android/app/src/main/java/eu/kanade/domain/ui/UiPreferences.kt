@@ -39,6 +39,9 @@ class UiPreferences(
     /** Whether to ask once, after two weeks, how a layout is. */
     val askLayoutRating: Preference<Boolean> = preferenceStore.getBoolean("pref_ask_layout_rating", true)
 
+    /** Whether to ask the short questions of the website, each of them once. */
+    val askSurveys: Preference<Boolean> = preferenceStore.getBoolean("pref_ask_surveys", true)
+
     /** Whether a manga's page says how long the rest of it takes. */
     val timeLeft: Preference<Boolean> = preferenceStore.getBoolean("pref_time_left", true)
 
