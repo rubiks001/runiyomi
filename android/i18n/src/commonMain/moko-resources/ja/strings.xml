@@ -1396,10 +1396,11 @@
     <string name="rubiks_games">ゲーム</string>
     <string name="rubiks_website">rubiks.websiteを開く</string>
     <string name="notification_loading_synced">漫画を読み込み中：%s</string>
-    <string name="whats_new_account">すべてのスマホで同じライブラリを：「その他」→「アカウント」から、Googleまたはメールで届くコードでログインできます。使うかどうかは自由で、ログインしなくてもすべて使えます</string>
-    <string name="whats_new_phones">1台で読んだ章は、もう1台でも既読になります。読みかけの章は、止めたページから開きます</string>
-    <string name="whats_new_saved">保存されるのは名前、順番、進み具合だけで、ダウンロードやページは保存されません。両方のスマホにすでにライブラリがある場合は、どうするかを選べます。何かを変更する前に、アプリがバックアップを作ります</string>
-    <string name="whats_new_delete">アプリでもウェブサイトでも、いつでもログアウトやアカウントの削除ができます。新しいプライバシーのページで、保存される内容をわかりやすく説明しています</string>
+    <string name="whats_new_terms">Runiyomiに、短くわかりやすい言葉の利用規約ができました。「その他」→「アプリについて」で読めます。アプリの使い方はこれまでと同じです</string>
+    <string name="whats_new_author">漫画を描いていますか？「その他」→「あなたの漫画を公開」から、作者になる申請ができます。アップロードは後日始まります</string>
+    <string name="whats_new_language">新しく使う人は、最初に言語を選びます。言語は「設定」→「外観」→「アプリ言語」でいつでも変更できます</string>
+    <string name="whats_new_messages">大切なお知らせや、ときどき短い質問がアプリに表示されるようになりました。質問はいつでもスキップでき、「設定」→「外観」でオフにもできます</string>
+    <string name="whats_new_rubiks">Rubiksのほかの作品：無料のツールとゲームを「その他」から見られます</string>
     <string name="language_choose">言語を選んでください</string>
     <string name="language_partly">一部のみ翻訳済みで、残りは英語です</string>
     <string name="author_publish">あなたの漫画を公開</string>

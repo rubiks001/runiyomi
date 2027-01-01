@@ -1344,10 +1344,11 @@
     <string name="rubiks_games">Jogos</string>
     <string name="rubiks_website">Visitar rubiks.website</string>
     <string name="notification_loading_synced">Carregando seus mangás: %s</string>
-    <string name="whats_new_account">Sua biblioteca em todos os seus celulares: entre em Mais → Conta, com o Google ou com um código por e-mail. É opcional, e tudo também funciona sem isso</string>
-    <string name="whats_new_phones">Um capítulo que você lê em um celular conta como lido no outro, que também o abre na página em que você parou</string>
-    <string name="whats_new_saved">Só nomes, ordem e progresso são salvos, nunca downloads nem páginas. Se os dois celulares já têm uma biblioteca, você escolhe o que acontece, e o aplicativo faz um backup antes de mudar qualquer coisa</string>
-    <string name="whats_new_delete">Saia ou exclua sua conta quando quiser, no aplicativo ou no site. A nova página de privacidade diz em palavras simples o que é salvo</string>
+    <string name="whats_new_terms">O Runiyomi agora tem termos, curtos e em palavras simples. Você pode ler em Mais → Sobre, e o aplicativo funciona como antes</string>
+    <string name="whats_new_author">Você desenha mangá? Peça para ser autor em Mais → Publique seu mangá. O envio de capítulos abre mais tarde</string>
+    <string name="whats_new_language">Quem é novo escolhe primeiro o idioma. Você pode mudar o seu quando quiser em Configurações → Aparência → Idioma do aplicativo</string>
+    <string name="whats_new_messages">Mensagens importantes nossas agora podem aparecer no aplicativo e, de vez em quando, uma pergunta curta. Você pode pular qualquer pergunta ou desativar todas em Configurações → Aparência</string>
+    <string name="whats_new_rubiks">Mais da Rubiks: nossas outras ferramentas e jogos gratuitos, em Mais</string>
     <string name="language_choose">Escolha seu idioma</string>
     <string name="language_partly">Traduzidos em parte, o resto está em inglês</string>
     <string name="author_publish">Publique seu mangá</string>

@@ -41,8 +41,8 @@ android {
     defaultConfig {
         applicationId = "website.rubiks.runiyomi"
 
-        versionCode = 55
-        versionName = "0.16.0"
+        versionCode = 56
+        versionName = "0.17.0"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")

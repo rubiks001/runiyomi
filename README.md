@@ -25,6 +25,7 @@ so it feels familiar from the start while adding more control.
 - Keep every page you save in a gallery sorted by manga, and crop, rotate or share it
 - Sort and filter local manga
 - Keep the same library on all your phones, if you sign in. Everything works without an account too
+- Ask to become an author, in the app or on the website. Uploading opens later
 - Get told when a new version is out, and install it from the app
 
 [docs/FEATURES.md](docs/FEATURES.md) lists what each version added and what is planned.
@@ -40,7 +41,7 @@ Most phones need the 64-bit file.
   version it is built on and what changed
 - `website/`: the project website, plain HTML, CSS and JavaScript
 - `site/`: the website's texts in 11 languages, the script that writes its pages from them, and the small server behind
-  it, which also keeps the libraries of people who sign in
+  it, which also keeps the libraries of people who sign in, and has the pages for authors and admins
 - `docs/`: feature list, plans and the logo files (`docs/brand/`)
 - `core/`, `app/`, `androidApp/`: the earlier 0.1.0 app, kept as a base for computers and iPhone
 

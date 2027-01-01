@@ -1355,10 +1355,11 @@
     <string name="rubiks_games">Juegos</string>
     <string name="rubiks_website">Visitar rubiks.website</string>
     <string name="notification_loading_synced">Cargando tus mangas: %s</string>
-    <string name="whats_new_account">Tu biblioteca en todos tus teléfonos: inicia sesión en Más → Cuenta, con Google o con un código por correo. Es opcional, y todo funciona también sin ella</string>
-    <string name="whats_new_phones">Un capítulo que lees en un teléfono cuenta como leído en el otro, que además lo abre en la página donde te quedaste</string>
-    <string name="whats_new_saved">Solo se guardan nombres, orden y progreso, nunca descargas ni páginas. Si los dos teléfonos ya tienen una biblioteca, tú eliges qué pasa, y la aplicación hace una copia de seguridad antes de cambiar nada</string>
-    <string name="whats_new_delete">Cierra sesión o elimina tu cuenta cuando quieras, en la aplicación o en el sitio web. La nueva página de privacidad dice con palabras sencillas qué se guarda</string>
+    <string name="whats_new_terms">Runiyomi ahora tiene condiciones, breves y en palabras sencillas. Puedes leerlas en Más → Acerca de, y la aplicación funciona como antes</string>
+    <string name="whats_new_author">¿Dibujas manga? Pide ser autor en Más → Publica tu manga. La subida de capítulos se abrirá más adelante</string>
+    <string name="whats_new_language">Quien empieza elige primero su idioma. Puedes cambiar el tuyo cuando quieras en Ajustes → Apariencia → Idioma de la aplicación</string>
+    <string name="whats_new_messages">Ahora pueden aparecer en la aplicación mensajes importantes nuestros y, de vez en cuando, una pregunta breve. Puedes saltarte cualquier pregunta o desactivarlas en Ajustes → Apariencia</string>
+    <string name="whats_new_rubiks">Más de Rubiks: nuestras otras herramientas y juegos gratuitos, en Más</string>
     <string name="language_choose">Elige tu idioma</string>
     <string name="language_partly">Traducidos en parte, el resto está en inglés</string>
     <string name="author_publish">Publica tu manga</string>

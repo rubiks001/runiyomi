@@ -141,15 +141,26 @@ Added in 0.15.0:
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
-Being built for 0.17.0:
+Added in 0.17.0:
 
-- [x] Author accounts on the website, apart from those for reading: ask to publish, and an admin accepts, asks something or declines
-- [x] An admin page with a sign-in by email or Google, in sections: overview, authors, analytics, activity and admins
-- [x] Super admins add and remove admins, and choose what each of them may use. New admins can only decide about authors
-- [x] Analytics with downloads, countries, accounts, layout ratings and how full the free plan is, and reports to keep as PDF or CSV
-- [x] The activity of every admin, by person, action and day
-- [x] On the admin page: surveys with ready-made questions in 11 languages, a schedule, the layout for new users, and a pause for author requests
-- [ ] The app asks the surveys, and uses the schedule and the layout for new users
+- Someone new first chooses a language, each written in itself, with the one of the phone ticked. The pop-up changes with the
+  choice, and the app goes on following the phone if its own language stays ticked
+- Terms, short and in eleven languages, on the website and in the app. Someone new accepts them in the setup, and accounts
+  with a tick, once. They and the privacy page can be read under More, About
+- Authors: "Publish your manga" under More signs in to an account of its own, sends a request, and shows what an admin decided.
+  Uploading isn't open yet
+- Admins can do everything in the app that the website's admin page does, with nothing opening in a browser: requests of authors,
+  analytics with charts, reports as PDF or CSV, surveys, messages, the schedule, settings, the activity of every admin, and
+  for super admins who may do what
+- Messages: an admin with the right for it can tell everyone something, in every language, with a first and a last day. It
+  pops up once on each phone, within about a quarter of an hour if the app is open, otherwise the next time it's opened with
+  internet. Nobody can see who read it
+- Short questions now and then, asked once each. They can be skipped, or turned off under Settings, Appearance
+- New users start with the layout that is set for them on the admin page
+- More from Rubiks, under More: the other free tools and games
+
+Being built:
+
 - [ ] Uploading chapters, reading them in the app, an 18+ switch and reports
 
 Added in 0.16.0:

@@ -231,7 +231,6 @@ private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit
         Title("Last activity")
         entries.forEach { EntryRow(it) }
     }
-    HorizontalDivider(Modifier.padding(top = 8.dp))
     TextPreferenceWidget(title = "Sign out", icon = MaterialSymbols.Rounded.AccountCircle, onPreferenceClick = { isLeaving = true })
     if (isLeaving) Sure("Sign out", "You need a code or Google to come back in.", "Sign out", onClose = { isLeaving = false }, onYes = onSignOut)
 }

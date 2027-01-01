@@ -1565,10 +1565,11 @@
     <string name="rubiks_games">Games</string>
     <string name="rubiks_website">Visit rubiks.website</string>
     <string name="notification_loading_synced">Loading your manga: %s</string>
-    <string name="whats_new_account">Your library on all your phones: sign in under More → Account, with Google or with a code by email. It’s optional, and everything also works without it</string>
-    <string name="whats_new_phones">A chapter you read on one phone counts as read on the other, which also opens it at the page where you stopped</string>
-    <string name="whats_new_saved">Only names, order and progress are saved, never downloads or pages. If both phones already have a library, you choose what happens, and the app makes a backup before it changes anything</string>
-    <string name="whats_new_delete">Sign out or delete your account at any time, in the app or on the website. The new privacy page says in plain words what is saved</string>
+    <string name="whats_new_terms">Runiyomi now has terms, short and in plain words. You can read them under More → About, and the app works as before</string>
+    <string name="whats_new_author">Do you draw manga? Ask to become an author under More → Publish your manga. Uploading opens later</string>
+    <string name="whats_new_language">New users choose their language first. You can change yours at any time under Settings → Appearance → App language</string>
+    <string name="whats_new_messages">Important messages from us can now pop up in the app, and now and then a short question. You can skip every question, or turn them off under Settings → Appearance</string>
+    <string name="whats_new_rubiks">More from Rubiks: our other free tools and games, under More</string>
     <string name="language_choose">Choose your language</string>
     <string name="language_partly">Partly translated, the rest is in English</string>
     <string name="author_publish">Publish your manga</string>

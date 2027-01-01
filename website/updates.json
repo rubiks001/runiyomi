@@ -1,16 +1,17 @@
 {
   "android": {
-    "version": "0.16.0",
-    "news": "Sign in, if you like, and have the same library on all your phones. Chapters you read on one count as read on the other, and only names, order and progress are saved.",
+    "version": "0.17.0",
+    "news": "Choose your language when you start, ask to publish your own manga, and read Runiyomi’s new terms, which are short and in plain words.",
     "notes": [
-      "Your library on all your phones: sign in under More → Account, with Google or with a code by email. It’s optional, and everything also works without it",
-      "A chapter you read on one phone counts as read on the other, which also opens it at the page where you stopped",
-      "Only names, order and progress are saved, never downloads or pages. If both phones already have a library, you choose what happens, and the app makes a backup before it changes anything",
-      "Sign out or delete your account at any time, in the app or on the website. The new privacy page says in plain words what is saved"
+      "Runiyomi now has terms, short and in plain words. You can read them under More → About, and the app works as before",
+      "Do you draw manga? Ask to become an author under More → Publish your manga. Uploading opens later",
+      "New users choose their language first. You can change yours at any time under Settings → Appearance → App language",
+      "Important messages from us can now pop up in the app, and now and then a short question. You can skip every question, or turn them off under Settings → Appearance",
+      "More from Rubiks: our other free tools and games, under More"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.16.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.16.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.17.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.17.0-arm32.apk"
     }
   }
 }

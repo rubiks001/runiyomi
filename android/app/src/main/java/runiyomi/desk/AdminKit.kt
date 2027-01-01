@@ -64,9 +64,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -77,11 +77,17 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.util.system.toast
-import kotlinx.coroutines.CoroutineScope
+import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,15 +95,15 @@ import kotlinx.serialization.SerializationException
 import mihon.app.di.appGraph
 import runiyomi.account.AccountRefusal
 import tachiyomi.presentation.core.components.material.Scaffold
-import java.io.IOException
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import tachiyomi.presentation.core.util.collectAsState
 
 // What every page for admins is made of.
 
-/** One page: what it shows, and one thing at a time that it does. There is always a word about what went wrong. */
-internal class PageWork<T>(private val scope: CoroutineScope, private val load: suspend () -> T, private val onSignedOut: () -> Unit) {
+/**
+ * One page: what it shows, and one thing at a time that it does. There is always a word about what went wrong.
+ * It stays while another page is on top, so that coming back is to the same place.
+ */
+internal class PageWork<T>(private val load: suspend () -> T, private val onSignedOut: () -> Unit) : ViewModel() {
     var data by mutableStateOf<T?>(null)
         private set
     var isBusy by mutableStateOf(false)
@@ -115,7 +121,7 @@ internal class PageWork<T>(private val scope: CoroutineScope, private val load: 
     fun <R> runSaying(said: (R) -> String?, work: suspend () -> R) {
         if (isBusy) return
         isBusy = true
-        scope.launch {
+        viewModelScope.launch {
             val wrong = attempt {
                 val result = work()
                 data = load()
@@ -145,7 +151,7 @@ internal class PageWork<T>(private val scope: CoroutineScope, private val load: 
     }
 
     fun tell(text: String) {
-        scope.launch {
+        viewModelScope.launch {
             notices.currentSnackbarData?.dismiss()
             notices.showSnackbar(text)
         }
@@ -156,15 +162,12 @@ internal class PageWork<T>(private val scope: CoroutineScope, private val load: 
 internal fun <T> AdminPage(title: String, load: suspend AdminWebsite.() -> T, content: @Composable ColumnScope.(T, PageWork<T>, AdminWebsite) -> Unit) {
     val context = LocalContext.current
     val navigator = LocalNavigator.currentOrThrow
-    val scope = rememberCoroutineScope()
     val website = remember { context.appGraph.adminWebsite }
-    val work = remember {
-        PageWork(scope, { website.load() }) {
-            context.appGraph.adminPreferences.token.delete()
-            navigator.popUntil { it is AdminScreen }
-        }
-    }
+    val preferences = remember { context.appGraph.adminPreferences }
+    val work = viewModel { PageWork(load = { website.load() }, onSignedOut = { preferences.token.delete() }) }
+    val token by preferences.token.collectAsState()
     LaunchedEffect(Unit) { work.reload() }
+    LaunchedEffect(token) { if (token.isEmpty()) navigator.popUntil { it is AdminScreen } }
     Scaffold(
         topBar = { AppBar(title = title, navigateUp = navigator::pop, scrollBehavior = it) },
         snackbarHost = { SnackbarHost(work.notices) },
@@ -485,7 +488,7 @@ internal fun reportHtml(title: String, about: String, parts: List<ReportPart>): 
         val chart = part.chart.takeIf { it.isNotEmpty() }?.let { steps ->
             val high = top(steps.maxOf { it.second })
             val each = 640.0 / steps.size
-            val columns = steps.mapIndexed { i, (_, n) -> """<rect x="${40 + i * each + each * 0.15}" y="${10 + 120.0 * (high - n) / high}" width="${each * 0.7}" height="${120.0 * n / high}" fill="#b3261e"/>""" }.joinToString("")
+            val columns = steps.mapIndexed { i, (_, n) -> """<rect x="${40 + i * each + each * 0.15}" y="${10 + 120.0 * (high - n) / high}" width="${each * 0.7}" height="${120.0 * n / high}" fill="#7c3aed"/>""" }.joinToString("")
             """<svg viewBox="0 0 680 150"><path d="M40 10H680M40 70H680M40 130H680" stroke="#ddd"/><text x="34" y="14">$high</text><text x="34" y="74">${high / 2}</text><text x="34" y="134">0</text>$columns<text x="40" y="147" class="s">${stepName(steps.first().first)}</text><text x="680" y="147">${stepName(steps.last().first)}</text></svg>"""
         }.orEmpty()
         val rows = part.rows.joinToString("") { 
@@ -495,7 +498,7 @@ internal fun reportHtml(title: String, about: String, parts: List<ReportPart>): 
         "<section><h2>${safe(part.title)}</h2>$chart<table>$rows</table>${part.note?.let { "<p>${safe(it)}</p>" }.orEmpty()}</section>"
     }
     return """<!doctype html><meta charset="utf-8"><style>body{font:12px sans-serif;color:#1d1b20;-webkit-print-color-adjust:exact}h1{font-size:20px;margin:0}h2{font-size:14px;margin:18px 0 6px}section{break-inside:avoid}
-p,header span{color:#555;margin:4px 0;display:block}table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}.b{width:40%;padding:5px 12px}.b i{display:block;height:8px;border-radius:2px;background:#b3261e}.n{text-align:right;white-space:nowrap}
+p,header span{color:#555;margin:4px 0;display:block}table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}.b{width:40%;padding:5px 12px}.b i{display:block;height:8px;border-radius:2px;background:#7c3aed}.n{text-align:right;white-space:nowrap}
 svg{width:100%}text{font-size:10px;fill:#555;text-anchor:end}text.s{text-anchor:start}</style><header><h1>Runiyomi: ${safe(title)}</h1><span>${safe(about)}</span><span>Made on ${time(System.currentTimeMillis())}</span></header>$body"""
 }
 

@@ -59,6 +59,10 @@ class AppLanguagesTest {
         names["ja"] shouldBe "日本語"
         names["ar"] shouldBe "العربية"
         names["zh-CN"] shouldBe "简体中文"
+        // Android only knows the English names of these
+        val others = AppLanguages.choices(listOf("en", "kmr", "sdh"), "en").second.associate { it.tag to it.name }
+        others["kmr"] shouldBe "Kurdî (Kurmancî)"
+        others["sdh"] shouldBe "کوردی خوارگ"
     }
 
     @Test

@@ -27,13 +27,14 @@ import tachiyomi.presentation.core.util.collectAsState
 object WhatsNew {
 
     /** The version the notes below are about. */
-    private const val VERSION_CODE = 55
+    private const val VERSION_CODE = 56
 
     private val notes = listOf(
-        MR.strings.whats_new_account,
-        MR.strings.whats_new_phones,
-        MR.strings.whats_new_saved,
-        MR.strings.whats_new_delete,
+        MR.strings.whats_new_terms,
+        MR.strings.whats_new_author,
+        MR.strings.whats_new_language,
+        MR.strings.whats_new_messages,
+        MR.strings.whats_new_rubiks,
     )
 
     /** Call before the version that was used last is replaced by this one. */

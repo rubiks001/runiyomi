@@ -118,7 +118,7 @@
     ],
     [
       "Which languages is Runiyomi in?",
-      "English, Spanish, Portuguese, French, German, Indonesian, Russian, Arabic, Japanese, Korean and Chinese. It follows your phone’s language, and you can choose another under Settings, Appearance, App language."
+      "English, Spanish, Portuguese, French, German, Indonesian, Russian, Arabic, Japanese, Korean and Chinese. You choose when you first open the app, with your phone’s language already ticked, and can change it later under Settings, Appearance, App language."
     ],
     [
       "How do I install the APK?",
@@ -253,7 +253,7 @@
       ],
       [
         "What else is sent",
-        "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules. If you answer a question in the app, we keep your answer with the language and version of the app, without anything about you."
+        "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates and for messages to everyone. Sources and extension stores are contacted by your phone directly and have their own rules. If you answer a question in the app, we keep your answer with the language and version of the app, without anything about you."
       ],
       [
         "If you publish manga",

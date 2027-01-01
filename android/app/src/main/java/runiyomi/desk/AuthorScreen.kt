@@ -20,6 +20,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -102,6 +103,9 @@ class AuthorScreen(private val googleResult: String? = null) : Screen() {
             }
         }
 
+        // Every step begins at its top
+        val place = rememberScrollState()
+        LaunchedEffect(token.isEmpty(), author?.state) { place.scrollTo(0) }
         Scaffold(
             topBar = { AppBar(title = stringResource(MR.strings.author_publish), navigateUp = navigator::pop, scrollBehavior = it) },
         ) { contentPadding ->
@@ -109,7 +113,7 @@ class AuthorScreen(private val googleResult: String? = null) : Screen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(place)
                     .padding(contentPadding)
                     .padding(bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -309,6 +313,8 @@ private fun Field(
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
+        // What someone writes can run the other way than their app
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
         label = { Text(stringResource(label)) },
         supportingText = hint?.let { { Text(stringResource(it)) } },
         singleLine = lines == 1,

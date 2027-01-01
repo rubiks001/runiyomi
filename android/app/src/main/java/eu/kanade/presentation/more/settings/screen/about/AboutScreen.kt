@@ -40,6 +40,8 @@ import eu.kanade.tachiyomi.util.system.isFossBuildType
 import eu.kanade.tachiyomi.util.system.isNightlyBuildType
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
+import java.util.Locale
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,6 +51,7 @@ import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
+import runiyomi.account.TermsLinks
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
 import runiyomi.desk.AdminScreen
@@ -65,8 +68,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import java.util.Locale
-import kotlin.time.Instant
 
 object AboutScreen : Screen() {
 
@@ -188,6 +189,8 @@ object AboutScreen : Screen() {
                         },
                     )
                 }
+
+                item { TermsLinks(Modifier.padding(horizontal = 4.dp)) }
 
                 item {
                     TextPreferenceWidget(

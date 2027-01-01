@@ -1369,10 +1369,11 @@
     <string name="rubiks_games">ألعاب</string>
     <string name="rubiks_website">زيارة rubiks.website</string>
     <string name="notification_loading_synced">جارٍ تحميل المانجا: %s</string>
-    <string name="whats_new_account">مكتبتك على كل هواتفك: سجّل الدخول من المزيد ← الحساب، باستخدام Google أو برمز يصل بالبريد الإلكتروني. هذا اختياري، وكل شيء يعمل بدونه أيضًا</string>
-    <string name="whats_new_phones">الفصل الذي تقرؤه على هاتف يُحسب مقروءًا على الآخر، ويُفتح هناك عند الصفحة التي توقفت عندها</string>
-    <string name="whats_new_saved">تُحفظ الأسماء والترتيب والتقدم فقط، ولا تُحفظ التنزيلات أو الصفحات أبدًا. إذا كانت هناك مكتبة على كلا الهاتفين، فأنت تختار ما يحدث، وينشئ التطبيق نسخة احتياطية قبل أن يغيّر أي شيء</string>
-    <string name="whats_new_delete">سجّل الخروج أو احذف حسابك في أي وقت، في التطبيق أو على الموقع. وتوضح صفحة الخصوصية الجديدة بكلمات بسيطة ما يُحفظ</string>
+    <string name="whats_new_terms">أصبح لدى Runiyomi شروط قصيرة وبكلمات بسيطة. يمكنك قراءتها من المزيد ← حول التطبيق، ويعمل التطبيق كما كان</string>
+    <string name="whats_new_author">هل ترسم المانجا؟ اطلب أن تصبح مؤلفًا من المزيد ← انشر المانجا الخاصة بك. سيُفتح الرفع لاحقًا</string>
+    <string name="whats_new_language">يختار المستخدمون الجدد لغتهم أولًا. يمكنك تغيير لغتك في أي وقت من اﻹعدادات ← المظهر ← لغة تطبيق</string>
+    <string name="whats_new_messages">يمكن الآن أن تظهر رسائل مهمة منا داخل التطبيق، وأحيانًا سؤال قصير. يمكنك تخطي أي سؤال أو إيقاف الأسئلة من اﻹعدادات ← المظهر</string>
+    <string name="whats_new_rubiks">المزيد من Rubiks: أدواتنا وألعابنا المجانية الأخرى، ضمن المزيد</string>
     <string name="language_choose">اختر لغتك</string>
     <string name="language_partly">مترجمة جزئيًا، والباقي بالإنجليزية</string>
     <string name="author_publish">انشر المانجا الخاصة بك</string>

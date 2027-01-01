@@ -76,7 +76,7 @@ internal fun LanguageDialog(onChosen: () -> Unit) {
                     Icon(MaterialSymbols.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
                     Text(
                         text = inChosen.stringResource(MR.strings.language_choose),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { heading() },
                     )

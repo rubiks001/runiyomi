@@ -118,7 +118,7 @@
     ],
     [
       "Em quais idiomas o Runiyomi está?",
-      "Inglês, espanhol, português, francês, alemão, indonésio, russo, árabe, japonês, coreano e chinês. Ele segue o idioma do celular, e você pode escolher outro em Configurações, Aparência, Idioma do aplicativo."
+      "Inglês, espanhol, português, francês, alemão, indonésio, russo, árabe, japonês, coreano e chinês. Você escolhe ao abrir o app pela primeira vez, com o idioma do celular já marcado, e pode mudar depois em Configurações, Aparência, Idioma do aplicativo."
     ],
     [
       "Como instalo o APK?",
@@ -253,7 +253,7 @@
       ],
       [
         "O que mais é enviado",
-        "Contamos os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias. Se você responder a uma pergunta no app, guardamos a resposta com o idioma e a versão do app, sem nada sobre você."
+        "Contamos os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações ou mensagens para todos. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias. Se você responder a uma pergunta no app, guardamos a resposta com o idioma e a versão do app, sem nada sobre você."
       ],
       [
         "Se você publica mangá",
@@ -425,12 +425,13 @@
     "code_missing": "Não há código aqui. Abra de novo o link do e-mail.",
     "code_title": "Seu código | Runiyomi"
   },
-  "news_version": "0.16.0",
+  "news_version": "0.17.0",
   "news": [
-    "Sua biblioteca em todos os seus celulares: entre em Mais → Conta, com o Google ou com um código por e-mail. É opcional, e tudo também funciona sem isso",
-    "Um capítulo que você lê em um celular conta como lido no outro, que também o abre na página em que você parou",
-    "Só nomes, ordem e progresso são salvos, nunca downloads nem páginas. Se os dois celulares já têm uma biblioteca, você escolhe o que acontece, e o app faz um backup antes de mudar qualquer coisa",
-    "Saia ou exclua sua conta quando quiser, no app ou no site. A nova página de privacidade diz em palavras simples o que é salvo"
+    "O Runiyomi agora tem termos, curtos e em palavras simples. Você pode ler em Mais → Sobre, e o app funciona como antes",
+    "Você desenha mangá? Peça para ser autor em Mais → Publique seu mangá. O envio de capítulos abre mais tarde",
+    "Quem é novo escolhe primeiro o idioma. Você pode mudar o seu quando quiser em Configurações → Aparência → Idioma do aplicativo",
+    "Mensagens importantes nossas agora podem aparecer no app e, de vez em quando, uma pergunta curta. Você pode pular qualquer pergunta ou desativar todas em Configurações → Aparência",
+    "Mais da Rubiks: nossas outras ferramentas e jogos gratuitos, em Mais"
   ],
   "authors": {
     "title": "Publique seu mangá | Runiyomi",

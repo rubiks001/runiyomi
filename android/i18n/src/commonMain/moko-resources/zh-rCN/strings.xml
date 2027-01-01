@@ -1422,10 +1422,11 @@
     <string name="rubiks_games">游戏</string>
     <string name="rubiks_website">访问 rubiks.website</string>
     <string name="notification_loading_synced">正在加载你的漫画：%s</string>
-    <string name="whats_new_account">所有手机共用一个书架：在“更多 → 账号”中使用 Google 或邮件验证码登录。这是可选的，不登录也能使用全部功能</string>
-    <string name="whats_new_phones">在一部手机上读过的章节，在另一部上也算已读，没读完的会从停下的那一页打开</string>
-    <string name="whats_new_saved">只保存名称、顺序和进度，绝不保存下载内容或页面。如果两部手机上都已有书架，由你决定如何处理，应用在做任何更改之前都会先备份</string>
-    <string name="whats_new_delete">随时可以在应用或网站上退出登录或删除账号。新的隐私页面用简单的话说明会保存什么</string>
+    <string name="whats_new_terms">Runiyomi 现在有了简短易懂的条款。你可以在“更多 → 关于”中阅读，应用的使用方式和以前一样</string>
+    <string name="whats_new_author">你画漫画吗？可以在“更多 → 发布你的漫画”中申请成为作者。上传功能稍后开放</string>
+    <string name="whats_new_language">新用户会先选择语言。你可以随时在“设置 → 外观 → 应用语言”中更换</string>
+    <string name="whats_new_messages">我们的重要消息现在会在应用中弹出，偶尔也会有一个简短的问题。你可以跳过任何问题，也可以在“设置 → 外观”中关闭</string>
+    <string name="whats_new_rubiks">Rubiks 的更多作品：在“更多”中查看我们其他的免费工具和游戏</string>
     <string name="language_choose">选择你的语言</string>
     <string name="language_partly">部分已翻译，其余为英文</string>
     <string name="author_publish">发布你的漫画</string>

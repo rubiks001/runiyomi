@@ -118,7 +118,7 @@
     ],
     [
       "Runiyomi tersedia dalam bahasa apa saja?",
-      "Inggris, Spanyol, Portugis, Prancis, Jerman, Indonesia, Rusia, Arab, Jepang, Korea, dan Tionghoa. Aplikasi mengikuti bahasa ponselmu, dan kamu bisa memilih yang lain di Pengaturan, Tampilan, Bahasa aplikasi."
+      "Inggris, Spanyol, Portugis, Prancis, Jerman, Indonesia, Rusia, Arab, Jepang, Korea, dan Tionghoa. Anda memilihnya saat pertama kali membuka aplikasi, dengan bahasa ponsel Anda sudah dicentang, dan bisa menggantinya nanti di Pengaturan, Tampilan, Bahasa aplikasi."
     ],
     [
       "Bagaimana cara memasang APK?",
@@ -253,7 +253,7 @@
       ],
       [
         "Apa lagi yang dikirim",
-        "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri. Jika Anda menjawab pertanyaan di aplikasi, kami menyimpan jawabannya dengan bahasa dan versi aplikasi, tanpa apa pun tentang Anda."
+        "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan dan pesan untuk semua orang ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri. Jika Anda menjawab pertanyaan di aplikasi, kami menyimpan jawabannya dengan bahasa dan versi aplikasi, tanpa apa pun tentang Anda."
       ],
       [
         "Jika Anda menerbitkan manga",
@@ -425,12 +425,13 @@
     "code_missing": "Tidak ada kode di sini. Buka lagi tautan di email.",
     "code_title": "Kode Anda | Runiyomi"
   },
-  "news_version": "0.16.0",
+  "news_version": "0.17.0",
   "news": [
-    "Perpustakaan Anda di semua ponsel Anda: masuk lewat Lainnya → Akun, dengan Google atau kode lewat email. Ini opsional, dan semuanya tetap berfungsi tanpanya",
-    "Bab yang Anda baca di satu ponsel dianggap sudah dibaca di ponsel lain, yang juga membukanya di halaman tempat Anda berhenti",
-    "Hanya nama, urutan, dan kemajuan yang disimpan, tidak pernah unduhan atau halaman. Jika kedua ponsel sudah punya perpustakaan, Anda yang memilih apa yang terjadi, dan aplikasi membuat cadangan sebelum mengubah apa pun",
-    "Keluar atau hapus akun Anda kapan saja, di aplikasi atau di situs web. Halaman privasi yang baru menjelaskan dengan kata sederhana apa yang disimpan"
+    "Runiyomi kini punya ketentuan yang singkat dengan kata-kata sederhana. Anda bisa membacanya di Lainnya → Tentang, dan aplikasi tetap bekerja seperti sebelumnya",
+    "Anda menggambar manga? Ajukan diri menjadi kreator di Lainnya → Terbitkan manga kamu. Pengunggahan dibuka nanti",
+    "Pengguna baru memilih bahasanya lebih dulu. Anda bisa mengganti bahasa Anda kapan saja di Pengaturan → Tampilan → Bahasa aplikasi",
+    "Pesan penting dari kami kini bisa muncul di aplikasi, dan sesekali pertanyaan singkat. Anda bisa melewati setiap pertanyaan, atau mematikannya di Pengaturan → Tampilan",
+    "Lainnya dari Rubiks: alat dan gim gratis kami yang lain, di Lainnya"
   ],
   "authors": {
     "title": "Terbitkan manga Anda | Runiyomi",

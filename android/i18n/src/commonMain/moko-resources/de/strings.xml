@@ -1427,10 +1427,11 @@
     <string name="rubiks_games">Spiele</string>
     <string name="rubiks_website">rubiks.website besuchen</string>
     <string name="notification_loading_synced">Deine Manga werden geladen: %s</string>
-    <string name="whats_new_account">Deine Bibliothek auf all deinen Handys: Melde dich unter Mehr → Konto an, mit Google oder mit einem Code per E-Mail. Das ist freiwillig, und alles geht auch ohne</string>
-    <string name="whats_new_phones">Ein Kapitel, das du auf einem Handy liest, gilt auch auf dem anderen als gelesen. Dort öffnet es sich auf der Seite, auf der du aufgehört hast</string>
-    <string name="whats_new_saved">Gespeichert werden nur Namen, Reihenfolge und Fortschritt, nie Downloads oder Seiten. Haben beide Handys schon eine Bibliothek, entscheidest du, was passiert, und die App macht eine Sicherung, bevor sie etwas ändert</string>
-    <string name="whats_new_delete">Melde dich jederzeit ab oder lösche dein Konto, in der App oder auf der Website. Die neue Datenschutzseite sagt in einfachen Worten, was gespeichert wird</string>
+    <string name="whats_new_terms">Runiyomi hat jetzt Bedingungen, kurz und in einfachen Worten. Du findest sie unter Mehr → Über, und die App funktioniert wie bisher</string>
+    <string name="whats_new_author">Zeichnest du Manga? Unter Mehr → Veröffentliche deinen Manga kannst du anfragen, ob du Autor werden kannst. Das Hochladen kommt später</string>
+    <string name="whats_new_language">Wer neu ist, wählt zuerst seine Sprache. Deine kannst du jederzeit unter Einstellungen → Erscheinungsbild → App-Sprache ändern</string>
+    <string name="whats_new_messages">Wichtige Nachrichten von uns können jetzt in der App erscheinen, ab und zu auch eine kurze Frage. Du kannst jede Frage überspringen oder sie unter Einstellungen → Erscheinungsbild ausschalten</string>
+    <string name="whats_new_rubiks">Mehr von Rubiks: unsere anderen kostenlosen Tools und Spiele, unter Mehr</string>
     <string name="language_choose">Wähle deine Sprache</string>
     <string name="language_partly">Teilweise übersetzt, der Rest ist auf Englisch</string>
     <string name="author_publish">Veröffentliche deinen Manga</string>

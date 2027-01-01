@@ -58,6 +58,9 @@ object AppLanguages {
         // Shorter than what Android says, and how people write it
         "zh-CN" -> "简体中文"
         "zh-TW" -> "繁體中文"
+        // Android has no own name for these two
+        "kmr" -> "Kurdî (Kurmancî)"
+        "sdh" -> "کوردی خوارگ"
         else -> LocaleHelper.getLocalizedDisplayName(tag)
     }
 
