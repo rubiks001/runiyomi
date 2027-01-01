@@ -19,7 +19,7 @@ export const PLACES = {
   zh: "CN TW HK MO",
   en: "US GB IE AU NZ CA NG GH KE UG TZ ZA ZM ZW IN PK BD LK PH SG JM TT",
 };
-const LANGUAGES = Object.keys(PLACES);
+export const LANGUAGES = Object.keys(PLACES);
 const byCountry = Object.fromEntries(LANGUAGES.flatMap((lang) => PLACES[lang].split(" ").map((country) => [country, lang])));
 // Search engines and link previews get the address they asked for.
 export const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|embedly|lighthouse|headless/i;

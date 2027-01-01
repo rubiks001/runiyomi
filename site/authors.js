@@ -2,6 +2,7 @@
 // account of a reader, even with the same address. Nobody can publish before an admin has confirmed them.
 import { adminList, here, needs } from "./admin.js";
 import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, NOTICES, once, quick, random, read, Refusal, scramble, sha, spend, TOKEN } from "./accounts.js";
+import { paused } from "./plans.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
 const DAY = 86400_000, STAY = DAY / 2, TABS = 5, AGAIN = 30 * DAY, WAITING = 50, UNUSED = 90 * DAY;
@@ -79,9 +80,12 @@ async function logout(request, env) {
   return answer(204);
 }
 
+/** Whether a request from here is a new one. Whoever was asked something can answer, also while new requests are paused. */
+const starts = (state) => ["new", "no"].includes(state);
+
 async function look(request, env) {
   const { state, email, pen, link, about, note, decided } = (await who(request, env)).author;
-  return answer(200, { state, email, pen, link, about, note, again: state === "no" ? decided + AGAIN : null });
+  return answer(200, { state, email, pen, link, about, note, again: state === "no" ? decided + AGAIN : null, paused: starts(state) && await paused(env) });
 }
 
 /** Takes everything away. Who was refused or shut out is still recognised, or deleting would be a way around that. */
@@ -127,6 +131,7 @@ const mayAsk = ({ state, decided }) => {
 async function ask(request, env, context) {
   const { author } = await who(request, env), sent = await read(request, LARGEST), db = env.ACCOUNTS, now = Date.now();
   mayAsk(author);
+  if (starts(author.state) && await paused(env)) throw new Refusal(503, "paused");
   const pen = long(sent.pen, 1, 40).replace(/\s+/g, " "), link = website(sent.link), about = long(sent.about, 10, 1200), email = address(sent.email);
   if (sent.mine !== true) throw new Refusal(400, "wrong");
   let proof = null;

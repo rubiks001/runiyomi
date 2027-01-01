@@ -10,5 +10,9 @@ CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL) WITH
 CREATE TABLE IF NOT EXISTS ratings (
   mark TEXT PRIMARY KEY, layout TEXT NOT NULL, cubes INTEGER NOT NULL, version TEXT NOT NULL, day TEXT NOT NULL
 ) WITHOUT ROWID;
--- How many ratings came from the same place today, see ratings.js. Yesterday's are thrown away.
+-- An answer to a survey, see surveys.js. The mark is a random number for this survey on this phone.
+CREATE TABLE IF NOT EXISTS answers (
+  survey INTEGER NOT NULL, mark TEXT NOT NULL, answer INTEGER NOT NULL, lang TEXT, version TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (survey, mark)
+) WITHOUT ROWID;
+-- How many ratings and answers came from the same place today, see ratings.js and surveys.js. Yesterday's are thrown away.
 CREATE TABLE IF NOT EXISTS raters (who TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID;

@@ -6,6 +6,8 @@ import { AUTHOR_ROUTES, cleanAuthors } from "./authors.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
 import { codeMail, signedInMail } from "./mail.js";
+import { PLAN_ROUTES } from "./plans.js";
+import { SURVEY_ROUTES } from "./surveys.js";
 
 const SECOND = 1000, MINUTE = 60 * SECOND, DAY = 86400 * SECOND;
 /** The largest library: more than 5,000 manga. */
@@ -296,7 +298,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env) }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES,
 });
 
 export async function accounts(request, env, context) {

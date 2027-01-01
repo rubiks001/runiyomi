@@ -221,3 +221,25 @@ describe("what is kept of an author", () => {
     assert.ok(!JSON.stringify(s.sqlite.prepare("SELECT * FROM authors").all()).includes("example.com"));
   });
 });
+
+describe("while requests are paused", () => {
+  const pause = (s, value) => s.sqlite.exec(`INSERT INTO settings VALUES ('paused', '${value}') ON CONFLICT DO UPDATE SET value = excluded.value`);
+  test("nobody new can ask, and the page knows it beforehand", async () => {
+    const s = go(), me = await author(s);
+    assert.equal((await mine(s, me)).paused, false);
+    pause(s, "true");
+    assert.equal((await mine(s, me)).paused, true);
+    assert.deepEqual(await ask(s, me), { status: 503, error: "paused" });
+    pause(s, "false");
+    assert.equal((await ask(s, me)).status, 204);
+  });
+  test("an author who was asked something can still answer, and everyone can sign in", async () => {
+    const s = go(), me = await author(s), boss = await admin(s);
+    await ask(s, me);
+    await boss.decide(1, "more", "Which pages are yours?");
+    pause(s, "true");
+    assert.equal((await mine(s, me)).paused, false);
+    assert.equal((await ask(s, me)).status, 204);
+    assert.ok(await author(s, "other@example.com", { ip: "4.4.4.4" }));
+  });
+});
