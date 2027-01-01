@@ -194,7 +194,7 @@ async function login(request, env, context) {
   ]);
   // Google doesn't tell us the address, so there is nowhere to send it then.
   if (sent.code && !sent.ticket && emailOn(env)) context.waitUntil(tellAbout(request, env, sent, made));
-  return answer(200, { token, made });
+  return answer(200, { token, made, agreed: await agreed(env, proof.door) });
 }
 
 /** The email after signing in. Signing in itself never waits for it or fails because of it. */

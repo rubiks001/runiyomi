@@ -47,6 +47,14 @@ describe("a reader", () => {
     await s.clean();
     assert.deepEqual([s.count("accounts"), s.count("agreed")], [0, 0]);
   });
+  test("learns when signing in whether they still have to, before anything is saved", async () => {
+    const s = start(), sign = async (ip) => { await s.post("/api/code", { email: ME, lang: "en", new: true }, { ip }); return json(await s.post("/api/login", { email: ME, code: s.lastCode(), new: true }, { ip })); };
+    const first = await sign("1.1.1.1");
+    assert.equal(first.agreed, false);
+    await s.post("/api/agree", { terms: TERMS }, { token: first.token });
+    s.wait(DAY);
+    assert.equal((await sign("2.2.2.2")).agreed, true);
+  });
   test("with an older app can still sync without", async () => {
     const s = start(), token = await s.email(ME);
     assert.ok((await s.save(token, 0)).ok);
