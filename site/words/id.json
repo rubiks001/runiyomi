@@ -130,7 +130,7 @@
     ],
     [
       "Apakah Runiyomi tahu apa yang saya baca?",
-      "Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada kami. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, kami menghitung unduhan aplikasi: versinya, berkasnya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
+      "Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada kami. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, kami menghitung unduhan aplikasi: versinya, berkasnya, negaranya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
     ]
   ],
   "source_title": "Kode sumber",
@@ -253,7 +253,7 @@
       ],
       [
         "Apa lagi yang dikirim",
-        "Kami menghitung unduhan aplikasi dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri."
+        "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri."
       ],
       [
         "Lihat atau hapus",

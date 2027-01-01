@@ -1,4 +1,4 @@
-// Counts the downloads of the app: once for each device, version, file and device type. No names and no addresses are kept.
+// Counts the downloads of the app: once for each device, version, file and device type, with the country. No names and no addresses are kept.
 import { best, ENOUGH, LAYOUTS, rank, sums } from "./ratings.js";
 import { ROBOT } from "./worker.js";
 
@@ -28,6 +28,12 @@ export function download(request) {
   };
 }
 
+/** Two letters, as Cloudflare works it out from the address. Nothing more exact is kept. XX is unknown, and T1 is Tor. */
+function country(request) {
+  const found = request.cf?.country;
+  return /^[A-Z]{2}$/.test(found ?? "") && found !== "XX" ? found : null;
+}
+
 /** Who is asking, without a mark: the same device is the same all day. The number it's mixed with is gone the day after, so it can't be traced back. */
 export async function dayMark(request, db, day) {
   const [, , { results }] = await db.batch([
@@ -46,8 +52,8 @@ export async function count(request, env, found) {
     const { success } = await env.LIMIT.limit({ key: `file ${request.headers.get("CF-Connecting-IP")}` });
     if (!success) return;
     const day = today(), mark = found.mark ?? await dayMark(request, env.COUNTS, day);
-    await env.COUNTS.prepare("INSERT OR IGNORE INTO downloads VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(mark, found.version, found.file, found.device, found.via, day).run();
+    await env.COUNTS.prepare("INSERT OR IGNORE INTO downloads (mark, version, file, device, via, day, country) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(mark, found.version, found.file, found.device, found.via, day, country(request)).run();
   } catch (error) {
     console.error("not counted", error);
   }
@@ -61,6 +67,7 @@ const NAMES = {
 };
 const DAYS = 30, STAY = 30 * 86400;
 const number = (value) => value.toLocaleString("en");
+const places = new Intl.DisplayNames("en", { type: "region" });
 const newest = (a, b) => b.localeCompare(a, "en", { numeric: true });
 
 const STYLE = `
@@ -139,10 +146,17 @@ function daily(rows, now, size, W) {
 
 const sum = (rows) => rows.reduce((all, row) => all + row.n, 0);
 
-function parts(title, rows, key, names, order) {
+function parts(title, rows, key, names, order, label = (name) => NAMES[name] ?? name) {
   const sums = names.map((name) => [name, sum(rows.filter((row) => row[key] === name))]), most = Math.max(1, ...sums.map(([, n]) => n));
   if (order) sums.sort((a, b) => b[1] - a[1]);
-  return `<section><h2>${title}</h2><dl>${sums.map(([name, n]) => `<div><dt>${NAMES[name] ?? name}</dt><dd><svg aria-hidden="true"><rect width="${100 * n / most}%" height="14" rx="4"/></svg></dd><dd>${number(n)}</dd></div>`).join("")}</dl></section>`;
+  return `<section><h2>${title}</h2><dl>${sums.map(([name, n]) => `<div><dt>${label(name)}</dt><dd><svg aria-hidden="true"><rect width="${100 * n / most}%" height="14" rx="4"/></svg></dd><dd>${number(n)}</dd></div>`).join("")}</dl></section>`;
+}
+
+/** Most downloads first, and the ones without a country at the end. */
+function countries(rows) {
+  const n = (code) => sum(rows.filter((row) => row.country === code));
+  const codes = [...new Set(rows.map((row) => row.country))].sort((a, b) => !a - !b || n(b) - n(a));
+  return codes.length ? parts("Countries", rows, "country", codes, false, (code) => (code ? places.of(code) : "Not known")) : "";
 }
 
 function layouts(rows) {
@@ -170,11 +184,11 @@ export function show(all, asked, now, rated = []) {
 <nav aria-label="Version">${link(null, "All versions")}${versions.map((name) => link(name, name)).join("")}</nav>
 <div class="totals">${totals.map(([name, part]) => `<div><b>${number(sum(part))}</b>${name}</div>`).join("")}</div>
 <section><h2>Last ${DAYS} days</h2>${daily(rows, now, "wide", 900)}${daily(rows, now, "narrow", 360)}</section>
-<div class="split">${version ? "" : parts("Version", rows, "version", versions)}${parts("File", rows, "file", ["arm64", "arm32"])}${parts("Device", rows, "device", ["phone", "tablet", "computer"], true)}${parts("From", rows, "via", ["website", "app", "link"], true)}</div>
+<div class="split">${version ? "" : parts("Version", rows, "version", versions)}${parts("File", rows, "file", ["arm64", "arm32"])}${parts("Device", rows, "device", ["phone", "tablet", "computer"], true)}${parts("From", rows, "via", ["website", "app", "link"], true)}${countries(rows)}</div>
 <section><h2>All numbers</h2>${table.length ? `<div class="scroll"><table><thead><tr><th>Version</th><th>File</th><th>Device</th><th>From</th><th>Count</th></tr></thead>
 <tbody>${table.map(([name, file, on, via, n]) => `<tr><td>${name}</td><td>${NAMES[file]}</td><td>${NAMES[on]}</td><td>${NAMES[via]}</td><td>${number(n)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="quiet">No downloads yet.</p>`}</section>
 ${version ? "" : layouts(rated)}
-<section class="quiet"><p>“Direct link” is a download without a mark: a copied link, a browser without scripts, or an update from version 0.12.0 or older. Those count once a day for each device.</p></section></main>`;
+<section class="quiet"><p>“Direct link” is a download without a mark: a copied link, a browser without scripts, or an update from version 0.12.0 or older. Those count once a day for each device.</p><p>The country is kept since 1 January 2027. Before that it’s “Not known”.</p></section></main>`;
 }
 
 const key = (password) => crypto.subtle.importKey("raw", bytes(password), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -205,6 +219,6 @@ export async function counts(request, env) {
   const [, until, signed] = /(?:^|;\s*)counts=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(request.headers.get("Cookie") ?? "") ?? [];
   if (!until || until * 1000 < Date.now() || !await same(password, signed, await sign(password, `until ${until}`))) return enter("", 200);
   const rated = await sums(env.COUNTS, true);
-  const { results } = await env.COUNTS.prepare("SELECT version, file, device, via, day, COUNT(*) AS n FROM downloads GROUP BY version, file, device, via, day").all();
+  const { results } = await env.COUNTS.prepare("SELECT version, file, device, via, day, country, COUNT(*) AS n FROM downloads GROUP BY version, file, device, via, day, country").all();
   return page("Runiyomi downloads", show(results, url.searchParams.get("version"), today(), rated));
 }

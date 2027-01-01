@@ -130,7 +130,7 @@
     ],
     [
       "Does Runiyomi know what I read?",
-      "Not without an account: nothing you read is then sent to us. If you sign in, your library is saved so that your phones can share it, and the privacy page says exactly what. For everyone, we count downloads of the app: the version, the file, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. If you rate a layout, we also get the rating, the app’s version and a random number. No names and no IP addresses are kept."
+      "Not without an account: nothing you read is then sent to us. If you sign in, your library is saved so that your phones can share it, and the privacy page says exactly what. For everyone, we count downloads of the app: the version, the file, the country, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. If you rate a layout, we also get the rating, the app’s version and a random number. No names and no IP addresses are kept."
     ]
   ],
   "source_title": "Source code",
@@ -253,7 +253,7 @@
       ],
       [
         "What else is sent",
-        "We count downloads of the app and, if you rate a layout, its rating, without names or addresses. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules."
+        "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules."
       ],
       [
         "See it or delete it",

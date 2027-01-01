@@ -130,7 +130,7 @@
     ],
     [
       "Runiyomi sait-il ce que je lis ?",
-      "Pas sans compte : rien de ce que vous lisez ne nous est alors envoyé. Si vous vous connectez, votre bibliothèque est enregistrée pour que vos téléphones la partagent, et la page de confidentialité dit exactement quoi. Pour tout le monde, nous comptons les téléchargements de l’application : la version, le fichier, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, nous recevons aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé."
+      "Pas sans compte : rien de ce que vous lisez ne nous est alors envoyé. Si vous vous connectez, votre bibliothèque est enregistrée pour que vos téléphones la partagent, et la page de confidentialité dit exactement quoi. Pour tout le monde, nous comptons les téléchargements de l’application : la version, le fichier, le pays, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, nous recevons aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé."
     ]
   ],
   "source_title": "Code source",
@@ -253,7 +253,7 @@
       ],
       [
         "Ce qui est envoyé d’autre",
-        "Nous comptons les téléchargements de l’application et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles."
+        "Nous comptons les téléchargements de l’application, avec le pays d’où ils viennent, et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles."
       ],
       [
         "Voir ou supprimer",

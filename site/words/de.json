@@ -130,7 +130,7 @@
     ],
     [
       "Weiß Runiyomi, was ich lese?",
-      "Ohne Konto nicht: Dann wird uns nichts darüber geschickt, was du liest. Wenn du dich anmeldest, wird deine Bibliothek gespeichert, damit deine Handys sie teilen können. Was genau, steht auf der Datenschutzseite. Bei allen zählen wir, wie oft die App heruntergeladen wird: die Version, die Datei und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Wenn du ein Layout bewertest, bekommen wir außerdem die Bewertung, die Version der App und eine Zufallszahl. Namen und IP-Adressen werden nicht gespeichert."
+      "Ohne Konto nicht: Dann wird uns nichts darüber geschickt, was du liest. Wenn du dich anmeldest, wird deine Bibliothek gespeichert, damit deine Handys sie teilen können. Was genau, steht auf der Datenschutzseite. Bei allen zählen wir, wie oft die App heruntergeladen wird: die Version, die Datei, das Land und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Wenn du ein Layout bewertest, bekommen wir außerdem die Bewertung, die Version der App und eine Zufallszahl. Namen und IP-Adressen werden nicht gespeichert."
     ]
   ],
   "source_title": "Quellcode",
@@ -253,7 +253,7 @@
       ],
       [
         "Was sonst gesendet wird",
-        "Wir zählen Downloads der App und, wenn du ein Layout bewertest, die Bewertung, ohne Namen oder Adressen. Die App fragt diese Website nach Updates. Quellen und Erweiterungs-Stores werden von deinem Handy direkt angesprochen und haben eigene Regeln."
+        "Wir zählen Downloads der App mit dem Land, aus dem sie kommen, und, wenn du ein Layout bewertest, die Bewertung, ohne Namen oder Adressen. Die App fragt diese Website nach Updates. Quellen und Erweiterungs-Stores werden von deinem Handy direkt angesprochen und haben eigene Regeln."
       ],
       [
         "Ansehen oder löschen",

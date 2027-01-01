@@ -42,10 +42,10 @@ export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: 
   mock.timers.reset();
   mock.timers.enable({ apis: ["Date"], now: time });
   const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(readFileSync(new URL("../accounts.sql", import.meta.url), "utf8"));
+  for (const file of ["accounts", "counts"]) sqlite.exec(readFileSync(new URL(`../${file}.sql`, import.meta.url), "utf8"));
   const mails = [], asked = new Map(), server = { sqlite, mails, mailWorks: true, limit };
   const env = {
-    ACCOUNTS: d1(sqlite), ACCOUNTS_KEY: "k".repeat(64), GOOGLE_ID: "test-app", GOOGLE_SECRET: "test-secret", MAIL_KEY: "mail-key",
+    ACCOUNTS: d1(sqlite), COUNTS: d1(sqlite), ACCOUNTS_KEY: "k".repeat(64), GOOGLE_ID: "test-app", GOOGLE_SECRET: "test-secret", MAIL_KEY: "mail-key",
     ASSETS: { fetch: async () => new Response("a file") },
     LIMIT: { limit: async ({ key }) => { asked.set(key, (asked.get(key) ?? 0) + 1); return { success: asked.get(key) <= server.limit }; } },
     ...more,

@@ -130,7 +130,7 @@
     ],
     [
       "O Runiyomi sabe o que eu leio?",
-      "Sem uma conta, não: nada do que você lê é enviado para nós. Se você entrar, sua biblioteca é salva para que seus celulares a compartilhem, e a página de privacidade diz exatamente o quê. De todos, contamos os downloads do app: a versão, o arquivo e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebemos a avaliação, a versão do app e um número aleatório. Não guardamos nomes nem endereços IP."
+      "Sem uma conta, não: nada do que você lê é enviado para nós. Se você entrar, sua biblioteca é salva para que seus celulares a compartilhem, e a página de privacidade diz exatamente o quê. De todos, contamos os downloads do app: a versão, o arquivo, o país e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebemos a avaliação, a versão do app e um número aleatório. Não guardamos nomes nem endereços IP."
     ]
   ],
   "source_title": "Código-fonte",
@@ -253,7 +253,7 @@
       ],
       [
         "O que mais é enviado",
-        "Contamos os downloads do app e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias."
+        "Contamos os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias."
       ],
       [
         "Ver ou excluir",

@@ -130,7 +130,7 @@
     ],
     [
       "¿Sabe Runiyomi lo que leo?",
-      "Sin una cuenta, no: no se nos envía nada de lo que lees. Si inicias sesión, tu biblioteca se guarda para que tus teléfonos la compartan, y la página de privacidad dice exactamente qué. De todos contamos las descargas de la aplicación: la versión, el archivo y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. Si valoras un diseño, también recibimos la valoración, la versión de la aplicación y un número aleatorio. No guardamos nombres ni direcciones IP."
+      "Sin una cuenta, no: no se nos envía nada de lo que lees. Si inicias sesión, tu biblioteca se guarda para que tus teléfonos la compartan, y la página de privacidad dice exactamente qué. De todos contamos las descargas de la aplicación: la versión, el archivo, el país y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. Si valoras un diseño, también recibimos la valoración, la versión de la aplicación y un número aleatorio. No guardamos nombres ni direcciones IP."
     ]
   ],
   "source_title": "Código fuente",
@@ -253,7 +253,7 @@
       ],
       [
         "Qué más se envía",
-        "Contamos las descargas de la aplicación y, si valoras un diseño, su valoración, sin nombres ni direcciones. La aplicación pregunta a este sitio si hay actualizaciones. Tu teléfono contacta directamente con las fuentes y las tiendas de extensiones, que tienen sus propias reglas."
+        "Contamos las descargas de la aplicación, con el país del que vienen, y, si valoras un diseño, su valoración, sin nombres ni direcciones. La aplicación pregunta a este sitio si hay actualizaciones. Tu teléfono contacta directamente con las fuentes y las tiendas de extensiones, que tienen sus propias reglas."
       ],
       [
         "Verlo o eliminarlo",
