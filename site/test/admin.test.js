@@ -1,6 +1,6 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import { HOUR, MINUTE, sha, start } from "./server.js";
+import { DAY, HOUR, MINUTE, sha, start } from "./server.js";
 
 const BOSS = "boss@example.com", LIST = { ADMIN_EMAILS: "Boss@Example.com, second@example.com\nthird@example.com" };
 const SITE = { Origin: "https://runiyomi.rubiks.website" };
@@ -237,5 +237,80 @@ describe("super admins and admins", () => {
     const [author] = (await boss.see()).authors;
     assert.deepEqual([author.state, author.by], ["yes", HELPER]);
     assert.ok(!s.mails.at(-1).text.includes(HELPER));
+  });
+});
+
+describe("the activity of admins", () => {
+  const addAuthor = (s, pen) => s.sqlite.prepare("INSERT INTO authors (door, created, seen, state, asked, lang, pen, email, link, about) VALUES (?, 0, 0, 'asked', 0, 'en', ?, 'ada@example.com', 'https://example.com/', 'x')").run(pen, pen);
+  const decide = (s, cookie, id, state, note) => s.post("/api/admin/decide", { id, state, note }, { headers: { Cookie: cookie, ...SITE } });
+  const log = async (s, cookie, query = "") => (await s.call(`/api/admin/log${query}`, { headers: { Cookie: cookie } })).json();
+  const short = ({ entries }) => entries.map(({ who, what, about }) => [who, what, about]);
+  async function team() {
+    const s = start({ env: LIST }), boss = await admin(s);
+    await as(s, boss).add(HELPER);
+    return { s, boss, helper: await admin(s, HELPER) };
+  }
+
+  test("super admins see who did what, newest first, their own things too", async () => {
+    const { s, boss, helper } = await team();
+    addAuthor(s, "Ada"); addAuthor(s, "Ben");
+    await decide(s, helper, 1, "yes");
+    await decide(s, boss, 2, "no", "Copied.");
+    await as(s, boss).remove(1);
+    const seen = await log(s, await admin(s, BOSS2));
+    assert.deepEqual(short(seen), [
+      [BOSS2, "in", null], [BOSS, "remove", HELPER], [BOSS, "no", "Ben"], [HELPER, "yes", "Ada"], [HELPER, "in", null], [BOSS, "add", HELPER], [BOSS, "in", null],
+    ]);
+    assert.deepEqual([seen.entries[2].note, seen.entries[2].was, seen.entries[3].was], ["Copied.", "asked", "asked"]);
+    assert.deepEqual(seen.people, [BOSS, HELPER, BOSS2].sort());
+  });
+
+  test("admins can't see it, and not who decided something either", async () => {
+    const { s, boss, helper } = await team();
+    addAuthor(s, "Ada");
+    await decide(s, boss, 1, "yes");
+    assert.equal((await s.call("/api/admin/log", { headers: { Cookie: helper } })).status, 403);
+    assert.equal((await s.call("/api/admin/log")).status, 401);
+    assert.equal((await as(s, helper).see()).authors[0].by, undefined);
+    assert.equal((await as(s, boss).see()).authors[0].by, BOSS);
+  });
+
+  test("what didn't happen isn't in it", async () => {
+    const { s, boss, helper } = await team(), before = s.count("activity");
+    addAuthor(s, "Ada");
+    await decide(s, helper, 1, "no", "");
+    await decide(s, helper, 7, "yes");
+    await decide(s, helper, 1, "out", "x");
+    await as(s, boss).add(HELPER);
+    await as(s, boss).remove(99);
+    assert.equal(s.count("activity"), before);
+  });
+
+  test("can be asked for one person, and comes in pages", async () => {
+    const { s, boss, helper } = await team();
+    for (let i = 0; i < 60; i++) addAuthor(s, `Author ${i}`);
+    for (let i = 1; i <= 60; i++) await decide(s, helper, i, "yes");
+    const first = await log(s, boss, `?who=${HELPER}`), second = await log(s, boss, `?who=${HELPER}&before=${first.entries.at(-1).id}`);
+    assert.deepEqual([first.entries.length, first.more, second.entries.length, second.more], [50, true, 11, false]);
+    assert.ok([...first.entries, ...second.entries].every(({ who }) => who === HELPER));
+  });
+
+  test("an author who deletes the account leaves the name there, but not the address", async () => {
+    const { s, boss } = await team();
+    addAuthor(s, "Ada");
+    await decide(s, boss, 1, "yes");
+    s.sqlite.exec("DELETE FROM authors");
+    const seen = await log(s, boss);
+    assert.equal(seen.entries[0].about, "Ada");
+    assert.ok(!JSON.stringify(seen).includes("ada@example.com"));
+  });
+
+  test("is kept for a year", async () => {
+    const { s, boss } = await team();
+    await s.clean();
+    assert.ok((await log(s, boss)).entries.length);
+    s.wait(366 * DAY);
+    await s.clean();
+    assert.equal(s.count("activity"), 0);
   });
 });

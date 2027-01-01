@@ -5,7 +5,7 @@ import { address, ADMIN_LIMITS, answer, byCode, countEmail, doorOf, emailOn, new
 import { requests } from "./authors.js";
 import { codeMail, invitationMail, signedInMail } from "./mail.js";
 
-const STAY = 12 * 3600, MOST = 20;
+const STAY = 12 * 3600, MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
 const cookie = (value, age) => `__Secure-admin=${value}; Path=/api/admin; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 const door = (env, email) => doorOf(env, "admin", email);
 
@@ -45,7 +45,10 @@ async function login(request, env, context) {
   const proof = /^\d{6}$/.test(sent.code) ? await byCode(env, at, sent) : null;
   if (!proof || !await allowed(env, email, at) || !await proof.use()) throw new Refusal(401, "code");
   const token = random();
-  await env.ACCOUNTS.prepare("INSERT INTO admins VALUES (?, ?, ?)").bind(await sha(token), at, Date.now() + STAY * 1000).run();
+  await env.ACCOUNTS.batch([
+    env.ACCOUNTS.prepare("INSERT INTO admins VALUES (?, ?, ?)").bind(await sha(token), at, Date.now() + STAY * 1000),
+    env.ACCOUNTS.prepare("INSERT INTO activity (at, who, what) VALUES (?, ?, 'in')").bind(Date.now(), email),
+  ]);
   context.waitUntil((async () => {
     try {
       if (await countEmail(env, ADMIN_LIMITS.aDay, ADMIN_LIMITS.aMonth)) await signedInMail(env, email, "en", { request, who: "admin" });
@@ -76,6 +79,8 @@ async function logout(request, env) {
 
 async function overview(request, env) {
   const { email, super: first } = await admin(request, env), seen = { email, super: first, authors: await requests(env) };
+  // Who decided is only for super admins, like the activity.
+  if (!first) for (const author of seen.authors) delete author.by;
   if (first) {
     seen.supers = adminList(env);
     seen.admins = (await env.ACCOUNTS.prepare("SELECT id, email, added, by FROM helpers ORDER BY id").all()).results;
@@ -94,22 +99,41 @@ async function superAdmin(request, env) {
 async function add(request, env) {
   const me = await superAdmin(request, env), email = address((await read(request)).email), db = env.ACCOUNTS;
   if (adminList(env).includes(email)) throw new Refusal(409, "there");
-  const { results } = await db.prepare(`INSERT INTO helpers (door, email, added, by) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM helpers) < ${MOST} ON CONFLICT DO NOTHING RETURNING id`)
-    .bind(await door(env, email), email, Date.now(), me.email).all();
-  if (!results.length) throw await helperAt(env, await door(env, email)) ? new Refusal(409, "there") : new Refusal(429, "most");
+  const at = await door(env, email), now = Date.now(), room = `(SELECT COUNT(*) FROM helpers) < ${MOST}`;
+  const [, { results }] = await db.batch([
+    db.prepare(`INSERT INTO activity (at, who, what, about) SELECT ?1, ?2, 'add', ?3 WHERE ${room} AND NOT EXISTS (SELECT 1 FROM helpers WHERE door = ?4)`).bind(now, me.email, email, at),
+    db.prepare(`INSERT INTO helpers (door, email, added, by) SELECT ?, ?, ?, ? WHERE ${room} ON CONFLICT DO NOTHING RETURNING id`).bind(at, email, now, me.email),
+  ]);
+  if (!results.length) throw await helperAt(env, at) ? new Refusal(409, "there") : new Refusal(429, "most");
   const mailed = emailOn(env) && await countEmail(env, ADMIN_LIMITS.aDay, ADMIN_LIMITS.aMonth) && await invitationMail(env, email, me.email);
   return answer(200, { mailed: Boolean(mailed) });
 }
 
 async function remove(request, env) {
-  await superAdmin(request, env);
-  const { id } = await read(request), db = env.ACCOUNTS;
+  const me = await superAdmin(request, env), { id } = await read(request), db = env.ACCOUNTS;
   if (!Number.isInteger(id)) throw new Refusal(400, "wrong");
-  const gone = await db.prepare("DELETE FROM helpers WHERE id = ? RETURNING door").bind(id).first();
+  const [, { results: [gone] }] = await db.batch([
+    db.prepare("INSERT INTO activity (at, who, what, about) SELECT ?, ?, 'remove', email FROM helpers WHERE id = ?").bind(Date.now(), me.email, id),
+    db.prepare("DELETE FROM helpers WHERE id = ? RETURNING door").bind(id),
+  ]);
   if (!gone) throw new Refusal(409, "changed");
   await db.batch(["admins", "codes"].map((table) => db.prepare(`DELETE FROM ${table} WHERE door = ?`).bind(gone.door)));
   return answer(204);
 }
 
+/** What every admin did, super admins included, newest first. */
+async function activity(request, env) {
+  await superAdmin(request, env);
+  const asked = new URL(request.url).searchParams, who = asked.get("who"), before = Number(asked.get("before")) || Number.MAX_SAFE_INTEGER, db = env.ACCOUNTS;
+  const [{ results }, { results: people }] = await db.batch([
+    db.prepare(`SELECT id, at, who, what, about, was, note FROM activity WHERE id < ?1 ${who ? "AND who = ?2" : ""} ORDER BY id DESC LIMIT ${PAGE + 1}`).bind(...(who ? [before, who] : [before])),
+    db.prepare("SELECT DISTINCT who FROM activity ORDER BY who"),
+  ]);
+  return answer(200, { entries: results.slice(0, PAGE), more: results.length > PAGE, people: people.map((one) => one.who) });
+}
+
+/** Once a day, see accounts.js. */
+export const cleanActivity = (env) => env.ACCOUNTS.prepare("DELETE FROM activity WHERE at < ?").bind(Date.now() - KEEP);
+
 export const ADMIN_ROUTES = { "POST /api/admin/code": sendCode, "POST /api/admin/login": login, "POST /api/admin/logout": logout, "GET /api/admin": overview,
-  "POST /api/admin/add": add, "POST /api/admin/remove": remove };
+  "POST /api/admin/add": add, "POST /api/admin/remove": remove, "GET /api/admin/log": activity };

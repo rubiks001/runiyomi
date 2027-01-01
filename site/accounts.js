@@ -1,6 +1,6 @@
 // Signing in, and the library each reader keeps: /api. Signing in with Google is in google.js.
 // Nothing here can overload the database: everything that writes has a limit for each person, for each place and for everyone together.
-import { ADMIN_ROUTES } from "./admin.js";
+import { ADMIN_ROUTES, cleanActivity } from "./admin.js";
 import { AUTHOR_ROUTES, cleanAuthors } from "./authors.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
@@ -321,6 +321,6 @@ export async function clean(env) {
     db.prepare(`DELETE FROM saves WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM sessions WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM accounts WHERE id IN ${unused}`),
-    ...cleanAuthors(env),
+    ...cleanAuthors(env), cleanActivity(env),
   ]);
 }

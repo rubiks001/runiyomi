@@ -160,8 +160,12 @@ async function decide(request, env, context) {
   if (!Number.isInteger(id) || !Object.hasOwn(DECISIONS, String(state))) throw new Refusal(400, "wrong");
   const reason = long(note ?? "", state === "yes" ? 0 : 1, 1000);
   const from = DECISIONS[state].map((one) => `'${one}'`).join();
-  const done = await env.ACCOUNTS.prepare(`UPDATE authors SET state = ?, note = ?, decided = ?, by = ? WHERE id = ? AND pen IS NOT NULL AND state IN (${from}) RETURNING email, lang`)
-    .bind(state, reason || null, Date.now(), me.email, id).first();
+  const db = env.ACCOUNTS, now = Date.now(), here = `id = ?5 AND pen IS NOT NULL AND state IN (${from})`, values = [state, reason || null, now, me.email, id];
+  // First what is about to happen, in one step with it: neither is there without the other.
+  const [, { results: [done] }] = await db.batch([
+    db.prepare(`INSERT INTO activity (at, who, what, about, was, note) SELECT ?3, ?4, ?1, pen, state, ?2 FROM authors WHERE ${here}`).bind(...values),
+    db.prepare(`UPDATE authors SET state = ?1, note = ?2, decided = ?3, by = ?4 WHERE ${here} RETURNING email, lang`).bind(...values),
+  ]);
   if (!done) throw new Refusal(409, "changed");
   context.waitUntil(notice(env, () => decisionMail(env, done.email, done.lang, state, reason)));
   return answer(204);

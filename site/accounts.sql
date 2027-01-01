@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS authors (
 CREATE INDEX IF NOT EXISTS authors_state ON authors (state);
 CREATE TABLE IF NOT EXISTS author_sessions (token TEXT PRIMARY KEY, author INTEGER NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS author_sessions_author ON author_sessions (author);
+-- What each admin did, for the super admins. Written together with what it is about, never changed, and gone after a year.
+-- what: in (signed in), add, remove (an admin), yes, more, no, out (an author). was: what the author was before.
+CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, about TEXT, was TEXT, note TEXT);
+CREATE INDEX IF NOT EXISTS activity_who ON activity (who, id);
 -- How often each place did something today. The place is scrambled and gone the day after.
 CREATE TABLE IF NOT EXISTS visits (place TEXT NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (place, day, what)) WITHOUT ROWID;
 -- One library for each account, and one older copy of it.

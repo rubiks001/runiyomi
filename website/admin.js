@@ -2,7 +2,7 @@
 import { cube } from "./plain.js";
 
 const holder = document.getElementById("admin");
-const [message, ask, enter, other, inside, who, out, groups, team, people, add] = ["message", "ask", "enter", "other", "inside", "who", "out", "groups", "team", "people", "add"].map((id) => document.getElementById(id));
+const [message, ask, enter, other, inside, who, out, groups, team, people, add, log, whose, entries, older] = ["message", "ask", "enter", "other", "inside", "who", "out", "groups", "team", "people", "add", "log", "whose", "entries", "older"].map((id) => document.getElementById(id));
 const REASONS = {
   code: "This code isn’t right or is too old.", email: "That doesn’t look like an email address.", off: "Signing in isn’t set up yet.", changed: "This was changed in the meantime. Here is how it is now.",
   wrong: "Please write a message to the author first.", quick: "Too many tries. Wait a minute.", place: "Too many tries today.", there: "This address is an admin already.", most: "There is no room for more admins. Remove one first.", super: "Only a super admin can do that.",
@@ -76,10 +76,30 @@ function person({ id, email, added, by }) {
   return row;
 }
 
+/** What happened, in words. The name of an author or an address comes after it. */
+const DID = {
+  in: () => "signed in", add: () => "added the admin", remove: () => "removed the admin", more: () => "asked a question to", no: () => "declined", out: () => "shut out",
+  yes: ({ was }) => (was === "out" ? "let back in" : was === "no" ? "accepted after all" : "accepted"),
+};
+let last;
+async function activity(further) {
+  const seen = await call("GET", `/api/admin/log?${new URLSearchParams({ ...(whose.value && { who: whose.value }), ...(further && { before: last }) })}`), chosen = whose.value;
+  whose.replaceChildren(make("option", { value: "", text: "Everyone" }), ...seen.people.map((one) => make("option", { value: one, text: one })));
+  whose.value = chosen;
+  const rows = seen.entries.map((one) => make("li", {}, make("span", {}, `${one.who} `, make("b", { text: DID[one.what](one) }), one.about ? ` ${one.about}` : "", ...(one.note ? [make("q", { text: one.note })] : [])), make("small", { text: day(one.at) })));
+  if (!further) entries.replaceChildren();
+  entries.append(...rows);
+  last = seen.entries.at(-1)?.id;
+  older.hidden = !seen.more;
+}
+whose.onchange = () => busy(() => activity());
+older.onclick = () => busy(() => activity(true));
+
 async function load() {
   const { email, super: first, authors, supers, admins } = await call("GET", "/api/admin");
   who.textContent = `${email} · ${first ? "Super admin" : "Admin"}`;
-  team.hidden = !first;
+  team.hidden = log.hidden = !first;
+  if (first) await activity();
   if (first) people.replaceChildren(...supers.map((one) => make("li", {}, make("span", {}, one, make("small", { text: one === email ? "Super admin · you" : "Super admin" })))), ...admins.map(person));
   groups.replaceChildren(...GROUPS.flatMap(([state, title]) => {
     const some = authors.filter((author) => author.state === state);
