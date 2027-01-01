@@ -2,7 +2,7 @@
 """Writes the website's pages in every language: python3 site/build.py
 
 The texts are in site/words, one file per language, and the pages in site/*.html. The version, its notes and its files come
-from website/updates.json. This script writes index.html, 404.html, privacy/, account/, code/, offline.html, releases.json,
+from website/updates.json. This script writes index.html, 404.html, privacy/, terms/, account/, authors/, code/, offline.html, releases.json,
 sitemap.xml and the kept files' version in sw.js. The rest of website/ is edited by hand.
 
 A new version's notes need translating too: until a language has them, --english-news shows them in English there.
@@ -19,6 +19,7 @@ LANGUAGES = {"en": "en_GB", "es": "es_ES", "pt": "pt_BR", "fr": "fr_FR", "de": "
 CONTACT = "https://rubiks.website/contact?app=runiyomi"  # The form on the Rubiks website, with Runiyomi already chosen.
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
 PRIVACY_CHANGED = "2027-01-01"  # Change it together with what the privacy page says.
+TERMS = re.search(r'TERMS = "([\d-]+)"', (HERE / "terms.js").read_text(encoding="utf-8"))[1]  # When the terms changed, also their version.
 SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 # These are laid over the first picture, to move in pieces (style.css).
 MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
@@ -120,17 +121,23 @@ def around(at, lang, everyone, texts):
 
 
 def plain(name, lang, everyone):
-    """The privacy page, the account page, and the one that copies the code from an email."""
+    """The privacy page, the terms, the account page, and the one that copies the code from an email."""
     words, at = everyone[lang], f"/{name}/"
     texts, own = escaped(words), words["account" if name == "code" else name]
     values = texts | around(at, lang, everyone, texts) | {
         "lang": code(lang), "home": home(lang), "dir": ' dir="rtl"' if lang == "ar" else "",
         "title": texts["account"]["code_title"] if name == "code" else texts[name]["title"], "h1": texts["account"]["code_h1"] if name == "code" else texts[name]["h1"], "page_words": {"dark": words["js"]["dark"], "light": words["js"]["light"]},
     }
-    if name == "privacy":
-        links = {"account": link(f"{home(lang)}account/", safe(own["account"])), "contact": link(CONTACT, safe(own["contact"]))}
-        changed = safe(own["changed"]).format(date=f'<time datetime="{PRIVACY_CHANGED}">{PRIVACY_CHANGED}</time>')
-        values |= {"intro": texts[name]["intro"], "script": "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}privacy/">\n{alternates(at)}',
+    # These open next to the page, so that nobody loses what they have filled in.
+    aside = lambda page, text: f'<a href="{home(lang)}{page}/" target="_blank">{safe(text)}</a>'
+    terms, rules = words["terms"], aside("terms", words["terms"]["link"])
+    values |= {"agree": safe(terms["agree"]).format(terms=rules), "agree_text": safe(terms["agree_text"]).format(privacy=aside("privacy", terms["privacy"])), "mine": safe(words["authors"]["mine"]).format(terms=rules)}
+    asked = {"terms": TERMS, "terms_first": terms["first"], "terms_old": terms["old"]}
+    if name in ("privacy", "terms"):
+        links = {"account": link(f"{home(lang)}account/", safe(own["account"])), "contact": link(CONTACT, safe(own["contact"])), "privacy": link(f"{home(lang)}privacy/", texts["terms"]["privacy"])}
+        day = TERMS if name == "terms" else PRIVACY_CHANGED
+        changed = safe(own["changed"]).format(date=f'<time datetime="{day}">{day}</time>')
+        values |= {"intro": texts[name]["intro"], "script": "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
                    "content": "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + f'\n  <p class="note">{changed}</p>'}
     elif name == "code":
         values |= {"intro": texts["account"]["code_text"], "script": "code", "find": '<meta name="robots" content="noindex">',
@@ -138,14 +145,14 @@ def plain(name, lang, everyone):
     elif name == "authors":
         # What both ways of signing in say comes from the account page.
         shared = {key: words["account"][key] for key in ("sent", "off", "everywhere_done") + tuple(key for key in words["account"] if key.startswith("error"))}
-        said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer") and not key.startswith(("rule", "pen", "link", "about"))}
+        said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer", "mine") and not key.startswith(("rule", "pen", "link", "about"))}
         values |= {"intro": texts[name]["text"], "script": "authors", "find": f'<link rel="canonical" href="{SITE}{home(lang)}authors/">\n{alternates(at)}',
-                   "page_words": values["page_words"] | shared | said, "content": fill("authors.html", values).rstrip()}
+                   "page_words": values["page_words"] | shared | said | asked, "content": fill("authors.html", values).rstrip()}
     else:
         said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
-        values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said,
+        values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said | asked | {"agree_title": terms["agree_title"]},
                    "content": fill("account.html", values).rstrip()}
-    return fill("plain.html" if name == "privacy" else "door.html", values | {"page_words": data(values["page_words"])})
+    return fill("plain.html" if name in ("privacy", "terms") else "door.html", values | {"page_words": data(values["page_words"])})
 
 
 def admin(everyone):
@@ -153,7 +160,7 @@ def admin(everyone):
     words = everyone["en"]
     values = escaped(words) | around("/admin/", "en", everyone, escaped(words)) | {
         "lang": "en", "home": "/", "dir": "", "title": "Admin | Runiyomi", "h1": "Admin", "intro": "Only for addresses on the admin list.",
-        "script": "admin", "find": '<meta name="robots" content="noindex">', "page_words": data({"dark": words["js"]["dark"], "light": words["js"]["light"]})}
+        "script": "admin", "find": '<meta name="robots" content="noindex">', "page_words": data({"dark": words["js"]["dark"], "light": words["js"]["light"], "terms": TERMS})}
     return fill("door.html", values | {"content": fill("admin.html", values).rstrip()})
 
 
@@ -227,7 +234,7 @@ def main():
         values, folder = page(lang, words[lang], android, files, words), WEB if lang == "en" else WEB / lang
         write(folder / "index.html", fill("page.html", values))
         write(folder / "404.html", fill("lost.html", values))
-        for name in ("privacy", "account", "authors", "code"):
+        for name in ("privacy", "terms", "account", "authors", "code"):
             write(folder / name / "index.html", plain(name, lang, words))
     write(WEB / "admin" / "index.html", admin(words))
     write(WEB / "offline.html", fill("offline.html", {"offline_words": data({lang: words[lang]["offline"] | {"code": code(lang)} for lang in LANGUAGES})}))
@@ -235,7 +242,7 @@ def main():
     pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
     others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
     entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
-                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
 

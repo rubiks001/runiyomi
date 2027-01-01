@@ -12,7 +12,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js"></script>
-<script type="application/json" id="words">{"dark":"Switch to dark mode","light":"Switch to light mode"}</script>
+<script type="application/json" id="words">{"dark":"Switch to dark mode","light":"Switch to light mode","terms":"2027-01-01"}</script>
 <script src="/admin.js" type="module"></script>
 </head>
 <body class="small door">
@@ -37,19 +37,20 @@
     <p class="or" id="or" hidden>or</p>
     <form id="ask" hidden><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><button class="button">Send code</button></form>
     <form id="enter" hidden><p>If this address is on the admin list, a code is on its way. It works for ten minutes.</p><label>Six-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="button">Sign in</button><button class="quiet" id="other" type="button">Use another address</button></form>
+    <form id="agree" novalidate hidden><h2>Before you go on</h2><label class="tick"><input name="yes" type="checkbox"><span>I’m at least 18, and I accept the <a href="/terms/" target="_blank">terms</a>.</span></label><p class="hint">In short: use your access only for Runiyomi, and keep the names and addresses of authors to yourself. What you do here is recorded for a year.</p><button class="button">Continue</button><button class="quiet" id="leave" type="button">Sign out</button></form>
     <section id="inside" hidden>
       <nav id="menu" aria-label="Sections"></nav>
       <p class="signed"><span id="who"></span><button class="quiet" id="out" type="button">Sign out</button></p>
       <div id="part" tabindex="-1"></div>
     </section>
   </div>
-      <p class="also"><a href="/privacy/">Privacy</a><a href="/#downloads">Downloads</a></p>
+      <p class="also"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/#downloads">Downloads</a></p>
     </div>
   </main>
 </div>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/privacy/">Privacy</a><a href="/account/" data-in="Account">Sign in</a><a href="/authors/">Publish your manga</a><a href="https://rubiks.website/contact?app=runiyomi">Report a problem</a><a href="https://github.com/rubiks001/runiyomi">Source code</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/account/" data-in="Account">Sign in</a><a href="/authors/">Publish your manga</a><a href="https://rubiks.website/contact?app=runiyomi">Report a problem</a><a href="https://github.com/rubiks001/runiyomi">Source code</a></div>
     <p>Runiyomi does not host any manga or extensions. The extension store it lists is run by the Keiyoushi community. Runiyomi is based on <a href="https://github.com/mihonapp/mihon">Mihon</a> and is not run by the Mihon team.</p>
     <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

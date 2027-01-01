@@ -8,14 +8,14 @@ import { schedule } from "./admin-schedule.js";
 import { settings } from "./admin-settings.js";
 import { surveys } from "./admin-surveys.js";
 import { team } from "./admin-team.js";
-import { cube } from "./plain.js";
+import { cube, words } from "./plain.js";
 
-const [ask, enter, other, inside, who, out, menu, part, google, or] = ["ask", "enter", "other", "inside", "who", "out", "menu", "part", "google", "or"].map((id) => document.getElementById(id));
+const [ask, enter, agree, leave, other, inside, who, out, menu, part, google, or] = ["ask", "enter", "agree", "leave", "other", "inside", "who", "out", "menu", "part", "google", "or"].map((id) => document.getElementById(id));
 /** Each has an address of its own, and is only loaded when it's opened. */
 const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], schedule: ["Schedule", schedule], settings: ["Settings", settings], activity: ["Activity", activity], team: ["Admins", team] };
 
 function show(step) {
-  for (const one of [ask, enter, inside]) one.hidden = one !== step;
+  for (const one of [ask, enter, agree, inside]) one.hidden = one !== step;
   google.hidden = or.hidden = step !== ask || !offers?.google;
   document.body.classList.toggle("desk", step === inside);
 }
@@ -54,6 +54,8 @@ async function open(moved) {
 
 async function load() {
   me = await call("GET", "/api/admin");
+  // Everyone accepts the terms once, and again when they have changed.
+  if (!me.agreed) { agree.reset(); return show(agree); }
   who.textContent = `${me.email} · ${me.super ? "Super admin" : "Admin"}`;
   menu.replaceChildren(...Object.entries(SECTIONS).filter(([id]) => can(id)).map(([id, [title]]) => make("a", { href: `#${id}`, text: title }, make("span"))));
   show(inside);
@@ -82,7 +84,12 @@ enter.code.oninput = () => {
   if (enter.code.value.length === 6) enter.requestSubmit();
 };
 other.onclick = () => { tell(); show(ask); ask.email.focus(); };
-out.onclick = () => busy(async () => { await call("POST", "/api/admin/logout"); await on.signedOut(); });
+agree.onsubmit = (event) => {
+  event.preventDefault();
+  if (!agree.yes.checked) { tell("Please tick the box first.", true); return agree.yes.focus(); }
+  busy(async () => { await call("POST", "/api/admin/agree", { terms: words.terms }); await load(); cube.hop(); });
+};
+leave.onclick = out.onclick = () => busy(async () => { await call("POST", "/api/admin/logout"); await on.signedOut(); });
 const back = /^#google=([\w-]+)$/.exec(location.hash)?.[1];
 if (back) history.replaceState(null, "", location.pathname);
 busy(async () => {

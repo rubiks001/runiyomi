@@ -24,7 +24,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js"></script>
-<script type="application/json" id="words">{"dark":"切换到深色模式","light":"切换到浅色模式","sent":"验证码已发送到 {email}，十分钟内有效。","off":"目前无法登录，请稍后再试。","everywhere_done":"您已在所有手机和浏览器上退出登录。","error_email":"这看起来不像邮箱地址。","error_code":"验证码不正确或已过期。","error_many":"尝试次数过多，请稍后再试。","error_google":"使用 Google 登录失败，请重试。","error":"出了点问题，请稍后再试。","h1":"作者登录","h1_in":"您的作者账号","create":"创建作者账号","made":"您的作者账号已创建。接下来请介绍您的漫画。","had":"您已有作者账号，因此已直接登录。","none":"{email} 还没有作者账号。","none_google":"此 Google 账号还没有作者账号。","deleted":"您的作者账号已删除。","mine":"这是我的作品，或我有权发布它，并且我会遵守规则。","confirm_hint":"我们会通过此地址与您联系申请事宜。","confirm_send":"发送验证码","send":"提交申请","again_send":"再次提交","asked_title":"我们正在审核您的申请","asked":"您于 {date} 提交了申请。一有决定，我们就会发邮件至 {email}。","yes_title":"您已是 Runiyomi 的作者","yes":"上传功能尚未开放，开放后我们会发邮件通知您。","more_title":"我们有一个问题","no_title":"我们未能接受您的申请","again":"您可以从 {date} 起再次申请。","out_title":"此作者账号已被关闭","out_text":"您不能再在 Runiyomi 上发布作品。","paused_title":"申请已暂停","paused":"我们目前不接受新作者。请稍后再试。您的账号会保持不变。","note":"我们的留言","error_link":"此链接无法使用，必须以 https:// 开头。","error_wrong":"请填写所有内容。关于漫画的介绍至少需要十个字。","error_waiting":"目前有很多作者在等待，请过几天再试。","error_later":"您暂时还不能再次申请。"}</script>
+<script type="application/json" id="words">{"dark":"切换到深色模式","light":"切换到浅色模式","sent":"验证码已发送到 {email}，十分钟内有效。","off":"目前无法登录，请稍后再试。","everywhere_done":"您已在所有手机和浏览器上退出登录。","error_email":"这看起来不像邮箱地址。","error_code":"验证码不正确或已过期。","error_many":"尝试次数过多，请稍后再试。","error_google":"使用 Google 登录失败，请重试。","error":"出了点问题，请稍后再试。","h1":"作者登录","h1_in":"您的作者账号","create":"创建作者账号","made":"您的作者账号已创建。接下来请介绍您的漫画。","had":"您已有作者账号，因此已直接登录。","none":"{email} 还没有作者账号。","none_google":"此 Google 账号还没有作者账号。","deleted":"您的作者账号已删除。","confirm_hint":"我们会通过此地址与您联系申请事宜。","confirm_send":"发送验证码","send":"提交申请","again_send":"再次提交","asked_title":"我们正在审核您的申请","asked":"您于 {date} 提交了申请。一有决定，我们就会发邮件至 {email}。","yes_title":"您已是 Runiyomi 的作者","yes":"上传功能尚未开放，开放后我们会发邮件通知您。","more_title":"我们有一个问题","no_title":"我们未能接受您的申请","again":"您可以从 {date} 起再次申请。","out_title":"此作者账号已被关闭","out_text":"您不能再在 Runiyomi 上发布作品。","paused_title":"申请已暂停","paused":"我们目前不接受新作者。请稍后再试。您的账号会保持不变。","note":"我们的留言","error_link":"此链接无法使用，必须以 https:// 开头。","error_wrong":"请填写所有内容。关于漫画的介绍至少需要十个字。","error_waiting":"目前有很多作者在等待，请过几天再试。","error_later":"您暂时还不能再次申请。","terms":"2027-01-01","terms_first":"请先勾选复选框。","terms_old":"条款刚刚有更新，请重新加载页面。"}</script>
 <script src="/authors.js" type="module"></script>
 </head>
 <body class="small door">
@@ -65,20 +65,20 @@
           <label id="confirm-code" hidden>六位验证码<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></label>
         </div>
         <div class="rules"><strong>规则</strong><ul><li>仅限您自己的作品，或您有权发布的作品。</li><li>成人作品请标记为 18+，读者开启后才会看到。禁止任何涉及未成年人的性内容，以及未经本人同意的真实人物的性内容。</li><li>如有 AI 生成的画面，请注明。</li><li>作品始终归您所有，您可以随时撤下。</li></ul></div>
-        <label class="tick"><input name="mine" type="checkbox"><span>这是我的作品，或我有权发布它，并且我会遵守规则。</span></label>
+        <label class="tick"><input name="mine" type="checkbox"><span>我已年满 18 岁，这是我的作品或我有权发布它，并且我接受<a href="/zh/terms/" target="_blank">使用条款</a>。</span></label>
         <button class="button" id="request-send">提交申请</button>
       </form>
       <p class="actions"><button class="button plainly" id="out" type="button">退出登录</button><button class="button plainly" id="all" type="button">在所有设备上退出登录</button><button class="button danger" id="delete" type="button">删除账号</button></p>
       <div id="sure" role="alertdialog" aria-labelledby="sure-text" hidden><p id="sure-text">要删除您的作者账号及其中的所有内容吗？此操作无法撤销。</p><p class="actions"><button class="button danger" id="yes" type="button">是，全部删除</button><button class="quiet" id="no" type="button">取消</button></p></div>
     </section>
   </div>
-      <p class="also"><a href="/zh/privacy/">隐私</a><a href="/zh/#downloads">下载</a></p>
+      <p class="also"><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/#downloads">下载</a></p>
     </div>
   </main>
 </div>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="https://rubiks.website/contact?app=runiyomi">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="https://rubiks.website/contact?app=runiyomi">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
     <p>Runiyomi 不托管任何漫画或扩展。应用列出的扩展商店由 Keiyoushi 社区运营。Runiyomi 基于 <a href="https://github.com/mihonapp/mihon">Mihon</a>，但并非由 Mihon 团队运营。</p>
     <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

@@ -35,7 +35,7 @@ function open(at) {
   confirm.hidden = Boolean(known);
 }
 
-const REASONS = { link: "error_link", wrong: "error_wrong", waiting: "error_waiting", later: "error_later", paused: "paused" };
+const REASONS = { link: "error_link", wrong: "error_wrong", waiting: "error_waiting", later: "error_later", terms: "terms_old", paused: "paused" };
 const why = (error) => (error.message === "changed" ? null : words[REASONS[error.message]]);
 
 confirmSend.onclick = () => busy(async () => {
@@ -48,8 +48,10 @@ confirmSend.onclick = () => busy(async () => {
 
 request.onsubmit = (event) => {
   event.preventDefault();
+  // Only the tick is missing, so it says just that.
+  if (!fields.mine.checked && fields.pen.value.trim() && fields.about.value.trim().length >= 10) { tell(words.terms_first, true); return fields.mine.focus(); }
   busy(async () => {
-    const sent = { pen: fields.pen.value, link: fields.link.value.trim(), about: fields.about.value, mine: fields.mine.checked, email: known ?? fields.address.value.trim() };
+    const sent = { terms: words.terms, pen: fields.pen.value, link: fields.link.value.trim(), about: fields.about.value, mine: fields.mine.checked, email: known ?? fields.address.value.trim() };
     try {
       await call("PUT", "/api/author/request", known ? sent : { ...sent, code: fields.code.value.trim() });
     } catch (error) {

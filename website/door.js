@@ -37,7 +37,7 @@ export function tell(text, wrong) {
 }
 const MANY = ["codes", "quick", "place", "everyone", "emails"];
 const reason = (error) => error.message === "email" ? words.error_email : error.message === "code" ? words.error_code
-  : MANY.includes(error.message) ? words.error_many : error.message === "off" ? words.off : words.error;
+  : MANY.includes(error.message) ? words.error_many : error.message === "terms" ? words.terms_old : error.message === "off" ? words.off : words.error;
 
 /** Does one thing at a time, and says what went wrong. */
 export async function busy(work, onRefusal) {
@@ -50,6 +50,8 @@ export async function busy(work, onRefusal) {
   } finally { holder.ariaBusy = "false"; }
 }
 
+/** What the page says above an account that is open. */
+let heading;
 function show(...parts) {
   for (const part of [google, email, ask, enter, none]) part.hidden = !parts.includes(part);
   ways.hidden = false;
@@ -57,7 +59,7 @@ function show(...parts) {
   title();
 }
 
-const title = () => { document.querySelector("h1").textContent = !inside.hidden ? words.h1_in : creating ? words.create : words.h1; };
+const title = () => { document.querySelector("h1").textContent = !inside.hidden ? heading ?? words.h1_in : creating ? words.create : words.h1; };
 /** Signing in and creating an account look alike, but nobody gets an account without having chosen so. */
 let creating = false;
 function choice(isNew) {
@@ -94,7 +96,7 @@ async function prepareGoogle() {
 }
 
 export async function signedIn() {
-  await way.open(await call("GET", way.me));
+  heading = await way.open(await call("GET", way.me));
   sure.hidden = ways.hidden = true;
   inside.hidden = false;
   title();

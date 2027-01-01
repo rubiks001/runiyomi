@@ -21,7 +21,7 @@
           <label id="confirm-code" hidden>{{account.code_label}}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></label>
         </div>
         <div class="rules"><strong>{{authors.rules}}</strong><ul><li>{{authors.rule_own}}</li><li>{{authors.rule_adult}}</li><li>{{authors.rule_ai}}</li><li>{{authors.rule_rights}}</li></ul></div>
-        <label class="tick"><input name="mine" type="checkbox"><span>{{authors.mine}}</span></label>
+        <label class="tick"><input name="mine" type="checkbox"><span>{{mine}}</span></label>
         <button class="button" id="request-send">{{authors.send}}</button>
       </form>
       <p class="actions"><button class="button plainly" id="out" type="button">{{account.sign_out}}</button><button class="button plainly" id="all" type="button">{{account.everywhere}}</button><button class="button danger" id="delete" type="button">{{account.delete}}</button></p>

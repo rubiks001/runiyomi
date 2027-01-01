@@ -12,7 +12,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js"></script>
-<script type="application/json" id="words">{"dark":"切换到深色模式","light":"切换到浅色模式","h1":"登录","h1_in":"您的账号","create":"创建账号","sent":"验证码已发送到 {email}，十分钟内有效。","off":"目前无法登录，请稍后再试。","saved":"您的书架保存于 {date}，占用 {size} KB。","nothing":"这个账号还没有保存任何内容。","deleted":"您的账号及其所有内容已删除。","none":"{email} 还没有账号。","none_google":"此 Google 账号还没有对应的账号。","had":"您已经有账号，现已登录。","made":"您的账号已准备好。要同步书架，请在应用的“更多 → 账号”中也登录一次。","everywhere_done":"您已在所有手机和浏览器上退出登录。","error_email":"这看起来不像邮箱地址。","error_code":"验证码不正确或已过期。","error_many":"尝试次数过多，请稍后再试。","error_google":"使用 Google 登录失败，请重试。","error":"出了点问题，请稍后再试。"}</script>
+<script type="application/json" id="words">{"dark":"切换到深色模式","light":"切换到浅色模式","h1":"登录","h1_in":"您的账号","create":"创建账号","sent":"验证码已发送到 {email}，十分钟内有效。","off":"目前无法登录，请稍后再试。","saved":"您的书架保存于 {date}，占用 {size} KB。","nothing":"这个账号还没有保存任何内容。","deleted":"您的账号及其所有内容已删除。","none":"{email} 还没有账号。","none_google":"此 Google 账号还没有对应的账号。","had":"您已经有账号，现已登录。","made":"您的账号已准备好。要同步书架，请在应用的“更多 → 账号”中也登录一次。","everywhere_done":"您已在所有手机和浏览器上退出登录。","error_email":"这看起来不像邮箱地址。","error_code":"验证码不正确或已过期。","error_many":"尝试次数过多，请稍后再试。","error_google":"使用 Google 登录失败，请重试。","error":"出了点问题，请稍后再试。","terms":"2027-01-01","terms_first":"请先勾选复选框。","terms_old":"条款刚刚有更新，请重新加载页面。","agree_title":"还有一件事"}</script>
 <script src="/account.js" type="module"></script>
 </head>
 <body class="small door">
@@ -42,18 +42,19 @@
       <div id="none" hidden><p id="none-text"></p><button class="button" id="make" type="button">立即创建</button><button class="quiet" id="back" type="button">取消</button></div>
     </section>
     <section id="inside" hidden>
+      <form id="terms" novalidate hidden><label class="tick"><input name="yes" type="checkbox"><span>我已年满 16 岁，并接受<a href="/zh/terms/" target="_blank">使用条款</a>。</span></label><p class="hint">我们保存的内容见<a href="/zh/privacy/" target="_blank">隐私页面</a>。</p><button class="button">继续</button></form>
       <p class="lead" id="saved"></p>
       <p class="actions"><button class="button plainly" id="out" type="button">退出登录</button><button class="button plainly" id="all" type="button">在所有设备上退出登录</button><button class="button danger" id="delete" type="button">删除账号</button></p>
       <div id="sure" role="alertdialog" aria-labelledby="sure-text" hidden><p id="sure-text">要删除账号和已保存的所有内容吗？此操作无法撤销。手机上的书架会保留。</p><p class="actions"><button class="button danger" id="yes" type="button">是，全部删除</button><button class="quiet" id="no" type="button">取消</button></p></div>
     </section>
   </div>
-      <p class="also"><a href="/zh/privacy/">隐私</a><a href="/zh/#downloads">下载</a></p>
+      <p class="also"><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/#downloads">下载</a></p>
     </div>
   </main>
 </div>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="https://rubiks.website/contact?app=runiyomi">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="https://rubiks.website/contact?app=runiyomi">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
     <p>Runiyomi 不托管任何漫画或扩展。应用列出的扩展商店由 Keiyoushi 社区运营。Runiyomi 基于 <a href="https://github.com/mihonapp/mihon">Mihon</a>，但并非由 Mihon 团队运营。</p>
     <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

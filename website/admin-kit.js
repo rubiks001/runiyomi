@@ -5,6 +5,7 @@ const holder = document.getElementById("admin"), message = document.getElementBy
 const REASONS = {
   code: "This code isn’t right or is too old.", email: "That doesn’t look like an email address.", off: "Signing in isn’t set up yet.", changed: "This was changed in the meantime. Here is how it is now.",
   wrong: "Please write a message to the author first.", quick: "Too many tries. Wait a minute.", place: "Too many tries today.", there: "This address is an admin already.", most: "There is no room for more admins. Remove one first.", super: "Only a super admin can do that.",
+  terms: "The terms have just changed. Load the page again.",
   right: "You can’t do this any more. A super admin can change that.",
   survey: "Write the question in English, and two to six answers.", "survey-language": "This language needs a question and as many answers as the English one. Or leave it empty.", dates: "Please check the days. The last one can’t be before the first, and a survey can’t start in the past or take longer than a year.",
   begun: "This survey has started, so its question can’t change any more.", open: "End the survey first.", surveys: "There are 50 surveys already. Remove an old one first.", name: "This name is too long.",
@@ -35,7 +36,7 @@ export async function busy(work) {
   try { await work(); } catch (error) {
     if (error.message === "signed-out") await on.signedOut();
     else tell(REASONS[error.message] ?? "Something went wrong. Try again later.", true);
-    if (["changed", "right"].includes(error.message)) await on.changed().catch(() => {});
+    if (["changed", "right", "terms"].includes(error.message)) await on.changed().catch(() => {});
   } finally { holder.ariaBusy = "false"; }
 }
 
