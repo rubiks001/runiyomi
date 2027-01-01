@@ -8,10 +8,11 @@ import { PLACES } from "./worker.js";
 
 const MINUTES = 10;
 /** Where people can come from, and go back to. */
-const APPS = { app: "runiyomi", dev: "runiyomi-dev" };
+const APPS = { app: "runiyomi", dev: "runiyomi-dev" }, isAdmin = (to) => /^admin$|^(app|dev)-admin$/.test(to), isAuthor = (to) => /^(author-..|(app|dev)-author)$/.test(to);
 const place = (to) => {
   if (to === "admin") return "/admin/#google=";
-  if (Object.hasOwn(APPS, to)) return `${APPS[to]}://account/`;
+  const [, app, screen = "account"] = /^(app|dev)(?:-(admin|author))?$/.exec(to) ?? [];
+  if (app) return `${APPS[app]}://${screen}/`;
   const [, who, lang] = /^(web|author)-([a-z]{2})$/.exec(to) ?? [];
   return lang && Object.hasOwn(PLACES, lang) ? `${lang === "en" ? "" : `/${lang}`}/${who === "web" ? "account" : "authors"}/#google=` : null;
 };
@@ -27,7 +28,7 @@ async function start(url, env) {
   const state = random(), verifier = random(), hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes(verifier)));
   const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   google.search = new URLSearchParams({
-    client_id: env.GOOGLE_ID, redirect_uri: back(url), response_type: "code", scope: to === "admin" ? "openid email" : "openid", prompt: "select_account", state,
+    client_id: env.GOOGLE_ID, redirect_uri: back(url), response_type: "code", scope: isAdmin(to) ? "openid email" : "openid", prompt: "select_account", state,
     code_challenge_method: "S256", code_challenge: btoa(String.fromCharCode(...hash)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, ""),
   });
   return new Response(null, { status: 302, headers: { Location: google.href, "Set-Cookie": cookie([state, verifier, challenge, to].join("."), MINUTES * 60), "Cache-Control": "no-store" } });
@@ -55,7 +56,7 @@ async function callback(request, url, env) {
     else if (code) {
       try {
         const who = await person(code, verifier, url, env);
-        if (who) result = to === "admin" ? await adminTicket(env, who, challenge) ?? "none" : await newTicket(env, String(who.sub), challenge, to.startsWith("author-") ? "author" : "");
+        if (who) result = isAdmin(to) ? await adminTicket(env, who, challenge) ?? "none" : await newTicket(env, String(who.sub), challenge, isAuthor(to) ? "author" : "");
       } catch (error) {
         if (error instanceof Refusal) result = "later"; else console.error("google", error);
       }
