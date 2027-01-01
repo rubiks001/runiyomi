@@ -1,6 +1,7 @@
 # Online publishing: design
 
-Status: agreed direction, not built yet.
+Status: author accounts, requests and the admin page are built (site/authors.js, site/admin.js). Uploading isn't yet.
+Where this page differs from them, they are right.
 
 Creators can publish their own manga through Runiyomi. An admin reviews every upload before
 readers can see it. Reading never needs an account, and the local app works without any of this.
@@ -34,7 +35,9 @@ readers can see it. Reading never needs an account, and the local app works with
 ## Rules
 
 - Original work, or work the publisher has permission to publish. They confirm this on every submission.
-- No explicit content.
+- Adult work is allowed when it is marked 18+. Readers only see it after turning it on. Never anything sexual with minors, or with
+  real people without their consent.
+- Work that AI made in part or in full says so.
 - Suspected sexual content involving minors is never handled as an ordinary rejection. It is locked,
   the account is suspended, and it is reported to the authorities as the law requires.
 
@@ -42,7 +45,7 @@ readers can see it. Reading never needs an account, and the local app works with
 
 Applying:
 
-- Publisher accounts are applied for inside the app and start only when an admin accepts them.
+- Publisher accounts are applied for on the website (/authors/) and start only when an admin accepts them.
 - An application asks for a pen name, a verified email, and a sample or a link to earlier work.
 - The applicant is told the decision, with a reason if refused, and can apply again after 30 days.
 - One open application per device and per email. Applications pause when 50 are waiting.

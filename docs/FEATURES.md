@@ -141,6 +141,12 @@ Added in 0.15.0:
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
+Being built for 0.17.0:
+
+- [x] Author accounts on the website, apart from those for reading: ask to publish, and an admin accepts, asks something or declines
+- [x] An admin page with a sign-in by email only. Super admins add and remove admins, and see what every admin did
+- [ ] Uploading chapters, reading them in the app, an 18+ switch and reports
+
 Added in 0.16.0:
 
 - An account, if someone wants one (More, Account), that keeps the library the same on several phones. Signing in goes

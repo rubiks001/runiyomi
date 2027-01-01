@@ -221,7 +221,7 @@
   "privacy": {
     "title": "Privacy | Runiyomi",
     "h1": "Privacy",
-    "intro": "You can use Runiyomi without telling us anything. Signing in is only for those who want their library on more than one phone.",
+    "intro": "You can use Runiyomi without telling us anything. Signing in is only for those who want their library on more than one phone. Authors have an account of their own.",
     "parts": [
       [
         "Without an account",
@@ -254,6 +254,10 @@
       [
         "What else is sent",
         "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules."
+      ],
+      [
+        "If you publish manga",
+        "An author account is separate from the one for reading. When you ask to publish, we keep your pen name, your link, what you write about your manga, your language, and your email address so that we can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, all of that is gone at once. Two things stay: for a year, the admins’ record of their decisions, with your pen name and our messages to you, and, if we declined or shut you out, a scrambled form of your sign-in, so that we recognise you."
       ],
       [
         "See it or delete it",

@@ -221,7 +221,7 @@
   "privacy": {
     "title": "Datenschutz | Runiyomi",
     "h1": "Datenschutz",
-    "intro": "Du kannst Runiyomi nutzen, ohne uns irgendetwas mitzuteilen. Die Anmeldung ist nur für alle, die ihre Bibliothek auf mehr als einem Handy haben möchten.",
+    "intro": "Du kannst Runiyomi nutzen, ohne uns irgendetwas mitzuteilen. Die Anmeldung ist nur für alle, die ihre Bibliothek auf mehr als einem Handy haben möchten. Autoren haben ein eigenes Konto.",
     "parts": [
       [
         "Ohne Konto",
@@ -254,6 +254,10 @@
       [
         "Was sonst gesendet wird",
         "Wir zählen Downloads der App mit dem Land, aus dem sie kommen, und, wenn du ein Layout bewertest, die Bewertung, ohne Namen oder Adressen. Die App fragt diese Website nach Updates. Quellen und Erweiterungs-Stores werden von deinem Handy direkt angesprochen und haben eigene Regeln."
+      ],
+      [
+        "Wenn du Manga veröffentlichst",
+        "Ein Autorenkonto ist getrennt von dem zum Lesen. Wenn du veröffentlichen möchtest, speichern wir deinen Künstlernamen, deinen Link, was du über deinen Manga schreibst, deine Sprache und deine E-Mail-Adresse, damit wir antworten können. Das sehen nur die Admins von Runiyomi. Leser sehen deinen Künstlernamen, sobald du etwas veröffentlichst. Autorenkonten, die nie angenommen wurden, werden entfernt, wenn sie 90 Tage nicht benutzt wurden. Löschst du deins, ist all das sofort weg. Zwei Dinge bleiben: ein Jahr lang das Protokoll der Admins über ihre Entscheidungen, mit deinem Künstlernamen und unseren Nachrichten an dich, und, falls wir abgelehnt oder dich ausgeschlossen haben, eine verschlüsselte Form deiner Anmeldung, damit wir dich wiedererkennen."
       ],
       [
         "Ansehen oder löschen",

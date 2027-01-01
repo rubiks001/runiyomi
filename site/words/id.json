@@ -221,7 +221,7 @@
   "privacy": {
     "title": "Privasi | Runiyomi",
     "h1": "Privasi",
-    "intro": "Anda bisa memakai Runiyomi tanpa memberi tahu kami apa pun. Masuk hanya untuk yang ingin perpustakaannya ada di lebih dari satu ponsel.",
+    "intro": "Anda bisa memakai Runiyomi tanpa memberi tahu kami apa pun. Masuk hanya untuk yang ingin perpustakaannya ada di lebih dari satu ponsel. Kreator punya akun sendiri.",
     "parts": [
       [
         "Tanpa akun",
@@ -254,6 +254,10 @@
       [
         "Apa lagi yang dikirim",
         "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri."
+      ],
+      [
+        "Jika Anda menerbitkan manga",
+        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, kami menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar kami bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, semua itu langsung hilang. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan kami kepada Anda, dan, jika kami menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar kami bisa mengenali Anda."
       ],
       [
         "Lihat atau hapus",

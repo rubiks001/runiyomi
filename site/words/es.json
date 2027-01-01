@@ -221,7 +221,7 @@
   "privacy": {
     "title": "Privacidad | Runiyomi",
     "h1": "Privacidad",
-    "intro": "Puedes usar Runiyomi sin contarnos nada. Iniciar sesión es solo para quienes quieren su biblioteca en más de un teléfono.",
+    "intro": "Puedes usar Runiyomi sin contarnos nada. Iniciar sesión es solo para quienes quieren su biblioteca en más de un teléfono. Los autores tienen su propia cuenta.",
     "parts": [
       [
         "Sin cuenta",
@@ -254,6 +254,10 @@
       [
         "Qué más se envía",
         "Contamos las descargas de la aplicación, con el país del que vienen, y, si valoras un diseño, su valoración, sin nombres ni direcciones. La aplicación pregunta a este sitio si hay actualizaciones. Tu teléfono contacta directamente con las fuentes y las tiendas de extensiones, que tienen sus propias reglas."
+      ],
+      [
+        "Si publicas manga",
+        "Una cuenta de autor es distinta de la de lectura. Cuando pides publicar, guardamos tu nombre artístico, tu enlace, lo que escribes sobre tu manga, tu idioma y tu correo, para poder responderte. Solo lo ven los administradores de Runiyomi. Los lectores verán tu nombre artístico cuando publiques. Las cuentas de autor que nunca se aceptaron se eliminan si no se usan durante 90 días. Si eliminas la tuya, todo eso desaparece al momento. Quedan dos cosas: durante un año, el registro de las decisiones de los administradores, con tu nombre artístico y nuestros mensajes para ti, y, si te rechazamos o te excluimos, una forma cifrada de tu acceso, para poder reconocerte."
       ],
       [
         "Verlo o eliminarlo",

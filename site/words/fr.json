@@ -221,7 +221,7 @@
   "privacy": {
     "title": "Confidentialité | Runiyomi",
     "h1": "Confidentialité",
-    "intro": "Vous pouvez utiliser Runiyomi sans rien nous dire. La connexion ne sert qu’à retrouver sa bibliothèque sur plusieurs téléphones.",
+    "intro": "Vous pouvez utiliser Runiyomi sans rien nous dire. La connexion ne sert qu’à retrouver sa bibliothèque sur plusieurs téléphones. Les auteurs ont un compte à part.",
     "parts": [
       [
         "Sans compte",
@@ -254,6 +254,10 @@
       [
         "Ce qui est envoyé d’autre",
         "Nous comptons les téléchargements de l’application, avec le pays d’où ils viennent, et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles."
+      ],
+      [
+        "Si vous publiez des mangas",
+        "Un compte d’auteur est distinct de celui pour lire. Lorsque vous demandez à publier, nous conservons votre nom d’artiste, votre lien, ce que vous écrivez sur votre manga, votre langue et votre adresse e-mail, afin de pouvoir vous répondre. Seuls les administrateurs de Runiyomi le voient. Les lecteurs verront votre nom d’artiste lorsque vous publierez. Les comptes d’auteur qui n’ont jamais été acceptés sont supprimés après 90 jours sans utilisation. Si vous supprimez le vôtre, tout cela disparaît aussitôt. Deux choses restent : pendant un an, le registre des décisions des administrateurs, avec votre nom d’artiste et nos messages, et, si nous avons refusé votre demande ou vous avons exclu, une forme brouillée de votre connexion, afin de vous reconnaître."
       ],
       [
         "Voir ou supprimer",
