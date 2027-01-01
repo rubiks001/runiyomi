@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코드 | Runiyomi</title>
+<meta name="description" content="코드를 복사한 다음 Runiyomi로 돌아가 붙여 넣으세요.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="application/json" id="words">{"dark":"다크 모드로 바꾸기","light":"라이트 모드로 바꾸기","copied":"복사됨"}</script>
+<script src="/code.js" type="module"></script>
+</head>
+<body class="small door">
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/ko/" aria-label="Runiyomi 홈"></a>
+    <nav aria-label="주 메뉴"><a href="/ko/#features" data-text="기능">기능</a><a href="/ko/#layouts" data-text="레이아웃">레이아웃</a><a href="/ko/#downloads" data-text="다운로드">다운로드</a></nav>
+    <a class="sign" href="/ko/account/" data-in="계정">로그인</a>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+    <details class="menu languages"><summary aria-label="언어"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/code/?lang=en" lang="en" hreflang="en">English</a><a href="/code/?lang=es" lang="es" hreflang="es">Español</a><a href="/code/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/code/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/code/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/code/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/code/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/code/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/code/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/code/?lang=ko" lang="ko" hreflang="ko" aria-current=true>한국어</a><a href="/code/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details>
+    <details class="menu links"><summary aria-label="메뉴"><i></i></summary><div class="drop"><a class="enter" href="/ko/account/" data-in="계정">로그인</a><a href="/ko/#new">새 기능</a><a href="/ko/#features">기능</a><a href="/ko/#layouts">레이아웃</a><a href="/ko/#downloads">다운로드</a><a href="/ko/#questions">자주 묻는 질문</a><a href="https://github.com/rubiks001/runiyomi">소스 코드</a><details class="more"><summary>언어</summary><div><a href="/code/?lang=en" lang="en" hreflang="en">English</a><a href="/code/?lang=es" lang="es" hreflang="es">Español</a><a href="/code/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/code/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/code/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/code/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/code/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/code/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/code/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/code/?lang=ko" lang="ko" hreflang="ko" aria-current=true>한국어</a><a href="/code/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></div></details>
+  </header>
+  <main class="wrap">
+    <div class="plate">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <h1>코드</h1>
+      <p class="intro">코드를 복사한 다음 Runiyomi로 돌아가 붙여 넣으세요.</p>
+  <div class="account" id="copying">
+    <p class="message wrong" id="missing" role="status" hidden>여기에는 코드가 없습니다. 이메일의 링크를 다시 여세요.</p>
+    <div id="found" hidden><output class="code" id="code" dir="ltr"></output><button class="button" id="copy" type="button">코드 복사</button></div>
+  </div>
+      <p class="also"><a href="/ko/privacy/">개인정보 보호</a><a href="/ko/#downloads">다운로드</a></p>
+    </div>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ko/privacy/">개인정보 보호</a><a href="/ko/account/" data-in="계정">로그인</a><a href="https://rubiks.website/contact?app=runiyomi">문제 신고</a><a href="https://github.com/rubiks001/runiyomi">소스 코드</a></div>
+    <p>Runiyomi는 만화나 확장 기능을 호스팅하지 않습니다. 등록된 확장 기능 스토어는 Keiyoushi 커뮤니티가 운영합니다. <a href="https://github.com/mihonapp/mihon">Mihon</a>을 바탕으로 하지만 Mihon 팀이 운영하지 않습니다.</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+    <p class="rights" dir="ltr">© 2027 Rubiks</p>
+  </div>
+</footer>
+</body>
+</html>

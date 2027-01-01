@@ -89,6 +89,17 @@
                 <data android:host="extension-store" />
             </intent-filter>
 
+            <!-- Back from signing in with Google in the browser -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="${accountScheme}" />
+                <data android:host="account" />
+            </intent-filter>
+
             <!-- Open backup files -->
             <intent-filter android:label="@string/pref_restore_backup">
                 <action android:name="android.intent.action.VIEW" />

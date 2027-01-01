@@ -14,7 +14,7 @@
 <meta property="og:title" content="{{share_title}}">
 <meta property="og:locale" content="{{locale}}">
 <meta property="og:description" content="{{share_text}}">
-<meta property="og:image" content="https://runiyomi.rubiks.website/brand/share.png">
+<meta property="og:image" content="{{share}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{share_alt}}">
@@ -32,14 +32,7 @@
 </head>
 <body>
 <div class="hero-area">
-  <header class="wrap bar">
-    <a class="name" href="{{home}}" aria-label="{{home_label}}"></a>
-    <nav aria-label="{{main}}"><a href="#features" data-text="{{nav.0}}">{{nav.0}}</a><a href="#layouts" data-text="{{nav.1}}">{{nav.1}}</a><a href="#downloads" data-text="{{nav.2}}">{{nav.2}}</a></nav>
-    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
-    <details class="menu languages"><summary aria-label="{{language}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop">{{languages}}</div></details>
-    <details class="menu links"><summary aria-label="{{menu}}"><i></i></summary><div class="drop"><a href="#new">{{nav_new}}</a><a href="#features">{{nav.0}}</a><a href="#layouts">{{nav.1}}</a><a href="#downloads">{{nav.2}}</a><a href="#questions">{{questions_title}}</a><a href="https://github.com/rubiks001/runiyomi">{{source_title}}</a><details class="more"><summary>{{language}}</summary><div>{{languages}}</div></details></div></details>
-  </header>
-  <main class="wrap hero">
+{{header}}  <main class="wrap hero">
     <div>
       <h1>{{h1}}</h1>
       <p>{{intro}}</p>
@@ -93,13 +86,5 @@
   <h2>{{source_title}}</h2>
   <p class="lead">{{source}}</p>
 </section>
-<footer>
-  <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="{{report_link}}">{{report.1}}</a><a href="https://github.com/rubiks001/runiyomi">{{source_title}}</a></div>
-    <p>{{disclaimer}}</p>
-    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
-    <p class="rights" dir="ltr">© 2027 Rubiks</p>
-  </div>
-</footer>
-</body>
+{{footer}}</body>
 </html>

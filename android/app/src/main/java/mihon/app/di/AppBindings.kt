@@ -1,5 +1,6 @@
 package mihon.app.di
 
+import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -17,7 +18,9 @@ import mihon.telemetry.TelemetryConfig
 import nl.adaptivity.xmlutil.XmlDeclMode
 import nl.adaptivity.xmlutil.core.XmlVersion
 import nl.adaptivity.xmlutil.serialization.XML
+import runiyomi.account.SyncedFile
 import tachiyomi.core.common.util.system.logcat
+import java.io.File
 
 @BindingContainer
 object AppBindings {
@@ -62,4 +65,8 @@ object AppBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun providesProtoBuf(): ProtoBuf = ProtoBuf
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providesSyncedFile(context: Context): SyncedFile = SyncedFile(File(context.filesDir, "account/synced"))
 }

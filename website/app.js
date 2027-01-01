@@ -1,3 +1,4 @@
+import "./bar.js";
 import { arrive } from "./arrive.js";
 import { calm, Cube } from "./cube.js";
 import { setUpBox } from "./box.js";
@@ -107,18 +108,6 @@ function setUpCube() {
 
 setUpCube();
 
-// The menus close when something in them is chosen, or with a tap next to them or Escape.
-const menus = [...document.querySelectorAll("details.menu, details.more")];
-document.addEventListener("click", (event) => {
-  for (const menu of menus) if (!menu.contains(event.target) || event.target.closest(".drop a")) menu.open = false;
-});
-document.addEventListener("keydown", (event) => {
-  const open = menus.find((menu) => menu.open);
-  if (event.key !== "Escape" || !open) return;
-  open.open = false;
-  open.querySelector("summary").focus();
-});
-
 setUpSignal(words.signal);
 setUpViewer(words.viewer);
 setUpGet(words.get, say, () => android, /^(android|ios)$/.test(detectPlatform()));
@@ -141,10 +130,6 @@ if (!("name" in HTMLDetailsElement.prototype)) {
   const asks = [...document.querySelectorAll(".ask")];
   asks.forEach((ask) => ask.addEventListener("toggle", () => { if (ask.open) asks.forEach((other) => { if (other !== ask) other.open = false; }); }));
 }
-
-// The year in the footer moves on by itself. The one in the page is for browsers without scripts.
-const rights = document.querySelector(".rights");
-rights.textContent = rights.textContent.replace(/\d{4}/, (written) => Math.max(written, new Date().getFullYear()));
 
 // Shows our own page when someone comes back without internet. See sw.js.
 navigator.serviceWorker?.register("/sw.js").catch(console.error);

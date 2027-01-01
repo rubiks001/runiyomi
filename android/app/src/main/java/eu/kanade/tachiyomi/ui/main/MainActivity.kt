@@ -90,6 +90,7 @@ import eu.kanade.tachiyomi.util.view.setComposeContent
 import java.io.IOException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
@@ -110,6 +111,7 @@ import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
+import runiyomi.account.AccountScreen
 import runiyomi.brand.OpeningAnimation
 import runiyomi.layout.AppLayout
 import runiyomi.layout.RateLayoutDialog
@@ -195,7 +197,17 @@ class MainActivity : BaseActivity() {
 
         // Do not let the launcher create a new activity http://stackoverflow.com/questions/16283079
         if (!isTaskRoot) {
+            // Gone first, or the link below would come back to this copy
             finish()
+            // Some browsers open on top of the app, and then this is a second copy that knows who signed in
+            if (intent.isAccountLink()) {
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .setAction(Intent.ACTION_VIEW)
+                        .setData(intent.data)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                )
+            }
             return
         }
 
@@ -459,22 +471,22 @@ class MainActivity : BaseActivity() {
         LaunchedEffect(Unit) {
             AppUpdateWorker.setup(context)
             if (!updaterEnabled) return@LaunchedEffect
-            var lastCheck: Long? = null
+            val times = appGraph.appUpdateTimes
             // The app can stay open for days now, so a cold start alone rarely checks.
-            // Elapsed realtime keeps counting while the device sleeps, unlike the monotonic clock.
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                times.opened(sinceStart)
                 while (true) {
-                    lastCheck?.let {
-                        delay(it + APP_UPDATE_CHECK_INTERVAL.inWholeMilliseconds - SystemClock.elapsedRealtime())
-                    }
-                    lastCheck = SystemClock.elapsedRealtime()
-                    try {
+                    delay(times.untilNextLook(sinceStart))
+                    val worked = try {
                         if (preferences.appUpdateNotices.get()) showAppUpdate(navigator)
+                        true
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
                         logcat(LogPriority.ERROR, e)
+                        false
                     }
+                    times.looked(sinceStart, worked)
                 }
             }
         }
@@ -569,6 +581,8 @@ class MainActivity : BaseActivity() {
         if (!evenIfSkipped && release.version == preferences.skippedAppUpdate.get()) return
         val shown = navigator.items.filterIsInstance<NewUpdateScreen>()
         if (shown.any { it.versionName == release.version }) return
+        if (!evenIfSkipped && !appGraph.appUpdateTimes.mayShow(release.version, sinceStart)) return
+        appGraph.appUpdateTimes.shown(release.version, sinceStart)
         // An older one can still be open, as Android brings it back after closing the app
         if (shown.isNotEmpty()) navigator.popUntil { it !is NewUpdateScreen }
         // A notification would only repeat it
@@ -658,6 +672,17 @@ class MainActivity : BaseActivity() {
                         navigator.push(ExtensionStoresScreen(repoUrl))
                     }
                 }
+                // Back from choosing a Google account in the browser
+                else if (intent.isAccountLink()) {
+                    val screen = AccountScreen(intent.data?.lastPathSegment)
+                    if (navigator.lastItem is AccountScreen) {
+                        // Popped and pushed at once, the old one would never be cleared
+                        navigator.replace(screen)
+                    } else {
+                        navigator.popUntilRoot()
+                        navigator.push(screen)
+                    }
+                }
                 null
             }
             else -> return false
@@ -690,4 +715,8 @@ private const val SPLASH_MISSING_AFTER = 1000L // ms
 private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
-private val APP_UPDATE_CHECK_INTERVAL = 6.hours
+
+private fun Intent.isAccountLink() = action == Intent.ACTION_VIEW && data?.host == "account" && scheme.orEmpty().startsWith("runiyomi")
+
+/** Goes on while the phone sleeps, unlike the monotonic clock. */
+private val sinceStart get() = SystemClock.elapsedRealtime().milliseconds

@@ -20,18 +20,6 @@
   "download": "Herunterladen",
   "early": "Runiyomi ist eine frühe Testversion.",
   "new": "Neu in {v}",
-  "news_version": "0.15.0",
-  "news": [
-    "Neues Layout: Spotlight. Was du gerade liest, steht ganz oben, und ein Knopf bringt dich von jedem Tab dorthin zurück. Neue Nutzer starten damit, deins bleibt, wie es ist",
-    "Nach Größe sortieren, die größten oder kleinsten zuerst: lokale Dateien, Ordner, Kapitel und Videos",
-    "Schnellfilter über der Bibliothek: Auf dem Gerät, Neue Kapitel und Abgeschlossen. Und auf der Seite jedes Mangas steht, wie lange du für den Rest brauchst",
-    "Die Benachrichtigungen zeigen mit Namen, wie weit alles ist: Aktualisierungen und jetzt auch deine lokalen Dateien und das Umwandeln von Kapiteln, auch wenn die App minimiert ist. Android muss das erlauben, und Runiyomi fragt einmal danach",
-    "Jedes Layout hat jetzt seine eigene Seitenleiste: Buchstaben zum Springen in der Bibliothek und in deinen lokalen Dateien oder einen Griff zum Ziehen. In deinen lokalen Dateien kannst du einen Ordner gedrückt halten, um ihn auszuwählen, und ganze Ordner löschen",
-    "Videos haben in der Liste ein Bild und ihre Länge. Die drei Punkte im Player zeigen Name und Größe der Datei und können sie in den Papierkorb legen oder löschen. „Neues“ lässt sich jetzt leeren, wie der Verlauf",
-    "Der Erweiterungs-Store der Keiyoushi-Community ist von Anfang an da. Er wird nicht von Runiyomi betrieben, und du kannst ihn unter Einstellungen, Stöbern entfernen",
-    "Wenn du einen Erweiterungs-Store entfernst, sieht man das jetzt an seinen Erweiterungen und Manga, und ein Tipp holt alles zurück",
-    "Nach etwa zwei Wochen mit einem Layout fragt Runiyomi einmal, wie es dir gefällt, mit einem bis fünf Würfeln. Du kannst die Frage überspringen oder unter Einstellungen, Erscheinungsbild abschalten"
-  ],
   "features_title": "Schon in der App",
   "features_lead": "Es fühlt sich von Anfang an wie Tachiyomi und Mihon an. Alles, was sie können, ist da. Das hier haben wir ergänzt oder verändert.",
   "features": [
@@ -72,8 +60,8 @@
       "Kategorien, Sortierung und Filter, eine A–Z-Leiste für lange Listen und dein letztes Kapitel nur einen Tipp entfernt. Neue Kapitel werden zweimal am Tag gesucht."
     ],
     [
-      "Tracking und Sicherungen",
-      "Halte AniList, MyAnimeList und andere aktuell und stelle Sicherungen aus Mihon wieder her."
+      "Tracking, Sicherungen und Sync",
+      "Halte AniList, MyAnimeList und andere aktuell und stelle Sicherungen aus Mihon wieder her. Wenn du dich anmeldest, teilen sich alle deine Handys eine Bibliothek."
     ],
     [
       "Tag und Nacht",
@@ -142,7 +130,7 @@
     ],
     [
       "Weiß Runiyomi, was ich lese?",
-      "Nein. Die App hat kein Konto und schickt uns nicht, was du liest. Wir zählen nur, wie oft die App heruntergeladen wird: die Version, die Datei und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Wenn du ein Layout bewertest, bekommen wir außerdem die Bewertung, die Version der App und eine Zufallszahl. Namen und IP-Adressen werden nicht gespeichert."
+      "Ohne Konto nicht: Dann wird uns nichts darüber geschickt, was du liest. Wenn du dich anmeldest, wird deine Bibliothek gespeichert, damit deine Handys sie teilen können. Was genau, steht auf der Datenschutzseite. Bei allen zählen wir, wie oft die App heruntergeladen wird: die Version, die Datei und ob es ein Handy, Tablet oder Computer war. Jedes Gerät zählt einmal, über eine Zufallszahl, die mit jeder Version neu ist. Wenn du ein Layout bewertest, bekommen wir außerdem die Bewertung, die Version der App und eine Zufallszahl. Namen und IP-Adressen werden nicht gespeichert."
     ]
   ],
   "source_title": "Quellcode",
@@ -229,5 +217,102 @@
       "Tippe auf Installieren, dann auf Öffnen."
     ],
     "done": "Fertig"
-  }
+  },
+  "privacy": {
+    "title": "Datenschutz | Runiyomi",
+    "h1": "Datenschutz",
+    "intro": "Du kannst Runiyomi nutzen, ohne uns irgendetwas mitzuteilen. Die Anmeldung ist nur für alle, die ihre Bibliothek auf mehr als einem Handy haben möchten.",
+    "parts": [
+      [
+        "Ohne Konto",
+        "Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Handy. Nichts darüber, was du liest, wird an uns gesendet."
+      ],
+      [
+        "Was ein Konto speichert",
+        "Die Namen deiner Manga, aus welcher Quelle sie kommen und ihre Adresse dort, deine Kategorien und ihre Reihenfolge, zusammengelegte Manga, die Links deiner Erweiterungs-Stores, die gelesenen Kapitel und wo und wann du bei jedem Manga aufgehört hast."
+      ],
+      [
+        "Was nie gespeichert wird",
+        "Downloads, Seiten, Cover, Dateien auf deinem Handy, Passwörter, App-Einstellungen und Suchanfragen. Von lokalen Manga werden nur der Name und dein Fortschritt gespeichert."
+      ],
+      [
+        "Wie du dich anmeldest",
+        "Mit Google bekommen wir nur deine Kontonummer, nicht deinen Namen oder deine E-Mail-Adresse. Mit E-Mail nutzen wir deine Adresse nur, um dir den Code zu senden und nach der Anmeldung eine Nachricht mit Uhrzeit, Gerät und ungefährem Ort, damit du merkst, wenn du es nicht warst. Der Maildienst Resend verschickt sie und hält eine Zeit lang selbst fest, welche Mails er verschickt hat. Gerät und Ort behalten wir nicht, und von deiner Adresse nur eine verschlüsselte Form, die reicht, um dich wiederzuerkennen."
+      ],
+      [
+        "Wer es sehen kann",
+        "Alles wird verschlüsselt übertragen und in einer Datenbank bei Cloudflare aufbewahrt. Es wird nicht verkauft, nicht weitergegeben und nicht für Werbung genutzt. Ganz ehrlich: Wer die Datenbank betreibt, könnte technisch lesen, welche Manga ein Konto hat."
+      ],
+      [
+        "Wie lange es bleibt",
+        "Bis du dein Konto löschst oder es zwei Jahre nicht nutzt. Neben deiner neuesten Bibliothek gibt es eine ältere Kopie, damit sich ein Fehler rückgängig machen lässt. Nach dem Löschen kann es bis zu 30 Tage dauern, bis auch die Sicherheitskopien der Datenbank ablaufen."
+      ],
+      [
+        "Schutz vor Missbrauch",
+        "Damit niemand den Dienst überlastet, zählen wir die Anmeldungen pro Internetadresse. Die Adresse wird unkenntlich gemacht, und die Zählung ist am nächsten Tag weg."
+      ],
+      [
+        "Was sonst gesendet wird",
+        "Wir zählen Downloads der App und, wenn du ein Layout bewertest, die Bewertung, ohne Namen oder Adressen. Die App fragt diese Website nach Updates. Quellen und Erweiterungs-Stores werden von deinem Handy direkt angesprochen und haben eigene Regeln."
+      ],
+      [
+        "Ansehen oder löschen",
+        "Auf der {account} siehst du, wann deine Bibliothek gespeichert wurde, und kannst alles auf einmal löschen. In der App geht das unter Mehr → Konto. Für Fragen gibt es ein {contact}."
+      ]
+    ],
+    "account": "Kontoseite",
+    "contact": "Kontaktformular",
+    "changed": "Zuletzt geändert am {date}"
+  },
+  "account": {
+    "title": "Anmelden | Runiyomi",
+    "h1": "Anmelden",
+    "text": "Deine Bibliothek wird in der App abgeglichen. Hier siehst du, wann sie gespeichert wurde, kannst dich abmelden oder dein Konto löschen.",
+    "google": "Weiter mit Google",
+    "email": "Weiter mit E-Mail",
+    "email_label": "E-Mail-Adresse",
+    "send": "Code senden",
+    "sent": "Wir haben einen Code an {email} gesendet. Er gilt zehn Minuten.",
+    "code_label": "Sechsstelliger Code",
+    "sign_in": "Anmelden",
+    "other": "Andere Adresse verwenden",
+    "off": "Die Anmeldung ist gerade nicht möglich. Versuche es später noch einmal.",
+    "saved": "Deine Bibliothek wurde am {date} gespeichert. Sie braucht {size} KB.",
+    "nothing": "In diesem Konto ist noch nichts gespeichert.",
+    "sign_out": "Abmelden",
+    "delete": "Konto löschen",
+    "sure": "Das Konto und alles Gespeicherte löschen? Das lässt sich nicht rückgängig machen. Die Bibliothek auf deinem Handy bleibt.",
+    "sure_yes": "Ja, alles löschen",
+    "sure_no": "Abbrechen",
+    "deleted": "Dein Konto und alles darin wurde gelöscht.",
+    "error_email": "Das sieht nicht wie eine E-Mail-Adresse aus.",
+    "error_code": "Dieser Code stimmt nicht oder ist zu alt.",
+    "error_many": "Zu viele Versuche. Versuche es später noch einmal.",
+    "error_google": "Die Anmeldung mit Google hat nicht geklappt. Versuche es noch einmal.",
+    "error": "Etwas ist schiefgelaufen. Versuche es später noch einmal.",
+    "h1_in": "Dein Konto",
+    "nav_in": "Konto",
+    "create": "Konto erstellen",
+    "hint": "Ohne Passwort: Wir schicken dir einen Code per E-Mail.",
+    "make": "Jetzt erstellen",
+    "none": "Zu {email} gibt es noch kein Konto.",
+    "none_google": "Zu diesem Google-Konto gibt es noch kein Konto bei uns.",
+    "had": "Du hattest schon ein Konto und bist jetzt dort angemeldet.",
+    "made": "Dein Konto ist bereit. Um deine Bibliothek abzugleichen, melde dich auch in der App an, unter Mehr → Konto.",
+    "everywhere": "Überall abmelden",
+    "everywhere_done": "Du bist auf allen Handys und in allen Browsern abgemeldet.",
+    "code_h1": "Dein Code",
+    "code_text": "Kopiere ihn, geh zurück zu Runiyomi und füge ihn ein.",
+    "copy": "Code kopieren",
+    "copied": "Kopiert",
+    "code_missing": "Hier ist kein Code. Öffne den Link in der E-Mail noch einmal.",
+    "code_title": "Dein Code | Runiyomi"
+  },
+  "news_version": "0.16.0",
+  "news": [
+    "Deine Bibliothek auf all deinen Handys: Melde dich unter Mehr → Konto an, mit Google oder mit einem Code per E-Mail. Das ist freiwillig, und alles geht auch ohne",
+    "Ein Kapitel, das du auf einem Handy liest, gilt auch auf dem anderen als gelesen. Dort öffnet es sich auf der Seite, auf der du aufgehört hast",
+    "Gespeichert werden nur Namen, Reihenfolge und Fortschritt, nie Downloads oder Seiten. Haben beide Handys schon eine Bibliothek, entscheidest du, was passiert, und die App macht eine Sicherung, bevor sie etwas ändert",
+    "Melde dich jederzeit ab oder lösche dein Konto, in der App oder auf der Website. Die neue Datenschutzseite sagt in einfachen Worten, was gespeichert wird"
+  ]
 }

@@ -14,6 +14,9 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import runiyomi.account.ChapterKeys
+import runiyomi.account.SyncedFile
+import runiyomi.combine.key
 import tachiyomi.data.chapter.ChapterSanitizer
 import tachiyomi.domain.chapter.interactor.ShouldUpdateDbChapter
 import tachiyomi.domain.chapter.model.Chapter
@@ -39,6 +42,7 @@ class SyncChaptersWithSource(
     private val updateManga: UpdateManga,
     private val getExcludedScanlators: GetExcludedScanlators,
     private val libraryPreferences: LibraryPreferences,
+    private val syncedFile: SyncedFile,
 ) {
 
     /**
@@ -195,8 +199,16 @@ class SyncChaptersWithSource(
         // Date fetch is set in such a way that the upper ones will have bigger value than the lower ones
         // Sources MUST return the chapters from most to less recent, which is common.
         var itemCount = newChapters.size
+        // Read on another phone before this one knew the chapter
+        val readElsewhere = syncedFile.missing(manga.key)?.takeUnless { it.isEmpty() }
+        val chapterKeys = readElsewhere?.let { ChapterKeys(dbChapters.filter { it.url in sourceUrls } + newChapters) }
         val toAdd = newChapters.map { toAddItem ->
             var chapter = toAddItem.copy(dateFetch = nowInstant + (itemCount--).milliseconds)
+
+            if (chapterKeys != null && chapterKeys.isRead(chapter, readElsewhere)) {
+                changedOrDuplicateReadUrls.add(chapter.url)
+                return@map chapter.copy(read = true)
+            }
 
             if (chapter.chapterNumber in readChapterNumbers && markDuplicateAsRead) {
                 changedOrDuplicateReadUrls.add(chapter.url)

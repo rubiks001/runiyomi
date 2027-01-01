@@ -60,8 +60,8 @@
       "Categories, sorting and filters, an A–Z bar for long lists, and your last chapter one tap away. New chapters are checked twice a day."
     ],
     [
-      "Tracking and backups",
-      "Keep AniList, MyAnimeList and others up to date, and restore backups made in Mihon."
+      "Tracking, backups and sync",
+      "Keep AniList, MyAnimeList and others up to date, and restore backups made in Mihon. If you sign in, all your phones share one library."
     ],
     [
       "Day and night",
@@ -130,7 +130,7 @@
     ],
     [
       "Does Runiyomi know what I read?",
-      "No. The app has no account and doesn’t send us what you read. We only count downloads of the app: the version, the file, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. If you rate a layout, we also get the rating, the app’s version and a random number. No names and no IP addresses are kept."
+      "Not without an account: nothing you read is then sent to us. If you sign in, your library is saved so that your phones can share it, and the privacy page says exactly what. For everyone, we count downloads of the app: the version, the file, and whether it was a phone, tablet or computer. Each device counts once, with a random number that is new for every version. If you rate a layout, we also get the rating, the app’s version and a random number. No names and no IP addresses are kept."
     ]
   ],
   "source_title": "Source code",
@@ -217,5 +217,95 @@
       "Tap Install, then Open."
     ],
     "done": "Done"
+  },
+  "privacy": {
+    "title": "Privacy | Runiyomi",
+    "h1": "Privacy",
+    "intro": "You can use Runiyomi without telling us anything. Signing in is only for those who want their library on more than one phone.",
+    "parts": [
+      [
+        "Without an account",
+        "Your library, history and settings stay on your phone. Nothing about what you read is sent to us."
+      ],
+      [
+        "What an account saves",
+        "The names of your manga, which source they come from and their address there, your categories and their order, combined manga, the links of your extension stores, the chapters you read, and where and when you stopped in each manga."
+      ],
+      [
+        "What is never saved",
+        "Downloads, pages, covers, files on your phone, passwords, app settings and searches. Of a local manga only its name and your progress are saved."
+      ],
+      [
+        "How you sign in",
+        "With Google we only get your account number, not your name or email address. With email we use your address only to send you the code and, after signing in, a message with the time, the device and the approximate place, so that you notice if it wasn’t you. The mail service Resend sends them and keeps its own record of sent emails for a while. We don’t keep the device or the place, and of your address only a scrambled form that is enough to recognise you again."
+      ],
+      [
+        "Who can see it",
+        "It is sent encrypted and kept in a database at Cloudflare. It isn’t sold, shared or used for advertising. To be honest about it: whoever runs the database could technically read which manga an account has."
+      ],
+      [
+        "How long it is kept",
+        "Until you delete your account, or don’t use it for two years. Besides your newest library there is one older copy, so that a mistake can be undone. After deleting, the database’s own safety copies can take up to 30 days to run out."
+      ],
+      [
+        "Protection against abuse",
+        "To keep anyone from overloading the service, we count sign-ins for each internet address. The address is scrambled, and the count is gone the day after."
+      ],
+      [
+        "What else is sent",
+        "We count downloads of the app and, if you rate a layout, its rating, without names or addresses. The app asks this website for updates. Sources and extension stores are contacted by your phone directly and have their own rules."
+      ],
+      [
+        "See it or delete it",
+        "On the {account} you can see when your library was saved, and delete everything at once. The app has the same under More → Account. For questions there is a {contact}."
+      ]
+    ],
+    "account": "account page",
+    "contact": "contact form",
+    "changed": "Last changed on {date}"
+  },
+  "account": {
+    "title": "Sign in | Runiyomi",
+    "h1": "Sign in",
+    "text": "Your library syncs in the app. Here you can see when it was saved, sign out, or delete your account.",
+    "google": "Continue with Google",
+    "email": "Continue with email",
+    "email_label": "Email address",
+    "send": "Send code",
+    "sent": "We sent a code to {email}. It works for ten minutes.",
+    "code_label": "Six-digit code",
+    "sign_in": "Sign in",
+    "other": "Use another address",
+    "off": "Signing in isn’t possible at the moment. Try again later.",
+    "saved": "Your library was saved on {date}. It takes up {size} KB.",
+    "nothing": "Nothing is saved in this account yet.",
+    "sign_out": "Sign out",
+    "delete": "Delete account",
+    "sure": "Delete the account and everything that was saved? This can’t be undone. The library on your phone stays.",
+    "sure_yes": "Yes, delete everything",
+    "sure_no": "Cancel",
+    "deleted": "Your account and everything in it are deleted.",
+    "error_email": "That doesn’t look like an email address.",
+    "error_code": "This code isn’t right or is too old.",
+    "error_many": "Too many tries. Try again later.",
+    "error_google": "Signing in with Google didn’t work. Try again.",
+    "error": "Something went wrong. Try again later.",
+    "h1_in": "Your account",
+    "nav_in": "Account",
+    "create": "Create account",
+    "hint": "No password needed: we email you a code.",
+    "make": "Create it now",
+    "none": "There’s no account with {email} yet.",
+    "none_google": "There’s no account with this Google account yet.",
+    "had": "You already had an account, so you’re signed in.",
+    "made": "Your account is ready. To sync your library, sign in in the app too, under More → Account.",
+    "everywhere": "Sign out everywhere",
+    "everywhere_done": "You’re signed out on every phone and in every browser.",
+    "code_h1": "Your code",
+    "code_text": "Copy it, then go back to Runiyomi and paste it.",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "code_missing": "There’s no code here. Open the link in the email once more.",
+    "code_title": "Your code | Runiyomi"
   }
 }

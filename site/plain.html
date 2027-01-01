@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{lang}}"{{dir}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{intro}}">
+{{find}}
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="application/json" id="words">{{page_words}}</script>
+<script src="/{{script}}.js" type="module"></script>
+</head>
+<body class="small">
+<div class="hero-area">
+{{header}}  <div class="wrap top">
+    <h1>{{h1}}</h1>
+    <p>{{intro}}</p>
+  </div>
+</div>
+<main class="wrap">
+{{content}}
+</main>
+{{footer}}</body>
+</html>

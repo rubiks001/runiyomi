@@ -1,0 +1,10 @@
+// For trying things on this computer only, see local.js.
+{
+  "name": "runiyomi-local",
+  "compatibility_date": "2026-12-01",
+  "main": "./local.js",
+  "assets": { "directory": "../../website", "not_found_handling": "404-page", "binding": "ASSETS", "run_worker_first": ["/", "/privacy/", "/account/", "/downloads/*", "/counts", "/ratings", "/api/*", "/auth/*", "/pretend-google", "/hour-later"] },
+  "d1_databases": [{ "binding": "ACCOUNTS", "database_name": "local-accounts", "database_id": "local-accounts" }, { "binding": "COUNTS", "database_name": "local-counts", "database_id": "local-counts" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1301", "simple": { "limit": 30, "period": 60 } }],
+  "vars": { "ACCOUNTS_KEY": "only-for-this-computer", "GOOGLE_ID": "test-app", "GOOGLE_SECRET": "x", "MAIL_KEY": "x" }
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Войти | Runiyomi</title>
+<meta name="description" content="Библиотека синхронизируется в приложении. Здесь можно узнать, когда она была сохранена, выйти или удалить аккаунт.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="application/json" id="words">{"dark":"Включить тёмный режим","light":"Включить светлый режим","h1":"Войти","h1_in":"Ваш аккаунт","create":"Создать аккаунт","sent":"Мы отправили код на {email}. Он действует десять минут.","off":"Сейчас войти нельзя. Попробуйте позже.","saved":"Библиотека сохранена {date}. Она занимает {size} КБ.","nothing":"В этом аккаунте пока ничего не сохранено.","deleted":"Аккаунт и всё его содержимое удалены.","none":"Аккаунта с адресом {email} ещё нет.","none_google":"С этим аккаунтом Google у нас ещё никто не зарегистрирован.","had":"У вас уже был аккаунт, вы в него вошли.","made":"Ваш аккаунт готов. Чтобы синхронизировать библиотеку, войдите и в приложении: Больше → Аккаунт.","everywhere_done":"Вы вышли на всех телефонах и во всех браузерах.","error_email":"Это не похоже на адрес эл. почты.","error_code":"Код неверный или устарел.","error_many":"Слишком много попыток. Попробуйте позже.","error_google":"Не удалось войти через Google. Попробуйте снова.","error":"Что-то пошло не так. Попробуйте позже."}</script>
+<script src="/account.js" type="module"></script>
+</head>
+<body class="small door">
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/ru/" aria-label="Runiyomi, главная"></a>
+    <nav aria-label="Основное"><a href="/ru/#features" data-text="Возможности">Возможности</a><a href="/ru/#layouts" data-text="Макеты">Макеты</a><a href="/ru/#downloads" data-text="Загрузки">Загрузки</a></nav>
+    <a class="sign" href="/ru/account/" data-in="Аккаунт">Войти</a>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+    <details class="menu languages"><summary aria-label="Язык"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/account/?lang=en" lang="en" hreflang="en">English</a><a href="/account/?lang=es" lang="es" hreflang="es">Español</a><a href="/account/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/account/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/account/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/account/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/account/?lang=ru" lang="ru" hreflang="ru" aria-current=true>Русский</a><a href="/account/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/account/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/account/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/account/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details>
+    <details class="menu links"><summary aria-label="Меню"><i></i></summary><div class="drop"><a class="enter" href="/ru/account/" data-in="Аккаунт">Войти</a><a href="/ru/#new">Новое</a><a href="/ru/#features">Возможности</a><a href="/ru/#layouts">Макеты</a><a href="/ru/#downloads">Загрузки</a><a href="/ru/#questions">Вопросы</a><a href="https://github.com/rubiks001/runiyomi">Исходный код</a><details class="more"><summary>Язык</summary><div><a href="/account/?lang=en" lang="en" hreflang="en">English</a><a href="/account/?lang=es" lang="es" hreflang="es">Español</a><a href="/account/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/account/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/account/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/account/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/account/?lang=ru" lang="ru" hreflang="ru" aria-current=true>Русский</a><a href="/account/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/account/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/account/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/account/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></div></details>
+  </header>
+  <main class="wrap">
+    <div class="plate">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <h1>Войти</h1>
+      <p class="intro">Библиотека синхронизируется в приложении. Здесь можно узнать, когда она была сохранена, выйти или удалить аккаунт.</p>
+  <div class="account" id="account">
+    <noscript><p>Что-то пошло не так. Попробуйте позже.</p></noscript>
+    <p class="message" id="message" role="status" hidden></p>
+    <section id="ways" hidden>
+      <div class="choose" id="choose" role="group" aria-label="Аккаунт"><button id="have" type="button" aria-pressed="true">Войти</button><button id="new" type="button" aria-pressed="false">Создать аккаунт</button></div>
+      <a class="button google" id="google" href="#" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M46.100 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.400a10.600 10.600 0 0 1-4.600 7v5.800h7.400c4.400-4 6.900-10 6.900-17.300Z"/><path fill="#34a853" d="M24 47c6.200 0 11.400-2 15.200-5.500l-7.400-5.800a13.700 13.700 0 0 1-20.400-7.200H3.800v5.900A23 23 0 0 0 24 47Z"/><path fill="#fbbc05" d="M11.400 28.500a13.800 13.800 0 0 1 0-8.900v-6H3.800a23 23 0 0 0 0 20.800Z"/><path fill="#ea4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.500-6.500A23 23 0 0 0 3.800 13.600l7.600 6A13.700 13.700 0 0 1 24 10.100Z"/></svg>Продолжить с Google</a>
+      <button class="button plainly" id="email" type="button" hidden>Продолжить с эл. почтой</button>
+      <form id="ask" hidden><label>Адрес эл. почты<input name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required></label><p class="hint">Без пароля: мы пришлём код на почту.</p><button class="button">Отправить код</button></form>
+      <form id="enter" hidden><p id="sent"></p><label>Код из шести цифр<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label><button class="button" id="go">Войти</button><button class="quiet" id="other" type="button">Другой адрес</button></form>
+      <div id="none" hidden><p id="none-text"></p><button class="button" id="make" type="button">Создать сейчас</button><button class="quiet" id="back" type="button">Отмена</button></div>
+    </section>
+    <section id="inside" hidden>
+      <p class="lead" id="saved"></p>
+      <p class="actions"><button class="button plainly" id="out" type="button">Выйти</button><button class="button plainly" id="all" type="button">Выйти везде</button><button class="button danger" id="delete" type="button">Удалить аккаунт</button></p>
+      <div id="sure" role="alertdialog" aria-labelledby="sure-text" hidden><p id="sure-text">Удалить аккаунт и всё сохранённое? Отменить это нельзя. Библиотека на телефоне останется.</p><p class="actions"><button class="button danger" id="yes" type="button">Да, удалить всё</button><button class="quiet" id="no" type="button">Отмена</button></p></div>
+    </section>
+  </div>
+      <p class="also"><a href="/ru/privacy/">Конфиденциальность</a><a href="/ru/#downloads">Загрузки</a></p>
+    </div>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ru/privacy/">Конфиденциальность</a><a href="/ru/account/" data-in="Аккаунт">Войти</a><a href="https://rubiks.website/contact?app=runiyomi">Сообщить о проблеме</a><a href="https://github.com/rubiks001/runiyomi">Исходный код</a></div>
+    <p>Runiyomi не размещает мангу и расширения. Указанный в нём магазин расширений ведёт сообщество Keiyoushi. Runiyomi основан на <a href="https://github.com/mihonapp/mihon">Mihon</a>, но команда Mihon к нему не причастна.</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+    <p class="rights" dir="ltr">© 2027 Rubiks</p>
+  </div>
+</footer>
+</body>
+</html>

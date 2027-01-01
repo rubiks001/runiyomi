@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
+import mihon.icons.materialsymbols.rounded.AccountCircle
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Download
@@ -34,6 +35,8 @@ fun MoreScreen(
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
+    accountSummary: String,
+    onClickAccount: () -> Unit,
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
     onClickSavedPages: () -> Unit,
@@ -73,6 +76,14 @@ fun MoreScreen(
 
             item { HorizontalDivider() }
 
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.account),
+                    subtitle = accountSummary,
+                    icon = MaterialSymbols.Rounded.AccountCircle,
+                    onPreferenceClick = onClickAccount,
+                )
+            }
             item {
                 val downloadQueueState = downloadQueueStateProvider()
                 TextPreferenceWidget(

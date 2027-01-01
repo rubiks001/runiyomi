@@ -20,18 +20,6 @@
   "download": "Unduh",
   "early": "Runiyomi masih versi uji awal.",
   "new": "Baru di {v}",
-  "news_version": "0.15.0",
-  "news": [
-    "Tata letak baru: Spotlight. Yang sedang kamu baca tampil paling atas, dan satu tombol membawamu kembali dari tab mana pun. Pengguna baru mulai dengan ini, punyamu tetap seperti semula",
-    "Urutkan menurut ukuran, terbesar atau terkecil dulu: berkas lokal, folder, bab, dan video",
-    "Filter cepat di atas pustaka: Di perangkat, Bab baru, dan Selesai. Halaman setiap manga juga menunjukkan berapa lama lagi sampai selesai dibaca",
-    "Notifikasi menampilkan sejauh mana prosesnya beserta namanya: pembaruan, dan kini juga berkas lokalmu serta konversi bab, bahkan saat aplikasi diperkecil. Android harus mengizinkannya, dan Runiyomi bertanya sekali",
-    "Setiap tata letak kini punya bilah sampingnya sendiri: huruf untuk melompat di pustaka dan berkas lokalmu, atau pegangan untuk digeser. Di berkas lokal, kamu bisa menahan sebuah folder untuk memilihnya, dan menghapus seluruh folder",
-    "Video kini punya gambar dan durasinya di daftar. Tiga titik di pemutar menampilkan nama dan ukuran berkas, dan bisa memindahkannya ke tempat sampah atau menghapusnya. Pembaruan bisa dibersihkan, seperti riwayat",
-    "Toko ekstensi milik komunitas Keiyoushi sudah ada sejak awal. Toko ini tidak dikelola Runiyomi, dan kamu bisa menghapusnya di Pengaturan, Jelajahi",
-    "Jika kamu menghapus toko ekstensi, ekstensi dan manganya kini menunjukkannya, dan satu ketukan mengembalikan semuanya",
-    "Setelah sekitar dua minggu memakai sebuah tata letak, Runiyomi bertanya sekali bagaimana pendapatmu, dengan satu sampai lima kubus. Kamu bisa melewatinya atau mematikannya di Pengaturan, Tampilan"
-  ],
   "features_title": "Sudah ada di aplikasi",
   "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",
   "features": [
@@ -72,8 +60,8 @@
       "Kategori, urutan, dan filter, bilah A–Z untuk daftar panjang, dan bab terakhirmu cukup satu ketukan. Bab baru dicek dua kali sehari."
     ],
     [
-      "Pelacakan dan cadangan",
-      "Jaga AniList, MyAnimeList, dan lainnya tetap terbaru, dan pulihkan cadangan dari Mihon."
+      "Pelacakan, cadangan, dan sinkronisasi",
+      "Jaga AniList, MyAnimeList, dan lainnya tetap terbaru, dan pulihkan cadangan dari Mihon. Jika Anda masuk, semua ponsel Anda berbagi satu perpustakaan."
     ],
     [
       "Siang dan malam",
@@ -142,7 +130,7 @@
     ],
     [
       "Apakah Runiyomi tahu apa yang saya baca?",
-      "Tidak. Aplikasi ini tidak memakai akun dan tidak mengirimkan apa yang Anda baca kepada kami. Kami hanya menghitung unduhan aplikasi: versinya, berkasnya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
+      "Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada kami. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, kami menghitung unduhan aplikasi: versinya, berkasnya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
     ]
   ],
   "source_title": "Kode sumber",
@@ -229,5 +217,102 @@
       "Ketuk Instal, lalu Buka."
     ],
     "done": "Selesai"
-  }
+  },
+  "privacy": {
+    "title": "Privasi | Runiyomi",
+    "h1": "Privasi",
+    "intro": "Anda bisa memakai Runiyomi tanpa memberi tahu kami apa pun. Masuk hanya untuk yang ingin perpustakaannya ada di lebih dari satu ponsel.",
+    "parts": [
+      [
+        "Tanpa akun",
+        "Perpustakaan, riwayat, dan setelan Anda tetap di ponsel Anda. Tidak ada informasi tentang bacaan Anda yang dikirim kepada kami."
+      ],
+      [
+        "Yang disimpan akun",
+        "Nama manga Anda, sumbernya dan alamatnya di sana, kategori dan urutannya, manga yang digabung, tautan toko ekstensi, bab yang sudah dibaca, serta di mana dan kapan Anda berhenti di setiap manga."
+      ],
+      [
+        "Yang tidak pernah disimpan",
+        "Unduhan, halaman, sampul, berkas di ponsel, kata sandi, setelan aplikasi, dan pencarian. Dari manga lokal hanya nama dan kemajuan Anda yang disimpan."
+      ],
+      [
+        "Cara Anda masuk",
+        "Dengan Google kami hanya menerima nomor akun, bukan nama atau alamat email Anda. Dengan email, alamat Anda hanya dipakai untuk mengirim kode dan, setelah masuk, pesan berisi waktu, perangkat, dan perkiraan tempat, agar Anda tahu jika itu bukan Anda. Layanan email Resend mengirimkannya dan untuk sementara menyimpan catatan email terkirim. Kami tidak menyimpan perangkat maupun tempatnya, dan dari alamat Anda hanya bentuk teracak yang cukup untuk mengenali Anda lagi."
+      ],
+      [
+        "Siapa yang bisa melihatnya",
+        "Semuanya dikirim terenkripsi dan disimpan di basis data di Cloudflare. Tidak dijual, tidak dibagikan, dan tidak dipakai untuk iklan. Sejujurnya: pengelola basis data secara teknis bisa membaca manga apa saja yang ada di sebuah akun."
+      ],
+      [
+        "Berapa lama disimpan",
+        "Sampai Anda menghapus akun, atau tidak memakainya selama dua tahun. Selain perpustakaan terbaru ada satu salinan lama, supaya kesalahan bisa dibatalkan. Setelah dihapus, salinan pengaman basis data bisa perlu sampai 30 hari untuk kedaluwarsa."
+      ],
+      [
+        "Perlindungan dari penyalahgunaan",
+        "Agar tidak ada yang membebani layanan ini, kami menghitung jumlah masuk untuk setiap alamat internet. Alamatnya diacak, dan hitungannya hilang keesokan harinya."
+      ],
+      [
+        "Apa lagi yang dikirim",
+        "Kami menghitung unduhan aplikasi dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri."
+      ],
+      [
+        "Lihat atau hapus",
+        "Di {account} Anda bisa melihat kapan perpustakaan disimpan, dan menghapus semuanya sekaligus. Di aplikasi ada di Lainnya → Akun. Untuk pertanyaan ada {contact}."
+      ]
+    ],
+    "account": "halaman akun",
+    "contact": "formulir kontak",
+    "changed": "Terakhir diubah: {date}"
+  },
+  "account": {
+    "title": "Masuk | Runiyomi",
+    "h1": "Masuk",
+    "text": "Pustaka Anda disinkronkan di aplikasi. Di sini Anda dapat melihat kapan terakhir disimpan, keluar, atau menghapus akun.",
+    "google": "Lanjutkan dengan Google",
+    "email": "Lanjutkan dengan email",
+    "email_label": "Alamat email",
+    "send": "Kirim kode",
+    "sent": "Kami mengirim kode ke {email}. Kode berlaku selama sepuluh menit.",
+    "code_label": "Kode enam angka",
+    "sign_in": "Masuk",
+    "other": "Pakai alamat lain",
+    "off": "Saat ini belum bisa masuk. Coba lagi nanti.",
+    "saved": "Perpustakaan Anda disimpan pada {date}. Ukurannya {size} KB.",
+    "nothing": "Belum ada yang disimpan di akun ini.",
+    "sign_out": "Keluar",
+    "delete": "Hapus akun",
+    "sure": "Hapus akun dan semua yang tersimpan? Ini tidak bisa dibatalkan. Perpustakaan di ponsel Anda tetap ada.",
+    "sure_yes": "Ya, hapus semuanya",
+    "sure_no": "Batal",
+    "deleted": "Akun Anda dan semua isinya sudah dihapus.",
+    "error_email": "Itu sepertinya bukan alamat email.",
+    "error_code": "Kode ini salah atau sudah kedaluwarsa.",
+    "error_many": "Terlalu banyak percobaan. Coba lagi nanti.",
+    "error_google": "Gagal masuk dengan Google. Coba lagi.",
+    "error": "Ada yang salah. Coba lagi nanti.",
+    "h1_in": "Akun Anda",
+    "nav_in": "Akun",
+    "create": "Buat akun",
+    "hint": "Tanpa kata sandi: kami mengirim kode lewat email.",
+    "make": "Buat sekarang",
+    "none": "Belum ada akun dengan {email}.",
+    "none_google": "Belum ada akun dengan akun Google ini.",
+    "had": "Anda sudah punya akun, jadi sekarang Anda masuk ke akun itu.",
+    "made": "Akun Anda sudah siap. Untuk menyinkronkan pustaka, masuk juga di aplikasi, lewat Lainnya → Akun.",
+    "everywhere": "Keluar di semua tempat",
+    "everywhere_done": "Anda sudah keluar di semua ponsel dan peramban.",
+    "code_h1": "Kode Anda",
+    "code_text": "Salin, lalu kembali ke Runiyomi dan tempelkan.",
+    "copy": "Salin kode",
+    "copied": "Tersalin",
+    "code_missing": "Tidak ada kode di sini. Buka lagi tautan di email.",
+    "code_title": "Kode Anda | Runiyomi"
+  },
+  "news_version": "0.16.0",
+  "news": [
+    "Perpustakaan Anda di semua ponsel Anda: masuk lewat Lainnya → Akun, dengan Google atau kode lewat email. Ini opsional, dan semuanya tetap berfungsi tanpanya",
+    "Bab yang Anda baca di satu ponsel dianggap sudah dibaca di ponsel lain, yang juga membukanya di halaman tempat Anda berhenti",
+    "Hanya nama, urutan, dan kemajuan yang disimpan, tidak pernah unduhan atau halaman. Jika kedua ponsel sudah punya perpustakaan, Anda yang memilih apa yang terjadi, dan aplikasi membuat cadangan sebelum mengubah apa pun",
+    "Keluar atau hapus akun Anda kapan saja, di aplikasi atau di situs web. Halaman privasi yang baru menjelaskan dengan kata sederhana apa yang disimpan"
+  ]
 }

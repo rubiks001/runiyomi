@@ -63,6 +63,7 @@ object Notifications {
     const val CHANNEL_LOCAL_PROGRESS = "local_progress_channel"
     const val ID_LOCAL_READING = -601
     const val ID_LOCAL_WRITING = -602
+    const val ID_SYNCED_LOADING = -603
 
     /**
      * Notification channel used for Incognito Mode

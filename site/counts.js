@@ -5,8 +5,8 @@ import { ROBOT } from "./worker.js";
 const FILE = /^\/downloads\/runiyomi-(\d+(?:\.\d+)*)-(arm64|arm32)\.apk$/;
 export const MARK = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export const today = () => new Date().toISOString().slice(0, 10);
-const bytes = (text) => new TextEncoder().encode(text);
-const hex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+export const bytes = (text) => new TextEncoder().encode(text);
+export const hex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 
 export function device(agent) {
   if (/iPad|Tablet|Android(?!.*Mobile)/i.test(agent)) return "tablet";
@@ -93,17 +93,17 @@ dl div { display: contents; } dl dd:last-child { text-align: end; } dd { margin:
 dl rect { fill: var(--mark); }
 .scroll { overflow-x: auto; } table { width: 100%; white-space: nowrap; border-collapse: collapse; } th, td { text-align: start; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); }
 th { color: var(--quiet); font-weight: 500; } :is(th, td):last-child { text-align: end; padding-inline-end: 0; font-variant-numeric: tabular-nums; }
-button, input { font: inherit; color: inherit; } button { cursor: pointer; border: 0; border-radius: 12px; padding: .7rem 1.4rem; background: #7c3aed; color: #fff; font-weight: 700; }
+button, input { font: inherit; color: inherit; } .open { margin-top: 1.5rem; } .button { display: inline-block; text-decoration: none; } button, .button { cursor: pointer; border: 0; border-radius: 12px; padding: .7rem 1.4rem; background: #7c3aed; color: #fff; font-weight: 700; }
 button.plain { background: none; color: var(--link); padding: .4rem 0; }
 .enter { max-width: 22rem; padding-top: 18vh; } .enter form { display: grid; gap: .75rem; margin-top: 1.5rem; }
 input { padding: .7rem 1rem; border: 2px solid var(--line); border-radius: 12px; background: var(--page); width: 100%; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 6px; }
 `;
 
-async function page(title, body, status = 200, headers = {}) {
+export async function page(title, body, status = 200, headers = {}, lang = "en") {
   const style = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes(STYLE)))));
   return new Response(`<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${STYLE}</style></head><body>${body}</body></html>`, {
     status, headers: {
       "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",

@@ -1,0 +1,35 @@
+-- Accounts of readers and the library each of them keeps. A database of its own, so nothing here can touch the download numbers.
+-- A door is how someone gets in: Google's number or the email address, scrambled with a key that isn't in the database.
+CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, door TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL);
+-- Only what a token hashes to. Those of the website end after an hour and aren't made longer.
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, account INTEGER NOT NULL, expires INTEGER NOT NULL, web INTEGER NOT NULL) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account);
+-- The code that was last sent to an address, and how many were today.
+CREATE TABLE IF NOT EXISTS codes (door TEXT PRIMARY KEY, code TEXT NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID;
+-- Takes someone from Google back to the app. Only works with the secret that the app kept.
+CREATE TABLE IF NOT EXISTS tickets (ticket TEXT PRIMARY KEY, door TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
+-- How often each place did something today. The place is scrambled and gone the day after.
+CREATE TABLE IF NOT EXISTS visits (place TEXT NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (place, day, what)) WITHOUT ROWID;
+-- One library for each account, and one older copy of it.
+CREATE TABLE IF NOT EXISTS saves (
+  account INTEGER PRIMARY KEY, version INTEGER NOT NULL, data BLOB NOT NULL, saved INTEGER NOT NULL, older BLOB, older_saved INTEGER,
+  CHECK (length(data) <= 262144 AND COALESCE(length(older), 0) <= 262144)
+);
+
+-- What was written and sent each day, and the room that is in use. The worker stops before a limit of the free plan is reached.
+CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, writes INTEGER NOT NULL DEFAULT 0, emails INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS room (id INTEGER PRIMARY KEY CHECK (id = 1), bytes INTEGER NOT NULL);
+INSERT OR IGNORE INTO room VALUES (1, 0);
+
+-- Counted by the database itself, together with the save, so the numbers can't be wrong. A save writes its own row, the room and the day.
+CREATE TRIGGER IF NOT EXISTS saves_added AFTER INSERT ON saves BEGIN
+  UPDATE room SET bytes = bytes + length(NEW.data) + COALESCE(length(NEW.older), 0);
+  INSERT INTO days (day, writes) VALUES (date(NEW.saved / 1000, 'unixepoch'), 4) ON CONFLICT (day) DO UPDATE SET writes = writes + 4;
+END;
+CREATE TRIGGER IF NOT EXISTS saves_changed AFTER UPDATE ON saves BEGIN
+  UPDATE room SET bytes = bytes + length(NEW.data) + COALESCE(length(NEW.older), 0) - length(OLD.data) - COALESCE(length(OLD.older), 0);
+  INSERT INTO days (day, writes) VALUES (date(NEW.saved / 1000, 'unixepoch'), 4) ON CONFLICT (day) DO UPDATE SET writes = writes + 4;
+END;
+CREATE TRIGGER IF NOT EXISTS saves_removed AFTER DELETE ON saves BEGIN
+  UPDATE room SET bytes = bytes - length(OLD.data) - COALESCE(length(OLD.older), 0);
+END;

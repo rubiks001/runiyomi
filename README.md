@@ -24,6 +24,7 @@ so it feels familiar from the start while adding more control.
 - Choose from eight layouts, from one that puts what you are reading first to the classic grid and frosted glass
 - Keep every page you save in a gallery sorted by manga, and crop, rotate or share it
 - Sort and filter local manga
+- Keep the same library on all your phones, if you sign in. Everything works without an account too
 - Get told when a new version is out, and install it from the app
 
 [docs/FEATURES.md](docs/FEATURES.md) lists what each version added and what is planned.
@@ -38,7 +39,8 @@ Most phones need the 64-bit file.
 - `android/`: the Android app. [android/UPSTREAM.md](android/UPSTREAM.md) says which Mihon
   version it is built on and what changed
 - `website/`: the project website, plain HTML, CSS and JavaScript
-- `site/`: the website's texts in 11 languages, and the script that writes its pages from them
+- `site/`: the website's texts in 11 languages, the script that writes its pages from them, and the small server behind
+  it, which also keeps the libraries of people who sign in
 - `docs/`: feature list, plans and the logo files (`docs/brand/`)
 - `core/`, `app/`, `androidApp/`: the earlier 0.1.0 app, kept as a base for computers and iPhone
 
@@ -58,6 +60,12 @@ Raise `versionCode` and `versionName` in `android/app/build.gradle.kts` for each
 Copy the APKs to `website/downloads/` and write the version, its notes and its files in `website/updates.json`. Add the translated notes and the version to the files in `site/words/`, run `python3 site/build.py`, then `npx wrangler deploy`.
 
 To correct a translation, edit its file in `site/words/` and run the build again.
+
+## Change the server
+
+`node --test site/test/*.test.js` runs its tests, also those that try to overload it. To try the app with a server on your
+own computer, start it as [site/test/local.js](site/test/local.js) says: Google and the mail service are pretended there.
+Debug builds use the address in the file `account-server.txt` in the app's own folder, if there is one.
 
 ## Credits and license
 

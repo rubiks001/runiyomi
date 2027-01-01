@@ -49,6 +49,9 @@ class CombinedManga(context: Context) {
 
     fun addAll(groups: List<CombinedGroup>) = change { groups.fold(it) { all, group -> without(all, group.members) + group } }
 
+    /** Has only these [groups], such as after they were changed on another phone. */
+    fun replaceAll(groups: List<CombinedGroup>) = change { groups }
+
     fun remove(keys: Collection<MangaKey>) = change { without(it, keys) }
 
     /** Has [new] take the place of [old], such as after moving to another source. */

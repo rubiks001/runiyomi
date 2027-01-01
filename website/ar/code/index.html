@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رمزك | Runiyomi</title>
+<meta name="description" content="انسخه، ثم ارجع إلى Runiyomi والصقه.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="application/json" id="words">{"dark":"التبديل إلى الوضع الداكن","light":"التبديل إلى الوضع الفاتح","copied":"تم النسخ"}</script>
+<script src="/code.js" type="module"></script>
+</head>
+<body class="small door">
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/ar/" aria-label="Runiyomi، الصفحة الرئيسية"></a>
+    <nav aria-label="القائمة الرئيسية"><a href="/ar/#features" data-text="المزايا">المزايا</a><a href="/ar/#layouts" data-text="التخطيطات">التخطيطات</a><a href="/ar/#downloads" data-text="التنزيلات">التنزيلات</a></nav>
+    <a class="sign" href="/ar/account/" data-in="الحساب">تسجيل الدخول</a>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+    <details class="menu languages"><summary aria-label="اللغة"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/code/?lang=en" lang="en" hreflang="en">English</a><a href="/code/?lang=es" lang="es" hreflang="es">Español</a><a href="/code/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/code/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/code/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/code/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/code/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/code/?lang=ar" lang="ar" hreflang="ar" aria-current=true>العربية</a><a href="/code/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/code/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/code/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details>
+    <details class="menu links"><summary aria-label="القائمة"><i></i></summary><div class="drop"><a class="enter" href="/ar/account/" data-in="الحساب">تسجيل الدخول</a><a href="/ar/#new">الجديد</a><a href="/ar/#features">المزايا</a><a href="/ar/#layouts">التخطيطات</a><a href="/ar/#downloads">التنزيلات</a><a href="/ar/#questions">أسئلة</a><a href="https://github.com/rubiks001/runiyomi">الشيفرة المصدرية</a><details class="more"><summary>اللغة</summary><div><a href="/code/?lang=en" lang="en" hreflang="en">English</a><a href="/code/?lang=es" lang="es" hreflang="es">Español</a><a href="/code/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="/code/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/code/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/code/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/code/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/code/?lang=ar" lang="ar" hreflang="ar" aria-current=true>العربية</a><a href="/code/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/code/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/code/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></div></details>
+  </header>
+  <main class="wrap">
+    <div class="plate">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <h1>رمزك</h1>
+      <p class="intro">انسخه، ثم ارجع إلى Runiyomi والصقه.</p>
+  <div class="account" id="copying">
+    <p class="message wrong" id="missing" role="status" hidden>لا يوجد رمز هنا. افتح الرابط في الرسالة مرة أخرى.</p>
+    <div id="found" hidden><output class="code" id="code" dir="ltr"></output><button class="button" id="copy" type="button">نسخ الرمز</button></div>
+  </div>
+      <p class="also"><a href="/ar/privacy/">الخصوصية</a><a href="/ar/#downloads">التنزيلات</a></p>
+    </div>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ar/privacy/">الخصوصية</a><a href="/ar/account/" data-in="الحساب">تسجيل الدخول</a><a href="https://rubiks.website/contact?app=runiyomi">أبلغ عن مشكلة</a><a href="https://github.com/rubiks001/runiyomi">الشيفرة المصدرية</a></div>
+    <p>لا يستضيف Runiyomi أي مانغا أو إضافات. ومتجر الإضافات المدرج فيه يديره مجتمع Keiyoushi. التطبيق مبني على <a href="https://github.com/mihonapp/mihon">Mihon</a> ولا يديره فريق Mihon.</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+    <p class="rights" dir="ltr">© 2027 Rubiks</p>
+  </div>
+</footer>
+</body>
+</html>

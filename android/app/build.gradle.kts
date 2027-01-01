@@ -41,11 +41,13 @@ android {
     defaultConfig {
         applicationId = "website.rubiks.runiyomi"
 
-        versionCode = 54
-        versionName = "0.15.0"
+        versionCode = 55
+        versionName = "0.16.0"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
+
+        manifestPlaceholders["accountScheme"] = "runiyomi"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -76,6 +78,7 @@ android {
     buildTypes {
         val debug = getByName("debug") {
             applicationIdSuffix = ".dev"
+            manifestPlaceholders["accountScheme"] = "runiyomi-dev"
             isPseudoLocalesEnabled = true
         }
         val release = getByName("release") {

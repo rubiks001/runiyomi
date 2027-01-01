@@ -93,11 +93,17 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   is written in incognito mode, clearing the history clears it, and it's never sent anywhere.
 - Counted downloads (`runiyomi.update.CountedDownload`): an update is asked for with a random mark, new for every version,
   so that the website counts it once.
+- Accounts (`runiyomi.account`): `mergeLibraries` in `domain` decides what two phones and the saved library become, without
+  touching anything, so its tests can go through hundreds of histories. `LibrarySync` is the order of things: load, back
+  up, merge, change the phone, save. `PhoneLibraryStore` reads and writes Mihon's database. Chapters read elsewhere that the
+  phone doesn't know yet are marked as they come in, by `SyncedFile.missing` in `SyncChaptersWithSource`. The saved form
+  has a number (`FORMAT` in `Library.kt`): raise it only for a change that older versions would spoil, as they then stop
+  syncing. The links `runiyomi://account/…` bring people back from Google.
 - What's new (`runiyomi.update.WhatsNew`): with a new version, change its notes and `VERSION_CODE`. It must not depend on
   `BuildConfig.VERSION_CODE` alone, so that a small fix doesn't show old notes again.
 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
 0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
-0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53 and 0.15.0 is 54. When merging a newer Mihon, check
+0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54 and 0.16.0 is 55. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

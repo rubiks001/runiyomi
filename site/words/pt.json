@@ -20,18 +20,6 @@
   "download": "Baixar",
   "early": "O Runiyomi é uma versão de teste inicial.",
   "new": "Novidades da {v}",
-  "news_version": "0.15.0",
-  "news": [
-    "Novo layout: Spotlight. O que você está lendo aparece primeiro, e um botão leva você de volta a partir de qualquer aba. Novos usuários começam com ele; o seu continua como está",
-    "Ordene por tamanho, maiores ou menores primeiro: arquivos locais, pastas, capítulos e vídeos",
-    "Filtros rápidos acima da biblioteca: No aparelho, Novos capítulos e Completo. E a página de cada mangá diz quanto tempo falta para terminar",
-    "As notificações mostram o andamento, com os nomes: atualizações e agora também seus arquivos locais e a conversão de capítulos, mesmo com o app minimizado. O Android precisa permitir, e o Runiyomi pergunta uma vez",
-    "Cada layout agora tem sua própria barra lateral: letras para ir direto a um ponto na biblioteca e nos seus arquivos locais, ou uma alça para arrastar. Nos arquivos locais, você pode segurar uma pasta para selecioná-la e apagar pastas inteiras",
-    "Os vídeos têm uma imagem e a duração na lista. Os três pontos no player mostram o nome e o tamanho do arquivo, e podem movê-lo para a lixeira ou apagá-lo. As atualizações podem ser limpas, como o histórico",
-    "A loja de extensões da comunidade Keiyoushi já vem no app. Ela não é mantida pelo Runiyomi, e você pode removê-la em Definições, Navegar",
-    "Ao remover uma loja de extensões, as extensões e os mangás dela agora mostram isso, e um toque traz tudo de volta",
-    "Depois de umas duas semanas com um layout, o Runiyomi pergunta uma vez o que você acha dele, com um a cinco cubos. Você pode pular ou desligar isso em Definições, Aparência"
-  ],
   "features_title": "Já no aplicativo",
   "features_lead": "Parece o Tachiyomi e o Mihon desde o começo. Tudo o que eles fazem está aqui, e estas são as partes que adicionamos ou mudamos.",
   "features": [
@@ -72,8 +60,8 @@
       "Categorias, ordenação e filtros, uma barra A–Z para listas longas e o último capítulo a um toque. Novos capítulos são verificados duas vezes por dia."
     ],
     [
-      "Rastreamento e backups",
-      "Mantenha AniList, MyAnimeList e outros em dia, e restaure backups feitos no Mihon."
+      "Rastreamento, backups e sincronização",
+      "Mantenha AniList, MyAnimeList e outros em dia, e restaure backups feitos no Mihon. Se você entrar, todos os seus celulares compartilham uma biblioteca."
     ],
     [
       "Dia e noite",
@@ -142,7 +130,7 @@
     ],
     [
       "O Runiyomi sabe o que eu leio?",
-      "Não. O app não tem conta e não nos envia o que você lê. Contamos apenas os downloads do app: a versão, o arquivo e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebemos a avaliação, a versão do app e um número aleatório. Não guardamos nomes nem endereços IP."
+      "Sem uma conta, não: nada do que você lê é enviado para nós. Se você entrar, sua biblioteca é salva para que seus celulares a compartilhem, e a página de privacidade diz exatamente o quê. De todos, contamos os downloads do app: a versão, o arquivo e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebemos a avaliação, a versão do app e um número aleatório. Não guardamos nomes nem endereços IP."
     ]
   ],
   "source_title": "Código-fonte",
@@ -229,5 +217,102 @@
       "Toque em Instalar e depois em Abrir."
     ],
     "done": "Pronto"
-  }
+  },
+  "privacy": {
+    "title": "Privacidade | Runiyomi",
+    "h1": "Privacidade",
+    "intro": "Você pode usar o Runiyomi sem nos contar nada. Entrar é só para quem quer a biblioteca em mais de um celular.",
+    "parts": [
+      [
+        "Sem conta",
+        "Sua biblioteca, seu histórico e suas configurações ficam no seu celular. Nada sobre o que você lê é enviado para nós."
+      ],
+      [
+        "O que uma conta salva",
+        "Os nomes dos seus mangás, de qual fonte eles vêm e o endereço deles lá, suas categorias e a ordem delas, mangás combinados, os links das suas lojas de extensões, os capítulos que você leu, e onde e quando você parou em cada mangá."
+      ],
+      [
+        "O que nunca é salvo",
+        "Downloads, páginas, capas, arquivos do seu celular, senhas, configurações do app e pesquisas. De um mangá local, só o nome e o seu progresso são salvos."
+      ],
+      [
+        "Como você entra",
+        "Com o Google recebemos apenas o número da sua conta, não seu nome nem seu e-mail. Com e-mail, usamos seu endereço só para enviar o código e, depois de entrar, uma mensagem com a hora, o dispositivo e o local aproximado, para você perceber se não foi você. Quem envia é o serviço de e-mail Resend, que mantém por um tempo seu próprio registro dos e-mails enviados. Não guardamos o dispositivo nem o local, e do seu endereço só uma forma embaralhada, suficiente para reconhecer você."
+      ],
+      [
+        "Quem pode ver",
+        "Tudo é enviado criptografado e guardado em um banco de dados na Cloudflare. Não é vendido, compartilhado nem usado para publicidade. Sendo honestos: quem administra o banco de dados poderia, tecnicamente, ler quais mangás uma conta tem."
+      ],
+      [
+        "Por quanto tempo fica",
+        "Até você excluir a conta ou passar dois anos sem usá-la. Além da sua biblioteca mais recente há uma cópia mais antiga, para desfazer um erro. Depois da exclusão, as cópias de segurança do próprio banco de dados podem levar até 30 dias para expirar."
+      ],
+      [
+        "Proteção contra abuso",
+        "Para que ninguém sobrecarregue o serviço, contamos as entradas por endereço de internet. O endereço é embaralhado, e a contagem some no dia seguinte."
+      ],
+      [
+        "O que mais é enviado",
+        "Contamos os downloads do app e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias."
+      ],
+      [
+        "Ver ou excluir",
+        "Na {account} você vê quando sua biblioteca foi salva e pode excluir tudo de uma vez. No app, fica em Mais → Conta. Para perguntas há um {contact}."
+      ]
+    ],
+    "account": "página da conta",
+    "contact": "formulário de contato",
+    "changed": "Última mudança: {date}"
+  },
+  "account": {
+    "title": "Entrar | Runiyomi",
+    "h1": "Entrar",
+    "text": "Sua biblioteca é sincronizada no app. Aqui você vê quando ela foi salva, sai da conta ou a exclui.",
+    "google": "Continuar com o Google",
+    "email": "Continuar com e-mail",
+    "email_label": "Endereço de e-mail",
+    "send": "Enviar código",
+    "sent": "Enviamos um código para {email}. Ele vale por dez minutos.",
+    "code_label": "Código de seis dígitos",
+    "sign_in": "Entrar",
+    "other": "Usar outro endereço",
+    "off": "Não é possível entrar no momento. Tente mais tarde.",
+    "saved": "Sua biblioteca foi salva em {date}. Ela ocupa {size} KB.",
+    "nothing": "Ainda não há nada salvo nesta conta.",
+    "sign_out": "Sair da conta",
+    "delete": "Excluir conta",
+    "sure": "Excluir a conta e tudo o que foi salvo? Não dá para desfazer. A biblioteca do seu celular continua.",
+    "sure_yes": "Sim, excluir tudo",
+    "sure_no": "Cancelar",
+    "deleted": "Sua conta e tudo o que havia nela foram excluídos.",
+    "error_email": "Isso não parece um endereço de e-mail.",
+    "error_code": "Este código não está certo ou é antigo demais.",
+    "error_many": "Tentativas demais. Tente mais tarde.",
+    "error_google": "Não foi possível entrar com o Google. Tente de novo.",
+    "error": "Algo deu errado. Tente mais tarde.",
+    "h1_in": "Sua conta",
+    "nav_in": "Conta",
+    "create": "Criar conta",
+    "hint": "Sem senha: enviamos um código por e-mail.",
+    "make": "Criar agora",
+    "none": "Ainda não há uma conta com {email}.",
+    "none_google": "Ainda não há uma conta com esta conta do Google.",
+    "had": "Você já tinha uma conta, então entrou nela.",
+    "made": "Sua conta está pronta. Para sincronizar sua biblioteca, entre também no app, em Mais → Conta.",
+    "everywhere": "Sair de todos os lugares",
+    "everywhere_done": "Você saiu em todos os celulares e navegadores.",
+    "code_h1": "Seu código",
+    "code_text": "Copie, volte ao Runiyomi e cole.",
+    "copy": "Copiar código",
+    "copied": "Copiado",
+    "code_missing": "Não há código aqui. Abra de novo o link do e-mail.",
+    "code_title": "Seu código | Runiyomi"
+  },
+  "news_version": "0.16.0",
+  "news": [
+    "Sua biblioteca em todos os seus celulares: entre em Mais → Conta, com o Google ou com um código por e-mail. É opcional, e tudo também funciona sem isso",
+    "Um capítulo que você lê em um celular conta como lido no outro, que também o abre na página em que você parou",
+    "Só nomes, ordem e progresso são salvos, nunca downloads nem páginas. Se os dois celulares já têm uma biblioteca, você escolhe o que acontece, e o app faz um backup antes de mudar qualquer coisa",
+    "Saia ou exclua sua conta quando quiser, no app ou no site. A nova página de privacidade diz em palavras simples o que é salvo"
+  ]
 }

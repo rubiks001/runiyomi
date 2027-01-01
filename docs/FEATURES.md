@@ -141,6 +141,29 @@ Added in 0.15.0:
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
+Added in 0.16.0:
+
+- An account, if someone wants one (More, Account), that keeps the library the same on several phones. Signing in goes
+  through Google, or with a code of six digits sent by email. There are no passwords, and the app keeps working without it
+- Signing in and creating an account are two choices, in the app and on the website. Signing in with an address that has no
+  account says so and offers to create one. Nobody else can find out whether an address has an account
+- Emails in the look of the website, in all eleven languages: the code with a button to copy it, a welcome, and after every
+  sign-in when, where and on which device it was. "Sign out everywhere" on the website ends every phone and browser at once
+- Saved are the names, sources and addresses of manga, categories and their order, combined manga, the links of extension
+  stores, the chapters read and where someone stopped. Never downloads, pages, covers, files, passwords, settings or
+  searches. 1,000 manga take up about 40 KB
+- It syncs when the app is opened and left, once an hour at most and only when something changed, or with "Sync now"
+- Two phones: a chapter read on either counts as read on both, otherwise the newest change wins, and what was removed stays
+  removed. If both already have a library, Runiyomi asks what to do. It makes a normal backup before the first change, and
+  asks again before most of a library would go. One older copy can be brought back
+- Signing out or deleting the account, in the app or on the website. Deleting removes everything at once
+- The server can't be overloaded: every save, sign-in and email has a limit for each person, each place and everyone
+  together, and accounts that weren't used for two years are removed (site/accounts.js, with its tests in site/test)
+- A privacy page on the website, in all eleven languages
+- The pictures on the website are in the language of the page: real screenshots of the app in all eleven languages
+- The page about a new version of the app now also comes when someone returns to the app after ten minutes or more, and a
+  minute after the internet is back. "Not now" keeps it away for six hours, or until the app is started again
+
 Added in 0.14.0:
 
 - The cube shows what is going on, in small cards that don't get in the way: a page was saved, new chapters were found or

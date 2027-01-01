@@ -1,0 +1,17 @@
+  <div class="account" id="account">
+    <noscript><p>{{account.error}}</p></noscript>
+    <p class="message" id="message" role="status" hidden></p>
+    <section id="ways" hidden>
+      <div class="choose" id="choose" role="group" aria-label="{{account.nav_in}}"><button id="have" type="button" aria-pressed="true">{{account.h1}}</button><button id="new" type="button" aria-pressed="false">{{account.create}}</button></div>
+      <a class="button google" id="google" href="#" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M46.100 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.400a10.600 10.600 0 0 1-4.600 7v5.800h7.400c4.400-4 6.900-10 6.900-17.300Z"/><path fill="#34a853" d="M24 47c6.200 0 11.400-2 15.200-5.500l-7.400-5.800a13.700 13.700 0 0 1-20.400-7.200H3.800v5.900A23 23 0 0 0 24 47Z"/><path fill="#fbbc05" d="M11.400 28.500a13.800 13.800 0 0 1 0-8.900v-6H3.800a23 23 0 0 0 0 20.800Z"/><path fill="#ea4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.500-6.500A23 23 0 0 0 3.800 13.600l7.600 6A13.700 13.700 0 0 1 24 10.100Z"/></svg>{{account.google}}</a>
+      <button class="button plainly" id="email" type="button" hidden>{{account.email}}</button>
+      <form id="ask" hidden><label>{{account.email_label}}<input name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required></label><p class="hint">{{account.hint}}</p><button class="button">{{account.send}}</button></form>
+      <form id="enter" hidden><p id="sent"></p><label>{{account.code_label}}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label><button class="button" id="go">{{account.h1}}</button><button class="quiet" id="other" type="button">{{account.other}}</button></form>
+      <div id="none" hidden><p id="none-text"></p><button class="button" id="make" type="button">{{account.make}}</button><button class="quiet" id="back" type="button">{{account.sure_no}}</button></div>
+    </section>
+    <section id="inside" hidden>
+      <p class="lead" id="saved"></p>
+      <p class="actions"><button class="button plainly" id="out" type="button">{{account.sign_out}}</button><button class="button plainly" id="all" type="button">{{account.everywhere}}</button><button class="button danger" id="delete" type="button">{{account.delete}}</button></p>
+      <div id="sure" role="alertdialog" aria-labelledby="sure-text" hidden><p id="sure-text">{{account.sure}}</p><p class="actions"><button class="button danger" id="yes" type="button">{{account.sure_yes}}</button><button class="quiet" id="no" type="button">{{account.sure_no}}</button></p></div>
+    </section>
+  </div>

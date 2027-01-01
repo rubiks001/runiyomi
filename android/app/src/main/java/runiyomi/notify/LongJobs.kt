@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
 
 /**
- * Work on the user's own files that can take a while. It shows in the notifications how far it is, and goes on while
+ * Work that can take a while, mostly on the user's own files. It shows in the notifications how far it is, and goes on while
  * the app is minimized. The work itself runs elsewhere and only tells this how it's going.
  */
 @Inject
@@ -46,6 +46,9 @@ class LongJobs(
 
         /** Converting or merging chapters. */
         WRITING(Notifications.ID_LOCAL_WRITING, MR.strings.notification_writing_chapters),
+
+        /** Getting the covers and chapters of manga that came from another phone. */
+        SYNCED(Notifications.ID_SYNCED_LOADING, MR.strings.notification_loading_synced),
     }
 
     /**

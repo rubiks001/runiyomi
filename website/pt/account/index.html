@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | Runiyomi</title>
+<meta name="description" content="Sua biblioteca é sincronizada no app. Aqui você vê quando ela foi salva, sai da conta ou a exclui.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7c3aed">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="application/json" id="words">{"dark":"Mudar para o modo escuro","light":"Mudar para o modo claro","h1":"Entrar","h1_in":"Sua conta","create":"Criar conta","sent":"Enviamos um código para {email}. Ele vale por dez minutos.","off":"Não é possível entrar no momento. Tente mais tarde.","saved":"Sua biblioteca foi salva em {date}. Ela ocupa {size} KB.","nothing":"Ainda não há nada salvo nesta conta.","deleted":"Sua conta e tudo o que havia nela foram excluídos.","none":"Ainda não há uma conta com {email}.","none_google":"Ainda não há uma conta com esta conta do Google.","had":"Você já tinha uma conta, então entrou nela.","made":"Sua conta está pronta. Para sincronizar sua biblioteca, entre também no app, em Mais → Conta.","everywhere_done":"Você saiu em todos os celulares e navegadores.","error_email":"Isso não parece um endereço de e-mail.","error_code":"Este código não está certo ou é antigo demais.","error_many":"Tentativas demais. Tente mais tarde.","error_google":"Não foi possível entrar com o Google. Tente de novo.","error":"Algo deu errado. Tente mais tarde."}</script>
+<script src="/account.js" type="module"></script>
+</head>
+<body class="small door">
+<div class="hero-area">
+  <header class="wrap bar">
+    <a class="name" href="/pt/" aria-label="Runiyomi, início"></a>
+    <nav aria-label="Principal"><a href="/pt/#features" data-text="Recursos">Recursos</a><a href="/pt/#layouts" data-text="Layouts">Layouts</a><a href="/pt/#downloads" data-text="Downloads">Downloads</a></nav>
+    <a class="sign" href="/pt/account/" data-in="Conta">Entrar</a>
+    <button class="box" id="box" type="button" hidden><svg viewBox="0 0 48 50" aria-hidden="true"><path class="lid" d="M11 6H37L43 16H5Z"/><rect class="case" x="4" y="18" width="40" height="28" rx="4"/><path class="moon" transform="translate(24 32)" d="M2.5 -9A9.5 9.5 0 1 0 9 3.5A8 8 0 0 1 2.5 -9Z"/><g class="sun" transform="translate(24 32)"><circle r="5"/><path d="M0 -11V-8M0 8V11M-11 0H-8M8 0H11M-7.8 -7.8L-5.7 -5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7 -5.7L7.8 -7.8"/></g></svg></button>
+    <details class="menu languages"><summary aria-label="Idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6 8.500 6 15.500 12 21C18 15.500 18 8.500 12 3Z"/></svg></summary><div class="drop"><a href="/account/?lang=en" lang="en" hreflang="en">English</a><a href="/account/?lang=es" lang="es" hreflang="es">Español</a><a href="/account/?lang=pt" lang="pt" hreflang="pt" aria-current=true>Português</a><a href="/account/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/account/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/account/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/account/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/account/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/account/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/account/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/account/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details>
+    <details class="menu links"><summary aria-label="Menu"><i></i></summary><div class="drop"><a class="enter" href="/pt/account/" data-in="Conta">Entrar</a><a href="/pt/#new">Novidades</a><a href="/pt/#features">Recursos</a><a href="/pt/#layouts">Layouts</a><a href="/pt/#downloads">Downloads</a><a href="/pt/#questions">Perguntas</a><a href="https://github.com/rubiks001/runiyomi">Código-fonte</a><details class="more"><summary>Idioma</summary><div><a href="/account/?lang=en" lang="en" hreflang="en">English</a><a href="/account/?lang=es" lang="es" hreflang="es">Español</a><a href="/account/?lang=pt" lang="pt" hreflang="pt" aria-current=true>Português</a><a href="/account/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="/account/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="/account/?lang=id" lang="id" hreflang="id">Bahasa Indonesia</a><a href="/account/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="/account/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="/account/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="/account/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/account/?lang=zh" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details></div></details>
+  </header>
+  <main class="wrap">
+    <div class="plate">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <h1>Entrar</h1>
+      <p class="intro">Sua biblioteca é sincronizada no app. Aqui você vê quando ela foi salva, sai da conta ou a exclui.</p>
+  <div class="account" id="account">
+    <noscript><p>Algo deu errado. Tente mais tarde.</p></noscript>
+    <p class="message" id="message" role="status" hidden></p>
+    <section id="ways" hidden>
+      <div class="choose" id="choose" role="group" aria-label="Conta"><button id="have" type="button" aria-pressed="true">Entrar</button><button id="new" type="button" aria-pressed="false">Criar conta</button></div>
+      <a class="button google" id="google" href="#" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M46.100 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.400a10.600 10.600 0 0 1-4.600 7v5.800h7.400c4.400-4 6.900-10 6.900-17.300Z"/><path fill="#34a853" d="M24 47c6.200 0 11.400-2 15.200-5.500l-7.400-5.800a13.700 13.700 0 0 1-20.400-7.200H3.800v5.900A23 23 0 0 0 24 47Z"/><path fill="#fbbc05" d="M11.400 28.500a13.800 13.800 0 0 1 0-8.900v-6H3.800a23 23 0 0 0 0 20.800Z"/><path fill="#ea4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.500-6.500A23 23 0 0 0 3.800 13.600l7.600 6A13.700 13.700 0 0 1 24 10.100Z"/></svg>Continuar com o Google</a>
+      <button class="button plainly" id="email" type="button" hidden>Continuar com e-mail</button>
+      <form id="ask" hidden><label>Endereço de e-mail<input name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required></label><p class="hint">Sem senha: enviamos um código por e-mail.</p><button class="button">Enviar código</button></form>
+      <form id="enter" hidden><p id="sent"></p><label>Código de seis dígitos<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label><button class="button" id="go">Entrar</button><button class="quiet" id="other" type="button">Usar outro endereço</button></form>
+      <div id="none" hidden><p id="none-text"></p><button class="button" id="make" type="button">Criar agora</button><button class="quiet" id="back" type="button">Cancelar</button></div>
+    </section>
+    <section id="inside" hidden>
+      <p class="lead" id="saved"></p>
+      <p class="actions"><button class="button plainly" id="out" type="button">Sair da conta</button><button class="button plainly" id="all" type="button">Sair de todos os lugares</button><button class="button danger" id="delete" type="button">Excluir conta</button></p>
+      <div id="sure" role="alertdialog" aria-labelledby="sure-text" hidden><p id="sure-text">Excluir a conta e tudo o que foi salvo? Não dá para desfazer. A biblioteca do seu celular continua.</p><p class="actions"><button class="button danger" id="yes" type="button">Sim, excluir tudo</button><button class="quiet" id="no" type="button">Cancelar</button></p></div>
+    </section>
+  </div>
+      <p class="also"><a href="/pt/privacy/">Privacidade</a><a href="/pt/#downloads">Downloads</a></p>
+    </div>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/pt/privacy/">Privacidade</a><a href="/pt/account/" data-in="Conta">Entrar</a><a href="https://rubiks.website/contact?app=runiyomi">Relate um problema</a><a href="https://github.com/rubiks001/runiyomi">Código-fonte</a></div>
+    <p>O Runiyomi não hospeda mangás nem extensões. A loja de extensões que ele mostra é mantida pela comunidade Keiyoushi. O Runiyomi é baseado no <a href="https://github.com/mihonapp/mihon">Mihon</a> e não é mantido pela equipe do Mihon.</p>
+    <p class="maker"><span class="maker-logo"></span>MADE BY RUBIKS</p>
+    <p class="rights" dir="ltr">© 2027 Rubiks</p>
+  </div>
+</footer>
+</body>
+</html>

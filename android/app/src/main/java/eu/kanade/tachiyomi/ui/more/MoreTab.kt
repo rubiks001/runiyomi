@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import runiyomi.account.AccountScreen
+import runiyomi.account.accountSummary
 import runiyomi.saved.SavedPagesScreen
 import runiyomi.trash.TrashScreen
 import tachiyomi.i18n.MR
@@ -70,6 +72,8 @@ data object MoreTab : Tab {
             onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
             incognitoMode = viewModel.incognitoMode,
             onIncognitoModeChange = { viewModel.incognitoMode = it },
+            accountSummary = accountSummary(),
+            onClickAccount = { navigator.push(AccountScreen()) },
             onClickDownloadQueue = { navigator.push(DownloadQueueScreen) },
             onClickCategories = { navigator.push(CategoryScreen()) },
             onClickSavedPages = { navigator.push(SavedPagesScreen()) },

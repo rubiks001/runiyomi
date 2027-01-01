@@ -20,18 +20,6 @@
   "download": "Télécharger",
   "early": "Runiyomi est une première version de test.",
   "new": "Nouveautés de la {v}",
-  "news_version": "0.15.0",
-  "news": [
-    "Nouvelle présentation : Spotlight. Ce que vous lisez passe en premier, et un bouton vous y ramène depuis chaque onglet. Les nouveaux utilisateurs commencent avec elle, la vôtre ne change pas",
-    "Trier par taille, les plus grands ou les plus petits d’abord : fichiers locaux, dossiers, chapitres et vidéos",
-    "Filtres rapides au-dessus de la bibliothèque : Sur l’appareil, Nouveaux chapitres et Terminé. Et la page de chaque manga indique le temps qu’il vous reste à lire",
-    "Les notifications montrent où en sont les choses, avec les noms : les mises à jour, et maintenant aussi vos fichiers locaux et la conversion des chapitres, même quand l’appli est réduite. Android doit l’autoriser, et Runiyomi le demande une seule fois",
-    "Chaque disposition a maintenant sa propre barre latérale : des lettres où aller directement dans la bibliothèque et dans vos fichiers locaux, ou une poignée à faire glisser. Dans vos fichiers locaux, un appui long sur un dossier le sélectionne, et vous pouvez supprimer des dossiers entiers",
-    "Les vidéos ont une image et leur durée dans la liste. Les trois points du lecteur vidéo montrent le nom et la taille du fichier, et permettent de le mettre à la corbeille ou de le supprimer. Les mises à jour peuvent être effacées, comme l’historique",
-    "Le magasin d’extensions de la communauté Keiyoushi est présent dès le départ. Il n’est pas géré par Runiyomi, et vous pouvez le retirer dans Paramètres, Explorer",
-    "Quand vous retirez un magasin d’extensions, ses extensions et ses mangas le montrent, et un seul geste fait tout revenir",
-    "Après environ deux semaines avec une disposition, Runiyomi vous demande une seule fois votre avis, avec un à cinq cubes. Vous pouvez passer la question ou la désactiver dans Paramètres, Apparence"
-  ],
   "features_title": "Déjà dans l’application",
   "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",
   "features": [
@@ -72,8 +60,8 @@
       "Catégories, tri et filtres, une barre A–Z pour les longues listes et votre dernier chapitre à portée de doigt. Les nouveaux chapitres sont recherchés deux fois par jour."
     ],
     [
-      "Suivi et sauvegardes",
-      "Gardez AniList, MyAnimeList et d’autres à jour, et restaurez les sauvegardes faites dans Mihon."
+      "Suivi, sauvegardes et synchronisation",
+      "Gardez AniList, MyAnimeList et d’autres à jour, et restaurez les sauvegardes faites dans Mihon. Si vous vous connectez, tous vos téléphones partagent une bibliothèque."
     ],
     [
       "Jour et nuit",
@@ -142,7 +130,7 @@
     ],
     [
       "Runiyomi sait-il ce que je lis ?",
-      "Non. L’application n’a pas de compte et ne nous envoie pas ce que vous lisez. Nous comptons seulement les téléchargements de l’application : la version, le fichier, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, nous recevons aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé."
+      "Pas sans compte : rien de ce que vous lisez ne nous est alors envoyé. Si vous vous connectez, votre bibliothèque est enregistrée pour que vos téléphones la partagent, et la page de confidentialité dit exactement quoi. Pour tout le monde, nous comptons les téléchargements de l’application : la version, le fichier, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, nous recevons aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé."
     ]
   ],
   "source_title": "Code source",
@@ -229,5 +217,102 @@
       "Touchez Installer, puis Ouvrir."
     ],
     "done": "Terminé"
-  }
+  },
+  "privacy": {
+    "title": "Confidentialité | Runiyomi",
+    "h1": "Confidentialité",
+    "intro": "Vous pouvez utiliser Runiyomi sans rien nous dire. La connexion ne sert qu’à retrouver sa bibliothèque sur plusieurs téléphones.",
+    "parts": [
+      [
+        "Sans compte",
+        "Votre bibliothèque, votre historique et vos réglages restent sur votre téléphone. Rien de ce que vous lisez ne nous est envoyé."
+      ],
+      [
+        "Ce qu’un compte enregistre",
+        "Les noms de vos mangas, leur source et leur adresse sur celle-ci, vos catégories et leur ordre, les mangas combinés, les liens de vos boutiques d’extensions, les chapitres lus, et où et quand vous vous êtes arrêté dans chaque manga."
+      ],
+      [
+        "Ce qui n’est jamais enregistré",
+        "Téléchargements, pages, couvertures, fichiers de votre téléphone, mots de passe, réglages de l’application et recherches. D’un manga local, seuls le nom et votre progression sont enregistrés."
+      ],
+      [
+        "Comment vous vous connectez",
+        "Avec Google, nous ne recevons que votre numéro de compte, pas votre nom ni votre adresse e-mail. Avec un e-mail, nous utilisons votre adresse seulement pour vous envoyer le code et, après la connexion, un message avec l’heure, l’appareil et le lieu approximatif, afin que vous remarquiez si ce n’était pas vous. Ils sont envoyés par le service Resend, qui garde un temps sa propre trace des e-mails envoyés. Nous ne gardons ni l’appareil ni le lieu, et de votre adresse seulement une forme brouillée qui suffit à vous reconnaître."
+      ],
+      [
+        "Qui peut le voir",
+        "Tout est envoyé chiffré et conservé dans une base de données chez Cloudflare. Rien n’est vendu, partagé ni utilisé pour la publicité. En toute honnêteté : la personne qui gère la base de données pourrait techniquement lire quels mangas contient un compte."
+      ],
+      [
+        "Combien de temps",
+        "Jusqu’à ce que vous supprimiez votre compte, ou après deux ans sans l’utiliser. En plus de votre dernière bibliothèque, il existe une copie plus ancienne pour annuler une erreur. Après la suppression, les copies de sécurité de la base de données peuvent mettre jusqu’à 30 jours à expirer."
+      ],
+      [
+        "Protection contre les abus",
+        "Pour que personne ne surcharge le service, nous comptons les connexions par adresse internet. L’adresse est brouillée et le compte disparaît le lendemain."
+      ],
+      [
+        "Ce qui est envoyé d’autre",
+        "Nous comptons les téléchargements de l’application et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles."
+      ],
+      [
+        "Voir ou supprimer",
+        "Sur la {account}, vous voyez quand votre bibliothèque a été enregistrée et pouvez tout supprimer d’un coup. Dans l’application, c’est sous Plus → Compte. Pour vos questions, il y a un {contact}."
+      ]
+    ],
+    "account": "page du compte",
+    "contact": "formulaire de contact",
+    "changed": "Dernière modification : {date}"
+  },
+  "account": {
+    "title": "Se connecter | Runiyomi",
+    "h1": "Se connecter",
+    "text": "Votre bibliothèque se synchronise dans l’application. Ici, vous pouvez voir quand elle a été enregistrée, vous déconnecter ou supprimer votre compte.",
+    "google": "Continuer avec Google",
+    "email": "Continuer avec un e-mail",
+    "email_label": "Adresse e-mail",
+    "send": "Envoyer le code",
+    "sent": "Un code a été envoyé à {email}. Il est valable dix minutes.",
+    "code_label": "Code à six chiffres",
+    "sign_in": "Se connecter",
+    "other": "Utiliser une autre adresse",
+    "off": "La connexion n’est pas possible pour le moment. Réessayez plus tard.",
+    "saved": "Votre bibliothèque a été enregistrée le {date}. Elle occupe {size} Ko.",
+    "nothing": "Rien n’est encore enregistré dans ce compte.",
+    "sign_out": "Se déconnecter",
+    "delete": "Supprimer le compte",
+    "sure": "Supprimer le compte et tout ce qui a été enregistré ? C’est définitif. La bibliothèque de votre téléphone reste.",
+    "sure_yes": "Oui, tout supprimer",
+    "sure_no": "Annuler",
+    "deleted": "Votre compte et tout son contenu ont été supprimés.",
+    "error_email": "Cela ne ressemble pas à une adresse e-mail.",
+    "error_code": "Ce code n’est pas bon ou est trop ancien.",
+    "error_many": "Trop d’essais. Réessayez plus tard.",
+    "error_google": "La connexion avec Google n’a pas fonctionné. Réessayez.",
+    "error": "Un problème est survenu. Réessayez plus tard.",
+    "h1_in": "Votre compte",
+    "nav_in": "Compte",
+    "create": "Créer un compte",
+    "hint": "Pas de mot de passe : nous vous envoyons un code par e-mail.",
+    "make": "Le créer maintenant",
+    "none": "Il n’y a pas encore de compte avec {email}.",
+    "none_google": "Il n’y a pas encore de compte avec ce compte Google.",
+    "had": "Vous aviez déjà un compte, vous y êtes donc connecté.",
+    "made": "Votre compte est prêt. Pour synchroniser votre bibliothèque, connectez-vous aussi dans l’application, sous Plus → Compte.",
+    "everywhere": "Se déconnecter partout",
+    "everywhere_done": "Vous êtes déconnecté sur tous les téléphones et navigateurs.",
+    "code_h1": "Votre code",
+    "code_text": "Copiez-le, puis revenez dans Runiyomi et collez-le.",
+    "copy": "Copier le code",
+    "copied": "Copié",
+    "code_missing": "Il n’y a pas de code ici. Ouvrez encore une fois le lien de l’e-mail.",
+    "code_title": "Votre code | Runiyomi"
+  },
+  "news_version": "0.16.0",
+  "news": [
+    "Votre bibliothèque sur tous vos téléphones : connectez-vous sous Plus → Compte, avec Google ou avec un code par e-mail. C’est facultatif, et tout fonctionne aussi sans",
+    "Un chapitre lu sur un téléphone compte comme lu sur l’autre, qui l’ouvre aussi à la page où vous vous êtes arrêté",
+    "Seuls les noms, l’ordre et la progression sont enregistrés, jamais les téléchargements ni les pages. Si les deux téléphones ont déjà une bibliothèque, vous choisissez ce qui se passe, et l’application fait une sauvegarde avant de changer quoi que ce soit",
+    "Déconnectez-vous ou supprimez votre compte à tout moment, dans l’application ou sur le site. La nouvelle page de confidentialité dit en mots simples ce qui est enregistré"
+  ]
 }

@@ -46,6 +46,8 @@ import mihon.core.metro.IsDebugBuild
 import mihon.domain.extension.interactor.GetExtensionStoreCountAsFlow
 import mihon.domain.extension.repository.ExtensionStoreRepository
 import nl.adaptivity.xmlutil.serialization.XML
+import runiyomi.account.AccountPreferences
+import runiyomi.account.AccountSync
 import runiyomi.combine.CombinedEntries
 import runiyomi.combine.CombinedManga
 import runiyomi.extension.DefaultExtensionStore
@@ -57,6 +59,7 @@ import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
+import runiyomi.update.AppUpdateTimes
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.ResetCategoryFlags
@@ -115,9 +118,13 @@ interface AppGraph : ViewModelGraph {
     val downloadManager: DownloadManager
 
     val updateChecker: AppUpdateChecker
+
+    val appUpdateTimes: AppUpdateTimes
     val layoutRatings: LayoutRatings
     val keepReadingFinder: KeepReadingFinder
     val longJobs: LongJobs
+    val accountSync: AccountSync
+    val accountPreferences: AccountPreferences
     val defaultExtensionStore: DefaultExtensionStore
     val removedStores: RemovedStores
 

@@ -2,8 +2,8 @@
 """Writes the website's pages in every language: python3 site/build.py
 
 The texts are in site/words, one file per language, and the pages in site/*.html. The version, its notes and its files come
-from website/updates.json. This script writes index.html, 404.html, offline.html, releases.json, sitemap.xml and the kept
-files' version in sw.js. The rest of website/ is edited by hand.
+from website/updates.json. This script writes index.html, 404.html, privacy/, account/, code/, offline.html, releases.json,
+sitemap.xml and the kept files' version in sw.js. The rest of website/ is edited by hand.
 
 A new version's notes need translating too: until a language has them, --english-news shows them in English there.
 """
@@ -16,18 +16,29 @@ CODE = "https://github.com/rubiks001/runiyomi"
 # In the order of the menu. The value is the Open Graph locale.
 LANGUAGES = {"en": "en_GB", "es": "es_ES", "pt": "pt_BR", "fr": "fr_FR", "de": "de_DE", "id": "id_ID",
              "ru": "ru_RU", "ar": "ar_AR", "ja": "ja_JP", "ko": "ko_KR", "zh": "zh_CN"}
+CONTACT = "https://rubiks.website/contact?app=runiyomi"  # The form on the Rubiks website, with Runiyomi already chosen.
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
+PRIVACY_CHANGED = "2027-01-01"  # Change it together with what the privacy page says.
 SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
+# These are laid over the first picture, to move in pieces (style.css).
+MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
 WORKS = {"bj": "Give My Regards to Black Jack", "pc": "Pepper&Carrot", "cam": "Caminandes", "nemo": "Little Nemo",
          "hok": "Hokusai Manga", "tago": "Tagosaku to Mokube"}
-WORKS_IN = {"ja": {"bj": "『ブラックジャックによろしく』", "pc": "『Pepper&Carrot』", "cam": "『Caminandes』", "nemo": "『リトル・ニモ』",
-                   "hok": "『北斎漫画』", "tago": "『田吾作と杢兵衛の東京見物』"}}
+# The titles they were published under, where there are any, and the names Pepper&Carrot goes by on its own website.
+WORKS_IN = {
+    "ja": {"bj": "『ブラックジャックによろしく』", "pc": "『ペッパー＆キャロット』", "cam": "『Caminandes』", "nemo": "『リトル・ニモ』", "hok": "『北斎漫画』", "tago": "『田吾作と杢兵衛の東京見物』"},
+    "ko": {"bj": "《헬로우 블랙잭》", "pc": "《후추와 당근》", "cam": "《Caminandes》", "nemo": "《리틀 니모》", "hok": "《호쿠사이 만화》", "tago": "《다고사쿠와 모쿠베》"},
+    "zh": {"bj": "《医界风云》", "pc": "《小辣椒与萝卜头》", "cam": "《Caminandes》", "nemo": "《小尼莫梦乡历险记》", "hok": "《北斋漫画》", "tago": "《田吾作与杢兵卫》"},
+    "ru": {"nemo": "«Малыш Немо»", "hok": "«Манга Хокусая»", "tago": "«Тагосаку и Мокубэ»"},
+    "ar": {"nemo": "نيمو الصغير", "hok": "مانغا هوكوساي", "tago": "تاغوساكو وموكوبي"},
+    "es": {"pc": "Pimienta y Zanahoria"},
+}
 # Opens with the answer to a question.
 CUBE = ('<svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/>'
         '<path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/>'
         '<path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg>')
 LARGER = '<svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg>'
-MODULES = ["arrive", "cube", "box", "get", "hero", "signal", "viewer"]
+MODULES = ["bar", "arrive", "cube", "box", "get", "hero", "signal", "viewer"]
 # A drawing for each feature, in the order of the texts. Under the pointer it acts out what the feature does (style.css).
 # p is purple, l lilac, w paper, and s only a line.
 ACTS = {
@@ -50,7 +61,7 @@ data = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":")
 link = lambda url, text: f'<a href="{url}">{text}</a>'
 home = lambda lang: "/" if lang == "en" else f"/{lang}/"
 code = lambda lang: CODES.get(lang, lang)
-write = lambda path, text: (path.parent.mkdir(exist_ok=True), path.write_text(text, encoding="utf-8"))
+write = lambda path, text: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(text, encoding="utf-8"))
 
 
 def fill(name, values):
@@ -89,6 +100,57 @@ def releases(android):
     return files
 
 
+def addresses(at):
+    """A page's address in every language, as search engines want it."""
+    return [(code(lang), SITE + home(lang) + at[1:]) for lang in LANGUAGES] + [("x-default", SITE + at)]
+
+
+alternates = lambda at: "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in addresses(at))
+
+
+def around(at, lang, everyone, texts):
+    """The top and the bottom that the pages have in common. at is the page's address in English."""
+    values = texts | {
+        "home": home(lang), "home_label": texts["home"], "at": "" if at == "/" else home(lang),
+        # The address with ?lang= also remembers the choice, see worker.js.
+        "languages": "".join(f'<a href="{at}?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
+        "report_link": CONTACT, "disclaimer": safe(everyone[lang]["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
+    }
+    return {"header": fill("header.html", values), "footer": fill("footer.html", values), "report_link": CONTACT}
+
+
+def plain(name, lang, everyone):
+    """The privacy page, the account page, and the one that copies the code from an email."""
+    words, at = everyone[lang], f"/{name}/"
+    texts, own = escaped(words), words["account" if name == "code" else name]
+    values = texts | around(at, lang, everyone, texts) | {
+        "lang": code(lang), "home": home(lang), "dir": ' dir="rtl"' if lang == "ar" else "",
+        "title": texts["account"]["code_title"] if name == "code" else texts[name]["title"], "h1": texts["account"]["code_h1"] if name == "code" else texts[name]["h1"], "page_words": {"dark": words["js"]["dark"], "light": words["js"]["light"]},
+    }
+    if name == "privacy":
+        links = {"account": link(f"{home(lang)}account/", safe(own["account"])), "contact": link(CONTACT, safe(own["contact"]))}
+        changed = safe(own["changed"]).format(date=f'<time datetime="{PRIVACY_CHANGED}">{PRIVACY_CHANGED}</time>')
+        values |= {"intro": texts[name]["intro"], "script": "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}privacy/">\n{alternates(at)}',
+                   "content": "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + f'\n  <p class="note">{changed}</p>'}
+    elif name == "code":
+        values |= {"intro": texts["account"]["code_text"], "script": "code", "find": '<meta name="robots" content="noindex">',
+                   "page_words": values["page_words"] | {"copied": own["copied"]}, "content": fill("code.html", values).rstrip()}
+    else:
+        said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
+        values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said,
+                   "content": fill("account.html", values).rstrip()}
+    return fill("plain.html" if name == "privacy" else "door.html", values | {"page_words": data(values["page_words"])})
+
+
+def picture(lang, name):
+    """Every language has the app in its own language, and English is the one without a folder."""
+    return f"/brand/{name}" if lang == "en" else f"/brand/{lang}/{name}"
+
+
+def shown(lang, shot):
+    return picture(lang, f"layout-{shot}.webp")
+
+
 def page(lang, words, android, files, everyone):
     version, texts = android["version"], escaped(words)
     works = {key: f"<cite>{safe(name)}</cite>" for key, name in (WORKS | WORKS_IN.get(lang, {})).items()}
@@ -103,34 +165,28 @@ def page(lang, words, android, files, everyone):
     questions = lambda items: "\n".join(f'    <details class="ask" name="ask"><summary><h3>{safe(head)}</h3>{CUBE}</summary><p>{safe(text)}</p></details>' for head, text in items)
     captions = [words["layouts_page"] if shot == "page" else words["layouts_history"].replace("{n}", shot[8:].capitalize()) if shot.startswith("history-") else shot.capitalize()
                 for shot in SHOTS]
-    alternates = [(code(other), SITE + home(other)) for other in LANGUAGES] + [("x-default", SITE + "/")]
     search = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f"{SITE}/#site", "url": f"{SITE}/", "name": "Runiyomi", "inLanguage": [code(other) for other in LANGUAGES]},
         {"@type": "WebPage", "@id": f"{SITE}{home(lang)}", "url": f"{SITE}{home(lang)}", "name": words["title"], "description": words["description"],
          "inLanguage": code(lang), "isPartOf": {"@id": f"{SITE}/#site"}, "about": {"@id": f"{SITE}/#app"}},
         {"@type": "MobileApplication", "@id": f"{SITE}/#app", "name": "Runiyomi", "url": f"{SITE}/", "description": words["app_text"],
          "applicationCategory": "EntertainmentApplication", "operatingSystem": "Android 8.0 or later", "softwareVersion": version,
-         "downloadUrl": SITE + files[0]["url"], "image": f"{SITE}/brand/share.png", "screenshot": [f"{SITE}/brand/layout-{shot}.webp" for shot in SHOTS],
+         "downloadUrl": SITE + files[0]["url"], "image": SITE + picture(lang, "share.png"), "screenshot": [SITE + shown(lang, shot) for shot in SHOTS],
          "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.apache.org/licenses/LICENSE-2.0",
          "sameAs": [CODE], "author": {"@type": "Organization", "name": "Rubiks", "url": "https://rubiks.website/"}}]}
-    return texts | {
+    return texts | around("/", lang, everyone, texts) | {
         "lang": code(lang), "dir": ' dir="rtl"' if lang == "ar" else "", "site": SITE, "home": home(lang), "home_label": texts["home"], "locale": LANGUAGES[lang],
-        "alternates": "\n".join(f'<link rel="alternate" hreflang="{key}" href="{url}">' for key, url in alternates),
+        "alternates": alternates("/"), "share": SITE + picture(lang, "share.png"),
         "search": data(search),
         # Fetched at once instead of one after the other.
         "modules": "\n".join(f'<link rel="modulepreload" href="/{name}.js" fetchpriority="low">' for name in MODULES),
         "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}, "get": words["get"] | {"close": words["close"], "download": words["js"]["download"]}}),
         "lost_words": data(words["lost"]),
-        # The address with ?lang= also remembers the choice, see worker.js.
-        "languages": "".join(f'<a href="/?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
         "new": texts["new"].replace("{v}", version), "news": lines(news or android["notes"], marked),
         "features": articles(words["features"]), "questions": questions(words["questions"]), "planned": lines(words["planned"]),
-        "shots": "\n".join(f'    <figure><a class="shot {shot.replace("-", " ")}" href="/brand/layout-{shot}.webp"><img src="/brand/layout-{shot}.webp" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
+        "shots": "\n".join(f'    <figure><a class="shot {shot.replace("-", " ")}" href="{shown(lang, shot)}"><img src="{shown(lang, shot)}" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
                            for shot, alt, name in zip(SHOTS, texts["layouts_alt"], captions)),
         "credits": safe(words["credits"]).format(**credits), "source": safe(words["source"]).format(github=link(CODE, "GitHub")),
-        # The form on the Rubiks website, with Runiyomi already chosen.
-        "report_link": "https://rubiks.website/contact?app=runiyomi",
-        "disclaimer": safe(words["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
         "plain_downloads": "".join(f'<p><a href="{file["url"]}">{texts["js"][file["arch"]].replace("{mb}", file["mb"])}</a></p>' for file in files),
     }
 
@@ -156,13 +212,22 @@ def main():
         values, folder = page(lang, words[lang], android, files, words), WEB if lang == "en" else WEB / lang
         write(folder / "index.html", fill("page.html", values))
         write(folder / "404.html", fill("lost.html", values))
+        for name in ("privacy", "account", "code"):
+            write(folder / name / "index.html", plain(name, lang, words))
     write(WEB / "offline.html", fill("offline.html", {"offline_words": data({lang: words[lang]["offline"] | {"code": code(lang)} for lang in LANGUAGES})}))
 
-    pictures = "".join(f"\n    <image:image><image:loc>{SITE}/brand/layout-{shot}.webp</image:loc></image:image>" for shot in SHOTS)
-    others = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in [(code(lang), SITE + home(lang)) for lang in LANGUAGES] + [("x-default", SITE + "/")])
-    entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}</loc>\n    <lastmod>{datetime.date.today()}</lastmod>{others}{pictures if lang == 'en' else ''}\n  </url>" for lang in LANGUAGES)
+    pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
+    others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
+    entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
+
+    # The pages allow no styles of their own, so the pieces that move in each language are in the one for all.
+    style = (WEB / "style.css").read_text(encoding="utf-8")
+    moving = "\n".join("  " + " ".join(f":lang({lang}) .{shot.replace('-', '.')} {{ --shot: url({shown(lang, shot)}); }}" for shot in MOVING)
+                       for lang in LANGUAGES if lang != "en")
+    write(WEB / "style.css", re.sub(r"(  /\* Pictures by language, from build\.py\. \*/\n).*?(  /\* End\. \*/)", lambda found: f"{found[1]}{moving}\n{found[2]}", style, flags=re.S))
 
     # Phones only fetch the offline page again when sw.js itself has changed.
     worker = (WEB / "sw.js").read_text(encoding="utf-8")

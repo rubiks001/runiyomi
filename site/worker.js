@@ -1,7 +1,10 @@
+import { accounts, clean } from "./accounts.js";
 import { count, counts, download } from "./counts.js";
+import { google } from "./google.js";
 import { ratings } from "./ratings.js";
 
-// Sends a visit to the home page to the visitor's language. Every other address is served as it is.
+// Sends a visit to these pages to the visitor's language. Every other address is served as it is.
+const PAGES = ["/", "/privacy/", "/account/"];
 // The choice made in the language menu counts first, then the country, then the browser's languages, then English.
 export const PLACES = {
   es: "ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ",
@@ -21,7 +24,7 @@ const byCountry = Object.fromEntries(LANGUAGES.flatMap((lang) => PLACES[lang].sp
 // Search engines and link previews get the address they asked for.
 export const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|embedly|lighthouse|headless/i;
 
-const home = (lang) => (lang === "en" ? "/" : `/${lang}/`);
+const inLanguage = (lang, page) => (lang === "en" ? page : `/${lang}${page}`);
 
 function fromBrowser(header) {
   const wanted = (header ?? "").split(",").map((item) => {
@@ -46,14 +49,16 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/counts") return counts(request, env);
     if (url.pathname === "/ratings") return ratings(request, env);
+    if (url.pathname.startsWith("/api/")) return accounts(request, env, context);
+    if (url.pathname.startsWith("/auth/")) return google(request, env);
     if (url.pathname.startsWith("/downloads/")) {
       const file = await env.ASSETS.fetch(request), found = file.ok && download(request);
       if (found) context.waitUntil(count(request, env, found));
       return file;
     }
-    if (url.pathname !== "/") return env.ASSETS.fetch(request);
+    if (!PAGES.includes(url.pathname)) return env.ASSETS.fetch(request);
 
-    const go = (lang, headers) => new Response(null, { status: 302, headers: { Location: home(lang) + url.search, "Cache-Control": "no-store", ...headers } });
+    const go = (lang, headers) => new Response(null, { status: 302, headers: { Location: inLanguage(lang, url.pathname) + url.search, "Cache-Control": "no-store", ...headers } });
     const asked = url.searchParams.get("lang");
     if (asked !== null) {
       url.searchParams.delete("lang");
@@ -64,5 +69,9 @@ export default {
     const lang = pick({ cookie: headers.get("Cookie"), agent: headers.get("User-Agent"), country: request.cf?.country, languages: headers.get("Accept-Language") });
     if (lang !== "en") return go(lang);
     return env.ASSETS.fetch(request);
+  },
+  /** Every day, see "triggers" in wrangler.jsonc. */
+  async scheduled(event, env) {
+    await clean(env);
   },
 };
