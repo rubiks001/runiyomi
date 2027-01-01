@@ -340,7 +340,7 @@ footer { background: var(--raised); padding-block: 2.5rem 3rem; }
 .account .actions .button { flex: 1 1 11rem; width: auto; }
 .account #sure { margin-top: 1.5rem; padding: 1.25rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--raised); }
 /* Authors and admins */
-.account #request, .account #confirm { display: grid; gap: 1.25rem; }
+.account #request, .account #confirm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; overflow-wrap: anywhere; }
 .account #confirm { gap: .75rem; }
 .account #request[hidden], .account #confirm[hidden] { display: none; }
 .account label small { color: var(--quiet); font-size: .95rem; font-weight: 500; }
