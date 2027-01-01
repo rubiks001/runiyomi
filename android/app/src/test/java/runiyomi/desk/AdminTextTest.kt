@@ -1,0 +1,91 @@
+package runiyomi.desk
+
+import io.kotest.matchers.shouldBe
+import kotlinx.serialization.json.Json
+import org.junit.jupiter.api.Test
+import java.io.File
+import java.time.LocalDate
+
+/** What the admin pages say, and what they send. */
+class AdminTextTest {
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun `The activity says who did what`() {
+        Entry(who = "a@b.c", what = "yes", about = "Kim", was = "out").did shouldBe "let back in"
+        Entry(who = "a@b.c", what = "yes", about = "Kim", was = "asked").did shouldBe "accepted"
+        Entry(who = "a@b.c", what = "in", was = "google").did shouldBe "signed in with Google"
+        // Something newer than this app is still shown
+        Entry(who = "a@b.c", what = "flew").did shouldBe "flew"
+    }
+
+    @Test
+    fun `A change says how it was before`() {
+        Entry(who = "a", what = "rights", was = "authors", note = "authors, surveys").said shouldBe "Authors → Authors, Surveys"
+        Entry(who = "a", what = "rights", was = "authors", note = "").said shouldBe "Authors → Nothing"
+        Entry(who = "a", what = "setting", was = "Open", note = "Paused").said shouldBe "Open → Paused"
+        Entry(who = "a", what = "more", was = "asked", note = "Which one?").said shouldBe "“Which one?”"
+        Entry(who = "a", what = "yes").said shouldBe null
+    }
+
+    @Test
+    fun `A yearly event can go on into the next year`() {
+        val event = YearlyEvent(on = true, open = false, starts = "2027-12-01", ends = "2027-12-31", from = "12-01", to = "12-31")
+        event.says(LocalDate.of(2027, 1, 1)) shouldBe "It opens on 1 December 2027, in 334 days, and ends on 31 December 2027."
+        event.copy(open = true).says(LocalDate.of(2027, 12, 31)) shouldBe "It’s open now, until 31 December 2027. 1 day left."
+        event.copy(on = false).says(LocalDate.of(2027, 1, 1)) shouldBe "It’s turned off, so the app doesn’t show it."
+    }
+
+    @Test
+    fun `A message needs a title and a text, in English first`() {
+        val hello = MessageWords("Hello", "We are back.")
+        messageProblem(mapOf("en" to hello)) shouldBe null
+        messageProblem(emptyMap()) shouldBe "en"
+        messageProblem(mapOf("en" to MessageWords("Hello", " "))) shouldBe "en"
+        messageProblem(mapOf("en" to hello, "de" to MessageWords("Hallo"))) shouldBe "de"
+        messageWords(mapOf("zh" to hello, "de" to MessageWords(" ", ""), "en" to MessageWords(" Hello ", "We are back.\n"))) shouldBe mapOf("en" to hello, "zh" to hello)
+        Entry(who = "a", what = "message-add", about = "Hello", note = "2027-01-10 to 2027-01-12").said shouldBe "10 Jan 2027 to 12 Jan 2027"
+    }
+
+    private val tea = Words("Tea or coffee?", listOf("Tea", "Coffee"))
+
+    @Test
+    fun `A survey needs an English question and two to six answers`() {
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea)) shouldBe null
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea.copy(question = ""))) shouldBe "en"
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea.copy(answers = listOf("Tea")))) shouldBe "en"
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea.copy(answers = List(7) { "Tea $it" }))) shouldBe "en"
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea.copy(answers = listOf("Tea", "x".repeat(81))))) shouldBe "en"
+        surveyProblem(Survey.CUBES, mapOf("en" to Words("How is it?"))) shouldBe null
+    }
+
+    @Test
+    fun `Another language has as many answers, or none of it`() {
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea, "de" to Words("Tee oder Kaffee?", listOf("Tee")))) shouldBe "de"
+        surveyProblem(Survey.CHOICE, mapOf("en" to tea, "de" to Words("", listOf("Tee", "Kaffee")))) shouldBe "de"
+        surveyWords(Survey.CHOICE, mapOf("en" to tea, "de" to Words(" ", listOf(" ")))) shouldBe mapOf("en" to tea)
+        surveyWords(Survey.CUBES, mapOf("en" to tea)) shouldBe mapOf("en" to Words("Tea or coffee?"))
+    }
+
+    @Test
+    fun `The languages are sent in one order, or a survey that started would look changed`() {
+        surveyWords(Survey.CHOICE, mapOf("zh" to tea, "de" to tea, "en" to tea, "ar" to tea)).keys.toList() shouldBe listOf("en", "ar", "de", "zh")
+    }
+
+    @Test
+    fun `The ready-made questions are in every language`() {
+        val ready = json.decodeFromString<List<ReadySurvey>>(File("src/main/assets/desk/surveys.json").readText())
+        ready.isNotEmpty() shouldBe true
+        ready.forEach {
+            it.words.keys shouldBe (SURVEY_LANGUAGES + "en").toSet()
+            surveyProblem(it.kind, it.words) shouldBe null
+        }
+    }
+
+    @Test
+    fun `An answer of the website with something new in it can still be read`() {
+        json.decodeFromString<Admin>("""{"email":"a@b.c","super":true,"rights":["authors"],"agreed":true,"terms":"2027-01-01","new":1}""") shouldBe
+            Admin("a@b.c", isSuper = true, rights = listOf("authors"), agreed = true, terms = "2027-01-01")
+    }
+}

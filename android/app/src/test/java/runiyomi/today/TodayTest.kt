@@ -47,6 +47,58 @@ class TodayTest {
     }
 
     @Test
+    fun `The website says how soon it can be asked again`() = runTest {
+        coEvery { website.load(any()) } returns News(again = 900)
+        today.refresh(day, "en", now = 0)
+        today.refresh(day, "en", now = 899_000)
+        coVerify(exactly = 1) { website.load(any()) }
+        today.refresh(day, "en", now = 900_000)
+        coVerify(exactly = 2) { website.load(any()) }
+        // Whatever it says, it isn't asked all the time
+        coEvery { website.load(any()) } returns News(again = 0)
+        today.refresh(day, "en", now = 2_000_000)
+        today.refresh(day, "en", now = 2_100_000)
+        coVerify(exactly = 3) { website.load(any()) }
+    }
+
+    @Test
+    fun `A connection that comes back is used at once, but a website that says no gets a rest`() = runTest {
+        coEvery { website.load(any()) } throws IOException()
+        today.refresh(day, "en", now = 0)
+        today.refresh(day, "en", now = 60_000)
+        coVerify(exactly = 2) { website.load(any()) }
+        coEvery { website.load(any()) } throws AccountRefusal("503", 503)
+        today.refresh(day, "en", now = 120_000)
+        today.refresh(day, "en", now = 180_000)
+        coVerify(exactly = 3) { website.load(any()) }
+    }
+
+    @Test
+    fun `A message is shown once, the oldest first`() = runTest {
+        val (first, second) = Message(1, "Hello", "We are back.") to Message(2, "News", "Look here.", "https://example.com")
+        coEvery { website.load(any()) } returns News(messages = listOf(first, second))
+        today.refresh(day, "en")
+        today.toShow() shouldBe first
+        today.shown(first)
+        today.toShow() shouldBe second
+        today.shown(second)
+        today.toShow() shouldBe null
+        today.refresh(day.plusDays(1), "en")
+        today.toShow() shouldBe null
+    }
+
+    @Test
+    fun `A message waits until someone new has set up the app, and leads only to safe places`() = runTest {
+        base.shownOnboardingFlow.set(false)
+        coEvery { website.load(any()) } returns News(messages = listOf(Message(1, "Hello", "We are back.", "javascript:alert(1)")))
+        today.refresh(day, "en")
+        today.toShow() shouldBe null
+        base.shownOnboardingFlow.set(true)
+        today.toShow()?.safeLink shouldBe null
+        Message(1, "", "", "https://example.com").safeLink shouldBe "https://example.com"
+    }
+
+    @Test
     fun `Another language is asked for at once`() = runTest {
         today.refresh(day, "en")
         today.refresh(day, "de")

@@ -2,6 +2,7 @@
 import { answer, read, Refusal } from "./accounts.js";
 import { needs } from "./admin.js";
 import { today } from "./counts.js";
+import { messages } from "./messages.js";
 import { best, LAYOUTS, rank, sums } from "./ratings.js";
 import { asked, coming, isDay, line } from "./surveys.js";
 
@@ -75,11 +76,14 @@ async function set(request, env) {
 
 // ---- What the app asks for each day ----
 
+/** In seconds. The app asks again after this while it's open. With very many people it can be longer, so that the free plan is enough. */
+const AGAIN = 900;
+
 /** Nothing of an event is in here before it opens. */
 async function daily(request, env) {
-  const lang = new URL(request.url).searchParams.get("lang") ?? "en", [layout, event, surveys] = await Promise.all([stored(env, "layout", ""), stored(env, "event", EVENT), asked(env, lang)]);
-  const { open, starts, ends } = season(event, today());
-  return answer(200, { layout: (layout === "BEST" ? await highest(env) : layout) || null, event: event.on && open ? { name: event.name, starts, ends } : null, surveys }, { "Cache-Control": "public, max-age=600" });
+  const lang = new URL(request.url).searchParams.get("lang") ?? "en", [layout, event, surveys, open] = await Promise.all([stored(env, "layout", ""), stored(env, "event", EVENT), asked(env, lang), messages(env, lang)]);
+  const { open: isOn, starts, ends } = season(event, today());
+  return answer(200, { layout: (layout === "BEST" ? await highest(env) : layout) || null, event: event.on && isOn ? { name: event.name, starts, ends } : null, surveys, messages: open, again: AGAIN }, { "Cache-Control": "public, max-age=600" });
 }
 
 export const PLAN_ROUTES = { "GET /api/admin/schedule": schedule, "POST /api/admin/event": plan, "GET /api/admin/settings": settings, "POST /api/admin/setting": set, "GET /api/today": daily };

@@ -91,6 +91,7 @@ import java.io.IOException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
@@ -125,6 +126,11 @@ import runiyomi.theme.InkTransition
 import runiyomi.theme.OpeningMode
 import runiyomi.trash.UndoMessages
 import runiyomi.update.AppUpdateWorker
+import runiyomi.desk.AdminScreen
+import runiyomi.desk.AuthorScreen
+import runiyomi.language.LanguageDialog
+import runiyomi.today.Message
+import runiyomi.today.MessageDialog
 import runiyomi.today.Survey
 import runiyomi.today.SurveyDialog
 import runiyomi.update.WhatsNew
@@ -168,6 +174,7 @@ class MainActivity : BaseActivity() {
 
     private var layoutToRate by mutableStateOf<AppLayout?>(null)
     private var surveyToAsk by mutableStateOf<Survey?>(null)
+    private var messageToShow by mutableStateOf<Message?>(null)
 
     @Inject private lateinit var localReader: LocalReader
 
@@ -224,6 +231,24 @@ class MainActivity : BaseActivity() {
         if (isOpenedByUser && !preferences.showWhatsNew.get()) {
             layoutToRate = graph.layoutRatings.toAsk()
             if (layoutToRate == null) surveyToAsk = graph.today.toAsk()
+        }
+        // Someone who is setting up the app has enough to read for now
+        if (preferences.shownOnboardingFlow.get()) {
+            var mayAsk = isOpenedByUser && layoutToRate == null && !preferences.showWhatsNew.get()
+            graph.today.changes.onEach {
+                messageToShow = graph.today.toShow()
+                // Also when it arrives after the app was opened, but one question at a time
+                if (surveyToAsk != null) mayAsk = false
+                if (mayAsk) surveyToAsk = graph.today.toAsk()
+            }.launchIn(lifecycleScope)
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    graph.today.opened()
+                    delay(1.minutes)
+                }
+            }
         }
 
         setComposeContent {
@@ -398,13 +423,20 @@ class MainActivity : BaseActivity() {
                     val isHome = navigator.lastItem is HomeScreen
                     val question = layoutToRate?.takeIf { isHome }
                     val survey = surveyToAsk?.takeIf { isHome }
-                    if (question != null) {
+                    val message = messageToShow
+                    if (message != null && !isNews) {
+                        MessageDialog(message, onClose = { graph.today.shown(message) })
+                    } else if (question != null) {
                         RateLayoutDialog(question, onClose = { layoutToRate = null })
                     } else if (survey != null) {
                         SurveyDialog(survey, onClose = { surveyToAsk = null })
                     } else if (!isNews) {
                         NotificationQuestion.Dialog(preferences)
                     }
+                } else {
+                    val isChosen by preferences.choseLanguage.collectAsState()
+                    val isSetUp by preferences.shownOnboardingFlow.collectAsState()
+                    if (!isChosen && !isSetUp) LanguageDialog(onChosen = { preferences.choseLanguage.set(true) })
                 }
             }
         }
@@ -444,7 +476,6 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
         graph.layoutRatings.opened()
-        graph.today.opened()
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {
@@ -685,8 +716,13 @@ class MainActivity : BaseActivity() {
                 }
                 // Back from choosing a Google account in the browser
                 else if (intent.isAccountLink()) {
-                    val screen = AccountScreen(intent.data?.lastPathSegment)
-                    if (navigator.lastItem is AccountScreen) {
+                    val result = intent.data?.lastPathSegment
+                    val screen = when (intent.data?.host) {
+                        "author" -> AuthorScreen(result)
+                        "admin" -> AdminScreen(result)
+                        else -> AccountScreen(result)
+                    }
+                    if (navigator.lastItem::class == screen::class) {
                         // Popped and pushed at once, the old one would never be cleared
                         navigator.replace(screen)
                     } else {
@@ -727,7 +763,7 @@ private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
 
-private fun Intent.isAccountLink() = action == Intent.ACTION_VIEW && data?.host == "account" && scheme.orEmpty().startsWith("runiyomi")
+private fun Intent.isAccountLink() = action == Intent.ACTION_VIEW && data?.host in setOf("account", "author", "admin") && scheme.orEmpty().startsWith("runiyomi")
 
 /** Goes on while the phone sleeps, unlike the monotonic clock. */
 private val sinceStart get() = SystemClock.elapsedRealtime().milliseconds

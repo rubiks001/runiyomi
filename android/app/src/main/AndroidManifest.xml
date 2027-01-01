@@ -98,6 +98,8 @@
 
                 <data android:scheme="${accountScheme}" />
                 <data android:host="account" />
+                <data android:host="author" />
+                <data android:host="admin" />
             </intent-filter>
 
             <!-- Open backup files -->

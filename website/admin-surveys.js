@@ -1,14 +1,11 @@
 // Questions that the app asks once: writing them, and what people answered.
 import { bars, columns, counts } from "./admin-charts.js";
-import { button, busy, call, choice, date, done, make, number, paper, print, save } from "./admin-kit.js";
+import { button, busy, call, choice, date, done, field, LANGUAGES, languages, later, make, number, paper, print, save } from "./admin-kit.js";
 import { csv, steps } from "./report.js";
 import { READY } from "./survey-words.js";
 
-const LANGUAGES = ["ar", "de", "es", "fr", "id", "ja", "ko", "pt", "ru", "zh"], languages = new Intl.DisplayNames("en", { type: "language" });
 const KINDS = [["choice", "One of several answers"], ["cubes", "1 to 5 cubes"]];
-const later = (day, days) => new Date(Date.parse(day) + days * 86400_000).toISOString().slice(0, 10);
 const lines = (text) => text.split("\n").map((one) => one.trim()).filter(Boolean);
-const field = (label, input, hint) => make("label", {}, label, ...(hint ? [make("small", { text: hint })] : []), input);
 
 /** One language of a survey: the question, and the answers below each other. */
 function wording(lang, { question = "", answers = [] } = {}, locked) {

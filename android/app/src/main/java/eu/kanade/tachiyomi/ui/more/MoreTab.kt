@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalContext
 import mihon.app.di.appGraph
 import runiyomi.account.AccountScreen
 import runiyomi.account.accountSummary
+import runiyomi.desk.AdminScreen
+import runiyomi.desk.AuthorScreen
 import runiyomi.rubiks.MoreFromRubiksScreen
 import runiyomi.rubiks.SupportScreen
 import runiyomi.saved.SavedPagesScreen
@@ -74,6 +76,7 @@ data object MoreTab : Tab {
         val context = LocalContext.current
         val pages = remember { context.appGraph.rubiksPages }
         val page by pages.page.collectAsState()
+        val adminToken by remember { context.appGraph.adminPreferences.token }.changes().collectAsState(context.appGraph.adminPreferences.token.get())
         LaunchedEffect(Unit) { pages.load() }
         val downloadQueueState by viewModel.downloadQueueState.collectAsState()
         MoreScreen(
@@ -94,6 +97,8 @@ data object MoreTab : Tab {
             onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
             onClickRubiks = { navigator.push(MoreFromRubiksScreen()) },
             onClickSupport = { navigator.push(SupportScreen()) }.takeIf { page.takesDonations },
+            onClickPublish = { navigator.push(AuthorScreen()) },
+            onClickAdmin = { navigator.push(AdminScreen()) }.takeIf { adminToken.isNotEmpty() },
         )
     }
 }

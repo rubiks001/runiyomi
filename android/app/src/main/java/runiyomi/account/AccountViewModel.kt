@@ -8,7 +8,6 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +30,7 @@ class AccountViewModel(
     private val website: AccountWebsite,
     private val sync: AccountSync,
     val preferences: AccountPreferences,
-) : ViewModel() {
+) : ViewModel(), SignInActions {
 
     /**
      * @param doors the ways to sign in, null while that isn't known.
@@ -43,18 +42,18 @@ class AccountViewModel(
      * @param info what the website says is saved, null while that isn't known.
      */
     data class State(
-        val doors: AccountDoors? = null,
-        val isBusy: Boolean = false,
-        val isNew: Boolean = false,
-        val codeFor: String? = null,
-        val unknown: Proof? = null,
+        override val doors: AccountDoors? = null,
+        override val isBusy: Boolean = false,
+        override val isNew: Boolean = false,
+        override val codeFor: String? = null,
+        override val unknown: Proof? = null,
         val pending: Pending? = null,
-        val error: StringResource? = null,
+        override val error: StringResource? = null,
         val info: AccountInfo? = null,
         val waiting: Int = 0,
         val wasDeleted: Boolean = false,
         val hadOne: Boolean = false,
-    )
+    ) : SignInState
 
     data class Pending(val token: String, val door: String, val isMade: Boolean)
 
@@ -70,7 +69,10 @@ class AccountViewModel(
         sync.askAgain()
     }
 
-    fun loadDoors() = work { mutableState.update { it.copy(doors = null) }; mutableState.update { it.copy(doors = website.doors()) } }
+    override fun loadDoors() = work {
+        mutableState.update { it.copy(doors = null) }
+        mutableState.update { it.copy(doors = website.doors()) }
+    }
 
     private fun loadInfo() {
         viewModelScope.launch {
@@ -87,20 +89,20 @@ class AccountViewModel(
     }
 
     /** Signing in and creating an account look alike, but nobody gets an account without having chosen so. */
-    fun choose(isNew: Boolean) = mutableState.update { it.copy(isNew = isNew, unknown = null, codeFor = null, error = null) }
+    override fun choose(isNew: Boolean) = mutableState.update { it.copy(isNew = isNew, unknown = null, codeFor = null, error = null) }
 
-    fun sendCode(email: String) = work {
+    override fun sendCode(email: String) = work {
         website.sendCode(email.trim(), websiteLanguage(), mutableState.value.isNew)
         mutableState.update { it.copy(codeFor = email.trim()) }
     }
 
-    fun enterCode(code: String) = work {
+    override fun enterCode(code: String) = work {
         val email = mutableState.value.codeFor ?: return@work
         signIn(Proof.Email(email, code))
     }
 
     /** Creates the account that was missing, with the same code or the same answer of Google. */
-    fun createUnknown() {
+    override fun createUnknown() {
         val proof = mutableState.value.unknown ?: return
         mutableState.update { it.copy(isNew = true) }
         work { signIn(proof) }
@@ -150,10 +152,10 @@ class AccountViewModel(
         work { if (pending.isMade) website.delete(pending.token) else website.signOut(pending.token) }
     }
 
-    fun useOtherEmail() = mutableState.update { it.copy(codeFor = null, error = null) }
+    override fun useOtherEmail() = mutableState.update { it.copy(codeFor = null, error = null) }
 
     /** @return the page to open in the browser. */
-    fun googleAddress(): String {
+    override fun googleAddress(): String {
         val secret = website.newSecret()
         preferences.googleSecret.set(secret)
         preferences.googleIsNew.set(mutableState.value.isNew)
@@ -187,18 +189,20 @@ class AccountViewModel(
 
     fun deletionShown() = mutableState.update { it.copy(wasDeleted = false) }
 
-    private fun work(block: suspend () -> Unit): Job = viewModelScope.launch {
-        mutableState.update { it.copy(isBusy = true, error = null) }
-        try {
-            block()
-        } catch (e: AccountRefusal) {
-            mutableState.update { it.copy(error = errorText(e.reason)) }
-        } catch (_: IOException) {
-            mutableState.update { it.copy(error = MR.strings.account_problem_offline_now) }
-        } catch (_: SerializationException) {
-            mutableState.update { it.copy(error = MR.strings.account_problem_broken) }
-        } finally {
-            mutableState.update { it.copy(isBusy = false) }
+    private fun work(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            mutableState.update { it.copy(isBusy = true, error = null) }
+            try {
+                block()
+            } catch (e: AccountRefusal) {
+                mutableState.update { it.copy(error = errorText(e.reason)) }
+            } catch (_: IOException) {
+                mutableState.update { it.copy(error = MR.strings.account_problem_offline_now) }
+            } catch (_: SerializationException) {
+                mutableState.update { it.copy(error = MR.strings.account_problem_broken) }
+            } finally {
+                mutableState.update { it.copy(isBusy = false) }
+            }
         }
     }
 

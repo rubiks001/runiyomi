@@ -87,8 +87,8 @@ async function logout(request, env) {
 const starts = (state) => ["new", "no"].includes(state);
 
 async function look(request, env) {
-  const { state, email, pen, link, about, note, decided } = (await who(request, env)).author;
-  return answer(200, { state, email, pen, link, about, note, again: state === "no" ? decided + AGAIN : null, paused: starts(state) && await paused(env) });
+  const { state, email, pen, link, about, note, asked, decided } = (await who(request, env)).author;
+  return answer(200, { state, email, pen, link, about, note, asked, again: state === "no" ? decided + AGAIN : null, paused: starts(state) && await paused(env) });
 }
 
 /** Takes everything away. Who was refused or shut out is still recognised, or deleting would be a way around that. */

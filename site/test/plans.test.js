@@ -1,6 +1,8 @@
 // What admins plan: surveys, the yearly event and the settings, and what the app gets to see of it.
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { READY } from "../../website/survey-words.js";
 import { DAY, HOUR, start } from "./server.js";
 
 const BOSS = "boss@example.com", LIST = { ADMIN_EMAILS: BOSS }, SITE = { Origin: "https://runiyomi.rubiks.website" };
@@ -242,7 +244,7 @@ describe("the settings", () => {
 test("the app can ask every day without signing in, and other places can keep the answer for a while", async () => {
   const { s } = await open(), res = await s.call("/api/today");
   assert.match(res.headers.get("Cache-Control"), /^public, max-age=\d+$/);
-  assert.deepEqual(await res.json(), { layout: null, event: null, surveys: [] });
+  assert.deepEqual(await res.json(), { layout: null, event: null, surveys: [], messages: [], again: 900 });
 });
 
 test("an admin needs the right for each of them", async () => {
@@ -259,4 +261,8 @@ test("an admin needs the right for each of them", async () => {
     await send("rights", { id: 1, rights: [right] });
     for (const one of all) assert.notEqual((await go(one)).status, 403, `${one[1]} with`);
   }
+});
+
+test("the app has the same ready-made questions as the website", () => {
+  assert.deepEqual(JSON.parse(fs.readFileSync(new URL("../../android/app/src/main/assets/desk/surveys.json", import.meta.url), "utf8")), READY);
 });

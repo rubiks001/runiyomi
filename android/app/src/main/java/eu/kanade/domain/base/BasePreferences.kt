@@ -31,6 +31,9 @@ class BasePreferences(
         false,
     )
 
+    /** Whether someone new was asked which language the app should be in. */
+    val choseLanguage: Preference<Boolean> = preferenceStore.getBoolean(Preference.appStateKey("chose_language"), false)
+
     enum class ExtensionInstaller(val titleRes: StringResource, val requiresSystemPermission: Boolean) {
         LEGACY(MR.strings.ext_installer_legacy, true),
         PACKAGEINSTALLER(MR.strings.ext_installer_packageinstaller, true),

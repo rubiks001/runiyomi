@@ -2,18 +2,13 @@ package runiyomi.account
 
 import android.text.format.DateFormat
 import android.text.format.DateUtils
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
@@ -24,8 +19,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,12 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,17 +42,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -75,19 +55,14 @@ import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.relativeTimeSpanString
-import eu.kanade.tachiyomi.R
-import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.AccountCircle
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Info
-import mihon.icons.materialsymbols.rounded.Mail
 import mihon.icons.materialsymbols.rounded.Sync
 import mihon.icons.materialsymbols.rounded.Undo
-import runiyomi.brand.CubeAnimation
-import runiyomi.brand.CubeScene
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -150,121 +125,25 @@ private val widest = Modifier.widthIn(max = 480.dp).fillMaxWidth()
 private fun SignedOut(viewModel: AccountViewModel, state: AccountViewModel.State) {
     val wasSignedOut by viewModel.preferences.wasSignedOut.collectAsState()
     var usesEmail by rememberSaveable { mutableStateOf(false) }
-    // The keyboard takes half the screen then, so what is typed and the button below get the room
-    val isTyping = state.doors?.email == true && (usesEmail || state.codeFor != null)
 
-    Card(
-        modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium).then(widest),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    val isPending = state.pending != null
+    SignInCard(
+        title = when {
+            isPending -> MR.strings.terms_account_title
+            state.isNew -> MR.strings.account_create_title
+            else -> MR.strings.account_sign_in_title
+        },
+        text = (if (wasSignedOut) MR.strings.account_was_signed_out else MR.strings.account_intro).takeIf { !isPending },
+        isTyping = state.doors?.email == true && (usesEmail || state.codeFor != null),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            CubeAnimation(CubeScene.SAVED, Modifier.padding(top = 8.dp).height(if (isTyping) 64.dp else 112.dp), runs = 2)
-            Text(
-                text = stringResource(
-                    when {
-                        state.pending != null -> MR.strings.terms_account_title
-                        state.isNew -> MR.strings.account_create_title
-                        else -> MR.strings.account_sign_in_title
-                    },
-                ),
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
-            )
-            if (!isTyping && state.pending == null) {
-                Text(
-                    text = stringResource(if (wasSignedOut) MR.strings.account_was_signed_out else MR.strings.account_intro),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Doors(viewModel, state, usesEmail, useEmail = { usesEmail = true })
+        if (isPending) {
+            AcceptTerms(state.error, state.isBusy) { viewModel.agree() }
+            TextButton(onClick = { viewModel.decline() }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
+        } else {
+            SignInForm(state, viewModel, usesEmail, useEmail = { usesEmail = true })
         }
     }
     if (state.pending == null) WhatIsSaved(Modifier.padding(top = 24.dp))
-}
-
-@Composable
-private fun ColumnScope.Doors(viewModel: AccountViewModel, state: AccountViewModel.State, usesEmail: Boolean, useEmail: () -> Unit) {
-    val context = LocalContext.current
-    val doors = state.doors
-    when {
-        state.pending != null -> {
-            AcceptTerms(state.error, state.isBusy) { viewModel.agree() }
-            TextButton(onClick = { viewModel.decline() }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
-        }
-        doors == null && state.isBusy -> CircularProgressIndicator()
-        doors == null -> {
-            ErrorText(state.error)
-            OutlinedButton(onClick = { viewModel.loadDoors() }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(MR.strings.action_retry))
-            }
-        }
-        !doors.google && !doors.email -> Text(
-            text = stringResource(MR.strings.account_not_open),
-            textAlign = TextAlign.Center,
-        )
-        state.unknown != null -> NoAccount(viewModel, state, state.unknown)
-        state.codeFor != null -> EnterCode(viewModel, state, state.codeFor)
-        else -> {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                listOf(MR.strings.account_sign_in, MR.strings.account_create).forEachIndexed { index, title ->
-                    SegmentedButton(
-                        selected = state.isNew == (index == 1),
-                        onClick = { viewModel.choose(isNew = index == 1) },
-                        shape = SegmentedButtonDefaults.itemShape(index, 2),
-                        enabled = !state.isBusy,
-                        icon = {},
-                        modifier = Modifier.fillMaxHeight(),
-                    ) {
-                        Text(stringResource(title), textAlign = TextAlign.Center)
-                    }
-                }
-            }
-            if (doors.google) {
-                OutlinedButton(
-                    onClick = { context.openInBrowser(viewModel.googleAddress()) },
-                    enabled = !state.isBusy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(MR.strings.account_google), modifier = Modifier.padding(start = 8.dp))
-                }
-            }
-            if (doors.email && usesEmail) {
-                EnterEmail(viewModel, state)
-            } else {
-                ErrorText(state.error)
-                if (doors.email) {
-                    OutlinedButton(onClick = useEmail, modifier = Modifier.fillMaxWidth()) {
-                        Icon(MaterialSymbols.Rounded.Mail, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(stringResource(MR.strings.account_email), modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** What was typed is right, but nobody has an account with it. Nobody gets one without asking for it. */
-@Composable
-private fun ColumnScope.NoAccount(viewModel: AccountViewModel, state: AccountViewModel.State, proof: Proof) {
-    Text(
-        text = when (proof) {
-            is Proof.Email -> stringResource(MR.strings.account_none_email, proof.email)
-            is Proof.Google -> stringResource(MR.strings.account_none_google)
-        },
-        textAlign = TextAlign.Center,
-    )
-    ErrorText(state.error)
-    BusyButton(MR.strings.account_create_now, state.isBusy, enabled = true) { viewModel.createUnknown() }
-    TextButton(onClick = { viewModel.choose(isNew = false) }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
 }
 
 @Composable
@@ -277,64 +156,6 @@ internal fun ColumnScope.ErrorText(error: StringResource?) {
         modifier = Modifier.align(Alignment.Start),
     )
 }
-
-@Composable
-private fun ColumnScope.EnterEmail(viewModel: AccountViewModel, state: AccountViewModel.State) {
-    var email by rememberSaveable { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    val send = { if (email.contains('@')) viewModel.sendCode(email) }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    OutlinedTextField(
-        value = email,
-        onValueChange = { email = it },
-        label = { Text(stringResource(MR.strings.account_email_label)) },
-        singleLine = true,
-        isError = state.error != null,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Send, autoCorrectEnabled = false),
-        keyboardActions = KeyboardActions(onSend = { send() }),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
-    )
-    ErrorText(state.error)
-    Text(
-        text = stringResource(MR.strings.account_no_password),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-    BusyButton(MR.strings.account_send_code, state.isBusy, enabled = email.contains('@')) { send() }
-}
-
-@Composable
-private fun ColumnScope.EnterCode(viewModel: AccountViewModel, state: AccountViewModel.State, email: String) {
-    var code by rememberSaveable { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    val enter = { if (code.length == CODE_LENGTH) viewModel.enterCode(code) }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    Text(stringResource(MR.strings.account_code_sent, email), textAlign = TextAlign.Center)
-    OutlinedTextField(
-        value = code,
-        onValueChange = { text ->
-            code = text.filter { it.isDigit() }.take(CODE_LENGTH)
-            // Nothing else is left to do after the last one
-            if (code.length == CODE_LENGTH && !state.isBusy) enter()
-        },
-        label = { Text(stringResource(MR.strings.account_code_label)) },
-        singleLine = true,
-        isError = state.error != null,
-        textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { enter() }),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus),
-    )
-    ErrorText(state.error)
-    BusyButton(if (state.isNew) MR.strings.account_create else MR.strings.account_sign_in, state.isBusy, enabled = code.length == CODE_LENGTH) { enter() }
-    Row {
-        TextButton(onClick = { viewModel.useOtherEmail() }) { Text(stringResource(MR.strings.account_other_email)) }
-        TextButton(onClick = { viewModel.sendCode(email) }, enabled = !state.isBusy) { Text(stringResource(MR.strings.account_send_again)) }
-    }
-}
-
-private const val CODE_LENGTH = 6
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -501,11 +322,11 @@ private fun olderDate(millis: Long) = DateUtils.formatDateTime(
 )
 
 @Composable
-private fun Confirm(title: String, text: StringResource, action: StringResource, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+internal fun Confirm(title: String, text: StringResource?, action: StringResource, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(stringResource(text)) },
+        text = text?.let { { Text(stringResource(it)) } },
         confirmButton = {
             TextButton(
                 onClick = {

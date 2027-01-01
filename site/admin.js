@@ -9,7 +9,7 @@ import { agree, agreed, TERMS } from "./terms.js";
 const STAY = 12 * 3600, APP_STAY = 30 * 86400;
 const MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
 /** What an admin can be allowed to do. Super admins can do all of it, and only they can change who is an admin. */
-const RIGHTS = ["authors", "analytics", "surveys", "schedule", "settings", "activity"];
+const RIGHTS = ["authors", "analytics", "surveys", "messages", "schedule", "settings", "activity"];
 const split = (rights) => rights.split(", ").filter(Boolean);
 const cookie = (value, age) => `__Secure-admin=${value}; Path=/api/admin; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 /** Gmail ignores dots and capitals, so both spellings are the same mailbox. */

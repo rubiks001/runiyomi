@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,6 +51,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
+import runiyomi.desk.AdminScreen
 import runiyomi.moment.CubeMoments
 import runiyomi.update.AppUpdateWorker
 import tachiyomi.core.common.Constants
@@ -68,6 +70,8 @@ import kotlin.time.Instant
 
 object AboutScreen : Screen() {
 
+    private const val ADMIN_TAPS = 5
+
     @Composable
     override fun Content() {
         val scope = rememberCoroutineScope()
@@ -76,6 +80,7 @@ object AboutScreen : Screen() {
         val handleBack = LocalBackPress.current
         val navigator = LocalNavigator.currentOrThrow
         var isCheckingUpdates by remember { mutableStateOf(false) }
+        var taps by remember { mutableIntStateOf(0) }
         val crashLogUtil = remember { context.appGraph.crashLogUtil }
         val is24HourSystem = rememberIs24HourSystem()
 
@@ -95,6 +100,14 @@ object AboutScreen : Screen() {
                     LogoHeader(
                         iconPadding = PaddingValues(vertical = 40.dp),
                         full = true,
+                        // How admins get in. Nobody else has any use for it.
+                        onTap = {
+                            taps++
+                            if (taps == ADMIN_TAPS) {
+                                taps = 0
+                                navigator.push(AdminScreen())
+                            }
+                        },
                     )
                 }
 

@@ -141,7 +141,7 @@ export function invitationMail(env, to, by) {
   const words = { ...ADMIN_WORDS, why: "You get this email because a super admin of Runiyomi entered this address." }, home = `${SITE}/admin/`;
   const title = "You’re now an admin", text = `${by} added you as an admin of Runiyomi, the free manga reader for Android.`;
   const can = ["Read the requests of authors who want to publish", "Accept or decline them, or ask them something", "Shut out an author who breaks the rules"];
-  const how = "To sign in, open the admin page and enter this email address. You get a code by email each time, so there is no password.";
+  const how = "To sign in, open the admin page and enter this email address. You get a code by email each time, so there is no password. In the app, from version 0.17.0: open More, then About, and tap the logo five times.";
   const seen = "Super admins can see what every admin does here.";
   const not = "You don’t know what this is about? Then you can ignore this email.";
   const body = paragraph(safe(text)) + box(quiet("What you can do", "margin-bottom:6px;font-size:13px") + can.map((one) => paragraph(`• ${one}`, "margin-bottom:4px")).join(""), "padding:16px 20px")

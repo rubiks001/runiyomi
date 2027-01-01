@@ -58,6 +58,8 @@ import runiyomi.notify.LongJobs
 import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
 import runiyomi.rubiks.RubiksPages
+import runiyomi.desk.AdminPreferences
+import runiyomi.desk.AdminWebsite
 import runiyomi.today.Today
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
@@ -125,6 +127,8 @@ interface AppGraph : ViewModelGraph {
     val layoutRatings: LayoutRatings
     val today: Today
     val rubiksPages: RubiksPages
+    val adminWebsite: AdminWebsite
+    val adminPreferences: AdminPreferences
     val keepReadingFinder: KeepReadingFinder
     val longJobs: LongJobs
     val accountSync: AccountSync

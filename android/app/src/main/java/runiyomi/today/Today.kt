@@ -9,6 +9,9 @@ import eu.kanade.tachiyomi.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,9 +51,23 @@ data class Survey(
     val isKnown get() = isCubes || (kind == "choice" && answers.isNotEmpty())
 }
 
-/** @param layout the name of the layout that new users start with, null for the app's own choice. */
+/** Something an admin tells everyone who uses the app. */
 @Serializable
-data class News(val layout: String? = null, val surveys: List<Survey> = emptyList())
+data class Message(val id: Int, val title: String, val text: String, val link: String? = null) {
+    val safeLink get() = link?.takeIf { it.startsWith("https://") }
+}
+
+/**
+ * @param layout the name of the layout that new users start with, null for the app's own choice.
+ * @param again in how many seconds the website wants to be asked again, at the earliest.
+ */
+@Serializable
+data class News(
+    val layout: String? = null,
+    val surveys: List<Survey> = emptyList(),
+    val messages: List<Message> = emptyList(),
+    val again: Long = 3600,
+)
 
 /** @param mark a random number for this answer alone, so that nobody is counted twice and nothing can be put together. */
 @Serializable
@@ -63,7 +80,7 @@ data class SurveyAnswer(
     val test: Boolean,
 )
 
-/** What the website says each day, and the answers that go back to it. */
+/** What the website says each day and in between, and the answers that go back to it. */
 @Inject
 @SingleIn(AppScope::class)
 class Today(
@@ -81,6 +98,14 @@ class Today(
     /** The day and the language the news are of. */
     private val newsOf = store.getString(Preference.appStateKey("today_news_of"), "")
 
+    private val askedAt = store.getLong(Preference.appStateKey("today_asked_at"), 0)
+
+    /** After the website said no. */
+    private var restsSince: Long? = null
+
+    /** Messages that were closed. */
+    private val seen = store.stored("today_seen", emptySet(), SetSerializer(Int.serializer()))
+
     /** Questions that were answered or skipped. */
     private val done = store.stored("today_done", emptySet(), SetSerializer(Int.serializer()))
     private val waiting = store.stored("today_waiting", emptyList(), ListSerializer(SurveyAnswer.serializer()))
@@ -92,7 +117,10 @@ class Today(
         deserializer = { runCatching { json.decodeFromString(serializer, it) }.getOrDefault(default) },
     )
 
-    /** Call when the app is opened. */
+    /** Says when there may be something new to show. */
+    val changes: Flow<Unit> = merge(news.changes(), seen.changes(), basePreferences.shownOnboardingFlow.changes()).map {}
+
+    /** Call when the app is opened, and now and then while it stays open. It costs nothing when there is nothing to do. */
     fun opened() {
         scope.launch {
             send()
@@ -100,14 +128,24 @@ class Today(
         }
     }
 
-    /** Asks the website, once a day at most. Without a connection it's tried again the next time. */
-    suspend fun refresh(day: LocalDate = LocalDate.now(), language: String = websiteLanguage()) = lock.withLock {
+    /** Asks the website, not more often than it wants. Without a connection it's tried again the next time. */
+    suspend fun refresh(
+        day: LocalDate = LocalDate.now(),
+        language: String = websiteLanguage(),
+        now: Long = System.currentTimeMillis(),
+    ) = lock.withLock {
+        val rest = news.get().again.coerceIn(SHORTEST, LONGEST) * 1000
+        // A clock that was turned back doesn't count
+        if (restsSince?.let { now - it in 0..<rest } == true) return@withLock
         val of = "$day $language"
-        if (newsOf.get() == of) return@withLock
+        if (newsOf.get() == of && now - askedAt.get() in 0..<rest) return@withLock
         try {
             news.set(website.load(language))
             newsOf.set(of)
+            askedAt.set(now)
+            restsSince = null
         } catch (e: IOException) {
+            if (e is AccountRefusal) restsSince = now
             logcat(LogPriority.INFO, e)
         } catch (e: SerializationException) {
             logcat(LogPriority.WARN, e)
@@ -116,6 +154,11 @@ class Today(
 
     /** What someone new to the app starts with, if the website has a say in it and this version has that layout. */
     fun startLayout(): AppLayout? = AppLayout.entries.find { it.name == news.get().layout }
+
+    /** The oldest message that wasn't closed yet. */
+    fun toShow(): Message? = news.get().messages.takeIf { basePreferences.shownOnboardingFlow.get() }?.find { it.id !in seen.get() }
+
+    fun shown(message: Message) = seen.set(seen.get() + message.id)
 
     fun toAsk(day: LocalDate = LocalDate.now()): Survey? {
         if (!uiPreferences.askSurveys.get() || !basePreferences.shownOnboardingFlow.get()) return null
@@ -159,5 +202,9 @@ class Today(
     private companion object {
         /** It's wrong, or the question is over. */
         val REFUSED = setOf(400, 409)
+
+        /** In seconds. */
+        const val SHORTEST = 300L
+        const val LONGEST = 86_400L
     }
 }

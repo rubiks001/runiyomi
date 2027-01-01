@@ -9,9 +9,11 @@ const REASONS = {
   right: "You can’t do this any more. A super admin can change that.",
   survey: "Write the question in English, and two to six answers.", "survey-language": "This language needs a question and as many answers as the English one. Or leave it empty.", dates: "Please check the days. The last one can’t be before the first, and a survey can’t start in the past or take longer than a year.",
   begun: "This survey has started, so its question can’t change any more.", open: "End the survey first.", surveys: "There are 50 surveys already. Remove an old one first.", name: "This name is too long.",
+  message: "Write a title and a text in English.", "message-language": "This language needs a title and a text. Or leave both empty.", "message-open": "Stop the message first.", messages: "There is no room for another message. At most five can be open or coming, and 50 in all. Stop or remove one first.",
+  link: "This link doesn’t work. It has to start with https://",
   none: "This Google account isn’t on the admin list. Choose another one, or use a code by email.", failed: "Signing in with Google didn’t work. Try again.", later: "Too many tries. Try again later.",
 };
-export const RIGHTS = { authors: "Authors", analytics: "Analytics", surveys: "Surveys", schedule: "Schedule", settings: "Settings", activity: "Activity" };
+export const RIGHTS = { authors: "Authors", analytics: "Analytics", surveys: "Surveys", messages: "Messages", schedule: "Schedule", settings: "Settings", activity: "Activity" };
 /** What admin.js does when someone is signed out, and when what is shown is old. */
 export const on = { signedOut: async () => {}, changed: async () => {} };
 
@@ -62,6 +64,10 @@ export const button = (text, onclick, kind = "plainly") => make("button", { type
 
 export const when = (at) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(at);
 export const date = (day) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(day));
+/** What a text can be written in besides English. */
+export const LANGUAGES = ["ar", "de", "es", "fr", "id", "ja", "ko", "pt", "ru", "zh"], languages = new Intl.DisplayNames("en", { type: "language" });
+export const later = (day, days) => new Date(Date.parse(day) + days * 86400_000).toISOString().slice(0, 10);
+export const field = (label, input, hint) => make("label", {}, label, ...(hint ? [make("small", { text: hint })] : []), input);
 export const number = (value) => value.toLocaleString("en");
 
 /** Hands over a file that was made here. */

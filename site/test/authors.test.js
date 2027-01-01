@@ -88,6 +88,7 @@ describe("asking to publish", () => {
     assert.equal((await ask(s, token)).status, 204);
     const now = await mine(s, token);
     assert.deepEqual([now.state, now.pen, now.link, now.about], ["asked", WORK.pen, WORK.link, WORK.about]);
+    assert.ok(Math.abs(now.asked - Date.now()) < 60_000, "says when it was");
     assert.equal(mailsTo(s, BOSS).length, 1);
     assert.ok(mailsTo(s, BOSS)[0].text.includes("Ada Ink"));
     const [one] = await (await admin(s)).list();

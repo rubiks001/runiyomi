@@ -5,11 +5,11 @@ import { csv } from "./report.js";
 const names = (rights) => rights.split(", ").map((one) => RIGHTS[one]).filter(Boolean).join(", ") || "Nothing";
 /** What happened, in words. The name of an author or an address comes after it. */
 const DID = {
-  in: ({ was }) => (was === "google" ? "signed in with Google" : "signed in"), terms: () => "accepted the terms of", "survey-add": () => "made the survey", "survey-change": () => "changed the survey", "survey-end": () => "ended the survey early", "survey-remove": () => "removed the survey", event: () => "changed the yearly event",
+  in: ({ was }) => (was === "google" ? "signed in with Google" : "signed in"), terms: () => "accepted the terms of", "survey-add": () => "made the survey", "survey-change": () => "changed the survey", "survey-end": () => "ended the survey early", "survey-remove": () => "removed the survey", "message-add": () => "sent the message", "message-end": () => "stopped the message", "message-remove": () => "removed the message", event: () => "changed the yearly event",
   setting: () => "changed the setting", add: () => "added the admin", remove: () => "removed the admin", rights: () => "changed the privileges of",
   more: () => "asked a question to", no: () => "declined", out: () => "shut out", yes: ({ was }) => (was === "out" ? "let back in" : was === "no" ? "accepted after all" : "accepted"),
 };
-const ACTIONS = [["", "Everything"], ["in", "Signing in"], ["terms", "Accepted terms"], ["yes", "Accepted authors"], ["more", "Questions to authors"], ["no", "Declined authors"], ["out", "Authors shut out"], ["add", "Added admins"], ["remove", "Removed admins"], ["rights", "Changed privileges"], ["survey-add,survey-change,survey-end,survey-remove", "Surveys"], ["event", "Yearly event"], ["setting", "Settings"]];
+const ACTIONS = [["", "Everything"], ["in", "Signing in"], ["terms", "Accepted terms"], ["yes", "Accepted authors"], ["more", "Questions to authors"], ["no", "Declined authors"], ["out", "Authors shut out"], ["add", "Added admins"], ["remove", "Removed admins"], ["rights", "Changed privileges"], ["survey-add,survey-change,survey-end,survey-remove", "Surveys"], ["message-add,message-end,message-remove", "Messages"], ["event", "Yearly event"], ["setting", "Settings"]];
 /** These say how it was before, in front of how it is now. */
 const CHANGES = ["event", "setting", "survey-change"];
 const note = (one) => (one.what === "rights" ? `${names(one.was)} → ${names(one.note)}` : CHANGES.includes(one.what) && one.was ? `${one.was} → ${one.note}` : one.note);

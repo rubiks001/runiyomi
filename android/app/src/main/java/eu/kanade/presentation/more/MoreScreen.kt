@@ -15,6 +15,7 @@ import mihon.icons.materialsymbols.rounded.AccountCircle
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.Image
@@ -23,6 +24,7 @@ import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.RocketLaunch
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
+import mihon.icons.materialsymbols.rounded.VerifiedUser
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
@@ -49,6 +51,8 @@ fun MoreScreen(
     onClickAbout: () -> Unit,
     onClickRubiks: () -> Unit,
     onClickSupport: (() -> Unit)?,
+    onClickPublish: () -> Unit,
+    onClickAdmin: (() -> Unit)?,
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -196,6 +200,23 @@ fun MoreScreen(
                     icon = MaterialSymbols.Rounded.RocketLaunch,
                     onPreferenceClick = onClickRubiks,
                 )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.author_publish),
+                    icon = MaterialSymbols.Rounded.Edit,
+                    onPreferenceClick = onClickPublish,
+                )
+            }
+            if (onClickAdmin != null) {
+                item {
+                    // Only for who signed in as one, and in English like the pages behind it
+                    TextPreferenceWidget(
+                        title = "Admin",
+                        icon = MaterialSymbols.Rounded.VerifiedUser,
+                        onPreferenceClick = onClickAdmin,
+                    )
+                }
             }
         }
     }
