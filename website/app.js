@@ -142,5 +142,9 @@ if (!("name" in HTMLDetailsElement.prototype)) {
   asks.forEach((ask) => ask.addEventListener("toggle", () => { if (ask.open) asks.forEach((other) => { if (other !== ask) other.open = false; }); }));
 }
 
+// The year in the footer moves on by itself. The one in the page is for browsers without scripts.
+const rights = document.querySelector(".rights");
+rights.textContent = rights.textContent.replace(/\d{4}/, (written) => Math.max(written, new Date().getFullYear()));
+
 // Shows our own page when someone comes back without internet. See sw.js.
 navigator.serviceWorker?.register("/sw.js").catch(console.error);
