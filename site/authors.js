@@ -1,6 +1,6 @@
 // Authors: signing in, asking to publish, and what an admin decides: /api/author. An author's account has nothing to do with the
 // account of a reader, even with the same address. Nobody can publish before an admin has confirmed them.
-import { adminList, here, needs } from "./admin.js";
+import { adminList, needs } from "./admin.js";
 import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, NOTICES, once, quick, random, read, Refusal, scramble, sha, spend, TOKEN } from "./accounts.js";
 import { paused } from "./plans.js";
 import { agree } from "./terms.js";

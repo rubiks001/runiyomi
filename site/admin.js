@@ -5,7 +5,9 @@ import { address, ADMIN_LIMITS, answer, byCode, byTicket, countEmail, doorOf, em
 import { codeMail, invitationMail, signedInMail } from "./mail.js";
 import { agree, agreed, TERMS } from "./terms.js";
 
-const STAY = 12 * 3600, MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
+/** In seconds. A phone is one person's and has a lock, so the app asks less often than a browser does. */
+const STAY = 12 * 3600, APP_STAY = 30 * 86400;
+const MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
 /** What an admin can be allowed to do. Super admins can do all of it, and only they can change who is an admin. */
 const RIGHTS = ["authors", "analytics", "surveys", "schedule", "settings", "activity"];
 const split = (rights) => rights.split(", ").filter(Boolean);
@@ -25,16 +27,17 @@ async function adminAt(env, at) {
   return helper && { email: helper.email, super: false, rights: split(helper.rights) };
 }
 
-/** Browsers always say where a POST comes from. */
-export function here(request) {
-  if (request.headers.get("Origin") !== new URL(request.url).origin) throw new Refusal(403, "origin");
+/** Browsers always say where a POST comes from, and the app isn't one. */
+function here(request, app = false) {
+  if (request.headers.get("Origin") !== (app ? null : new URL(request.url).origin)) throw new Refusal(403, "origin");
 }
 
 async function sendCode(request, env, context) {
-  here(request);
   if (!emailOn(env)) throw new Refusal(503, "off");
+  const sent = await read(request);
+  here(request, sent.app === true);
   await quick(request, env);
-  const email = address((await read(request)).email);
+  const email = address(sent.email);
   await once(request, env, "admin");
   // After the answer, so that how long it takes says nothing either.
   context.waitUntil((async () => {
@@ -59,31 +62,34 @@ export async function adminTicket(env, who, challenge) {
 }
 
 async function login(request, env, context) {
-  here(request);
+  const sent = await read(request), app = sent.app === true;
+  here(request, app);
   await quick(request, env);
   if (!env.ACCOUNTS_KEY) throw new Refusal(503, "off");
-  const sent = await read(request), google = TOKEN.test(sent.ticket) && typeof sent.secret === "string";
+  const google = TOKEN.test(sent.ticket) && typeof sent.secret === "string";
   const proof = google ? await byTicket(env, sent, "admin") : /^\d{6}$/.test(sent.code) ? await byCode(env, await door(env, address(sent.email)), sent) : null;
   const found = proof && await adminAt(env, proof.door);
   if (!found || !await proof.use()) throw new Refusal(401, "code");
   const { email } = found, at = proof.door;
   const token = random();
   await env.ACCOUNTS.batch([
-    env.ACCOUNTS.prepare("INSERT INTO admins VALUES (?, ?, ?)").bind(await sha(token), at, Date.now() + STAY * 1000),
+    env.ACCOUNTS.prepare("INSERT INTO admins VALUES (?, ?, ?)").bind(await sha(token), at, Date.now() + (app ? APP_STAY : STAY) * 1000),
     env.ACCOUNTS.prepare("INSERT INTO activity (at, who, what, was) VALUES (?, ?, 'in', ?)").bind(Date.now(), email, google ? "google" : null),
   ]);
   context.waitUntil((async () => {
     try {
-      if (await countEmail(env, ADMIN_LIMITS.aDay, ADMIN_LIMITS.aMonth)) await signedInMail(env, email, "en", { request, who: "admin" });
+      if (await countEmail(env, ADMIN_LIMITS.aDay, ADMIN_LIMITS.aMonth)) await signedInMail(env, email, "en", { request, who: "admin", device: sent.device });
     } catch (error) { console.error("The email after an admin signed in:", error); }
   })());
-  return answer(204, undefined, { "Set-Cookie": cookie(token, STAY) });
+  return app ? answer(200, { token }) : answer(204, undefined, { "Set-Cookie": cookie(token, STAY) });
 }
 
 /** Who is asking. */
 export async function admin(request, env) {
-  if (request.method !== "GET") here(request);
-  const token = /(?:^|;\s*)__Secure-admin=([^;]+)/.exec(request.headers.get("Cookie") ?? "")?.[1];
+  // The app sends its token with each request. No other website can make a browser do that, unlike with a cookie.
+  const own = request.headers.get("Authorization");
+  if (!own && request.method !== "GET") here(request);
+  const token = own ? own.replace(/^Bearer /, "") : /(?:^|;\s*)__Secure-admin=([^;]+)/.exec(request.headers.get("Cookie") ?? "")?.[1];
   if (!TOKEN.test(token)) throw new Refusal(401, "signed-out");
   const hash = await sha(token), found = await env.ACCOUNTS.prepare("SELECT door FROM admins WHERE token = ? AND expires > ?").bind(hash, Date.now()).first();
   const me = found && await adminAt(env, found.door);
