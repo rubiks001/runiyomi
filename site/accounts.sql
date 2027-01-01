@@ -9,7 +9,10 @@ CREATE TABLE IF NOT EXISTS codes (door TEXT PRIMARY KEY, code TEXT NOT NULL, tri
 -- Takes someone from Google back to the app. Only works with the secret that the app kept.
 CREATE TABLE IF NOT EXISTS tickets (ticket TEXT PRIMARY KEY, door TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 -- Admins that a super admin added. The super admins themselves are only in the secret ADMIN_EMAILS, so nobody can become one from here.
-CREATE TABLE IF NOT EXISTS helpers (id INTEGER PRIMARY KEY AUTOINCREMENT, door TEXT NOT NULL UNIQUE, email TEXT NOT NULL, added INTEGER NOT NULL, by TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS helpers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, door TEXT NOT NULL UNIQUE, email TEXT NOT NULL, added INTEGER NOT NULL, by TEXT NOT NULL,
+  rights TEXT NOT NULL DEFAULT 'authors' -- what a super admin lets them do, see RIGHTS in admin.js. Added 2027-01-01: ALTER TABLE helpers ADD COLUMN rights TEXT NOT NULL DEFAULT 'authors'
+);
 -- Who is signed in as an admin, for twelve hours at most. Whether they still are one is asked again every time.
 CREATE TABLE IF NOT EXISTS admins (token TEXT PRIMARY KEY, door TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 -- Authors have accounts of their own. state: new (signed in), asked (waits for an admin), more (the admin asked something), yes, no, out (shut out).
@@ -22,7 +25,7 @@ CREATE INDEX IF NOT EXISTS authors_state ON authors (state);
 CREATE TABLE IF NOT EXISTS author_sessions (token TEXT PRIMARY KEY, author INTEGER NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS author_sessions_author ON author_sessions (author);
 -- What each admin did, for the super admins. Written together with what it is about, never changed, and gone after a year.
--- what: in (signed in), add, remove (an admin), yes, more, no, out (an author). was: what the author was before, or google for who signed in with it.
+-- what: in (signed in), add, remove (an admin), rights (what an admin may do), yes, more, no, out (an author). was: what the author was before, google for who signed in with it, or what an admin could do before.
 CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, about TEXT, was TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS activity_who ON activity (who, id);
 -- How often each place did something today. The place is scrambled and gone the day after.

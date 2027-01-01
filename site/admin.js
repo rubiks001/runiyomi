@@ -1,11 +1,13 @@
 // Signing in as an admin: /api/admin. With a code by email, or with the Google account of that address. The addresses in the secret ADMIN_EMAILS are super admins: they can
-// add and remove admins, who can do everything else. Whoever asks for a code gets the same answer, at the same speed, so nobody can
+// add and remove admins, and say what each of them may do. Whoever asks for a code gets the same answer, at the same speed, so nobody can
 // find out who is one.
 import { address, ADMIN_LIMITS, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, once, quick, random, read, Refusal, sha, ticketTo, TOKEN } from "./accounts.js";
-import { requests } from "./authors.js";
 import { codeMail, invitationMail, signedInMail } from "./mail.js";
 
 const STAY = 12 * 3600, MOST = 20, PAGE = 50, KEEP = 365 * 86400_000;
+/** What an admin can be allowed to do. Super admins can do all of it, and only they can change who is an admin. */
+const RIGHTS = ["authors", "analytics", "surveys", "schedule", "settings", "activity"];
+const split = (rights) => rights.split(", ").filter(Boolean);
 const cookie = (value, age) => `__Secure-admin=${value}; Path=/api/admin; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 /** Gmail ignores dots and capitals, so both spellings are the same mailbox. */
 const mailbox = (email) => email.replace(/^([^@]+)@g(?:oogle)?mail\.com$/, (_, name) => `${name.replaceAll(".", "")}@gmail.com`);
@@ -17,9 +19,9 @@ export function adminList(env) {
 
 /** @return the admin this door belongs to, or null. Looked up every time, so taking someone off works at once. */
 async function adminAt(env, at) {
-  for (const email of adminList(env)) if (await door(env, email) === at) return { email, super: true };
-  const helper = await env.ACCOUNTS.prepare("SELECT email FROM helpers WHERE door = ?").bind(at).first();
-  return helper && { email: helper.email, super: false };
+  for (const email of adminList(env)) if (await door(env, email) === at) return { email, super: true, rights: RIGHTS };
+  const helper = await env.ACCOUNTS.prepare("SELECT email, rights FROM helpers WHERE door = ?").bind(at).first();
+  return helper && { email: helper.email, super: false, rights: split(helper.rights) };
 }
 
 /** Browsers always say where a POST comes from. */
@@ -95,14 +97,15 @@ async function logout(request, env) {
 }
 
 async function overview(request, env) {
-  const { email, super: first } = await admin(request, env), seen = { email, super: first, authors: await requests(env) };
-  // Who decided is only for super admins, like the activity.
-  if (!first) for (const author of seen.authors) delete author.by;
-  if (first) {
-    seen.supers = adminList(env);
-    seen.admins = (await env.ACCOUNTS.prepare("SELECT id, email, added, by FROM helpers ORDER BY id").all()).results;
-  }
-  return answer(200, seen);
+  const { email, super: first, rights } = await admin(request, env);
+  return answer(200, { email, super: first, rights });
+}
+
+/** Who is asking, if they may do this. */
+export async function needs(request, env, right) {
+  const me = await admin(request, env);
+  if (!me.rights.includes(right)) throw new Refusal(403, "right");
+  return me;
 }
 
 // ---- Only for super admins ----
@@ -139,12 +142,38 @@ async function remove(request, env) {
   return answer(204);
 }
 
-/** What every admin did, super admins included, newest first. */
-async function activity(request, env) {
+async function team(request, env) {
   await superAdmin(request, env);
-  const asked = new URL(request.url).searchParams, who = asked.get("who"), before = Number(asked.get("before")) || Number.MAX_SAFE_INTEGER, db = env.ACCOUNTS;
+  const { results } = await env.ACCOUNTS.prepare("SELECT id, email, added, by, rights FROM helpers ORDER BY id").all();
+  return answer(200, { supers: adminList(env), admins: results.map((one) => ({ ...one, rights: split(one.rights) })) });
+}
+
+/** What an admin may do from now on, in place of what it was. Adding admins is not among it. */
+async function change(request, env) {
+  const me = await superAdmin(request, env), { id, rights } = await read(request), db = env.ACCOUNTS;
+  if (!Number.isInteger(id) || !Array.isArray(rights) || !rights.every((one) => RIGHTS.includes(one))) throw new Refusal(400, "wrong");
+  const now = RIGHTS.filter((one) => rights.includes(one)).join(", ");
+  const [, { results }] = await db.batch([
+    db.prepare("INSERT INTO activity (at, who, what, about, was, note) SELECT ?1, ?2, 'rights', email, rights, ?3 FROM helpers WHERE id = ?4 AND rights <> ?3").bind(Date.now(), me.email, now, id),
+    db.prepare("UPDATE helpers SET rights = ? WHERE id = ? RETURNING id").bind(now, id),
+  ]);
+  if (!results.length) throw new Refusal(409, "changed");
+  return answer(204);
+}
+
+// ---- What every admin did ----
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** The start of a day, or nothing when it isn't one. */
+const start = (day) => (DATE.test(day) ? Date.parse(day) : NaN) || undefined;
+
+/** Super admins included, newest first. Days are in UTC, and both ends count. */
+async function activity(request, env) {
+  await needs(request, env, "activity");
+  const asked = new URL(request.url).searchParams, to = start(asked.get("to")), db = env.ACCOUNTS;
+  const wanted = [["who = ?", asked.get("who")], ["what = ?", asked.get("what")], ["at >= ?", start(asked.get("from"))], ["at < ?", to && to + 86400_000], ["id < ?", Number(asked.get("before"))]].filter(([, value]) => value);
   const [{ results }, { results: people }] = await db.batch([
-    db.prepare(`SELECT id, at, who, what, about, was, note FROM activity WHERE id < ?1 ${who ? "AND who = ?2" : ""} ORDER BY id DESC LIMIT ${PAGE + 1}`).bind(...(who ? [before, who] : [before])),
+    db.prepare(`SELECT id, at, who, what, about, was, note FROM activity ${wanted.length ? `WHERE ${wanted.map(([test]) => test).join(" AND ")}` : ""} ORDER BY id DESC LIMIT ${PAGE + 1}`).bind(...wanted.map(([, value]) => value)),
     db.prepare("SELECT DISTINCT who FROM activity ORDER BY who"),
   ]);
   return answer(200, { entries: results.slice(0, PAGE), more: results.length > PAGE, people: people.map((one) => one.who) });
@@ -154,4 +183,4 @@ async function activity(request, env) {
 export const cleanActivity = (env) => env.ACCOUNTS.prepare("DELETE FROM activity WHERE at < ?").bind(Date.now() - KEEP);
 
 export const ADMIN_ROUTES = { "POST /api/admin/code": sendCode, "POST /api/admin/login": login, "POST /api/admin/logout": logout, "GET /api/admin": overview,
-  "POST /api/admin/add": add, "POST /api/admin/remove": remove, "GET /api/admin/log": activity };
+  "POST /api/admin/add": add, "POST /api/admin/remove": remove, "POST /api/admin/rights": change, "GET /api/admin/team": team, "GET /api/admin/log": activity };

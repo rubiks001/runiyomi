@@ -21,7 +21,7 @@ async function admin(s) {
   await s.post("/api/admin/code", { email: BOSS }, { headers: SITE, ip: "9.9.9.9" });
   const res = await s.post("/api/admin/login", { email: BOSS, code: s.lastCode() }, { headers: SITE, ip: "9.9.9.9" });
   const headers = { Cookie: res.headers.get("Set-Cookie").split(";")[0], ...SITE };
-  return { list: async () => (await (await s.call("/api/admin", { headers })).json()).authors, decide: async (id, state, note) => json(await s.post("/api/admin/decide", { id, state, note }, { headers })) };
+  return { list: async () => (await (await s.call("/api/admin/authors", { headers })).json()).authors, decide: async (id, state, note) => json(await s.post("/api/admin/decide", { id, state, note }, { headers })) };
 }
 const ask = async (s, token, more = {}) => json(await s.call("/api/author/request", { method: "PUT", token, body: { ...WORK, email: ME, ...more } }));
 const mine = async (s, token) => json(await s.call("/api/author", { token }));

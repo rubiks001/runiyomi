@@ -1,6 +1,7 @@
 // Signing in, and the library each reader keeps: /api. Signing in with Google is in google.js.
 // Nothing here can overload the database: everything that writes has a limit for each person, for each place and for everyone together.
 import { ADMIN_ROUTES, cleanActivity } from "./admin.js";
+import { ANALYTICS_ROUTES } from "./analytics.js";
 import { AUTHOR_ROUTES, cleanAuthors } from "./authors.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
@@ -13,7 +14,8 @@ const BETWEEN_SAVES = 55 * MINUTE;
 /** An older copy is kept this long before the next one takes its place. */
 const KEEP_OLDER = 7 * DAY;
 /** Half of the 100,000 rows a day and most of the 500 MB that are free. */
-const WRITES_A_DAY = 50_000, ROOM_FOR_NEW = 400e6, ROOM = 450e6;
+const WRITES_A_DAY = 50_000, ROOM_FOR_NEW = 400e6;
+export const ROOM = 450e6;
 /** The mail service allows 100 a day and 3,000 a month. */
 const EMAILS_A_DAY = 80, EMAILS_A_MONTH = 2700;
 /** What is left for admins when everyone else has used up theirs. */
@@ -294,7 +296,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env) }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...AUTHOR_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES,
 });
 
 export async function accounts(request, env, context) {

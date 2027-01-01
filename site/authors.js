@@ -1,6 +1,6 @@
 // Authors: signing in, asking to publish, and what an admin decides: /api/author. An author's account has nothing to do with the
 // account of a reader, even with the same address. Nobody can publish before an admin has confirmed them.
-import { admin, adminList, here } from "./admin.js";
+import { adminList, here, needs } from "./admin.js";
 import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, NOTICES, once, quick, random, read, Refusal, scramble, sha, spend, TOKEN } from "./accounts.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
@@ -149,14 +149,17 @@ async function ask(request, env, context) {
 
 // ---- What an admin sees and decides ----
 
-export async function requests(env) {
+async function requests(request, env) {
+  const me = await needs(request, env, "authors");
   const { results } = await env.ACCOUNTS.prepare(`SELECT id, state, email, pen, link, about, asked, note, decided, by, lang FROM authors WHERE state <> 'new' AND pen IS NOT NULL
     ORDER BY state <> 'asked', CASE state WHEN 'asked' THEN asked ELSE -decided END LIMIT 300`).all();
-  return results;
+  // Who decided is only for super admins, like the activity.
+  if (!me.super) for (const author of results) delete author.by;
+  return answer(200, { authors: results });
 }
 
 async function decide(request, env, context) {
-  const me = await admin(request, env), { id, state, note } = await read(request, LARGEST);
+  const me = await needs(request, env, "authors"), { id, state, note } = await read(request, LARGEST);
   if (!Number.isInteger(id) || !Object.hasOwn(DECISIONS, String(state))) throw new Refusal(400, "wrong");
   const reason = long(note ?? "", state === "yes" ? 0 : 1, 1000);
   const from = DECISIONS[state].map((one) => `'${one}'`).join();
@@ -179,5 +182,5 @@ export const cleanAuthors = (env) => [
 
 export const AUTHOR_ROUTES = {
   "POST /api/author/code": sendCode, "POST /api/author/login": login, "POST /api/author/logout": logout, "GET /api/author": look, "DELETE /api/author": remove,
-  "POST /api/author/confirm": confirm, "PUT /api/author/request": ask, "POST /api/admin/decide": decide,
+  "POST /api/author/confirm": confirm, "PUT /api/author/request": ask, "GET /api/admin/authors": requests, "POST /api/admin/decide": decide,
 };

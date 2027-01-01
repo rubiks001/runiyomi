@@ -153,7 +153,15 @@ const BOSS2 = "second@example.com", HELPER = "helper@example.com";
 const as = (s, cookie) => ({
   add: (email) => s.post("/api/admin/add", { email }, { headers: { Cookie: cookie, ...SITE } }),
   remove: (id) => s.post("/api/admin/remove", { id }, { headers: { Cookie: cookie, ...SITE } }),
-  see: async () => (await look(s, cookie)).json(),
+  /** Everything the page would show this admin. */
+  see: async () => {
+    const all = await (await look(s, cookie)).json();
+    for (const part of ["authors", "team"]) {
+      const res = await s.call(`/api/admin/${part}`, { headers: { Cookie: cookie } });
+      if (res.status === 200) Object.assign(all, await res.json());
+    }
+    return all;
+  },
 });
 
 describe("super admins and admins", () => {
@@ -387,5 +395,107 @@ describe("an admin with Google", () => {
   test("Google isn't asked for the address of readers and authors", async () => {
     const s = start({ env: GMAIL });
     for (const to of ["app", "web-en", "author-en"]) assert.equal(new URL((await s.call(`/auth/google?challenge=${sha("x")}&to=${to}`)).headers.get("Location")).searchParams.get("scope"), "openid");
+  });
+});
+
+describe("what an admin may do", () => {
+  const rights = (s, cookie, id, list) => s.post("/api/admin/rights", { id, rights: list }, { headers: { Cookie: cookie, ...SITE } });
+  const open = async (s, cookie, part) => (await s.call(`/api/admin/${part}`, { headers: { Cookie: cookie } })).status;
+  async function team() {
+    const s = start({ env: LIST }), boss = await admin(s);
+    await as(s, boss).add(HELPER);
+    return { s, boss, helper: await admin(s, HELPER) };
+  }
+
+  test("a new admin can only decide about authors", async () => {
+    const { s, helper } = await team();
+    assert.deepEqual((await as(s, helper).see()).rights, ["authors"]);
+    assert.deepEqual([await open(s, helper, "authors"), await open(s, helper, "analytics"), await open(s, helper, "log"), await open(s, helper, "team")], [200, 403, 403, 403]);
+  });
+
+  test("a super admin can do everything", async () => {
+    const { s, boss } = await team();
+    for (const part of ["authors", "analytics", "log", "team"]) assert.equal(await open(s, boss, part), 200, part);
+    assert.ok((await as(s, boss).see()).rights.includes("analytics"));
+  });
+
+  test("a super admin gives an admin more, and takes it back, at once", async () => {
+    const { s, boss, helper } = await team();
+    assert.equal((await rights(s, boss, 1, ["authors", "analytics"])).status, 204);
+    assert.deepEqual([await open(s, helper, "analytics"), await open(s, helper, "log")], [200, 403]);
+    assert.equal((await rights(s, boss, 1, ["activity"])).status, 204);
+    assert.deepEqual([await open(s, helper, "authors"), await open(s, helper, "analytics"), await open(s, helper, "log")], [403, 403, 200]);
+    assert.equal((await s.post("/api/admin/decide", { id: 1, state: "yes" }, { headers: { Cookie: helper, ...SITE } })).status, 403);
+  });
+
+  test("nobody can be given the right to add admins, and admins can't change rights", async () => {
+    const { s, boss, helper } = await team();
+    for (const wrong of [["admins"], ["team"], ["super"], "authors", null, [1], ["authors", "nonsense"]]) assert.equal((await rights(s, boss, 1, wrong)).status, 400, JSON.stringify(wrong));
+    await rights(s, boss, 1, ["authors", "analytics", "surveys", "schedule", "settings", "activity"]);
+    assert.equal((await rights(s, helper, 1, ["authors"])).status, 403);
+    assert.equal((await as(s, helper).add("friend@example.com")).status, 403);
+    assert.equal(await open(s, helper, "team"), 403);
+    assert.equal((await rights(s, boss, 99, ["authors"])).status, 409);
+  });
+
+  test("nothing is written down when nothing changes", async () => {
+    const { s, boss } = await team(), before = s.count("activity");
+    assert.equal((await rights(s, boss, 1, ["authors"])).status, 204);
+    assert.equal(s.count("activity"), before);
+  });
+
+  test("the change is in the activity", async () => {
+    const { s, boss } = await team();
+    await rights(s, boss, 1, ["analytics", "authors"]);
+    const { entries: [last] } = await (await s.call("/api/admin/log", { headers: { Cookie: boss } })).json();
+    assert.deepEqual([last.who, last.what, last.about, last.was, last.note], [BOSS, "rights", HELPER, "authors", "authors, analytics"]);
+  });
+});
+
+describe("finding something in the activity", () => {
+  test("by action and by day", async () => {
+    const s = start({ env: LIST }), boss = await admin(s);
+    await as(s, boss).add(HELPER);
+    s.wait(2 * DAY);
+    const later = await admin(s), find = async (query) => (await (await s.call(`/api/admin/log?${query}`, { headers: { Cookie: later } })).json()).entries.map(({ what }) => what);
+    assert.deepEqual(await find("what=add"), ["add"]);
+    assert.deepEqual(await find("from=2027-01-12"), ["in"]);
+    assert.deepEqual(await find("to=2027-01-10"), ["add", "in"]);
+    assert.deepEqual(await find("from=2027-01-11&to=2027-01-11"), []);
+    assert.deepEqual(await find(`what=in&who=${BOSS}`), ["in", "in"]);
+    assert.deepEqual(await find("from=yesterday"), ["in", "add", "in"]);
+  });
+});
+
+describe("the analytics", () => {
+  const see = async (s, cookie) => (await s.call("/api/admin/analytics", { headers: { Cookie: cookie } })).json();
+
+  test("have the downloads, the ratings, the accounts and how full everything is", async () => {
+    const s = start({ env: LIST }), boss = await admin(s);
+    s.sqlite.exec("INSERT INTO downloads VALUES ('a', '0.16.0', 'arm64', 'phone', 'app', '2027-01-09', 'NG'), ('b', '0.16.0', 'arm64', 'phone', 'app', '2027-01-09', 'NG'), ('c', '0.15.0', 'arm32', 'tablet', 'website', '2027-01-01', NULL)");
+    s.sqlite.exec("INSERT INTO ratings VALUES ('a', 'DECK', 5, '0.16.0', '2027-01-09'), ('b', 'DECK', 4, '0.16.0', '2027-01-09')");
+    await s.save(await s.email("me@example.com"), 0);
+    const seen = await see(s, boss);
+    assert.deepEqual(seen.downloads.map(({ version, country, day, n }) => [version, country, day, n]).sort(), [["0.15.0", null, "2027-01-01", 1], ["0.16.0", "NG", "2027-01-09", 2]]);
+    assert.deepEqual(seen.ratings.find(({ layout }) => layout === "DECK"), { layout: "DECK", name: "Deck", n: 2, average: 4.5 });
+    assert.deepEqual([seen.accounts.all, seen.accounts.syncing, seen.accounts.active], [1, 1, 1]);
+    assert.deepEqual(seen.accounts.days, [{ day: "2027-01-10", n: 1 }]);
+    assert.equal(seen.use.bytes, 100);
+    assert.equal(seen.use.emailsToday, s.mails.length);
+    assert.ok(seen.use.room > 0 && seen.use.emailsADay > 0);
+  });
+
+  test("count the authors by where they are, and work with nothing in them", async () => {
+    const s = start({ env: LIST }), boss = await admin(s), empty = await see(s, boss);
+    assert.deepEqual([empty.downloads, empty.accounts.all, empty.accounts.days, empty.authors, empty.best], [[], 0, [], { states: {}, languages: [] }, null]);
+    s.sqlite.exec("INSERT INTO authors (door, created, seen, lang, state) VALUES ('a', 1, 1, 'en', 'new'), ('b', 1, 1, 'ja', 'yes'), ('c', 1, 1, 'ja', 'asked')");
+    assert.deepEqual((await see(s, boss)).authors, { states: { new: 1, yes: 1, asked: 1 }, languages: [{ lang: "ja", n: 2 }] });
+  });
+
+  test("say nothing about a single person", async () => {
+    const s = start({ env: LIST }), boss = await admin(s);
+    await s.email("me@example.com");
+    const text = JSON.stringify(await see(s, boss));
+    for (const secret of ["example.com", "door", "mark", "1.1.1.1"]) assert.ok(!text.includes(secret), secret);
   });
 });
