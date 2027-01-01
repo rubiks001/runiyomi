@@ -2,10 +2,10 @@
 import { cube } from "./plain.js";
 
 const holder = document.getElementById("admin");
-const [message, ask, enter, other, inside, who, out, groups] = ["message", "ask", "enter", "other", "inside", "who", "out", "groups"].map((id) => document.getElementById(id));
+const [message, ask, enter, other, inside, who, out, groups, team, people, add] = ["message", "ask", "enter", "other", "inside", "who", "out", "groups", "team", "people", "add"].map((id) => document.getElementById(id));
 const REASONS = {
   code: "This code isn’t right or is too old.", email: "That doesn’t look like an email address.", off: "Signing in isn’t set up yet.", changed: "This was changed in the meantime. Here is how it is now.",
-  wrong: "Please write a message to the author first.", quick: "Too many tries. Wait a minute.", place: "Too many tries today.",
+  wrong: "Please write a message to the author first.", quick: "Too many tries. Wait a minute.", place: "Too many tries today.", there: "This address is an admin already.", most: "There is no room for more admins. Remove one first.", super: "Only a super admin can do that.",
 };
 
 function tell(text, wrong) {
@@ -60,15 +60,27 @@ function card(author) {
       tell(`Done. ${author.pen} gets an email.`);
     }),
   }));
-  const facts = `${author.email} · ${language.of(author.lang)} · asked ${day(author.asked)}${author.decided && author.state !== "asked" ? ` · decided ${day(author.decided)}` : ""}`;
+  const facts = `${author.email} · ${language.of(author.lang)} · asked ${day(author.asked)}${author.decided && author.state !== "asked" ? ` · decided ${day(author.decided)}${author.by ? ` by ${author.by}` : ""}` : ""}`;
   return make("article", { className: "author" }, make("h3", { text: author.pen }), make("p", { className: "about", text: author.about }),
     make("p", {}, make("a", { href: author.link, text: author.link, target: "_blank", rel: "noopener noreferrer nofollow" })), make("p", { className: "hint", text: facts }),
     ...(author.note ? [make("blockquote", {}, make("strong", { text: "Your last message" }), make("span", { text: author.note }))] : []), note, make("p", { className: "actions" }, ...buttons));
 }
 
+/** Asks once more before someone loses access. */
+function person({ id, email, added, by }) {
+  const row = make("li"), ask = make("button", { type: "button", className: "quiet", text: "Remove", onclick: () => { row.replaceChildren(make("span", { text: `Remove ${email}?` }), yes, no); no.focus(); } });
+  const yes = make("button", { type: "button", className: "quiet", text: "Yes, remove", onclick: () => busy(async () => { await call("POST", "/api/admin/remove", { id }); await load(); tell(`${email} isn’t an admin any more.`); }) });
+  const no = make("button", { type: "button", className: "quiet", text: "Cancel", onclick: () => { row.replaceChildren(...first); ask.focus(); } });
+  const first = [make("span", {}, email, make("small", { text: `Admin · added ${day(added)} by ${by}` })), ask];
+  row.append(...first);
+  return row;
+}
+
 async function load() {
-  const { email, authors } = await call("GET", "/api/admin");
-  who.textContent = email;
+  const { email, super: first, authors, supers, admins } = await call("GET", "/api/admin");
+  who.textContent = `${email} · ${first ? "Super admin" : "Admin"}`;
+  team.hidden = !first;
+  if (first) people.replaceChildren(...supers.map((one) => make("li", {}, make("span", {}, one, make("small", { text: one === email ? "Super admin · you" : "Super admin" })))), ...admins.map(person));
   groups.replaceChildren(...GROUPS.flatMap(([state, title]) => {
     const some = authors.filter((author) => author.state === state);
     if (!some.length && state !== "asked") return [];
@@ -90,5 +102,15 @@ enter.code.oninput = () => {
   if (enter.code.value.length === 6) enter.requestSubmit();
 };
 other.onclick = () => { tell(); show(ask); ask.email.focus(); };
+add.onsubmit = (event) => {
+  event.preventDefault();
+  busy(async () => {
+    const email = add.email.value.trim(), { mailed } = await call("POST", "/api/admin/add", { email });
+    add.reset();
+    await load();
+    cube.hop();
+    tell(mailed ? `${email} is an admin now, and gets an email about it.` : `${email} is an admin now, but the email couldn’t be sent. Please tell them yourself.`);
+  });
+};
 out.onclick = () => busy(async () => { await call("POST", "/api/admin/logout"); show(ask); });
 busy(load);

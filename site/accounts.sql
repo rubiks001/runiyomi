@@ -8,13 +8,15 @@ CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account);
 CREATE TABLE IF NOT EXISTS codes (door TEXT PRIMARY KEY, code TEXT NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID;
 -- Takes someone from Google back to the app. Only works with the secret that the app kept.
 CREATE TABLE IF NOT EXISTS tickets (ticket TEXT PRIMARY KEY, door TEXT NOT NULL, challenge TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
--- Who is signed in as an admin, for twelve hours at most. Who may is in the secret ADMIN_EMAILS, and is asked again every time.
+-- Admins that a super admin added. The super admins themselves are only in the secret ADMIN_EMAILS, so nobody can become one from here.
+CREATE TABLE IF NOT EXISTS helpers (id INTEGER PRIMARY KEY AUTOINCREMENT, door TEXT NOT NULL UNIQUE, email TEXT NOT NULL, added INTEGER NOT NULL, by TEXT NOT NULL);
+-- Who is signed in as an admin, for twelve hours at most. Whether they still are one is asked again every time.
 CREATE TABLE IF NOT EXISTS admins (token TEXT PRIMARY KEY, door TEXT NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 -- Authors have accounts of their own. state: new (signed in), asked (waits for an admin), more (the admin asked something), yes, no, out (shut out).
 -- The address is only kept from when someone asks to publish, so that an admin can answer.
 CREATE TABLE IF NOT EXISTS authors (
   id INTEGER PRIMARY KEY AUTOINCREMENT, door TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL, lang TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'new',
-  email TEXT, pen TEXT, link TEXT, about TEXT, asked INTEGER, note TEXT, decided INTEGER
+  email TEXT, pen TEXT, link TEXT, about TEXT, asked INTEGER, note TEXT, decided INTEGER, by TEXT -- the admin who decided
 );
 CREATE INDEX IF NOT EXISTS authors_state ON authors (state);
 CREATE TABLE IF NOT EXISTS author_sessions (token TEXT PRIMARY KEY, author INTEGER NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;

@@ -135,3 +135,15 @@ export function requestMail(env, to, { pen, link, about }) {
   const body = paragraph(safe(text)) + box(quiet("About the manga", "margin-bottom:6px;font-size:13px") + paragraph(lines(about)) + quiet(safe(link), "word-break:break-all"), "padding:16px 20px") + button(home, words.account);
   return send(env, to, `${pen} asks to publish on Runiyomi`, `${title}\n\n${text}\n\n${about}\n\n${link}\n\n${home}${foot(words)}`, letter("en", words, { title, first: safe(text), body }));
 }
+
+/** Tells someone that a super admin made them an admin. */
+export function invitationMail(env, to, by) {
+  const words = { ...ADMIN_WORDS, why: "You get this email because a super admin of Runiyomi entered this address." }, home = `${SITE}/admin/`;
+  const title = "You’re now an admin", text = `${by} added you as an admin of Runiyomi, the free manga reader for Android.`;
+  const can = ["Read the requests of authors who want to publish", "Accept or decline them, or ask them something", "Shut out an author who breaks the rules"];
+  const how = "To sign in, open the admin page and enter this email address. You get a code by email each time, so there is no password.";
+  const not = "You don’t know what this is about? Then you can ignore this email.";
+  const body = paragraph(safe(text)) + box(quiet("What you can do", "margin-bottom:6px;font-size:13px") + can.map((one) => paragraph(`• ${one}`, "margin-bottom:4px")).join(""), "padding:16px 20px")
+    + paragraph(how, "margin-bottom:22px") + button(home, words.account) + quiet(not, "margin-top:22px");
+  return send(env, to, "You’ve been added as a Runiyomi admin", `${title}\n\n${text}\n\n${can.map((one) => `- ${one}`).join("\n")}\n\n${how}\n${home}\n\n${not}${foot(words)}`, letter("en", words, { title, first: safe(text), body }));
+}

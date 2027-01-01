@@ -38,6 +38,12 @@
     <section id="inside" hidden>
       <p class="signed"><span id="who"></span><a href="/counts">Downloads</a><button class="quiet" id="out" type="button">Sign out</button></p>
       <div id="groups"></div>
+      <div id="team" hidden>
+        <h2>Admins</h2>
+        <p class="hint">Super admins can add and remove admins. Admins can do everything else on this page.</p>
+        <ul id="people"></ul>
+        <form id="add"><label>Add an admin<input name="email" type="email" autocomplete="off" maxlength="254" placeholder="name@example.com" required></label><button class="button">Add and send an email</button></form>
+      </div>
     </section>
   </div>
       <p class="also"><a href="/privacy/">Privacy</a><a href="/#downloads">Downloads</a></p>

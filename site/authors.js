@@ -150,19 +150,18 @@ async function ask(request, env, context) {
 // ---- What an admin sees and decides ----
 
 export async function requests(env) {
-  const { results } = await env.ACCOUNTS.prepare(`SELECT id, state, email, pen, link, about, asked, note, decided, lang FROM authors WHERE state <> 'new' AND pen IS NOT NULL
+  const { results } = await env.ACCOUNTS.prepare(`SELECT id, state, email, pen, link, about, asked, note, decided, by, lang FROM authors WHERE state <> 'new' AND pen IS NOT NULL
     ORDER BY state <> 'asked', CASE state WHEN 'asked' THEN asked ELSE -decided END LIMIT 300`).all();
   return results;
 }
 
 async function decide(request, env, context) {
-  await admin(request, env);
-  const { id, state, note } = await read(request, LARGEST);
+  const me = await admin(request, env), { id, state, note } = await read(request, LARGEST);
   if (!Number.isInteger(id) || !Object.hasOwn(DECISIONS, String(state))) throw new Refusal(400, "wrong");
   const reason = long(note ?? "", state === "yes" ? 0 : 1, 1000);
   const from = DECISIONS[state].map((one) => `'${one}'`).join();
-  const done = await env.ACCOUNTS.prepare(`UPDATE authors SET state = ?, note = ?, decided = ? WHERE id = ? AND pen IS NOT NULL AND state IN (${from}) RETURNING email, lang`)
-    .bind(state, reason || null, Date.now(), id).first();
+  const done = await env.ACCOUNTS.prepare(`UPDATE authors SET state = ?, note = ?, decided = ?, by = ? WHERE id = ? AND pen IS NOT NULL AND state IN (${from}) RETURNING email, lang`)
+    .bind(state, reason || null, Date.now(), me.email, id).first();
   if (!done) throw new Refusal(409, "changed");
   context.waitUntil(notice(env, () => decisionMail(env, done.email, done.lang, state, reason)));
   return answer(204);

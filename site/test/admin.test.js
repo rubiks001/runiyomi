@@ -148,3 +148,94 @@ describe("the admin sign-in", () => {
     for (const secret of ["example.com", sha(BOSS), s.lastCode(), cookie.split("=")[1]]) assert.ok(!all.includes(secret), secret);
   });
 });
+
+const BOSS2 = "second@example.com", HELPER = "helper@example.com";
+const as = (s, cookie) => ({
+  add: (email) => s.post("/api/admin/add", { email }, { headers: { Cookie: cookie, ...SITE } }),
+  remove: (id) => s.post("/api/admin/remove", { id }, { headers: { Cookie: cookie, ...SITE } }),
+  see: async () => (await look(s, cookie)).json(),
+});
+
+describe("super admins and admins", () => {
+  test("a super admin adds someone by email, who gets an email and can sign in", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s)), before = s.mails.length;
+    assert.equal((await boss.add(" Helper@example.com")).status, 200);
+    const mail = s.mails.at(-1);
+    assert.equal(s.mails.length, before + 1);
+    assert.deepEqual(mail.to, [HELPER]);
+    assert.match(mail.subject, /admin/i);
+    for (const part of [BOSS, "https://runiyomi.rubiks.website/admin/"]) assert.ok(mail.text.includes(part), part);
+    const helper = as(s, await admin(s, HELPER));
+    assert.deepEqual([(await helper.see()).email, (await helper.see()).super], [HELPER, false]);
+    assert.equal((await boss.see()).super, true);
+  });
+
+  test("only super admins can add and remove, and see who the others are", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s));
+    await boss.add(HELPER);
+    const helper = as(s, await admin(s, HELPER)), { admins } = await boss.see();
+    assert.deepEqual([(await helper.add("friend@example.com")).status, (await helper.remove(admins[0].id)).status], [403, 403]);
+    assert.equal((await helper.see()).admins, undefined);
+    assert.equal(s.count("helpers"), 1);
+    for (const path of ["add", "remove"]) assert.equal((await s.post(`/api/admin/${path}`, { email: "x@example.com", id: 1 }, { headers: SITE })).status, 401);
+  });
+
+  test("every super admin sees the same list, with who added whom", async () => {
+    const s = start({ env: LIST });
+    await as(s, await admin(s)).add(HELPER);
+    const { admins, supers } = await as(s, await admin(s, BOSS2)).see();
+    assert.deepEqual(admins.map(({ email, by }) => [email, by]), [[HELPER, BOSS]]);
+    assert.deepEqual(supers, [BOSS, BOSS2, "third@example.com"]);
+  });
+
+  test("an admin who is removed is out at once, also with a code that was just sent", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s));
+    await boss.add(HELPER);
+    const cookie = await admin(s, HELPER);
+    s.wait(2 * MINUTE);
+    await ask(s, HELPER);
+    const code = s.lastCode();
+    assert.equal((await boss.remove((await boss.see()).admins[0].id)).status, 204);
+    assert.equal((await look(s, cookie)).status, 401);
+    assert.equal((await enter(s, HELPER, code)).status, 401);
+    const sent = s.mails.length;
+    s.wait(2 * MINUTE);
+    await ask(s, HELPER);
+    assert.equal(s.mails.length, sent);
+    assert.ok(!JSON.stringify(s.sqlite.prepare("SELECT * FROM helpers").all()).includes("example.com"));
+  });
+
+  test("nobody is added twice, and a super admin can't be added or removed here", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s));
+    await boss.add(HELPER);
+    const sent = s.mails.length;
+    for (const email of [HELPER, "HELPER@example.com", BOSS2]) assert.deepEqual([(await boss.add(email)).status, s.mails.length], [409, sent], email);
+    assert.equal((await boss.add("not an address")).status, 400);
+    for (const id of [99, "1", null]) assert.ok([400, 409].includes((await boss.remove(id)).status));
+    assert.equal(s.count("helpers"), 1);
+  });
+
+  test("there is room for twenty admins", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s));
+    for (let i = 0; i < 20; i++) assert.equal((await boss.add(`helper${i}@example.com`)).status, 200);
+    assert.equal((await boss.add(HELPER)).status, 429);
+  });
+
+  test("someone is added even when the email can't be sent, and the page can say so", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s));
+    s.mailWorks = false;
+    assert.deepEqual(await (await boss.add(HELPER)).json(), { mailed: false });
+    assert.equal(s.count("helpers"), 1);
+  });
+
+  test("an admin can decide about authors, and super admins see who did", async () => {
+    const s = start({ env: LIST }), boss = as(s, await admin(s));
+    await boss.add(HELPER);
+    const cookie = await admin(s, HELPER);
+    s.sqlite.exec("INSERT INTO authors (door, created, seen, state, asked, lang, pen, email, link, about) VALUES ('d', 0, 0, 'asked', 0, 'en', 'Ada', 'ada@example.com', 'https://example.com/', 'x')");
+    assert.equal((await s.post("/api/admin/decide", { id: 1, state: "yes" }, { headers: { Cookie: cookie, ...SITE } })).status, 204);
+    const [author] = (await boss.see()).authors;
+    assert.deepEqual([author.state, author.by], ["yes", HELPER]);
+    assert.ok(!s.mails.at(-1).text.includes(HELPER));
+  });
+});

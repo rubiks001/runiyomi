@@ -14,7 +14,7 @@
   ],
   // Accounts need `npx wrangler secret put` for ACCOUNTS_KEY (any long random text, never to be changed), GOOGLE_ID and GOOGLE_SECRET
   // (the same as in Google Cloud), and MAIL_KEY (from resend.com). Until then the app and the website don't offer that way to sign in.
-  // ADMIN_EMAILS is who can open /admin/: addresses with a comma in between. Setting it again replaces the whole list.
+  // ADMIN_EMAILS are the super admins, who can add other admins on /admin/: addresses with a comma in between. Setting it again replaces the whole list.
   "triggers": { "crons": ["17 3 * * *"] },
   // Keeps one address from adding thousands of downloads, or from guessing the password.
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1301", "simple": { "limit": 10, "period": 60 } }],
