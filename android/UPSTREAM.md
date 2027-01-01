@@ -105,5 +105,5 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
 0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
-0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54, 0.16.0 is 55, 0.17.0 is 56 and 0.18.0 is 57. When merging a newer Mihon, check
+0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54, 0.16.0 is 55, 0.17.0 is 56, 0.18.0 is 57 and 0.18.1 is 58. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

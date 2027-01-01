@@ -14,8 +14,8 @@ so it feels familiar from the start while adding more control.
 
 ## Features
 
-- Read manga stored on your phone or from extensions. The store of the Keiyoushi community, which isn't run by
-  Runiyomi, is listed from the start
+- Read manga stored on your phone or from extensions. No extension store is included: you add the ones you
+  want by their link
 - Rename or delete local chapters and pages, rearrange pages, and edit manga details
 - Join pages that belong together, or read two pages side by side
 - Bring back deleted manga, chapters and pages from the trash

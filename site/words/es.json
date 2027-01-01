@@ -37,7 +37,7 @@
     ],
     [
       "Las extensiones que elijas",
-      "La tienda de la comunidad Keiyoushi aparece desde el principio. Instala las fuentes que quieras, añade otros repositorios de Tachiyomi o Mihon con su enlace, o quítala."
+      "Runiyomi viene sin ninguna. Añade las tiendas que quieras con su enlace, también las de Tachiyomi o Mihon, instala las fuentes que te gusten y quítalas cuando quieras."
     ],
     [
       "Lee a tu manera",
@@ -110,7 +110,7 @@
     ],
     [
       "¿Trae mangas?",
-      "No. Runiyomi no incluye mangas, y no se instala ninguna extensión hasta que la eliges. Lees archivos de tu teléfono o instalas extensiones. La aplicación muestra la tienda de la comunidad Keiyoushi, que no gestiona Runiyomi. Puedes quitarla y añadir otras."
+      "No. Runiyomi no incluye mangas, y no se instala ninguna extensión hasta que la eliges. Lees archivos de tu teléfono o instalas extensiones. No incluye ninguna tienda de extensiones: tú añades las que quieras. No las gestiona Runiyomi."
     ],
     [
       "¿Qué archivos puede leer?",
@@ -139,7 +139,7 @@
     "¿Algo no funciona?",
     "Informa de un problema"
   ],
-  "disclaimer": "Runiyomi no aloja mangas ni extensiones. La tienda de extensiones que muestra la gestiona la comunidad Keiyoushi. Runiyomi se basa en {mihon} y no lo gestiona el equipo de Mihon.",
+  "disclaimer": "Runiyomi no aloja mangas ni extensiones. No incluye ninguna tienda de extensiones, y las que se añaden las gestionan otras personas. Runiyomi se basa en {mihon} y no lo gestiona el equipo de Mihon.",
   "js": {
     "version": "Versión {v}, una versión de prueba temprana.",
     "latest": "Última versión: {v}, una versión de prueba temprana.",
@@ -291,7 +291,7 @@
       ],
       [
         "Fuentes y extensiones",
-        "La aplicación muestra lo que tú le añades: archivos de tu teléfono y fuentes que eliges. Las fuentes, las extensiones y sus tiendas, también la tienda que aparece desde el principio, las gestionan otras personas. No alojamos, revisamos ni controlamos lo que muestran. Tú eres responsable de tener derecho a leer o descargar lo que abres, según la ley del lugar donde vives."
+        "La aplicación muestra lo que tú le añades: archivos de tu teléfono y fuentes que eliges. Las fuentes, las extensiones y sus tiendas las gestionan otras personas. No alojamos, revisamos ni controlamos lo que muestran. Tú eres responsable de tener derecho a leer o descargar lo que abres, según la ley del lugar donde vives."
       ],
       [
         "Tu cuenta",
@@ -425,12 +425,9 @@
     "code_missing": "Aquí no hay ningún código. Abre otra vez el enlace del correo.",
     "code_title": "Tu código | Runiyomi"
   },
-  "news_version": "0.18.0",
+  "news_version": "0.18.1",
   "news": [
-    "«Continuar» ahora abre el capítulo exacto donde lo dejaste, aunque te hayas saltado otros antes",
-    "Cada categoría de tu biblioteca muestra lo que estabas leyendo en ella, si tu diseño muestra «Seguir leyendo»",
-    "En Spotlight, el botón redondo de reproducir junto a la barra siempre te lleva a lo último que abriste",
-    "El idioma de la aplicación es más fácil de encontrar: Ajustes → Idioma de la aplicación"
+    "Runiyomi ya no incluye ninguna tienda de extensiones. Añade las que quieras con su enlace en los ajustes. Si ya tienes una, se queda"
   ],
   "authors": {
     "title": "Publica tu manga | Runiyomi",

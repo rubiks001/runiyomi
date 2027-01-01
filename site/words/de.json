@@ -37,7 +37,7 @@
     ],
     [
       "Erweiterungen deiner Wahl",
-      "Der Store der Keiyoushi-Community ist von Anfang an eingetragen. Installiere die Quellen, die du möchtest, füge andere Repos von Tachiyomi oder Mihon über ihren Link hinzu oder entferne ihn."
+      "Runiyomi kommt ohne. Füge die Stores, die du möchtest, über ihren Link hinzu, auch die für Tachiyomi oder Mihon, installiere deine Quellen und entferne sie jederzeit wieder."
     ],
     [
       "Lies, wie du magst",
@@ -110,7 +110,7 @@
     ],
     [
       "Sind Manga dabei?",
-      "Nein. Runiyomi enthält keine Manga, und keine Erweiterung ist installiert, bevor du sie auswählst. Du liest Dateien auf deinem Handy oder installierst Erweiterungen. Die App zeigt den Store der Keiyoushi-Community, der nicht von Runiyomi betrieben wird. Du kannst ihn entfernen und andere hinzufügen."
+      "Nein. Runiyomi enthält keine Manga, und keine Erweiterung ist installiert, bevor du sie auswählst. Du liest Dateien auf deinem Handy oder installierst Erweiterungen. Ein Erweiterungs-Store ist nicht dabei: Du fügst selbst hinzu, welche du möchtest. Sie werden nicht von Runiyomi betrieben."
     ],
     [
       "Welche Dateien kann es lesen?",
@@ -139,7 +139,7 @@
     "Etwas geht nicht?",
     "Problem melden"
   ],
-  "disclaimer": "Runiyomi hostet weder Manga noch Erweiterungen. Der eingetragene Erweiterungs-Store wird von der Keiyoushi-Community betrieben. Runiyomi basiert auf {mihon} und wird nicht vom Mihon-Team betrieben.",
+  "disclaimer": "Runiyomi hostet weder Manga noch Erweiterungen. Ein Erweiterungs-Store ist nicht enthalten, und die, die man hinzufügt, werden von anderen betrieben. Runiyomi basiert auf {mihon} und wird nicht vom Mihon-Team betrieben.",
   "js": {
     "version": "Version {v}, eine frühe Testversion.",
     "latest": "Neueste Version: {v}, eine frühe Testversion.",
@@ -291,7 +291,7 @@
       ],
       [
         "Quellen und Erweiterungen",
-        "Die App zeigt, was du hinzufügst: Dateien auf deinem Handy und Quellen, die du auswählst. Quellen, Erweiterungen und ihre Stores, auch der Store, der von Anfang an eingetragen ist, werden von anderen betrieben. Wir hosten, prüfen und kontrollieren nicht, was sie zeigen. Du bist dafür verantwortlich, dass du nach dem Recht an deinem Wohnort lesen oder herunterladen darfst, was du öffnest."
+        "Die App zeigt, was du hinzufügst: Dateien auf deinem Handy und Quellen, die du auswählst. Quellen, Erweiterungen und ihre Stores werden von anderen betrieben. Wir hosten, prüfen und kontrollieren nicht, was sie zeigen. Du bist dafür verantwortlich, dass du nach dem Recht an deinem Wohnort lesen oder herunterladen darfst, was du öffnest."
       ],
       [
         "Dein Konto",
@@ -425,12 +425,9 @@
     "code_missing": "Hier ist kein Code. Öffne den Link in der E-Mail noch einmal.",
     "code_title": "Dein Code | Runiyomi"
   },
-  "news_version": "0.18.0",
+  "news_version": "0.18.1",
   "news": [
-    "„Weiter“ öffnet jetzt genau das Kapitel, bei dem du aufgehört hast, auch wenn du davor welche übersprungen hast",
-    "Jede Kategorie deiner Bibliothek zeigt, was du darin gerade liest, wenn dein Layout „Weiterlesen“ anzeigt",
-    "In Spotlight bringt dich der runde Abspielknopf neben der Leiste immer zu dem zurück, was du zuletzt geöffnet hast",
-    "Die Sprache der App ist leichter zu finden: Einstellungen → App-Sprache"
+    "Runiyomi bringt keinen Erweiterungs-Store mehr mit. Füge die Stores, die du möchtest, in den Einstellungen über ihren Link hinzu. Hast du schon einen, bleibt er"
   ],
   "authors": {
     "title": "Veröffentliche deinen Manga | Runiyomi",

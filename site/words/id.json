@@ -37,7 +37,7 @@
     ],
     [
       "Ekstensi pilihanmu",
-      "Toko milik komunitas Keiyoushi sudah tercantum sejak awal. Pasang sumber yang kamu mau, tambahkan repo Tachiyomi atau Mihon lain lewat tautannya, atau hapus toko itu."
+      "Runiyomi hadir tanpa ekstensi. Tambahkan toko yang kamu mau lewat tautannya, termasuk toko untuk Tachiyomi atau Mihon, pasang sumber pilihanmu, dan hapus kapan saja."
     ],
     [
       "Baca sesukamu",
@@ -110,7 +110,7 @@
     ],
     [
       "Apakah sudah ada manganya?",
-      "Tidak. Runiyomi tidak berisi manga, dan tidak ada ekstensi yang terpasang sebelum kamu memilihnya. Kamu membaca file di ponselmu atau memasang ekstensi. Aplikasi ini mencantumkan toko milik komunitas Keiyoushi, yang tidak dikelola Runiyomi. Kamu bisa menghapusnya dan menambahkan yang lain."
+      "Tidak. Runiyomi tidak berisi manga, dan tidak ada ekstensi yang terpasang sebelum kamu memilihnya. Kamu membaca file di ponselmu atau memasang ekstensi. Tidak ada toko ekstensi bawaan: kamu sendiri yang menambahkan toko yang kamu mau. Toko itu tidak dikelola Runiyomi."
     ],
     [
       "File apa saja yang bisa dibaca?",
@@ -139,7 +139,7 @@
     "Ada yang tidak berfungsi?",
     "Laporkan masalah"
   ],
-  "disclaimer": "Runiyomi tidak menyimpan manga maupun ekstensi. Toko ekstensi yang tercantum dikelola komunitas Keiyoushi. Runiyomi berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
+  "disclaimer": "Runiyomi tidak menyimpan manga maupun ekstensi. Tidak ada toko ekstensi bawaan, dan toko yang ditambahkan dikelola pihak lain. Runiyomi berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
   "js": {
     "version": "Versi {v}, masih versi uji awal.",
     "latest": "Versi terbaru: {v}, masih versi uji awal.",
@@ -291,7 +291,7 @@
       ],
       [
         "Sumber dan ekstensi",
-        "Aplikasi menampilkan apa yang Anda tambahkan: berkas di ponsel dan sumber yang Anda pilih. Sumber, ekstensi, dan tokonya, termasuk toko yang sudah ada sejak awal, dikelola oleh pihak lain. Kami tidak menyimpan, memeriksa, atau mengendalikan isinya. Anda bertanggung jawab untuk memiliki hak membaca atau mengunduh apa yang Anda buka, menurut hukum di tempat Anda tinggal."
+        "Aplikasi menampilkan apa yang Anda tambahkan: berkas di ponsel dan sumber yang Anda pilih. Sumber, ekstensi, dan tokonya dikelola oleh pihak lain. Kami tidak menyimpan, memeriksa, atau mengendalikan isinya. Anda bertanggung jawab untuk memiliki hak membaca atau mengunduh apa yang Anda buka, menurut hukum di tempat Anda tinggal."
       ],
       [
         "Akun Anda",
@@ -425,12 +425,9 @@
     "code_missing": "Tidak ada kode di sini. Buka lagi tautan di email.",
     "code_title": "Kode Anda | Runiyomi"
   },
-  "news_version": "0.18.0",
+  "news_version": "0.18.1",
   "news": [
-    "“Lanjutkan” sekarang membuka bab persis di tempat Anda berhenti, meskipun ada bab yang Anda lewati sebelumnya",
-    "Setiap kategori di pustaka Anda menampilkan apa yang sedang Anda baca di dalamnya, jika tata letak Anda menampilkan “Lanjutkan membaca”",
-    "Di Spotlight, tombol putar bulat di samping bilah selalu membawa Anda kembali ke yang terakhir Anda buka",
-    "Bahasa aplikasi lebih mudah ditemukan: Pengaturan → Bahasa aplikasi"
+    "Runiyomi tidak lagi menyertakan toko ekstensi. Tambahkan toko yang kamu mau lewat tautannya di pengaturan. Toko yang sudah kamu punya tetap ada"
   ],
   "authors": {
     "title": "Terbitkan manga Anda | Runiyomi",

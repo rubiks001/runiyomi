@@ -47,7 +47,7 @@ class ExtensionStoreLinksTest {
 
     @Test
     fun `text that isn't a link gives nothing to try`() {
-        listOf("", "  ", "keiyoushi", "https://github.com/", "https://github.com/someone", "x://add-repo").forEach {
+        listOf("", "  ", "someone", "https://github.com/", "https://github.com/someone", "x://add-repo").forEach {
             ExtensionStoreLinks.candidates(it) shouldBe emptyList()
         }
     }

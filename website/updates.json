@@ -1,16 +1,13 @@
 {
   "android": {
-    "version": "0.18.0",
-    "news": "Continue takes you to the exact chapter you stopped at, in every category, and the language is easier to change.",
+    "version": "0.18.1",
+    "news": "Runiyomi no longer comes with an extension store. You add the ones you want.",
     "notes": [
-      "Continue now opens the exact chapter you stopped at, even if you skipped others before it",
-      "Every category of your library shows what you were reading in it, if your layout shows “Keep reading”",
-      "In Spotlight, the round play button next to the bar always takes you back to the last thing you opened",
-      "The language of the app is easier to find: Settings → App language"
+      "Runiyomi no longer comes with an extension store. You add the stores you want by their link in the settings. If you already have one, it stays"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.18.0-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.18.0-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.18.1-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.18.1-arm32.apk"
     }
   }
 }

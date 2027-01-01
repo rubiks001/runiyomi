@@ -121,8 +121,7 @@ Added in 0.15.0:
 - Progress in the notifications, also while the app is minimized: updates with the names of the manga, reading the local
   folders, and converting or merging chapters. Tapping one opens the app, and reading and updates can be cancelled there
 - If Android doesn't allow notifications, Runiyomi asks once, when there would have been something to see
-- The extension store of the Keiyoushi community is listed from the start. It isn't run by Runiyomi, and once removed it
-  stays away. New users don't see 18+ extensions until they turn them on under Settings, Browse
+- No extension store is included. Users add the ones they want by their link. New users don't see 18+ extensions until they turn them on under Settings, Browse
 - When an extension store is removed, its extensions and manga show it: covers lose their colour and come apart in two halves
   like the cube, and the manga page and the extension list say why. Downloaded chapters still open, library updates skip
   these manga, and "Add it back" or adding the store by hand restores everything
@@ -140,6 +139,10 @@ Added in 0.15.0:
 - Updates can be cleared, like History, and it can be undone. The chapters themselves stay as they are
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
+
+Changed in 0.18.1:
+
+- No extension store comes with the app any more. Whoever has one keeps it
 
 Added in 0.18.0:
 
@@ -279,7 +282,7 @@ Added in 0.12.0:
 ## 5. Extensions
 
 - [ ] Compatible with Tachiyomi/Mihon extensions
-- [x] The Keiyoushi community's repository is listed from the start; users can remove it and add others
+- [x] Users add repositories by their link; none is included
 - [ ] Install, update, trust and uninstall inside the app
 - [ ] Browse, global search and source migration
 

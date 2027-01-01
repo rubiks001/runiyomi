@@ -28,7 +28,15 @@ import tachiyomi.domain.source.model.StubSource
 
 class RemovedStoresTest {
 
-    private val store = DefaultExtensionStore.STORE
+    private val store = ExtensionStore(
+        indexUrl = "https://example.org/index.pb",
+        name = "Example",
+        badgeLabel = "EX",
+        signingKey = "ab12",
+        contact = ExtensionStore.Contact(website = "https://example.org", discord = null),
+        isLegacy = false,
+        extensionListUrl = null,
+    )
     private val scope = CoroutineScope(Dispatchers.Unconfined)
 
     private val stores = MutableStateFlow(listOf(store))
@@ -89,7 +97,7 @@ class RemovedStoresTest {
         removed.awaitLostSources().keys shouldBe setOf(2L, 3L)
         working.value = listOf(source(9))
         removed.awaitLostSources().keys shouldBe setOf(1L, 2L, 3L)
-        removed.awaitLostSources().getValue(1).name shouldBe "Keiyoushi"
+        removed.awaitLostSources().getValue(1).name shouldBe "Example"
     }
 
     @Test

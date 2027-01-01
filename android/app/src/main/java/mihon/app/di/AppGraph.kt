@@ -50,7 +50,6 @@ import runiyomi.account.AccountPreferences
 import runiyomi.account.AccountSync
 import runiyomi.combine.CombinedEntries
 import runiyomi.combine.CombinedManga
-import runiyomi.extension.DefaultExtensionStore
 import runiyomi.extension.RemovedStores
 import runiyomi.layout.KeepReadingFinder
 import runiyomi.layout.LayoutRatings
@@ -133,7 +132,6 @@ interface AppGraph : ViewModelGraph {
     val longJobs: LongJobs
     val accountSync: AccountSync
     val accountPreferences: AccountPreferences
-    val defaultExtensionStore: DefaultExtensionStore
     val removedStores: RemovedStores
 
     val trustExtension: TrustExtension

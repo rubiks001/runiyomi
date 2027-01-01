@@ -37,7 +37,7 @@
     ],
     [
       "Extensions you choose",
-      "The store of the Keiyoushi community is listed from the start. Install the sources you want, add other Tachiyomi or Mihon repos by their link, or remove it."
+      "Runiyomi comes without any. Add the stores you want by their link, also those for Tachiyomi or Mihon, install the sources you like, and remove them at any time."
     ],
     [
       "Read your way",
@@ -110,7 +110,7 @@
     ],
     [
       "Does it come with manga?",
-      "No. Runiyomi has no manga in it, and no extension is installed until you choose one. You read files on your phone, or install extensions. The app lists the store of the Keiyoushi community, which isn’t run by Runiyomi. You can remove it and add others."
+      "No. Runiyomi has no manga in it, and no extension is installed until you choose one. You read files on your phone, or install extensions. No extension store is included: you add the ones you want yourself. They aren’t run by Runiyomi."
     ],
     [
       "Which files can it read?",
@@ -139,7 +139,7 @@
     "Something not working?",
     "Report a problem"
   ],
-  "disclaimer": "Runiyomi does not host any manga or extensions. The extension store it lists is run by the Keiyoushi community. Runiyomi is based on {mihon} and is not run by the Mihon team.",
+  "disclaimer": "Runiyomi does not host any manga or extensions. No extension store is included, and those that people add are run by others. Runiyomi is based on {mihon} and is not run by the Mihon team.",
   "js": {
     "version": "Version {v}, an early test version.",
     "latest": "Latest version: {v}, an early test version.",
@@ -291,7 +291,7 @@
       ],
       [
         "Sources and extensions",
-        "The app shows what you add to it: files on your phone, and sources you choose. Sources, extensions and their stores, also the store that is listed from the start, are run by others. We don’t host, check or control what they show. You’re responsible for having the right to read or download what you open, by the law where you live."
+        "The app shows what you add to it: files on your phone, and sources you choose. Sources, extensions and their stores are run by others. We don’t host, check or control what they show. You’re responsible for having the right to read or download what you open, by the law where you live."
       ],
       [
         "Your account",

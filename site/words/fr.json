@@ -37,7 +37,7 @@
     ],
     [
       "Les extensions de votre choix",
-      "Le magasin de la communauté Keiyoushi est présent dès le départ. Installez les sources voulues, ajoutez d’autres dépôts Tachiyomi ou Mihon avec leur lien, ou retirez-le."
+      "Runiyomi est fourni sans aucune extension. Ajoutez les magasins voulus avec leur lien, y compris ceux de Tachiyomi ou Mihon, installez vos sources et retirez-les à tout moment."
     ],
     [
       "Lisez à votre façon",
@@ -110,7 +110,7 @@
     ],
     [
       "Des mangas sont-ils fournis ?",
-      "Non. Runiyomi ne contient aucun manga, et aucune extension n’est installée avant que vous la choisissiez. Vous lisez les fichiers de votre téléphone ou installez des extensions. L’application affiche le magasin de la communauté Keiyoushi, qui n’est pas géré par Runiyomi. Vous pouvez le retirer et en ajouter d’autres."
+      "Non. Runiyomi ne contient aucun manga, et aucune extension n’est installée avant que vous la choisissiez. Vous lisez les fichiers de votre téléphone ou installez des extensions. Aucun magasin d’extensions n’est inclus : vous ajoutez vous-même ceux que vous voulez. Ils ne sont pas gérés par Runiyomi."
     ],
     [
       "Quels fichiers peut-il lire ?",
@@ -139,7 +139,7 @@
     "Quelque chose ne marche pas ?",
     "Signaler un problème"
   ],
-  "disclaimer": "Runiyomi n’héberge ni manga ni extension. Le magasin d’extensions affiché est géré par la communauté Keiyoushi. Runiyomi est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
+  "disclaimer": "Runiyomi n’héberge ni manga ni extension. Aucun magasin d’extensions n’est inclus, et ceux que l’on ajoute sont gérés par d’autres. Runiyomi est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
   "js": {
     "version": "Version {v}, une première version de test.",
     "latest": "Dernière version : {v}, une première version de test.",
@@ -291,7 +291,7 @@
       ],
       [
         "Sources et extensions",
-        "L’application affiche ce que vous y ajoutez : des fichiers de votre téléphone et des sources que vous choisissez. Les sources, les extensions et leurs boutiques, y compris celle qui est indiquée dès le départ, sont gérées par d’autres. Nous n’hébergeons, ne vérifions et ne contrôlons pas ce qu’elles montrent. C’est à vous de vous assurer que vous avez le droit de lire ou de télécharger ce que vous ouvrez, selon la loi de votre lieu de résidence."
+        "L’application affiche ce que vous y ajoutez : des fichiers de votre téléphone et des sources que vous choisissez. Les sources, les extensions et leurs boutiques sont gérées par d’autres. Nous n’hébergeons, ne vérifions et ne contrôlons pas ce qu’elles montrent. C’est à vous de vous assurer que vous avez le droit de lire ou de télécharger ce que vous ouvrez, selon la loi de votre lieu de résidence."
       ],
       [
         "Votre compte",
@@ -425,12 +425,9 @@
     "code_missing": "Il n’y a pas de code ici. Ouvrez encore une fois le lien de l’e-mail.",
     "code_title": "Votre code | Runiyomi"
   },
-  "news_version": "0.18.0",
+  "news_version": "0.18.1",
   "news": [
-    "« Continuer » ouvre maintenant le chapitre exact où vous vous êtes arrêté, même si vous en avez sauté avant",
-    "Chaque catégorie de votre bibliothèque montre ce que vous y lisiez, si votre disposition affiche « Reprendre la lecture »",
-    "Dans Spotlight, le bouton de lecture rond à côté de la barre vous ramène toujours à ce que vous avez ouvert en dernier",
-    "La langue de l’application est plus facile à trouver : Paramètres → Langue de l’application"
+    "Runiyomi n’inclut plus de magasin d’extensions. Ajoutez ceux que vous voulez avec leur lien dans les paramètres. Si vous en avez déjà un, il reste"
   ],
   "authors": {
     "title": "Publiez votre manga | Runiyomi",

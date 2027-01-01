@@ -67,12 +67,6 @@ class BasePreferences(
         false,
     )
 
-    /** Whether the extension store that comes with the app was added. It stays away if the user removes it. */
-    val addedDefaultStore: Preference<Boolean> = preferenceStore.getBoolean(
-        Preference.appStateKey("added_default_store"),
-        false,
-    )
-
     /** The last version the user was told about, so that they only hear of it once. */
     val appUpdateTold: Preference<String> = preferenceStore.getString(Preference.appStateKey("app_update_told"), "")
 

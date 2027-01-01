@@ -73,7 +73,7 @@ import mihon.core.migration.Migrator
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
 import mihon.telemetry.TelemetryConfig
 import org.conscrypt.Conscrypt
-import runiyomi.extension.DefaultExtensionStore
+import runiyomi.extension.ContentWarnings
 import runiyomi.layout.LayoutRatings
 import runiyomi.trash.Trash
 import runiyomi.update.WhatsNew
@@ -241,7 +241,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         }
         WhatsNew.prepare(preference.get(), basePreferences)
         LayoutRatings.keepLayout(preference.get(), uiPreferences)
-        DefaultExtensionStore.keepContentWarnings(preference.get(), sourcePreferences)
+        ContentWarnings.keep(preference.get(), sourcePreferences)
         Migrator.initialize(
             old = preference.get(),
             new = BuildConfig.VERSION_CODE,
