@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okio.Buffer
 import java.io.File
+import java.io.IOException
 
 /** Translates pages with the add-on, one after the other, and keeps them. */
 @Inject
@@ -18,7 +19,8 @@ class PageTranslator(
     private val preferences: TranslatePreferences,
 ) {
     private val turns = Turns()
-    private val pages = TranslatedPages(File(context.cacheDir, "translated"), limit = 200L * 1024 * 1024)
+    private val cache = context.cacheDir
+    private val pages = TranslatedPages(File(cache, "translated"), limit = 200L * 1024 * 1024)
 
     private fun key(image: Buffer): String {
         val state = addon.state.value
@@ -38,8 +40,12 @@ class PageTranslator(
             val key = key(image)
             // It may have been translated while this was waiting
             pages.find(key) ?: run {
-                val (picture, words) = addon.translate(image, source, preferences.target.get(), usesAi)
-                pages.keep(key, picture, words)
+                try {
+                    val (picture, words) = addon.translate(image, source, preferences.target.get(), usesAi)
+                    pages.keep(key, picture, words)
+                } catch (e: IOException) {
+                    throw TranslateProblem.of(e, room = cache.usableSpace)
+                }
             }
         }
     }
@@ -48,5 +54,9 @@ class PageTranslator(
     suspend fun clear() = withContext(Dispatchers.IO) { pages.clear() }
 }
 
-/** The translated image, or the [original] when nothing on it changes. */
-fun TranslatedPage.over(original: Buffer): Buffer = picture?.let { Buffer().write(it.readBytes()) } ?: original
+/** The translated image, or the [original] when nothing on it changes, or when Android has just cleared the cache. */
+fun TranslatedPage.over(original: Buffer): Buffer = try {
+    picture?.let { Buffer().write(it.readBytes()) } ?: original
+} catch (_: IOException) {
+    original
+}

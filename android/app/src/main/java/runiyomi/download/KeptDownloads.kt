@@ -36,12 +36,15 @@ internal fun withKept(listed: List<Chapter>, kept: List<Chapter>, before: List<C
     if (kept.isEmpty()) return listed
     val all = listed.toMutableList()
     val old = before.sortedBy { it.sourceOrder }
-    fun placeOf(chapter: Chapter) = (moved[chapter.url] ?: chapter.url).let { url -> all.indexOfFirst { it.url == url } }
-    for (chapter in old.filter { it in kept }) {
-        val at = old.indexOf(chapter)
-        val above = old.subList(0, at).asReversed().firstNotNullOfOrNull { one -> placeOf(one).takeIf { it >= 0 } }
-        val below = old.drop(at + 1).firstNotNullOfOrNull { one -> placeOf(one).takeIf { it >= 0 } }
-        all.add(above?.plus(1) ?: below ?: all.size, chapter)
+    val staying = kept.toSet()
+    fun placeOf(chapter: Chapter) = (moved[chapter.url] ?: chapter.url).let { url -> all.indexOfFirst { it.url == url } }.takeIf { it >= 0 }
+    for ((at, chapter) in old.withIndex()) {
+        if (chapter !in staying) continue
+        // Looking below goes through everything when a source changed its whole list, so only when there is nothing above
+        val place = (at - 1 downTo 0).firstNotNullOfOrNull { placeOf(old[it]) }?.plus(1)
+            ?: (at + 1..old.lastIndex).firstNotNullOfOrNull { placeOf(old[it]) }
+            ?: all.size
+        all.add(place, chapter)
     }
     return all.mapIndexed { i, chapter -> chapter.copy(sourceOrder = i.toLong()) }
 }
@@ -57,9 +60,12 @@ internal fun lostDownloads(names: Set<String>, chapters: List<Chapter>, valid: (
     val claimed = here.flatMapTo(mutableSetOf(), valid)
     val lost = marked.filter { it.second !in claimed }.groupBy({ it.first }, { it.second })
     if (lost.isEmpty()) return emptyMap()
-    return missing.groupBy(plain).mapNotNull { (name, them) ->
+    // Also among those that have their download, as two seasons can each have a first chapter
+    val named = chapters.groupBy(plain)
+    return missing.mapNotNull { chapter ->
+        val name = plain(chapter)
         val download = lost[name]?.singleOrNull() ?: return@mapNotNull null
-        download to (them.singleOrNull() ?: return@mapNotNull null)
+        if (named.getValue(name).size == 1) download to chapter else null
     }.toMap()
 }
 

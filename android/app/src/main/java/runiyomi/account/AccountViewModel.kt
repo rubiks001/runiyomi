@@ -160,6 +160,7 @@ class AccountViewModel(
     fun decline() {
         val pending = mutableState.value.pending ?: return
         mutableState.update { it.copy(pending = null, hadOne = false) }
+        preferences.email.delete()
         work { if (pending.isMade) website.delete(pending.token) else website.signOut(pending.token) }
     }
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.presentation.util.Screen
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -286,6 +287,8 @@ class AdminWorkScreen(private val id: Int) : Screen() {
 
     @Composable
     override fun Content() = AdminPage("Manga", { work(id) }) { one, work, website ->
+        val context = LocalContext.current
+        val navigator = LocalNavigator.currentOrThrow
         var note by rememberSaveable(one.state) { mutableStateOf("") }
         val isOut = one.state == "out"
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -301,7 +304,15 @@ class AdminWorkScreen(private val id: Int) : Screen() {
             Text("Removed. Message to the author: ${one.note.orEmpty()}", color = MaterialTheme.colorScheme.error)
             Button(onClick = { work.run("Readers can see it again.") { website.decideWork(id, "ok", "") } }, enabled = !work.isBusy) { Text("Give it back to readers") }
             Hint("30 days after it was removed it’s deleted for good.")
-            if (one.isSuper) DestroyButton("“${one.title}”", work.isBusy) { work.run("It’s gone for good.") { website.destroyWork("series", id) } }
+            if (one.isSuper) {
+                DestroyButton("“${one.title}”", work.isBusy) {
+                    work.runSaying({ _: Unit ->
+                        context.toast("It’s gone for good.")
+                        navigator.pop()
+                        null
+                    }, isLast = true) { website.destroyWork("series", id) }
+                }
+            }
         } else {
             NoteField(note) { note = it }
             OutlinedButton(

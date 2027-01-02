@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import java.io.IOException
+import kotlinx.serialization.SerializationException
 
 private val TABS = listOf(ProblemDesk.OPEN to "Open", ProblemDesk.FIXED to "Fixed")
 
@@ -113,6 +114,8 @@ private fun Reports(crash: CrashDesk.One, website: AdminWebsite) {
         try {
             reports = website.crashReports(crash.id)
         } catch (_: IOException) {
+            hasFailed = true
+        } catch (_: SerializationException) {
             hasFailed = true
         }
     }

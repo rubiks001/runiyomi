@@ -14,8 +14,11 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import java.time.Duration
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.function.ThrowingSupplier
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
 import tachiyomi.domain.chapter.interactor.ShouldUpdateDbChapter
 import tachiyomi.domain.chapter.model.Chapter
@@ -96,6 +99,23 @@ class KeptDownloadsTest {
         lost(setOf(nameOf(one)), listOf(one, two)).shouldBeEmpty()
         lost(setOf(nameOf(one.copy(url = "/old"))), listOf(one, two)).shouldBeEmpty()
         lost(setOf("Extra_tmp", "Something else"), listOf(one)).shouldBeEmpty()
+    }
+
+    @Test
+    fun `a download that could belong to a chapter that has its own is left alone`() {
+        // Two seasons, each with a first chapter
+        val first = chapter(1, "Chapter 1", "/a")
+        val second = chapter(2, "Chapter 1", "/b")
+        lost(setOf(nameOf(first), nameOf(first.copy(url = "/old"))), listOf(first, second)).shouldBeEmpty()
+    }
+
+    @Test
+    fun `a long list that changed all its addresses takes no time`() {
+        val before = (1L..3000L).map { chapter(it, "Chapter $it", order = it) }
+        val listed = (1L..3000L).map { chapter(-1, "Part $it", "/new/$it", order = it) }
+        val all = assertTimeoutPreemptively(Duration.ofSeconds(10), ThrowingSupplier { withKept(listed, before, before, emptyMap()) })
+        all.size shouldBe 6000
+        all.filter { it.id > 0 }.map { it.id } shouldBe (1L..3000L).toList()
     }
 
     // A source that changes its list

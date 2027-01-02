@@ -32,5 +32,10 @@ sealed class TranslateProblem(val stopsAll: Boolean = true) : Exception() {
             "big" -> Big
             else -> Other(why)
         }
+
+        /** What keeps a file from being read or written. [room] is how much space the phone has left. */
+        fun of(e: Exception, room: Long): TranslateProblem = if (room < LITTLE) Space else Other(e.toString())
+
+        private const val LITTLE = 20_000_000L
     }
 }

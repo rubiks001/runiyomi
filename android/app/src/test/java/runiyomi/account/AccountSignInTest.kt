@@ -222,6 +222,8 @@ class AccountSignInTest {
         viewModel.decline()
         coVerify(exactly = 1) { website.delete("token") }
         state.pending shouldBe null
+        // Nor does their address stay on the phone
+        preferences.email.get() shouldBe ""
 
         withoutTerms(made = false)
         viewModel.decline()

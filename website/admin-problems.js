@@ -49,8 +49,9 @@ export async function problems({ again, badge }) {
   const draw = () => {
     for (const one of tabs.children) one.ariaPressed = String(one.value === tab);
     const here = of(tab), kinds = [...new Set(here.map((one) => one.kind))];
+    if (!kinds.includes(kind)) kind = "";
     // With a handful there is nothing to look for.
-    filters.replaceChildren(...(here.length > 5 ? [field("Search", make("input", { type: "search", value: sought, oninput: (event) => { sought = event.target.value; fill(); } })), choice("About", [["", "Everything"], ...kinds.map((id) => [id, KINDS[id] ?? id])], kinds.includes(kind) ? kind : "", (value) => { kind = value; fill(); })] : []));
+    filters.replaceChildren(...(here.length > 5 || kind || sought ? [field("Search", make("input", { type: "search", value: sought, oninput: (event) => { sought = event.target.value; fill(); } })), choice("About", [["", "Everything"], ...kinds.map((id) => [id, KINDS[id] ?? id])], kind, (value) => { kind = value; fill(); })] : []));
     const empty = button("Delete all spam", () => { const no = button("Cancel", () => exports.replaceChildren(empty)); exports.replaceChildren(button("Yes, delete it all", () => act("problems/empty", {}, "The spam is gone."), "danger"), no); no.focus(); });
     exports.replaceChildren(...(tab === "spam" && here.length ? [empty] : []));
     fill();

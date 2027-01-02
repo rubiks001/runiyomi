@@ -46,6 +46,7 @@ class ReaderTranslation(
         .stateIn(scope, SharingStarted.WhileSubscribed(), false)
 
     private var aheadJob: Job? = null
+    private var turning: Job? = null
 
     /** Whether there's nothing left to choose or to download before it can start. */
     val isSetUp get() = addon.isInstalled && preferences.target.get().isNotEmpty()
@@ -64,7 +65,9 @@ class ReaderTranslation(
     fun turn(on: Boolean) {
         mutableProblem.value = null
         preferences.remember(mangaId, on)
-        scope.launch {
+        // The last tap counts, and starting the add-on can take a while
+        turning?.cancel()
+        turning = scope.launch {
             if (on) addon.refresh()
             mutableIsOn.value = on
             current.value?.let(::onPage)
@@ -97,15 +100,28 @@ class ReaderTranslation(
             for (next in pages.drop(pages.indexOf(page.parts().last()) + 1).take(preferences.ahead.get())) {
                 if (next.video != null) continue
                 val loader = next.chapter.pageLoader ?: return@launch
-                launch(Dispatchers.IO) { loader.loadPage(next) }
+                launch { early { withContext(Dispatchers.IO) { loader.loadPage(next) } } }
                 launch {
-                    next.statusFlow.first { it == Page.State.Ready }
-                    val image = withContext(Dispatchers.IO) { next.stream?.invoke()?.use { Buffer().readFrom(it) } } ?: return@launch
-                    if (!ImageUtil.isAnimatedAndSupported(image)) translate(next, image)
+                    early {
+                        next.statusFlow.first { it == Page.State.Ready }
+                        val image = open(next) ?: return@early
+                        if (!ImageUtil.isAnimatedAndSupported(image)) translate(next, image)
+                    }
                 }
             }
         }
     }
+
+    /** Does [work] for a page that nobody looks at yet. If that fails, for example as its download was deleted, the page says so itself once it's reached. */
+    private suspend fun early(work: suspend () -> Unit) = try {
+        work()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logcat(LogPriority.WARN, e)
+    }
+
+    private suspend fun open(page: ReaderPage): Buffer? = withContext(Dispatchers.IO) { page.stream?.invoke()?.use { Buffer().readFrom(it) } }
 
     private fun rank(page: ReaderPage): Int {
         val now = current.value ?: return page.index
@@ -164,7 +180,14 @@ class ReaderTranslation(
     /** What a page says, for reading and copying it. Throws the [TranslateProblem] if there is one. */
     suspend fun read(page: ReaderPage): List<Word> {
         addon.state.value ?: addon.refresh()
-        val image = withContext(Dispatchers.IO) { page.stream?.invoke()?.use { Buffer().readFrom(it) } } ?: return emptyList()
+        val image = try {
+            open(page)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e)
+            throw TranslateProblem.Other(e.toString())
+        } ?: return emptyList()
         return translator.translate(image) { -1 }.words
     }
 

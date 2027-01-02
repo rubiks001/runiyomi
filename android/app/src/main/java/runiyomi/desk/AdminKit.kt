@@ -123,14 +123,17 @@ internal class PageWork<T>(private val load: suspend () -> T, private val onSign
     /** Does [work], and shows how everything is after it. */
     fun run(said: String? = null, work: suspend () -> Unit) = runSaying({ said }) { work() }
 
-    /** @param said what to say about what [work] came to. */
-    fun <R> runSaying(said: (R) -> String?, work: suspend () -> R) {
+    /**
+     * @param said what to say about what [work] came to.
+     * @param isLast whether what the page is about is gone after it, so that there is nothing to load again.
+     */
+    fun <R> runSaying(said: (R) -> String?, isLast: Boolean = false, work: suspend () -> R) {
         if (isBusy) return
         isBusy = true
         viewModelScope.launch {
             val wrong = attempt {
                 val result = work()
-                data = load()
+                if (!isLast) data = load()
                 said(result)?.let(::tell)
             }
             // What is on the screen is old then
