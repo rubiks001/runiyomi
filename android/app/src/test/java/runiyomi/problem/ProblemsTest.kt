@@ -127,4 +127,14 @@ class ProblemsTest {
         problemError("offline") shouldBe MR.strings.account_problem_offline_now
         problemError("something new") shouldBe MR.strings.problem_failed
     }
+
+    @Test
+    fun `A problem gets fixed, and an idea is done`() {
+        fun sent(kind: ProblemKind, state: String) = SentProblem("a", kind.id, "Some words.", 1, state)
+
+        sent(ProblemKind.READING, SentProblem.OPEN).word shouldBe MR.strings.problem_received
+        sent(ProblemKind.READING, SentProblem.FIXED).word shouldBe MR.strings.problem_fixed
+        sent(ProblemKind.IDEA, SentProblem.OPEN).word shouldBe MR.strings.problem_received
+        sent(ProblemKind.IDEA, SentProblem.FIXED).word shouldBe MR.strings.problem_done
+    }
 }

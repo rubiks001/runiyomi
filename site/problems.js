@@ -9,7 +9,7 @@ import { line } from "./surveys.js";
 
 const DAY = 86400_000, LONGEST = 2000, LOG = 12_000, LARGEST = 60_000;
 /** Crashes have a page of their own, see crashes.js. */
-export const KINDS = ["reading", "library", "sources", "downloads", "video", "translate", "account", "looks", "other"];
+export const KINDS = ["reading", "library", "sources", "downloads", "video", "translate", "account", "looks", "idea", "other"];
 const ABOUT = ["version", "android", "phone", "lang", "layout"];
 /** Room for this many open ones. The page shows the newest of each kind. */
 const MOST_OPEN = 1000, SHOWN = 300, MOST_SERVER = 50;

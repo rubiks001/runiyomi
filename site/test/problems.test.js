@@ -38,6 +38,12 @@ describe("a problem", () => {
     assert.equal((await see()).problems.length, 0);
   });
 
+  test("can also be an idea", async () => {
+    const { tell, see } = await open();
+    assert.equal((await tell(1, { kind: "idea", text: "A shelf for what I want to read next." })).status, 204);
+    assert.deepEqual((await see()).problems.map(({ kind, state }) => [kind, state]), [["idea", "open"]]);
+  });
+
   test("keeps only what it knows about a phone, and never too much", async () => {
     const { tell, see } = await open();
     await tell(1, { about: { version: "1.0.0", secret: "x", phone: "p".repeat(500), android: { a: 1 } }, log: "l".repeat(20_000) });

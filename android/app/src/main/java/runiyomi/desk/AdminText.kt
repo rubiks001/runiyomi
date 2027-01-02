@@ -209,7 +209,7 @@ internal fun Survey.state(today: String) = when {
 /** What a problem can be about, as in site/problems.js. */
 internal val PROBLEM_KINDS = mapOf(
     "reading" to "Reader", "library" to "Library", "sources" to "Extensions", "downloads" to "Downloads", "video" to "Videos", "translate" to "Translation",
-    "account" to "Account", "looks" to "Layout", "other" to "Something else", "server" to "Website",
+    "account" to "Account", "looks" to "Layout", "idea" to "Idea or feedback", "other" to "Something else", "server" to "Website",
 )
 
 internal fun problemKind(kind: String) = PROBLEM_KINDS[kind] ?: kind

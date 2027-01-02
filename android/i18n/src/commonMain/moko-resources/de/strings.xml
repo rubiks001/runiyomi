@@ -1024,7 +1024,7 @@
     <string name="action_display_detailed_list">Ausführliche Liste</string>
     <string name="action_display_all_categories">Alle Kategorien auf einer Seite zeigen</string>
     <string name="library_read_progress">%1$d von %2$d gelesen</string>
-    <string name="problem_intro">Funktioniert etwas nicht? Sag es mir hier. Ich lese jede Meldung selbst, und du siehst an dieser Stelle, wenn es behoben ist.</string>
+    <string name="problem_intro">Funktioniert etwas nicht, oder hast du eine Idee? Sag es mir hier. Ich lese alles selbst, und du siehst an dieser Stelle, wenn es erledigt ist.</string>
     <string name="problem_about">Worum geht es?</string>
     <string name="problem_choose">Wähle zuerst, worum es geht.</string>
     <string name="problem_text">Was ist passiert?</string>
@@ -1039,12 +1039,16 @@
     <string name="problem_yours">Deine Meldungen</string>
     <string name="problem_received">Erhalten</string>
     <string name="problem_fixed">Behoben</string>
+    <string name="problem_done">Erledigt</string>
+    <string name="problem_idea">Idee oder Feedback</string>
+    <string name="problem_idea_text">Was möchtest du mir sagen?</string>
+    <string name="problem_idea_done">Ich habe mich um deine Nachricht gekümmert.</string>
     <string name="problem_news">Zu deiner Meldung</string>
     <string name="problem_is_fixed">Das Problem, das du gemeldet hast, ist behoben.</string>
     <string name="problem_by_mail">Lieber eine E-Mail schreiben</string>
     <string name="problem_send_crash">An mich senden</string>
     <string name="report_problem">Problem melden</string>
-    <string name="report_problem_summary">Direkt hier in der App. Du siehst, wenn es behoben ist</string>
+    <string name="report_problem_summary">Oder schick mir eine Idee oder Feedback, direkt hier in der App</string>
     <string name="about_based_on">Basiert auf Mihon und Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi ist ein eigenständiges Projekt und wird nicht vom Mihon-Team betrieben</string>
     <string name="saved_pages">Gespeicherte Seiten</string>

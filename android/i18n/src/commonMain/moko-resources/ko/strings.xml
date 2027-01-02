@@ -1022,7 +1022,7 @@
     <string name="action_display_detailed_list">자세한 목록</string>
     <string name="action_display_all_categories">모든 카테고리를 한 페이지에 표시</string>
     <string name="library_read_progress">%2$d개 중 %1$d개 읽음</string>
-    <string name="problem_intro">작동하지 않는 것이 있나요? 여기서 알려 주세요. 모든 신고를 제가 직접 읽고, 해결되면 이곳에서 확인할 수 있어요.</string>
+    <string name="problem_intro">작동하지 않는 것이 있거나 아이디어가 있나요? 여기서 알려 주세요. 모두 제가 직접 읽고, 처리되면 이곳에서 확인할 수 있어요.</string>
     <string name="problem_about">무엇에 관한 건가요?</string>
     <string name="problem_choose">먼저 무엇에 관한 것인지 선택하세요.</string>
     <string name="problem_text">무슨 일이 있었나요?</string>
@@ -1037,12 +1037,16 @@
     <string name="problem_yours">보낸 신고</string>
     <string name="problem_received">받음</string>
     <string name="problem_fixed">해결됨</string>
+    <string name="problem_done">처리됨</string>
+    <string name="problem_idea">아이디어나 의견</string>
+    <string name="problem_idea_text">어떤 이야기를 하고 싶나요?</string>
+    <string name="problem_idea_done">보내 주신 내용을 처리했어요.</string>
     <string name="problem_news">보내 주신 신고에 대해</string>
     <string name="problem_is_fixed">신고하신 문제가 해결되었어요.</string>
     <string name="problem_by_mail">이메일로 쓰기</string>
     <string name="problem_send_crash">저에게 보내기</string>
     <string name="report_problem">문제 신고</string>
-    <string name="report_problem_summary">이 앱에서 바로 보낼 수 있어요. 해결되면 알 수 있어요</string>
+    <string name="report_problem_summary">아이디어나 의견도 이 앱에서 바로 보낼 수 있어요</string>
     <string name="about_based_on">Mihon과 Tachiyomi 기반</string>
     <string name="about_based_on_summary">Runiyomi는 독립 프로젝트이며 Mihon 팀이 운영하지 않습니다</string>
     <string name="saved_pages">저장한 페이지</string>

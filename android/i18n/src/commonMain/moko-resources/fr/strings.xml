@@ -952,7 +952,7 @@
     <string name="action_display_detailed_list">Liste détaillée</string>
     <string name="action_display_all_categories">Afficher toutes les catégories sur une page</string>
     <string name="library_read_progress">%1$d sur %2$d lus</string>
-    <string name="problem_intro">Quelque chose ne marche pas ? Dites-le-moi ici. Je lis chaque message moi-même, et vous verrez ici quand c’est réparé.</string>
+    <string name="problem_intro">Quelque chose ne marche pas, ou vous avez une idée ? Dites-le-moi ici. Je lis tout moi-même, et vous verrez ici quand c’est fait.</string>
     <string name="problem_about">De quoi s’agit-il ?</string>
     <string name="problem_choose">Choisissez d’abord de quoi il s’agit.</string>
     <string name="problem_text">Que s’est-il passé ?</string>
@@ -967,12 +967,16 @@
     <string name="problem_yours">Vos signalements</string>
     <string name="problem_received">Reçu</string>
     <string name="problem_fixed">Réparé</string>
+    <string name="problem_done">C’est fait</string>
+    <string name="problem_idea">Idée ou avis</string>
+    <string name="problem_idea_text">Que voulez-vous me dire ?</string>
+    <string name="problem_idea_done">Votre message a été pris en compte.</string>
     <string name="problem_news">À propos de votre signalement</string>
     <string name="problem_is_fixed">Le problème que vous avez signalé est réparé.</string>
     <string name="problem_by_mail">Plutôt écrire un e-mail</string>
     <string name="problem_send_crash">Me l’envoyer</string>
     <string name="report_problem">Signaler un problème</string>
-    <string name="report_problem_summary">Ici même, dans l’application. Vous verrez quand c’est réparé</string>
+    <string name="report_problem_summary">Ou envoyez-moi une idée ou un avis, ici même, dans l’application</string>
     <string name="about_based_on">Basé sur Mihon et Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi est un projet indépendant, qui n’est pas géré par l’équipe de Mihon</string>
     <string name="saved_pages">Pages enregistrées</string>

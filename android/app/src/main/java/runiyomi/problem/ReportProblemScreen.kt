@@ -105,7 +105,7 @@ class ReportProblemScreen : Screen() {
             error = null
             scope.launch {
                 try {
-                    problems.tell(mark, about, text, mail, if (hasLog) problems.errorLog() else "")
+                    problems.tell(mark, about, text, mail, if (hasLog && about != ProblemKind.IDEA) problems.errorLog() else "")
                     context.toast(MR.strings.problem_sent)
                     mark = UUID.randomUUID().toString()
                     kind = null
@@ -141,8 +141,8 @@ class ReportProblemScreen : Screen() {
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it.take(Problems.LONGEST) },
-                        label = { Text(stringResource(MR.strings.problem_text)) },
-                        supportingText = { Text(stringResource(MR.strings.problem_hint)) },
+                        label = { Text(stringResource(if (kind == ProblemKind.IDEA) MR.strings.problem_idea_text else MR.strings.problem_text)) },
+                        supportingText = { if (kind != ProblemKind.IDEA) Text(stringResource(MR.strings.problem_hint)) },
                         textStyle = style,
                         minLines = 4,
                         modifier = Modifier.fillMaxWidth(),
@@ -155,13 +155,15 @@ class ReportProblemScreen : Screen() {
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(hasLog, role = Role.Checkbox) { hasLog = it },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Checkbox(checked = hasLog, onCheckedChange = null)
-                        Text(stringResource(MR.strings.problem_log), style = MaterialTheme.typography.bodyMedium)
+                    if (kind != ProblemKind.IDEA) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(hasLog, role = Role.Checkbox) { hasLog = it },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Checkbox(checked = hasLog, onCheckedChange = null)
+                            Text(stringResource(MR.strings.problem_log), style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                     val about = remember { problems.about() }
                     Text(
@@ -188,11 +190,11 @@ class ReportProblemScreen : Screen() {
 @Composable
 fun ProblemNewsDialog(problem: SentProblem, onClose: () -> Unit) {
     val lines = listOfNotNull(
-        stringResource(MR.strings.problem_is_fixed).takeIf { problem.isFixed },
+        stringResource(if (problem.isIdea) MR.strings.problem_idea_done else MR.strings.problem_is_fixed).takeIf { problem.isFixed },
         problem.text.take(120).trim() + if (problem.text.length > 120) "…" else "",
         problem.answer.takeIf { it.isNotEmpty() }?.let { "Rubiks: $it" },
     )
-    MessageDialog(Message(-1, stringResource(MR.strings.problem_news), lines.joinToString("\n\n")), onClose)
+    MessageDialog(Message(-1, stringResource(if (problem.isIdea) MR.strings.problem_idea else MR.strings.problem_news), lines.joinToString("\n\n")), onClose)
 }
 
 @Composable
@@ -211,7 +213,7 @@ private fun Sent(problem: SentProblem) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val kind = ProblemKind.entries.find { it.id == problem.kind } ?: ProblemKind.OTHER
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(if (problem.isFixed) MR.strings.problem_fixed else MR.strings.problem_received), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(problem.word), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Text("${stringResource(kind.title)} · ${relativeTimeSpanString(problem.at)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).align(Alignment.CenterVertically))
             }
             Text(problem.text, style = MaterialTheme.typography.bodyMedium.copy(textDirection = style), maxLines = 4, modifier = Modifier.fillMaxWidth())

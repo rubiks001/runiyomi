@@ -966,7 +966,7 @@
     <string name="action_display_detailed_list">قائمة مفصلة</string>
     <string name="action_display_all_categories">عرض كل الفئات في صفحة واحدة</string>
     <string name="library_read_progress">تمت قراءة %1$d من %2$d</string>
-    <string name="problem_intro">هل هناك شيء لا يعمل؟ أخبرني هنا. أقرأ كل بلاغ بنفسي، وسترى في هذا المكان متى تم إصلاحه.</string>
+    <string name="problem_intro">هل هناك شيء لا يعمل، أو لديك فكرة؟ أخبرني هنا. أقرأ كل شيء بنفسي، وسترى في هذا المكان متى تم الأمر.</string>
     <string name="problem_about">بماذا يتعلق الأمر؟</string>
     <string name="problem_choose">اختر أولًا بماذا يتعلق الأمر.</string>
     <string name="problem_text">ماذا حدث؟</string>
@@ -981,12 +981,16 @@
     <string name="problem_yours">بلاغاتك</string>
     <string name="problem_received">تم الاستلام</string>
     <string name="problem_fixed">تم الإصلاح</string>
+    <string name="problem_done">تم</string>
+    <string name="problem_idea">فكرة أو رأي</string>
+    <string name="problem_idea_text">ماذا تريد أن تخبرني؟</string>
+    <string name="problem_idea_done">اهتممتُ بما أرسلته إليّ.</string>
     <string name="problem_news">بخصوص بلاغك</string>
     <string name="problem_is_fixed">تم إصلاح المشكلة التي أبلغت عنها.</string>
     <string name="problem_by_mail">أفضّل كتابة بريد إلكتروني</string>
     <string name="problem_send_crash">أرسله إليّ</string>
     <string name="report_problem">الإبلاغ عن مشكلة</string>
-    <string name="report_problem_summary">هنا في التطبيق مباشرةً. وسترى متى تم الإصلاح</string>
+    <string name="report_problem_summary">أو أرسل إليّ فكرة أو رأيًا، هنا في التطبيق مباشرةً</string>
     <string name="about_based_on">مبني على Mihon وTachiyomi</string>
     <string name="about_based_on_summary">‏Runiyomi مشروع مستقل ولا يديره فريق Mihon</string>
     <string name="saved_pages">الصفحات المحفوظة</string>

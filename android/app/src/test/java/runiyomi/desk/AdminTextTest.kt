@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import runiyomi.account.AccountRefusal
+import runiyomi.problem.ProblemKind
 import runiyomi.today.MessageLook
 
 /** What the admin pages say, and what they send. */
@@ -179,6 +180,12 @@ class AdminTextTest {
         coEvery { website.works() } throws AccountRefusal("token", 401, null)
 
         shouldThrow<AccountRefusal> { Overview.load(website) }.status shouldBe 401
+    }
+
+    @Test
+    fun `Everything a phone can report has a name here`() {
+        ProblemKind.entries.filter { it.id !in PROBLEM_KINDS } shouldBe emptyList()
+        problemKind("idea") shouldBe "Idea or feedback"
     }
 
     @Test

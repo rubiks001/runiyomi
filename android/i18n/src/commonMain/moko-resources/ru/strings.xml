@@ -1027,7 +1027,7 @@
     <string name="action_display_detailed_list">Подробный список</string>
     <string name="action_display_all_categories">Показывать все категории на одной странице</string>
     <string name="library_read_progress">Прочитано %1$d из %2$d</string>
-    <string name="problem_intro">Что-то не работает? Напишите мне здесь. Я читаю каждое сообщение, и здесь же будет видно, когда всё исправлено.</string>
+    <string name="problem_intro">Что-то не работает или есть идея? Напишите мне здесь. Я читаю всё, и здесь же будет видно, когда всё готово.</string>
     <string name="problem_about">О чём речь?</string>
     <string name="problem_choose">Сначала выберите, о чём речь.</string>
     <string name="problem_text">Что случилось?</string>
@@ -1042,12 +1042,16 @@
     <string name="problem_yours">Ваши сообщения</string>
     <string name="problem_received">Получено</string>
     <string name="problem_fixed">Исправлено</string>
+    <string name="problem_done">Готово</string>
+    <string name="problem_idea">Идея или отзыв</string>
+    <string name="problem_idea_text">Что вы хотите мне сказать?</string>
+    <string name="problem_idea_done">Ваше сообщение не осталось без внимания.</string>
     <string name="problem_news">О вашем сообщении</string>
     <string name="problem_is_fixed">Проблема, о которой вы сообщили, исправлена.</string>
     <string name="problem_by_mail">Лучше написать письмо</string>
     <string name="problem_send_crash">Отправить мне</string>
     <string name="report_problem">Сообщить о проблеме</string>
-    <string name="report_problem_summary">Прямо здесь, в приложении. Будет видно, когда всё исправлено</string>
+    <string name="report_problem_summary">Или отправьте идею или отзыв прямо здесь, в приложении</string>
     <string name="about_based_on">На основе Mihon и Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi — независимый проект, команда Mihon им не управляет</string>
     <string name="saved_pages">Сохранённые страницы</string>

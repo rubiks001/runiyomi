@@ -952,7 +952,7 @@
     <string name="action_display_detailed_list">Lista detallada</string>
     <string name="action_display_all_categories">Mostrar todas las categorías en una página</string>
     <string name="library_read_progress">%1$d de %2$d leídos</string>
-    <string name="problem_intro">¿Algo no funciona? Cuéntamelo aquí. Leo cada informe personalmente, y aquí mismo verás cuándo está arreglado.</string>
+    <string name="problem_intro">¿Algo no funciona o tienes una idea? Cuéntamelo aquí. Lo leo todo personalmente, y aquí mismo verás cuándo está hecho.</string>
     <string name="problem_about">¿De qué se trata?</string>
     <string name="problem_choose">Elige primero de qué se trata.</string>
     <string name="problem_text">¿Qué ha pasado?</string>
@@ -967,12 +967,16 @@
     <string name="problem_yours">Tus informes</string>
     <string name="problem_received">Recibido</string>
     <string name="problem_fixed">Arreglado</string>
+    <string name="problem_done">Hecho</string>
+    <string name="problem_idea">Idea u opinión</string>
+    <string name="problem_idea_text">¿Qué te gustaría contarme?</string>
+    <string name="problem_idea_done">Ya me he ocupado de lo que me enviaste.</string>
     <string name="problem_news">Sobre tu informe</string>
     <string name="problem_is_fixed">El problema que comunicaste está arreglado.</string>
     <string name="problem_by_mail">Mejor escribir un correo</string>
     <string name="problem_send_crash">Enviármelo</string>
     <string name="report_problem">Informar de un problema</string>
-    <string name="report_problem_summary">Aquí mismo, en la aplicación. Verás cuándo está arreglado</string>
+    <string name="report_problem_summary">O envíame una idea o tu opinión, aquí mismo en la aplicación</string>
     <string name="about_based_on">Basado en Mihon y Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi es un proyecto independiente y no lo dirige el equipo de Mihon</string>
     <string name="saved_pages">Páginas guardadas</string>

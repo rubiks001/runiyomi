@@ -993,7 +993,7 @@
     <string name="action_display_detailed_list">詳細リスト</string>
     <string name="action_display_all_categories">すべてのカテゴリーを1ページに表示</string>
     <string name="library_read_progress">%1$d/%2$d 既読</string>
-    <string name="problem_intro">うまく動かないところがありますか？ ここで教えてください。報告はすべて私が読みます。直ったら、この場所でわかります。</string>
+    <string name="problem_intro">うまく動かないところや、アイデアはありますか？ ここで教えてください。すべて私が読みます。対応したら、この場所でわかります。</string>
     <string name="problem_about">何についてですか？</string>
     <string name="problem_choose">先に、何についてか選んでください。</string>
     <string name="problem_text">何が起きましたか？</string>
@@ -1008,12 +1008,16 @@
     <string name="problem_yours">送った報告</string>
     <string name="problem_received">受け取りました</string>
     <string name="problem_fixed">直りました</string>
+    <string name="problem_done">対応しました</string>
+    <string name="problem_idea">アイデア・感想</string>
+    <string name="problem_idea_text">どんなことを伝えたいですか？</string>
+    <string name="problem_idea_done">送ってくださった内容に対応しました。</string>
     <string name="problem_news">お送りいただいた報告について</string>
     <string name="problem_is_fixed">報告していただいた問題が直りました。</string>
     <string name="problem_by_mail">メールで書く</string>
     <string name="problem_send_crash">私に送る</string>
     <string name="report_problem">問題を報告</string>
-    <string name="report_problem_summary">このアプリの中で送れます。直ったらわかります</string>
+    <string name="report_problem_summary">アイデアや感想も、このアプリの中で送れます</string>
     <string name="about_based_on">MihonとTachiyomiがベースです</string>
     <string name="about_based_on_summary">Runiyomiは独立したプロジェクトで、Mihonのチームが運営するものではありません</string>
     <string name="saved_pages">保存したページ</string>

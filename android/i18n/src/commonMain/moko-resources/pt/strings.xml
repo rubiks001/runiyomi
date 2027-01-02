@@ -941,7 +941,7 @@
     <string name="action_display_detailed_list">Lista detalhada</string>
     <string name="action_display_all_categories">Mostrar todas as categorias em uma página</string>
     <string name="library_read_progress">%1$d de %2$d lidos</string>
-    <string name="problem_intro">Algo não funciona? Conte para mim aqui. Eu leio cada relato, e você verá neste mesmo lugar quando estiver corrigido.</string>
+    <string name="problem_intro">Algo não funciona ou você tem uma ideia? Conte para mim aqui. Eu leio tudo, e você verá neste mesmo lugar quando estiver pronto.</string>
     <string name="problem_about">É sobre o quê?</string>
     <string name="problem_choose">Escolha primeiro sobre o que é.</string>
     <string name="problem_text">O que aconteceu?</string>
@@ -956,12 +956,16 @@
     <string name="problem_yours">Seus relatos</string>
     <string name="problem_received">Recebido</string>
     <string name="problem_fixed">Corrigido</string>
+    <string name="problem_done">Pronto</string>
+    <string name="problem_idea">Ideia ou opinião</string>
+    <string name="problem_idea_text">O que você quer me contar?</string>
+    <string name="problem_idea_done">Já cuidei do que você me enviou.</string>
     <string name="problem_news">Sobre o seu relato</string>
     <string name="problem_is_fixed">O problema que você relatou foi corrigido.</string>
     <string name="problem_by_mail">Prefiro escrever um e-mail</string>
     <string name="problem_send_crash">Enviar para mim</string>
     <string name="report_problem">Relatar um problema</string>
-    <string name="report_problem_summary">Aqui mesmo no aplicativo. Você verá quando estiver corrigido</string>
+    <string name="report_problem_summary">Ou envie uma ideia ou opinião, aqui mesmo no aplicativo</string>
     <string name="about_based_on">Baseado no Mihon e no Tachiyomi</string>
     <string name="about_based_on_summary">O Runiyomi é um projeto independente e não é feito pela equipe do Mihon</string>
     <string name="saved_pages">Páginas salvas</string>

@@ -1019,7 +1019,7 @@
     <string name="action_display_detailed_list">详细列表</string>
     <string name="action_display_all_categories">在一页中显示所有分类</string>
     <string name="library_read_progress">已读 %1$d/%2$d</string>
-    <string name="problem_intro">有什么地方不好用吗？在这里告诉我。每份报告我都会亲自看，修好之后你也会在这里看到。</string>
+    <string name="problem_intro">有什么地方不好用，或者有什么想法吗？在这里告诉我。每一条我都会亲自看，处理好之后你也会在这里看到。</string>
     <string name="problem_about">是关于什么的？</string>
     <string name="problem_choose">请先选择是关于什么的。</string>
     <string name="problem_text">发生了什么？</string>
@@ -1034,12 +1034,16 @@
     <string name="problem_yours">你的报告</string>
     <string name="problem_received">已收到</string>
     <string name="problem_fixed">已修复</string>
+    <string name="problem_done">已处理</string>
+    <string name="problem_idea">想法或意见</string>
+    <string name="problem_idea_text">你想告诉我什么？</string>
+    <string name="problem_idea_done">你发来的内容我已经处理好了。</string>
     <string name="problem_news">关于你的报告</string>
     <string name="problem_is_fixed">你报告的问题已经修复。</string>
     <string name="problem_by_mail">改用邮件</string>
     <string name="problem_send_crash">发送给我</string>
     <string name="report_problem">报告问题</string>
-    <string name="report_problem_summary">直接在应用里报告，修好后就能看到</string>
+    <string name="report_problem_summary">也可以直接在应用里把想法或意见发给我</string>
     <string name="about_based_on">基于 Mihon 和 Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi 是独立项目，并非由 Mihon 团队运营</string>
     <string name="saved_pages">已保存的页面</string>

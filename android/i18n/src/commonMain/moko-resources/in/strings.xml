@@ -1022,7 +1022,7 @@
     <string name="action_display_detailed_list">Daftar terperinci</string>
     <string name="action_display_all_categories">Tampilkan semua kategori dalam satu halaman</string>
     <string name="library_read_progress">%1$d dari %2$d dibaca</string>
-    <string name="problem_intro">Ada yang tidak berfungsi? Beri tahu saya di sini. Saya membaca setiap laporan sendiri, dan kamu akan melihat di sini saat sudah diperbaiki.</string>
+    <string name="problem_intro">Ada yang tidak berfungsi, atau kamu punya ide? Beri tahu saya di sini. Saya membaca semuanya sendiri, dan kamu akan melihat di sini saat sudah selesai.</string>
     <string name="problem_about">Ini tentang apa?</string>
     <string name="problem_choose">Pilih dulu ini tentang apa.</string>
     <string name="problem_text">Apa yang terjadi?</string>
@@ -1037,12 +1037,16 @@
     <string name="problem_yours">Laporanmu</string>
     <string name="problem_received">Diterima</string>
     <string name="problem_fixed">Diperbaiki</string>
+    <string name="problem_done">Selesai</string>
+    <string name="problem_idea">Ide atau masukan</string>
+    <string name="problem_idea_text">Apa yang ingin kamu sampaikan?</string>
+    <string name="problem_idea_done">Yang kamu kirim sudah saya tangani.</string>
     <string name="problem_news">Tentang laporanmu</string>
     <string name="problem_is_fixed">Masalah yang kamu laporkan sudah diperbaiki.</string>
     <string name="problem_by_mail">Tulis email saja</string>
     <string name="problem_send_crash">Kirim ke saya</string>
     <string name="report_problem">Laporkan masalah</string>
-    <string name="report_problem_summary">Langsung di aplikasi. Kamu akan melihat saat sudah diperbaiki</string>
+    <string name="report_problem_summary">Atau kirim ide atau masukan, langsung di aplikasi</string>
     <string name="about_based_on">Berdasarkan Mihon dan Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi adalah proyek mandiri dan tidak dikelola oleh tim Mihon</string>
     <string name="saved_pages">Halaman tersimpan</string>

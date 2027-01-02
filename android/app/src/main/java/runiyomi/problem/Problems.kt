@@ -37,6 +37,7 @@ enum class ProblemKind(val title: StringResource) {
     TRANSLATE(MR.strings.translate_title),
     ACCOUNT(MR.strings.account),
     LOOKS(MR.strings.pref_category_layout),
+    IDEA(MR.strings.problem_idea),
     OTHER(MR.strings.originals_other),
     ;
 
@@ -60,6 +61,12 @@ data class SentProblem(
     val isHeard: Boolean = true,
 ) {
     val isFixed get() = state == FIXED
+
+    /** An idea isn't something broken, so it's never called fixed. */
+    val isIdea get() = kind == ProblemKind.IDEA.id
+
+    /** How it's going, in a word. */
+    val word get() = if (!isFixed) MR.strings.problem_received else if (isIdea) MR.strings.problem_done else MR.strings.problem_fixed
 
     companion object {
         const val OPEN = "open"

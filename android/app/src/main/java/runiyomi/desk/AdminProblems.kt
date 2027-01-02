@@ -104,7 +104,7 @@ private fun Problem(one: ProblemDesk.Problem, work: PageWork<ProblemDesk>, websi
         if (!isOpen && one.answer.isNotEmpty()) Hint("You answered: ${one.answer}")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when (one.state) {
-                ProblemDesk.OPEN -> Button(onClick = { move(ProblemDesk.FIXED, "Ticked off.") }, enabled = !work.isBusy) { Text("Fixed") }
+                ProblemDesk.OPEN -> Button(onClick = { move(ProblemDesk.FIXED, "Ticked off.") }, enabled = !work.isBusy) { Text(if (one.kind == "idea") "Done" else "Fixed") }
                 else -> OutlinedButton(onClick = { move(ProblemDesk.OPEN, "It’s open again.") }, enabled = !work.isBusy) { Text("Open again") }
             }
             if (one.state == ProblemDesk.OPEN && !one.isFromWebsite) OutlinedButton(onClick = { move(ProblemDesk.SPAM, "Moved to the spam.") }, enabled = !work.isBusy) { Text("Spam") }
@@ -125,7 +125,7 @@ private fun Problem(one: ProblemDesk.Problem, work: PageWork<ProblemDesk>, websi
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { work.run("The answer is on its way.") { website.changeProblem(one.id, answer = answer) } }, enabled = !work.isBusy && answer != one.answer) { Text("Send answer") }
                     if (one.state == ProblemDesk.OPEN) {
-                        OutlinedButton(onClick = { work.run("Ticked off, with your answer.") { website.changeProblem(one.id, state = ProblemDesk.FIXED, answer = answer) } }, enabled = !work.isBusy && answer.isNotBlank()) { Text("Answer and fixed") }
+                        OutlinedButton(onClick = { work.run("Ticked off, with your answer.") { website.changeProblem(one.id, state = ProblemDesk.FIXED, answer = answer) } }, enabled = !work.isBusy && answer.isNotBlank()) { Text(if (one.kind == "idea") "Answer and done" else "Answer and fixed") }
                     }
                 }
             }
@@ -136,7 +136,7 @@ private fun Problem(one: ProblemDesk.Problem, work: PageWork<ProblemDesk>, websi
                 if (one.mail.isNotEmpty()) {
                     TextButton(
                         onClick = {
-                            val mail = Intent(Intent.ACTION_SENDTO, "mailto:${one.mail}".toUri()).putExtra(Intent.EXTRA_SUBJECT, "Your report about Runiyomi")
+                            val mail = Intent(Intent.ACTION_SENDTO, "mailto:${one.mail}".toUri()).putExtra(Intent.EXTRA_SUBJECT, if (one.kind == "idea") "Your idea about Runiyomi" else "Your report about Runiyomi")
                             runCatching { context.startActivity(mail) }.onFailure { context.toast(one.mail) }
                         },
                     ) { Text("Write to ${one.mail}") }

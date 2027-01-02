@@ -1243,7 +1243,7 @@
     <string name="action_display_detailed_list">Detailed list</string>
     <string name="action_display_all_categories">Show all categories on one page</string>
     <string name="library_read_progress">%1$d of %2$d read</string>
-    <string name="problem_intro">Is something not working? Tell me here. I read every report myself, and you’ll see in this place when it’s fixed.</string>
+    <string name="problem_intro">Is something not working, or do you have an idea? Tell me here. I read everything myself, and you’ll see in this place when it’s done.</string>
     <string name="problem_about">What is it about?</string>
     <string name="problem_choose">Choose what it’s about first.</string>
     <string name="problem_text">What happened?</string>
@@ -1258,12 +1258,16 @@
     <string name="problem_yours">Your reports</string>
     <string name="problem_received">Received</string>
     <string name="problem_fixed">Fixed</string>
+    <string name="problem_done">Done</string>
+    <string name="problem_idea">Idea or feedback</string>
+    <string name="problem_idea_text">What would you like to tell me?</string>
+    <string name="problem_idea_done">I’ve taken care of what you sent me.</string>
     <string name="problem_news">About your report</string>
     <string name="problem_is_fixed">The problem you reported is fixed.</string>
     <string name="problem_by_mail">Write an email instead</string>
     <string name="problem_send_crash">Send it to me</string>
     <string name="report_problem">Report a problem</string>
-    <string name="report_problem_summary">Right here in the app. You’ll see when it’s fixed</string>
+    <string name="report_problem_summary">Or send me an idea or feedback, right here in the app</string>
     <string name="about_based_on">Based on Mihon and Tachiyomi</string>
     <string name="about_based_on_summary">Runiyomi is an independent project and is not run by the Mihon team</string>
     <string name="saved_pages">Saved pages</string>
