@@ -3,6 +3,7 @@ import { answer, once, placeOf, quick, read, Refusal, spend, untilTomorrow } fro
 import { adminList } from "./admin.js";
 import { long, notice } from "./authors.js";
 import { today } from "./counts.js";
+import { LEFT } from "./leaving.js";
 import { reportMail } from "./mail.js";
 import { adultOpen } from "./plans.js";
 import { genreName, genres, isGenre } from "./shelves.js";
@@ -20,7 +21,7 @@ const asked = (request) => new URL(request.url).searchParams;
 const whole = (text) => (/^\d{1,9}$/.test(text ?? "") ? Number(text) : 0);
 const unknown = () => new Refusal(404, "unknown");
 /** What readers can see at all. Looked up each time, so that whatever an admin takes away is gone at once. */
-const FROM = "FROM series s JOIN authors a ON a.id = s.author", SEEN = "s.state = 'ok' AND a.state = 'yes' AND (s.adult = 0 OR (SELECT value FROM settings WHERE name = 'adult') = 'true')";
+const FROM = "FROM series s JOIN authors a ON a.id = s.author", SEEN = `s.state = 'ok' AND a.state = 'yes' AND a.door NOT IN ${LEFT} AND (s.adult = 0 OR (SELECT value FROM settings WHERE name = 'adult') = 'true')`;
 const OPEN = "EXISTS (SELECT 1 FROM chapters WHERE series = s.id AND state = 'open')";
 const ORDERS = { updated: "s.updated DESC", new: "s.id DESC", title: "s.find", read: "(SELECT SUM(reads) FROM chapters WHERE series = s.id AND state = 'open') DESC" };
 

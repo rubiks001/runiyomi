@@ -1,5 +1,6 @@
 package runiyomi.account
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,6 +73,9 @@ interface SignInState {
 
     /** What was right, but belongs to no account yet. */
     val unknown: Proof?
+
+    /** What was right, but belongs to an account that was deleted and can still come back. */
+    val leaving: Leaving?
     val error: StringResource?
 }
 
@@ -84,6 +89,9 @@ interface SignInActions {
 
     /** Creates the account that was missing, with the same code or the same answer of Google. */
     fun createUnknown()
+
+    /** Brings back the account that was deleted, with everything in it. */
+    fun bringBack()
     fun useOtherEmail()
 
     /** @return the page to open in the browser. */
@@ -137,6 +145,7 @@ internal fun ColumnScope.SignInForm(
     val context = LocalContext.current
     val doors = state.doors
     val unknown = state.unknown
+    val leaving = state.leaving
     val codeFor = state.codeFor
     when {
         doors == null && state.isBusy -> CircularProgressIndicator()
@@ -160,6 +169,12 @@ internal fun ColumnScope.SignInForm(
             )
             ErrorText(state.error)
             BusyButton(MR.strings.account_create_now, state.isBusy, enabled = true, onClick = actions::createUnknown)
+            TextButton(onClick = { actions.choose(isNew = false) }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
+        }
+        leaving != null -> {
+            Text(stringResource(MR.strings.account_gone, dayOf(leaving.goneAt)), textAlign = TextAlign.Center)
+            ErrorText(state.error)
+            BusyButton(MR.strings.account_bring_back, state.isBusy, enabled = true, onClick = actions::bringBack)
             TextButton(onClick = { actions.choose(isNew = false) }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
         }
         codeFor != null -> EnterCode(state, actions, codeFor)
@@ -189,6 +204,18 @@ internal fun ColumnScope.SignInForm(
         }
     }
 }
+
+/** Says until when an account that was deleted on this phone can come back. */
+@Composable
+internal fun LeavingNotice(goneAt: Long) {
+    if (goneAt <= System.currentTimeMillis()) return
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(MR.strings.account_leaving, dayOf(goneAt)), textAlign = TextAlign.Center, modifier = Modifier.padding(12.dp))
+    }
+}
+
+@Composable
+internal fun dayOf(millis: Long): String = DateUtils.formatDateTime(LocalContext.current, millis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
 
 @Composable
 private fun NewOrNot(state: SignInState, actions: SignInActions) {

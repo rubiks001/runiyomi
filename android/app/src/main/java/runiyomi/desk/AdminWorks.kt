@@ -80,7 +80,7 @@ data class WorksDesk(
     @Serializable
     data class Report(val id: Int, val reason: String, val note: String? = null, val made: Long = 0, val number: Double? = null)
 
-    /** @param author the state of its author, as their manga is hidden too when they are shut out. */
+    /** @param author the state of its author, as their manga is hidden too when they are shut out or have deleted their account (leaving). */
     @Serializable
     data class Listed(
         val id: Int,
@@ -197,7 +197,7 @@ class AdminWorksScreen : Screen() {
                     Written(one.title)
                     Hint(facts(one))
                     Hint("${counted(one.chapters, "chapter", "chapters")} · ${counted(one.reads, "reader", "readers")} · ${size(one.size)}")
-                    val hidden = if (one.state == "out") "Removed" else if (one.author != "yes") "Its author is shut out" else null
+                    val hidden = if (one.state == "out") "Removed" else if (one.author == "leaving") "Its author deleted their account" else if (one.author != "yes") "Its author is shut out" else null
                     hidden?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error) }
                 }
             }

@@ -106,18 +106,24 @@ function timeOf(lang, zone) {
   try { return write(zone ?? "UTC"); } catch { return write("UTC"); }
 }
 
+const longDate = (lang, at) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { dateStyle: "long" }).format(at);
+
 /** Tells someone that they, or someone else, signed in. None of it is kept. */
-export function signedInMail(env, to, asked, { made, device, request, who = "reader" }) {
-  const lang = known(asked) ? asked : "en", words = wordsFor(lang, who), home = `${SITE}${lang === "en" ? "" : `/${lang}`}/${PAGE[who]}/`, [subject, title, text] = words[made ? "welcome" : "alert"];
+export const signedInMail = (env, to, asked, { made, ...more }) => happened(env, to, asked, made ? "welcome" : "alert", "not_text", more);
+/** Tells someone that their account was deleted, and until when they can have it back. */
+export const leavingMail = (env, to, asked, { until, ...more }) => happened(env, to, asked, "gone", "gone_not", more, until);
+
+function happened(env, to, asked, kind, not, { device, request, who = "reader" }, until) {
+  const lang = known(asked) ? asked : "en", words = wordsFor(lang, who), home = `${SITE}${lang === "en" ? "" : `/${lang}`}/${PAGE[who]}/`, [subject, title, text] = words[kind].map((one) => one.replace("{date}", () => longDate(lang, until)));
   const rows = [
     [words.when, timeOf(lang, request.cf?.timezone)], [words.where, placeOf(request.cf, lang) || words.unknown],
     [words.device, deviceOf(device, request.headers.get("User-Agent")) || words.unknown],
   ];
   const side = lang === "ar" ? "right" : "left", table = rows.map(([name, value]) => `<tr><td class="quiet" align="${side}" valign="top" style="padding:6px 0;padding-inline-end:18px;${FONT};font-size:14px;line-height:1.5;color:#57505f;white-space:nowrap">${name}</td><td class="text" align="${side}" valign="top" width="100%" style="padding:6px 0;${FONT};font-size:15px;font-weight:700;line-height:1.5;color:#111"><bdi>${safe(value)}</bdi></td></tr>`).join("");
   const body = paragraph(text) + box(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${table}</table>`, "padding:14px 20px")
-    + quiet(words.near, "margin-bottom:22px;font-size:13px") + paragraph(`<strong>${words.not}</strong> ${words.not_text}`, "font-size:15px;margin-bottom:22px")
+    + quiet(words.near, "margin-bottom:22px;font-size:13px") + paragraph(`<strong>${words.not}</strong> ${words[not]}`, "font-size:15px;margin-bottom:22px")
     + button(home, words.account);
-  return send(env, to, subject, `${title}\n\n${text}\n\n${rows.map((row) => row.join(": ")).join("\n")}\n${words.near}\n\n${words.not} ${words.not_text}\n${home}${foot(words)}`, letter(lang, words, { title, first: `${rows.map((row) => safe(row[1])).join(" · ")}. ${text}`, body }));
+  return send(env, to, subject, `${title}\n\n${text}\n\n${rows.map((row) => row.join(": ")).join("\n")}\n${words.near}\n\n${words.not} ${words[not]}\n${home}${foot(words)}`, letter(lang, words, { title, first: `${rows.map((row) => safe(row[1])).join(" · ")}. ${text}`, body }));
 }
 
 const lines = (text) => safe(text).replace(/\n/g, "<br>");

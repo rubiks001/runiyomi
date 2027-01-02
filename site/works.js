@@ -4,6 +4,7 @@
 import { answer, once, read, Refusal, spend } from "./accounts.js";
 import { adminList, needs } from "./admin.js";
 import { long, notice, who } from "./authors.js";
+import { LEFT } from "./leaving.js";
 import { waitingMail, workMail } from "./mail.js";
 import { kindOf } from "./pictures.js";
 import { adultOpen, uploadsOpen } from "./plans.js";
@@ -280,9 +281,9 @@ async function desk(request, env) {
   const db = env.ACCOUNTS;
   const [{ results: waiting }, { results: told }, { results: series }, { results: [{ used }] }] = await db.batch([
     db.prepare(`SELECT c.id, c.number, c.name, json_array_length(c.sizes) AS pages, c.size, c.since, s.id AS series, s.about, ${ABOUT}, NOT ${SEEN("s.author = a.id")} AS first
-      FROM chapters c JOIN series s ON s.id = c.series JOIN authors a ON a.id = s.author WHERE c.state = 'waiting' AND s.state = 'ok' AND a.state = 'yes' ORDER BY s.id, c.number LIMIT 200`),
+      FROM chapters c JOIN series s ON s.id = c.series JOIN authors a ON a.id = s.author WHERE c.state = 'waiting' AND s.state = 'ok' AND a.state = 'yes' AND a.door NOT IN ${LEFT} ORDER BY s.id, c.number LIMIT 200`),
     db.prepare(`SELECT r.id, r.series, r.reason, r.note, r.made, c.number, r.chapter, s.state, ${ABOUT} FROM reports r JOIN series s ON s.id = r.series JOIN authors a ON a.id = s.author LEFT JOIN chapters c ON c.id = r.chapter WHERE closed IS NULL ORDER BY r.id LIMIT 300`),
-    db.prepare(`SELECT s.id, s.state, s.note, s.updated, ${ABOUT}, a.state AS author, COUNT(c.id) AS chapters, COALESCE(SUM(c.reads), 0) AS reads, COALESCE(SUM(c.size), 0) AS size
+    db.prepare(`SELECT s.id, s.state, s.note, s.updated, ${ABOUT}, CASE WHEN a.door IN ${LEFT} THEN 'leaving' ELSE a.state END AS author, COUNT(c.id) AS chapters, COALESCE(SUM(c.reads), 0) AS reads, COALESCE(SUM(c.size), 0) AS size
       FROM series s JOIN authors a ON a.id = s.author LEFT JOIN chapters c ON c.series = s.id AND c.state <> 'gone' WHERE s.state <> 'gone' GROUP BY s.id ORDER BY s.updated DESC, s.id DESC LIMIT 300`),
     db.prepare(`SELECT ${usedBy()} AS used`),
   ]);

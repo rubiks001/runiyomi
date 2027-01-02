@@ -1549,8 +1549,12 @@
     <string name="account_sign_out">Sign out</string>
     <string name="account_sign_out_text">Your library stays on this phone and in your account, but changes no longer go from one to the other.</string>
     <string name="account_delete">Delete account</string>
-    <string name="account_delete_text">Everything that was saved is removed at once and can’t be brought back. The library on this phone stays.</string>
+    <string name="account_delete_text">You’ll be signed out everywhere. What is saved in it stays for 30 more days, in case it was a mistake or someone else did it: sign in again during that time to bring it back. After that it’s gone for good. The library on this phone stays.</string>
     <string name="account_deleted">Account deleted</string>
+    <string name="account_leaving">Your account will be deleted on %1$s. If you want it back, sign in before then.</string>
+    <string name="account_gone">This account was deleted. Until %1$s you can bring it back, with everything in it.</string>
+    <string name="account_bring_back">Bring it back</string>
+    <string name="account_back">Your account is back, with everything in it.</string>
     <string name="account_ask_waiting">Waiting for your decision</string>
     <string name="account_ask_first_title">Two different libraries</string>
     <string name="account_ask_first">There is a library on this phone and another one in your account. What should happen with them?</string>
@@ -1614,8 +1618,7 @@
     <string name="author_had_one">You already had an author account, so you’re signed in.</string>
     <string name="author_none_email">There’s no author account with %1$s yet.</string>
     <string name="author_none_google">There’s no author account with this Google account yet.</string>
-    <string name="author_delete_text">Delete your author account and everything in it? This can’t be undone.</string>
-    <string name="author_deleted">Your author account is deleted.</string>
+    <string name="author_delete_text">Readers stop seeing your manga at once. Your account and your manga stay for 30 more days, in case it was a mistake or someone else did it: sign in again during that time to bring them back. After that they’re gone for good.</string>
     <string name="author_pen">Pen name</string>
     <string name="author_pen_hint">The name readers see.</string>
     <string name="author_link">Link to your work</string>

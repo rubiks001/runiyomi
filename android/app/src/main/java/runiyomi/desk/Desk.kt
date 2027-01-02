@@ -13,6 +13,7 @@ import kotlinx.serialization.SerializationException
 import runiyomi.account.AccountDoors
 import runiyomi.account.AccountRefusal
 import runiyomi.account.AccountViewModel
+import runiyomi.account.Leaving
 import runiyomi.account.Proof
 import runiyomi.account.SignInActions
 import runiyomi.account.SignInState
@@ -33,6 +34,9 @@ abstract class DeskPreferences(store: PreferenceStore, name: String) {
     /** The address of who signed in by email, as Google doesn't tell one. */
     val email: Preference<String> = store.getString(Preference.appStateKey("${name}_email"), "")
 
+    /** Until when the account that was deleted here can come back, in milliseconds since 1970, or 0. Only authors can do that. */
+    val goneAt: Preference<Long> = store.getLong(Preference.appStateKey("${name}_gone_at"), 0)
+
     /** Both are kept, as Android may close the app while the browser is open. See the same ones for readers. */
     val googleSecret: Preference<String> = store.getString(Preference.appStateKey("${name}_google_secret"), "")
     val googleIsNew: Preference<Boolean> = store.getBoolean(Preference.appStateKey("${name}_google_new"), false)
@@ -47,10 +51,11 @@ abstract class DeskWebsite(protected val website: Website, protected val prefere
         website.call("POST", "/api/$door/code", "", website.body(CodeRequest(email, language, isNew, app = true))) {}
     }
 
-    suspend fun signIn(proof: Proof, language: String, isNew: Boolean): SignedIn {
+    /** @param back whether an account that was deleted may come back, see the same one for readers. */
+    suspend fun signIn(proof: Proof, language: String, isNew: Boolean, back: Boolean = false): SignedIn {
         val request = when (proof) {
-            is Proof.Email -> SignInRequest(language, website.device, isNew, app = true, email = proof.email, code = proof.code)
-            is Proof.Google -> SignInRequest(language, website.device, isNew, app = true, ticket = proof.ticket, secret = proof.secret)
+            is Proof.Email -> SignInRequest(language, website.device, isNew, back, app = true, email = proof.email, code = proof.code)
+            is Proof.Google -> SignInRequest(language, website.device, isNew, back, app = true, ticket = proof.ticket, secret = proof.secret)
         }
         return website.json.decodeFromString(website.text("POST", "/api/$door/login", "", website.body(request)))
     }
@@ -74,6 +79,7 @@ abstract class DeskWebsite(protected val website: Website, protected val prefere
         val lang: String,
         val device: String,
         val new: Boolean,
+        val back: Boolean,
         val app: Boolean,
         val email: String? = null,
         val code: String? = null,
@@ -88,6 +94,7 @@ abstract class DeskViewModel(private val website: DeskWebsite, val preferences: 
     /**
      * @param isStranger whether Google's answer was right, but belongs to nobody who may come in.
      * @param hadOne whether someone created an account that was there already.
+     * @param isBack whether a deleted account has just come back.
      */
     data class State(
         override val doors: AccountDoors? = null,
@@ -95,9 +102,11 @@ abstract class DeskViewModel(private val website: DeskWebsite, val preferences: 
         override val isNew: Boolean = false,
         override val codeFor: String? = null,
         override val unknown: Proof? = null,
+        override val leaving: Leaving? = null,
         override val error: StringResource? = null,
         val isStranger: Boolean = false,
         val hadOne: Boolean = false,
+        val isBack: Boolean = false,
     ) : SignInState
 
     protected val mutableState = MutableStateFlow(State())
@@ -121,7 +130,7 @@ abstract class DeskViewModel(private val website: DeskWebsite, val preferences: 
         mutableState.update { it.copy(doors = website.doors()) }
     }
 
-    override fun choose(isNew: Boolean) = mutableState.update { it.copy(isNew = isNew, unknown = null, codeFor = null, error = null, isStranger = false) }
+    override fun choose(isNew: Boolean) = mutableState.update { it.copy(isNew = isNew, unknown = null, leaving = null, codeFor = null, error = null, isStranger = false) }
 
     override fun useOtherEmail() = mutableState.update { it.copy(codeFor = null, error = null) }
 
@@ -141,19 +150,26 @@ abstract class DeskViewModel(private val website: DeskWebsite, val preferences: 
         work { signIn(proof) }
     }
 
-    private suspend fun signIn(proof: Proof) {
+    override fun bringBack() {
+        val proof = state.value.leaving?.proof ?: return
+        work { signIn(proof, back = true) }
+    }
+
+    private suspend fun signIn(proof: Proof, back: Boolean = false) {
         val isNew = state.value.isNew
         val signedIn = try {
-            website.signIn(proof, websiteLanguage(), isNew)
+            website.signIn(proof, websiteLanguage(), isNew, back)
         } catch (e: AccountRefusal) {
-            mutableState.update { it.copy(unknown = proof.takeIf { e.reason == NOBODY }) }
-            if (e.reason == NOBODY) return
+            val leaving = Leaving.of(e, proof)
+            mutableState.update { it.copy(unknown = proof.takeIf { e.reason == NOBODY }, leaving = leaving) }
+            if (e.reason == NOBODY || leaving != null) return
             throw e
         }
         preferences.googleSecret.delete()
         preferences.email.set((proof as? Proof.Email)?.email.orEmpty())
+        preferences.goneAt.delete()
         preferences.token.set(signedIn.token)
-        mutableState.update { it.copy(codeFor = null, unknown = null, hadOne = isNew && !signedIn.made) }
+        mutableState.update { it.copy(codeFor = null, unknown = null, leaving = null, hadOne = isNew && !signedIn.made && !signedIn.back, isBack = signedIn.back) }
         load()
     }
 
@@ -180,6 +196,8 @@ abstract class DeskViewModel(private val website: DeskWebsite, val preferences: 
     }
 
     fun hadOneShown() = mutableState.update { it.copy(hadOne = false) }
+
+    fun returnShown() = mutableState.update { it.copy(isBack = false) }
 
     fun signOut() {
         val token = preferences.token.get()

@@ -1339,8 +1339,12 @@
     <string name="account_sign_out">Cerrar sesión</string>
     <string name="account_sign_out_text">Tu biblioteca se queda en este teléfono y en tu cuenta, pero los cambios ya no pasan de un lado a otro.</string>
     <string name="account_delete">Eliminar cuenta</string>
-    <string name="account_delete_text">Todo lo guardado se elimina al momento y no se puede recuperar. La biblioteca de este teléfono se queda.</string>
+    <string name="account_delete_text">Se cerrará tu sesión en todas partes. Lo que hay guardado en ella se conserva 30 días más, por si fue un error o lo hizo otra persona: inicia sesión de nuevo durante ese tiempo para recuperarla. Después desaparece para siempre. La biblioteca de este teléfono se queda.</string>
     <string name="account_deleted">Cuenta eliminada</string>
+    <string name="account_leaving">Tu cuenta se eliminará el %1$s. Si quieres recuperarla, inicia sesión antes.</string>
+    <string name="account_gone">Esta cuenta se eliminó. Hasta el %1$s puedes recuperarla con todo lo que contiene.</string>
+    <string name="account_bring_back">Recuperarla</string>
+    <string name="account_back">Tu cuenta ha vuelto, con todo lo que contenía.</string>
     <string name="account_ask_waiting">Esperando tu decisión</string>
     <string name="account_ask_first_title">Dos bibliotecas distintas</string>
     <string name="account_ask_first">Hay una biblioteca en este teléfono y otra en tu cuenta. ¿Qué hacemos con ellas?</string>
@@ -1404,8 +1408,7 @@
     <string name="author_had_one">Ya tenías una cuenta de autor, así que has iniciado sesión.</string>
     <string name="author_none_email">Todavía no hay ninguna cuenta de autor con %1$s.</string>
     <string name="author_none_google">Todavía no hay ninguna cuenta de autor con esta cuenta de Google.</string>
-    <string name="author_delete_text">¿Eliminar tu cuenta de autor y todo lo que contiene? No se puede deshacer.</string>
-    <string name="author_deleted">Tu cuenta de autor se ha eliminado.</string>
+    <string name="author_delete_text">Los lectores dejan de ver tu manga al momento. Tu cuenta y tu manga se conservan 30 días más, por si fue un error o lo hizo otra persona: inicia sesión de nuevo durante ese tiempo para recuperarlos. Después desaparecen para siempre.</string>
     <string name="author_pen">Nombre artístico</string>
     <string name="author_pen_hint">El nombre que ven los lectores.</string>
     <string name="author_link">Enlace a tu trabajo</string>

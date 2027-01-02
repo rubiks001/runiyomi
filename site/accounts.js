@@ -2,10 +2,11 @@
 // Nothing here can overload the database: everything that writes has a limit for each person, for each place and for everyone together.
 import { ADMIN_ROUTES, cleanActivity } from "./admin.js";
 import { ANALYTICS_ROUTES } from "./analytics.js";
-import { AUTHOR_ROUTES, cleanAuthors } from "./authors.js";
+import { AUTHOR_ROUTES, cleanAuthors, notice } from "./authors.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
-import { codeMail, signedInMail } from "./mail.js";
+import { cleanLeaving, comeBack, goneAt, leave } from "./leaving.js";
+import { codeMail, leavingMail, signedInMail } from "./mail.js";
 import { DONATION_ROUTES } from "./donations.js";
 import { MESSAGE_ROUTES } from "./messages.js";
 import { PLAN_ROUTES } from "./plans.js";
@@ -190,6 +191,7 @@ async function login(request, env, context) {
   const made = !account;
   // Nobody gets an account without having asked for one. The code stays good, so that they can still do so.
   if (made && sent.new !== true) throw new Refusal(404, "none");
+  const back = await returns(env, proof.door, sent);
   if (!await proof.use()) throw new Refusal(401, "code");
   await once(request, env, account ? "login" : "account");
   await spend(env, 11);
@@ -201,10 +203,18 @@ async function login(request, env, context) {
   await db.batch([
     db.prepare("INSERT INTO sessions VALUES (?, ?, ?, ?)").bind(await sha(token), account.id, now + (web ? WEB_STAY : STAY), web ? 1 : 0),
     db.prepare(`DELETE FROM sessions WHERE account = ?1 AND token NOT IN (SELECT token FROM sessions WHERE account = ?1 ORDER BY expires DESC LIMIT ${PHONES})`).bind(account.id),
+    ...(back ? [comeBack(env, proof.door)] : []),
   ]);
   // Google doesn't tell us the address, so there is nowhere to send it then.
   if (sent.code && !sent.ticket && emailOn(env)) context.waitUntil(tellAbout(request, env, sent, made));
-  return answer(200, { token, made, agreed: await agreed(env, proof.door) });
+  return answer(200, { token, made, back, agreed: await agreed(env, proof.door) });
+}
+
+/** @return whether signing in brings a deleted account back. Whoever can ask the person does so first. Apps before 1.0.0 can't, and just get it back. */
+export async function returns(env, door, { back }) {
+  const gone = await goneAt(env, door);
+  if (gone && back === false) throw new Refusal(410, "leaving", Math.max(gone - Date.now(), SECOND));
+  return Boolean(gone);
 }
 
 /** The email after signing in. Signing in itself never waits for it or fails because of it. */
@@ -243,16 +253,34 @@ async function logout(request, env) {
 
 async function account(request, env) {
   const { account } = await who(request, env), db = env.ACCOUNTS;
-  if (request.method === "DELETE") {
-    const door = "(SELECT door FROM accounts WHERE id = ?)";
-    await db.batch([
-      `DELETE FROM codes WHERE door = ${door}`, `DELETE FROM tickets WHERE door = ${door}`, `DELETE FROM agreed WHERE door = ${door}`, "DELETE FROM saves WHERE account = ?",
-      "DELETE FROM sessions WHERE account = ?", "DELETE FROM accounts WHERE id = ?",
-    ].map((sql) => db.prepare(sql).bind(account)));
-    return answer(204);
-  }
   const save = await db.prepare("SELECT version, saved, length(data) AS size, older_saved FROM saves WHERE account = ?").bind(account).first();
   return answer(200, { saved: save && { version: save.version, at: save.saved, size: save.size }, older: save?.older_saved ?? null, agreed: await agreed(env, await doorAt(env, account)) });
+}
+
+/** Deletes the account, and everything in it thirty days later, see leaving.js. */
+async function remove(request, env, context) {
+  const { account } = await who(request, env), sent = await maybe(request), db = env.ACCOUNTS;
+  const { door, used } = await db.prepare(`SELECT door, EXISTS (SELECT 1 FROM agreed WHERE agreed.door = accounts.door) OR EXISTS (SELECT 1 FROM saves WHERE account = id) AS used
+    FROM accounts WHERE id = ?`).bind(account).first();
+  await db.batch([
+    db.prepare("DELETE FROM codes WHERE door = ?").bind(door), db.prepare("DELETE FROM tickets WHERE door = ?").bind(door), db.prepare("DELETE FROM sessions WHERE account = ?").bind(account),
+    // Nothing is in it yet, as when someone changes their mind about the terms.
+    used ? leave(env, door) : db.prepare("DELETE FROM accounts WHERE id = ?").bind(account),
+  ]);
+  return used ? left(request, env, context, door, sent, await theirs(env, "email", sent.email, door)) : answer(204);
+}
+
+/** What was sent along, if anything was. Apps before 1.0.0 send nothing. */
+export const maybe = (request) => (Number(request.headers.get("Content-Length")) > 0 ? read(request) : {});
+/** The address, but only if it's the one behind this door: nobody can have an email sent to someone else. */
+export async function theirs(env, kind, email, door) {
+  try { return await doorOf(env, kind, address(email)) === door ? address(email) : null; } catch { return null; }
+}
+/** Says until when it stays, here and by email, as it may have been someone else. */
+export async function left(request, env, context, door, { lang, device }, email, who = "reader") {
+  const until = await goneAt(env, door);
+  if (email) context.waitUntil(notice(env, () => leavingMail(env, email, lang, { until, device, request, who })));
+  return answer(200, { until });
 }
 
 const doorAt = async (env, account) => (await env.ACCOUNTS.prepare("SELECT door FROM accounts WHERE id = ?").bind(account).first())?.door;
@@ -318,7 +346,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env), terms: TERMS }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout, "POST /api/agree": accept,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...CRASH_ROUTES, ...DONATION_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...PROBLEM_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": remove, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...CRASH_ROUTES, ...DONATION_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...PROBLEM_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
 });
 
 export async function accounts(request, env, context) {
@@ -349,7 +377,7 @@ export async function clean(env) {
     db.prepare(`DELETE FROM saves WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM sessions WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM accounts WHERE id IN ${unused}`),
-    ...cleanAuthors(env), cleanActivity(env), ...cleanProblems(env), ...cleanCrashes(env),
+    ...cleanLeaving(env), ...cleanAuthors(env), cleanActivity(env), ...cleanProblems(env), ...cleanCrashes(env),
   ]);
   await cleanWorks(env);
 }

@@ -109,6 +109,7 @@ class AccountSync(
     /** What the phone knows of the last sync is kept, so that signing in to the same account again goes on where it was. */
     fun signedIn(token: String, door: String) {
         preferences.token.set(token)
+        preferences.goneAt.delete()
         preferences.door.set(door)
         preferences.wasSignedOut.set(false)
         preferences.lastSync.set(0)
@@ -130,16 +131,22 @@ class AccountSync(
         forget()
     }
 
-    suspend fun delete() {
-        website.delete()
-        syncedFile.set(null)
+    /**
+     * What the phone knows of the last sync stays, so that an account that comes back goes on where it was.
+     *
+     * @return until when it can come back, or null if it's gone.
+     */
+    suspend fun delete(): Long? {
+        val goneAt = website.delete()
         forget()
+        preferences.goneAt.set(goneAt ?: 0)
+        return goneAt
     }
 
     private fun forget() {
         AccountSyncWorker.stop(context)
         mutableQuestion.value = null
-        listOf(preferences.token, preferences.door, preferences.problem, preferences.googleSecret).forEach { it.delete() }
+        listOf(preferences.token, preferences.door, preferences.email, preferences.problem, preferences.googleSecret).forEach { it.delete() }
         listOf(preferences.lastSync, preferences.lastTry, preferences.nextSave).forEach { it.delete() }
     }
 

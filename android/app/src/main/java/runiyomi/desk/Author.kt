@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import runiyomi.account.AccountRefusal
+import runiyomi.account.Goodbye
 import runiyomi.account.Website
+import runiyomi.account.goneAt
 import runiyomi.account.websiteLanguage
 import runiyomi.works.ChapterSender
 import runiyomi.works.MyWorks
@@ -103,7 +105,11 @@ class AuthorWebsite(website: Website, preferences: AuthorPreferences) : DeskWebs
 
     suspend fun signOutEverywhere() = send("POST", "/api/author/logout?all", emptyMap<String, String>())
 
-    suspend fun delete() = send("DELETE", "/api/author", emptyMap<String, String>())
+    /** @return until when the account can come back, or null when nothing was in it and it's gone. */
+    suspend fun delete(): Long? {
+        val goodbye = Goodbye(preferences.email.get().ifEmpty { null }, websiteLanguage(), website.device)
+        return website.goneAt(website.text("DELETE", "/api/author", preferences.token.get(), website.body(goodbye)))
+    }
 
     @Serializable
     private class Confirmation(val email: String, val lang: String)
@@ -200,9 +206,10 @@ class AuthorViewModel(
     }
 
     fun delete() = work {
-        website.delete()
+        val goneAt = website.delete()
         signedOut()
-        mutableWasDeleted.value = true
+        preferences.goneAt.set(goneAt ?: 0)
+        mutableWasDeleted.value = goneAt == null
     }
 
     fun deletionShown() {

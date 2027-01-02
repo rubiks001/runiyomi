@@ -221,12 +221,12 @@ def plain(name, lang, everyone, faq):
                    "page_words": values["page_words"] | {"copied": own["copied"]}, "content": fill("code.html", values).rstrip()}
     elif name == "authors":
         # What both ways of signing in say comes from the account page.
-        shared = {key: words["account"][key] for key in ("sent", "off", "everywhere_done") + tuple(key for key in words["account"] if key.startswith("error"))}
+        shared = {key: words["account"][key] for key in ("sent", "off", "everywhere_done", "leaving", "make", "back_yes", "back_done", "deleted", "deleted_now") + tuple(key for key in words["account"] if key.startswith("error"))}
         said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer", "mine") and key not in ("link_hint", "about_hint", "pen_hint") and not key.startswith("rule")}
         values |= {"intro": texts[name]["text"], "script": "authors", "find": f'<link rel="canonical" href="{SITE}{home(lang)}authors/">\n{alternates(at)}',
                    "page_words": values["page_words"] | shared | said | {key: words["account"][key] for key in ("email_label", "code_label")} | asked | {"works": words["works"], "close": words["close"]}, "content": fill("authors.html", values).rstrip()}
     else:
-        said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
+        said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "leaving", "make", "back_yes", "back_done", "deleted", "deleted_now", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
         values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said | asked | {"agree_title": terms["agree_title"]},
                    "content": fill("account.html", values).rstrip()}
     return fill("plain.html" if name in PLAIN else "door.html", values | {"page_words": data(values["page_words"])})

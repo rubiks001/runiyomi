@@ -29,7 +29,7 @@ function card(author, again) {
   };
   choose();
   const facts = `${author.email} · ${language.of(author.lang)} · asked ${when(author.asked)}${author.decided && author.state !== "asked" ? ` · decided ${when(author.decided)}${author.by ? ` by ${author.by}` : ""}` : ""}`;
-  const inner = [make("p", { className: "about", text: author.about }),
+  const inner = [...(author.leaving ? [make("p", { className: "message", text: `This account was deleted. It comes back if they sign in before ${when(author.leaving)}. Until then readers don’t see their manga.` })] : []), make("p", { className: "about", text: author.about }),
     make("p", {}, make("a", { href: author.link, text: author.link, target: "_blank", rel: "noopener noreferrer nofollow" })), make("p", { className: "hint", text: facts }),
     ...(author.note ? [make("blockquote", {}, make("strong", { text: "Last message to the author" }), make("span", { text: author.note }))] : []), asking, row];
   // Who is decided about is one line, until someone wants to know more.

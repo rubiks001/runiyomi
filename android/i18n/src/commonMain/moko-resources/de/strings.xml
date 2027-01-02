@@ -1411,8 +1411,12 @@
     <string name="account_sign_out">Abmelden</string>
     <string name="account_sign_out_text">Deine Bibliothek bleibt auf diesem Handy und in deinem Konto, aber Änderungen werden nicht mehr übertragen.</string>
     <string name="account_delete">Konto löschen</string>
-    <string name="account_delete_text">Alles Gespeicherte wird sofort entfernt und kann nicht zurückgeholt werden. Die Bibliothek auf diesem Handy bleibt.</string>
+    <string name="account_delete_text">Du wirst überall abgemeldet. Was darin gespeichert ist, bleibt noch 30 Tage, falls es ein Versehen war oder es jemand anderes getan hat: Melde dich in dieser Zeit wieder an, um es zurückzuholen. Danach ist es endgültig weg. Die Bibliothek auf diesem Handy bleibt.</string>
     <string name="account_deleted">Konto gelöscht</string>
+    <string name="account_leaving">Dein Konto wird am %1$s gelöscht. Wenn du es zurückhaben willst, melde dich vorher an.</string>
+    <string name="account_gone">Dieses Konto wurde gelöscht. Bis %1$s kannst du es mit allem darin zurückholen.</string>
+    <string name="account_bring_back">Zurückholen</string>
+    <string name="account_back">Dein Konto ist wieder da, mit allem darin.</string>
     <string name="account_ask_waiting">Wartet auf deine Entscheidung</string>
     <string name="account_ask_first_title">Zwei verschiedene Bibliotheken</string>
     <string name="account_ask_first">Auf diesem Handy ist eine Bibliothek und in deinem Konto eine andere. Was soll mit ihnen geschehen?</string>
@@ -1476,8 +1480,7 @@
     <string name="author_had_one">Du hattest schon ein Autorenkonto und bist jetzt angemeldet.</string>
     <string name="author_none_email">Zu %1$s gibt es noch kein Autorenkonto.</string>
     <string name="author_none_google">Zu diesem Google-Konto gibt es noch kein Autorenkonto.</string>
-    <string name="author_delete_text">Dein Autorenkonto mit allem darin löschen? Das lässt sich nicht rückgängig machen.</string>
-    <string name="author_deleted">Dein Autorenkonto ist gelöscht.</string>
+    <string name="author_delete_text">Leser sehen deine Manga sofort nicht mehr. Dein Konto und deine Manga bleiben noch 30 Tage, falls es ein Versehen war oder es jemand anderes getan hat: Melde dich in dieser Zeit wieder an, um sie zurückzuholen. Danach sind sie endgültig weg.</string>
     <string name="author_pen">Künstlername</string>
     <string name="author_pen_hint">Der Name, den Leser sehen.</string>
     <string name="author_link">Link zu deinen Werken</string>

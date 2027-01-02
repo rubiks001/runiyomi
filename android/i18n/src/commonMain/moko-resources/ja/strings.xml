@@ -1380,8 +1380,12 @@
     <string name="account_sign_out">ログアウト</string>
     <string name="account_sign_out_text">ライブラリはこのスマホとアカウントに残りますが、変更は互いに反映されなくなります。</string>
     <string name="account_delete">アカウントを削除</string>
-    <string name="account_delete_text">保存されたものはすべてすぐに削除され、元に戻せません。このスマホのライブラリは残ります。</string>
+    <string name="account_delete_text">すべての端末からログアウトされます。間違いやほかの人の操作だった場合に備えて、保存されたものはあと30日間残ります。その間にもう一度ログインすれば元に戻せます。その後は完全に消えます。このスマホのライブラリは残ります。</string>
     <string name="account_deleted">アカウントを削除しました</string>
+    <string name="account_leaving">アカウントは%1$sに削除されます。元に戻したいときは、それまでにログインしてください。</string>
+    <string name="account_gone">このアカウントは削除されました。%1$sまでは、中身ごと元に戻せます。</string>
+    <string name="account_bring_back">元に戻す</string>
+    <string name="account_back">アカウントが中身ごと元に戻りました。</string>
     <string name="account_ask_waiting">選択をお待ちしています</string>
     <string name="account_ask_first_title">異なる2つのライブラリ</string>
     <string name="account_ask_first">このスマホとアカウントに別々のライブラリがあります。どうしますか？</string>
@@ -1445,8 +1449,7 @@
     <string name="author_had_one">作者アカウントがすでにあったので、ログインしました。</string>
     <string name="author_none_email">%1$s の作者アカウントはまだありません。</string>
     <string name="author_none_google">このGoogleアカウントの作者アカウントはまだありません。</string>
-    <string name="author_delete_text">作者アカウントとその中身をすべて削除しますか？元に戻せません。</string>
-    <string name="author_deleted">作者アカウントを削除しました。</string>
+    <string name="author_delete_text">読者にはすぐに漫画が表示されなくなります。間違いやほかの人の操作だった場合に備えて、アカウントと漫画はあと30日間残ります。その間にもう一度ログインすれば元に戻せます。その後は完全に消えます。</string>
     <string name="author_pen">ペンネーム</string>
     <string name="author_pen_hint">読者に表示される名前です。</string>
     <string name="author_link">作品へのリンク</string>

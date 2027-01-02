@@ -82,6 +82,7 @@ private fun RequestCard(author: Request, isBusy: Boolean, onEmpty: () -> Unit, o
     val link = author.link.orEmpty()
     Panel {
         Text(author.pen.orEmpty(), style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
+        author.leaving?.let { Text("This account was deleted. It comes back if they sign in before ${time(it)}. Until then readers don’t see their manga.", color = MaterialTheme.colorScheme.error) }
         Text(author.about.orEmpty(), style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
         // Only what the website let through opens
         if (link.startsWith("https://")) TextButton(onClick = { context.openInBrowser(link) }) { Text(link) }

@@ -37,8 +37,10 @@ class AccountViewModel(
      * @param isNew whether someone is creating an account, not signing in to one.
      * @param codeFor the address a code was sent to.
      * @param unknown what was right, but belongs to no account yet.
+     * @param leaving what was right, but belongs to an account that was deleted.
      * @param pending an account that is signed in to, but has to accept the terms before anything is saved in it.
      * @param hadOne whether someone created an account that was there already.
+     * @param isBack whether a deleted account has just come back.
      * @param info what the website says is saved, null while that isn't known.
      */
     data class State(
@@ -47,12 +49,14 @@ class AccountViewModel(
         override val isNew: Boolean = false,
         override val codeFor: String? = null,
         override val unknown: Proof? = null,
+        override val leaving: Leaving? = null,
         val pending: Pending? = null,
         override val error: StringResource? = null,
         val info: AccountInfo? = null,
         val waiting: Int = 0,
         val wasDeleted: Boolean = false,
         val hadOne: Boolean = false,
+        val isBack: Boolean = false,
     ) : SignInState
 
     data class Pending(val token: String, val door: String, val isMade: Boolean)
@@ -89,7 +93,7 @@ class AccountViewModel(
     }
 
     /** Signing in and creating an account look alike, but nobody gets an account without having chosen so. */
-    override fun choose(isNew: Boolean) = mutableState.update { it.copy(isNew = isNew, unknown = null, codeFor = null, error = null) }
+    override fun choose(isNew: Boolean) = mutableState.update { it.copy(isNew = isNew, unknown = null, leaving = null, codeFor = null, error = null) }
 
     override fun sendCode(email: String) = work {
         website.sendCode(email.trim(), websiteLanguage(), mutableState.value.isNew)
@@ -108,13 +112,19 @@ class AccountViewModel(
         work { signIn(proof) }
     }
 
-    private suspend fun signIn(proof: Proof) {
+    override fun bringBack() {
+        val proof = mutableState.value.leaving?.proof ?: return
+        work { signIn(proof, back = true) }
+    }
+
+    private suspend fun signIn(proof: Proof, back: Boolean = false) {
         val isNew = mutableState.value.isNew
         val signedIn = try {
-            website.signIn(proof, websiteLanguage(), isNew)
+            website.signIn(proof, websiteLanguage(), isNew, back)
         } catch (e: AccountRefusal) {
-            mutableState.update { it.copy(unknown = proof.takeIf { e.reason == NO_ACCOUNT }) }
-            if (e.reason == NO_ACCOUNT) return
+            val leaving = Leaving.of(e, proof)
+            mutableState.update { it.copy(unknown = proof.takeIf { e.reason == NO_ACCOUNT }, leaving = leaving) }
+            if (e.reason == NO_ACCOUNT || leaving != null) return
             throw e
         }
         val door = when (proof) {
@@ -122,7 +132,8 @@ class AccountViewModel(
             is Proof.Google -> GOOGLE
         }
         preferences.googleSecret.delete()
-        mutableState.update { it.copy(codeFor = null, unknown = null, hadOne = isNew && !signedIn.made) }
+        preferences.email.set((proof as? Proof.Email)?.email.orEmpty())
+        mutableState.update { it.copy(codeFor = null, unknown = null, leaving = null, hadOne = isNew && !signedIn.made && !signedIn.back, isBack = signedIn.back) }
         if (signedIn.agreed) {
             sync.signedIn(signedIn.token, door)
         } else {
@@ -178,14 +189,19 @@ class AccountViewModel(
 
     fun syncNow(answer: SyncAnswer? = null) = sync.syncNow(answer)
 
-    fun signOut() = work { sync.signOut() }
+    fun signOut() = work {
+        sync.signOut()
+        mutableState.update { it.copy(isNew = false) }
+    }
 
     fun delete() = work {
-        sync.delete()
-        mutableState.update { it.copy(info = null, wasDeleted = true) }
+        val goneAt = sync.delete()
+        mutableState.update { it.copy(info = null, isNew = false, wasDeleted = goneAt == null) }
     }
 
     fun hadOneShown() = mutableState.update { it.copy(hadOne = false) }
+
+    fun returnShown() = mutableState.update { it.copy(isBack = false) }
 
     fun deletionShown() = mutableState.update { it.copy(wasDeleted = false) }
 

@@ -225,7 +225,7 @@ Added in 0.16.0:
 - Two phones: a chapter read on either counts as read on both, otherwise the newest change wins, and what was removed stays
   removed. If both already have a library, Runiyomi asks what to do. It makes a normal backup before the first change, and
   asks again before most of a library would go. One older copy can be brought back
-- Signing out or deleting the account, in the app or on the website. Deleting removes everything at once
+- Signing out or deleting the account, in the app or on the website. A deleted account stays for 30 days: signing in again brings it back, and an email says so, in case someone else did it. After that everything in it is removed
 - The server can't be overloaded: every save, sign-in and email has a limit for each person, each place and everyone
   together, and accounts that weren't used for two years are removed (site/accounts.js, with its tests in site/test)
 - A privacy page on the website, in all eleven languages

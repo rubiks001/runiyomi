@@ -27,12 +27,32 @@ sealed interface Proof {
     data class Google(val ticket: String, val secret: String) : Proof
 }
 
+/** An account that was deleted. Until [goneAt] it can come back, with the same [proof]. In milliseconds since 1970. */
+data class Leaving(val proof: Proof, val goneAt: Long) {
+    companion object {
+        /** @return what someone is asked, when the website said no because their account was deleted. */
+        fun of(refusal: AccountRefusal, proof: Proof, now: Long = System.currentTimeMillis()): Leaving? =
+            if (refusal.reason == "leaving") Leaving(proof, now + (refusal.waitSeconds ?: 0) * 1000) else null
+    }
+}
+
+/** What the website says after deleting: until when the account can come back. Nothing when there was nothing in it. */
+@Serializable
+private class Deleted(val until: Long)
+
+internal fun Website.goneAt(answer: String): Long? = if (answer.isBlank()) null else json.decodeFromString<Deleted>(answer).until
+
+/** What goes along with deleting, for the email about it. The website only writes to the address that the account belongs to. */
+@Serializable
+internal class Goodbye(val email: String?, val lang: String, val device: String)
+
 /**
  * @param made whether the account is new.
+ * @param back whether it was deleted, and is there again now.
  * @param agreed whether the account has accepted the terms.
  */
 @Serializable
-class SignedIn(val token: String, val made: Boolean = false, val agreed: Boolean = true)
+class SignedIn(val token: String, val made: Boolean = false, val agreed: Boolean = true, val back: Boolean = false)
 
 /** What the account says about itself. Times are in milliseconds since 1970. */
 @Serializable
@@ -60,11 +80,12 @@ class AccountWebsite(
 
     /**
      * @param isNew whether an account may be made. If not and there is none, the refusal says "none" and the same proof can be used again.
+     * @param back whether an account that was deleted may come back. If not, the refusal says "leaving", and until when it can.
      */
-    suspend fun signIn(proof: Proof, language: String, isNew: Boolean): SignedIn {
+    suspend fun signIn(proof: Proof, language: String, isNew: Boolean, back: Boolean = false): SignedIn {
         val request = when (proof) {
-            is Proof.Email -> SignInRequest(language, website.device, isNew, email = proof.email, code = proof.code)
-            is Proof.Google -> SignInRequest(language, website.device, isNew, ticket = proof.ticket, secret = proof.secret)
+            is Proof.Email -> SignInRequest(language, website.device, isNew, back, email = proof.email, code = proof.code)
+            is Proof.Google -> SignInRequest(language, website.device, isNew, back, ticket = proof.ticket, secret = proof.secret)
         }
         return json.decodeFromString(text("POST", "/api/login", json.encodeToString(request).toRequestBody(jsonMime)))
     }
@@ -81,7 +102,11 @@ class AccountWebsite(
 
     suspend fun signOut(token: String? = null) = call("POST", "/api/logout", ByteArray(0).toRequestBody(), token) {}
 
-    suspend fun delete(token: String? = null) = call("DELETE", "/api/account", token = token) {}
+    /** @return until when the account can come back, or null when nothing was in it and it's gone. */
+    suspend fun delete(token: String? = null): Long? {
+        val goodbye = Goodbye(preferences.email.get().ifEmpty { null }, websiteLanguage(), website.device)
+        return website.goneAt(call("DELETE", "/api/account", website.body(goodbye), token) { it.body.string() })
+    }
 
     override suspend fun load(have: Int?): Loaded = call("GET", if (have == null) "/api/library" else "/api/library?have=$have") {
         val which = it.header("X-Account") ?: throw IOException("Not an answer of the website")
@@ -113,6 +138,7 @@ class AccountWebsite(
         val lang: String,
         val device: String,
         val new: Boolean,
+        val back: Boolean,
         val email: String? = null,
         val code: String? = null,
         val ticket: String? = null,

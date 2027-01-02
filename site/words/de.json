@@ -274,7 +274,7 @@
       ],
       [
         "Wie lange es bleibt",
-        "Bis du dein Konto löschst oder es zwei Jahre nicht nutzt. Neben deiner neuesten Bibliothek gibt es eine ältere Kopie, damit sich ein Fehler rückgängig machen lässt. Nach dem Löschen kann es bis zu 30 Tage dauern, bis auch die Sicherheitskopien der Datenbank ablaufen."
+        "Bis du dein Konto löschst oder es zwei Jahre nicht nutzt. Neben deiner neuesten Bibliothek gibt es eine ältere Kopie, damit sich ein Fehler rückgängig machen lässt. Nach dem Löschen bleibt alles noch 30 Tage, damit du es zurückholen kannst, falls es ein Versehen war oder es jemand anderes getan hat. Wenn du dich mit E-Mail angemeldet hast, bekommst du dazu auch eine E-Mail. Danach wird es endgültig gelöscht, und es kann bis zu 30 weitere Tage dauern, bis auch die Sicherheitskopien der Datenbank ablaufen."
       ],
       [
         "Schutz vor Missbrauch",
@@ -302,7 +302,7 @@
       ],
       [
         "Wenn du Manga veröffentlichst",
-        "Ein Autorenkonto ist getrennt von dem zum Lesen. Wenn du veröffentlichen möchtest, speichere ich deinen Künstlernamen, deinen Link, was du über deinen Manga schreibst, deine Sprache und deine E-Mail-Adresse, damit ich antworten kann. Das sehen nur die Admins von Runiyomi. Leser sehen deinen Künstlernamen, sobald du etwas veröffentlichst. Autorenkonten, die nie angenommen wurden, werden entfernt, wenn sie 90 Tage nicht benutzt wurden. Löschst du deins, ist all das sofort weg. Zwei Dinge bleiben: ein Jahr lang das Protokoll der Admins über ihre Entscheidungen, mit deinem Künstlernamen und meinen Nachrichten an dich, und, falls ich abgelehnt oder dich ausgeschlossen habe, eine verschlüsselte Form deiner Anmeldung, damit ich dich wiedererkenne. Deine Cover und Seiten liegen bei Cloudflare, bis du sie löschst."
+        "Ein Autorenkonto ist getrennt von dem zum Lesen. Wenn du veröffentlichen möchtest, speichere ich deinen Künstlernamen, deinen Link, was du über deinen Manga schreibst, deine Sprache und deine E-Mail-Adresse, damit ich antworten kann. Das sehen nur die Admins von Runiyomi. Leser sehen deinen Künstlernamen, sobald du etwas veröffentlichst. Autorenkonten, die nie angenommen wurden, werden entfernt, wenn sie 90 Tage nicht benutzt wurden. Löschst du deins, sehen Leser deine Manga sofort nicht mehr, und nach 30 Tagen ist all das weg, außer du holst es vorher zurück. Zwei Dinge bleiben: ein Jahr lang das Protokoll der Admins über ihre Entscheidungen, mit deinem Künstlernamen und meinen Nachrichten an dich, und, falls ich abgelehnt oder dich ausgeschlossen habe, eine verschlüsselte Form deiner Anmeldung, damit ich dich wiedererkenne. Deine Cover und Seiten liegen bei Cloudflare, bis du sie löschst."
       ],
       [
         "Wenn du spendest",
@@ -310,7 +310,7 @@
       ],
       [
         "Ansehen oder löschen",
-        "Auf der {account} siehst du, wann deine Bibliothek gespeichert wurde, und kannst alles auf einmal löschen. In der App geht das unter Mehr → Konto. Für Fragen gibt es ein {contact}."
+        "Auf der {account} siehst du, wann deine Bibliothek gespeichert wurde, und kannst dein Konto löschen. In der App geht das unter Mehr → Konto. Für Fragen gibt es ein {contact}."
       ]
     ],
     "account": "Kontoseite",
@@ -449,10 +449,10 @@
     "nothing": "In diesem Konto ist noch nichts gespeichert.",
     "sign_out": "Abmelden",
     "delete": "Konto löschen",
-    "sure": "Das Konto und alles Gespeicherte löschen? Das lässt sich nicht rückgängig machen. Die Bibliothek auf deinem Handy bleibt.",
-    "sure_yes": "Ja, alles löschen",
+    "sure": "Dein Konto löschen? Du wirst überall abgemeldet. Was darin gespeichert ist, bleibt noch 30 Tage, falls es ein Versehen war oder es jemand anderes getan hat: Melde dich in dieser Zeit wieder an, um es zurückzuholen. Danach ist es endgültig weg. Die Bibliothek auf deinem Handy bleibt.",
+    "sure_yes": "Ja, mein Konto löschen",
     "sure_no": "Abbrechen",
-    "deleted": "Dein Konto und alles darin wurde gelöscht.",
+    "deleted": "Dein Konto wird am {date} gelöscht. Wenn du es zurückhaben willst, melde dich vorher an.",
     "error_email": "Das sieht nicht wie eine E-Mail-Adresse aus.",
     "error_code": "Dieser Code stimmt nicht oder ist zu alt.",
     "error_many": "Zu viele Versuche. Versuche es später noch einmal.",
@@ -474,14 +474,25 @@
     "copy": "Code kopieren",
     "copied": "Kopiert",
     "code_missing": "Hier ist kein Code. Öffne den Link in der E-Mail noch einmal.",
-    "code_title": "Dein Code | Runiyomi"
+    "code_title": "Dein Code | Runiyomi",
+    "leaving": "Dieses Konto wurde gelöscht. Bis {date} kannst du es mit allem darin zurückholen.",
+    "back_yes": "Zurückholen",
+    "back_done": "Dein Konto ist wieder da, mit allem darin.",
+    "deleted_now": "Dein Konto ist gelöscht."
   },
-  "news_version": "0.19.0",
+  "news_version": "1.0.0",
   "news": [
-    "Runiyomi Originals: Manga, die Autoren hier selbst veröffentlichen. Du findest sie unter „Stöbern“ und musst nichts installieren",
-    "Bist du Autor auf Runiyomi? Füge deine Manga und Kapitel direkt in der App hinzu, unter „Mehr“ → „Veröffentliche deinen Manga“. Das Senden läuft weiter, während du etwas anderes machst",
-    "Stimmt mit einem davon etwas nicht? Wähle in seinem Menü „Diesen Manga melden“. Niemand sieht, von wem die Meldung kam",
-    "Android fragt dich jetzt auch vor jedem Update einer Erweiterung, genau wie beim Installieren. Hast du in den Einstellungen einen anderen Installer gewählt, bleibt er, wie er ist"
+    "Übersetze die Seiten, die du liest: Tippe im Reader auf „Übersetzen“, hole dir einmal eine kleine Erweiterung und wähle deine Sprache. Kostenlos auf deinem Handy, oder mit deinem eigenen KI-Schlüssel",
+    "Halte eine Seite gedrückt und wähle „Text“, um ihre Wörter zu lesen und zu kopieren, mit der Übersetzung darunter",
+    "Die Anfrage zum Veröffentlichen klappt wieder, wenn du dich mit Google anmeldest. Der Code wird sofort geprüft, und das Formular sagt dir, was noch fehlt",
+    "Runiyomi Originals hat jetzt eine Seite auf der Website, und du kannst jeden Manga von dort teilen",
+    "Melde ein Problem direkt in der App und sieh dort, wenn es behoben ist. Stürzt die App ab oder hängt sie, fragt sie, ob sie mir das Protokoll schicken darf",
+    "„Fragen und Antworten“ unter „Mehr“ erklärt jeden Teil der App, mit Suche",
+    "Meine Nachrichten lassen sich unter Einstellungen → Nachrichten und Fragen ausschalten",
+    "Was du heruntergeladen hast, bleibt jetzt, bis du es löschst, auch wenn eine Quelle das Kapitel entfernt oder seine Adresse ändert",
+    "Wird dein Konto aus Versehen oder von jemand anderem gelöscht, kannst du dich innerhalb von 30 Tagen wieder anmelden und es zurückholen",
+    "Behoben: Eine leere Bibliothek konnte endlos laden",
+    "Möchtest du meine Arbeit unterstützen? „Entwicklung unterstützen“ steht jetzt unter „Mehr“"
   ],
   "authors": {
     "title": "Veröffentliche deinen Manga | Runiyomi",
@@ -493,8 +504,7 @@
     "had": "Du hattest schon ein Autorenkonto und bist jetzt angemeldet.",
     "none": "Zu {email} gibt es noch kein Autorenkonto.",
     "none_google": "Zu diesem Google-Konto gibt es noch kein Autorenkonto.",
-    "sure": "Dein Autorenkonto mit allem darin löschen? Das lässt sich nicht rückgängig machen.",
-    "deleted": "Dein Autorenkonto ist gelöscht.",
+    "sure": "Dein Autorenkonto löschen? Leser sehen deine Manga sofort nicht mehr. Dein Konto und deine Manga bleiben noch 30 Tage, falls es ein Versehen war oder es jemand anderes getan hat: Melde dich in dieser Zeit wieder an, um sie zurückzuholen. Danach sind sie endgültig weg.",
     "pen": "Künstlername",
     "pen_hint": "Der Name, den Leser sehen.",
     "link": "Link zu deinen Werken",

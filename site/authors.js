@@ -1,9 +1,9 @@
 // Authors: signing in, asking to publish, and what an admin decides: /api/author. An author's account has nothing to do with the
 // account of a reader, even with the same address. Nobody can publish before an admin has confirmed them.
 import { adminList, needs } from "./admin.js";
-import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, NOTICES, once, quick, random, read, Refusal, scramble, sha, spend, TOKEN } from "./accounts.js";
+import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, left, maybe, newCode, NOTICES, once, quick, random, read, Refusal, returns, scramble, sha, spend, theirs, TOKEN } from "./accounts.js";
+import { comeBack, GONE_AT, leave, LEFT } from "./leaving.js";
 import { paused } from "./plans.js";
-import { emptyBin } from "./works.js";
 import { agree } from "./terms.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
@@ -42,6 +42,7 @@ async function login(request, env, context) {
   let author = await at(env, proof.door);
   const made = !author;
   if (made && sent.new !== true) throw new Refusal(404, "none");
+  const back = await returns(env, proof.door, sent);
   if (!await proof.use()) throw new Refusal(401, "code");
   await once(request, env, made ? "account" : "login");
   await spend(env, 11);
@@ -54,11 +55,12 @@ async function login(request, env, context) {
     db.prepare("INSERT INTO author_sessions VALUES (?, ?, ?)").bind(await sha(token), author.id, now + (sent.app === true ? APP_STAY : STAY)),
     db.prepare(`DELETE FROM author_sessions WHERE author = ?1 AND token NOT IN (SELECT token FROM author_sessions WHERE author = ?1 ORDER BY expires DESC LIMIT ${TABS})`).bind(author.id),
     db.prepare("UPDATE authors SET seen = ?, lang = ? WHERE id = ?").bind(now, lang, author.id),
+    ...(back ? [comeBack(env, proof.door)] : []),
   ]);
   if (sent.code && !sent.ticket && emailOn(env)) {
     context.waitUntil(notice(env, () => signedInMail(env, address(sent.email), lang, { made, device: sent.device, request, who: "author" })));
   }
-  return answer(200, { token, made });
+  return answer(200, { token, made, back });
 }
 
 /** An email that nothing waits for, and that leaves enough for the codes. */
@@ -92,20 +94,17 @@ async function look(request, env) {
   return answer(200, { state, email, pen, link, about, note, asked, again: state === "no" ? decided + AGAIN : null, paused: starts(state) && await paused(env) });
 }
 
-/** Takes everything away. Who was refused or shut out is still recognised, or deleting would be a way around that. */
+/** Deletes the account. Readers don't see its manga any more, and thirty days later everything is gone, see leaving.js. */
 async function remove(request, env, context) {
-  const { author } = await who(request, env), db = env.ACCOUNTS, stays = ["no", "out"].includes(author.state);
-  const codes = [author.door, ...(author.email ? [await mailDoor(env, author.email), await confirmDoor(env, author.id, author.email)] : [])];
+  const { author } = await who(request, env), sent = await maybe(request), db = env.ACCOUNTS, { door } = author, used = author.state !== "new";
+  const codes = [door, ...(author.email ? [await mailDoor(env, author.email), await confirmDoor(env, author.id, author.email)] : [])];
   await db.batch([
-    ...codes.map((door) => db.prepare("DELETE FROM codes WHERE door = ?").bind(door)),
-    db.prepare("DELETE FROM tickets WHERE door = ?").bind(author.door),
-    db.prepare("DELETE FROM agreed WHERE door = ?").bind(author.door),
+    ...codes.map((one) => db.prepare("DELETE FROM codes WHERE door = ?").bind(one)),
+    db.prepare("DELETE FROM tickets WHERE door = ?").bind(door),
     db.prepare("DELETE FROM author_sessions WHERE author = ?").bind(author.id),
-    db.prepare("UPDATE series SET state = 'gone' WHERE author = ?").bind(author.id),
-    db.prepare(stays ? "UPDATE authors SET email = NULL, pen = NULL, link = NULL, about = NULL, note = NULL WHERE id = ?" : "DELETE FROM authors WHERE id = ?").bind(author.id),
+    used ? leave(env, door) : db.prepare("DELETE FROM authors WHERE id = ?").bind(author.id),
   ]);
-  context.waitUntil(emptyBin(env));
-  return answer(204);
+  return used ? left(request, env, context, door, { lang: author.lang, ...sent }, author.email ?? await theirs(env, "author email", sent.email, door), "author") : answer(204);
 }
 
 // ---- Asking to publish ----
@@ -158,7 +157,7 @@ async function ask(request, env, context) {
     proof = /^\d{6}$/.test(sent.code) ? await byCode(env, await confirmDoor(env, author.id, email), sent) : null;
     if (!proof) throw new Refusal(401, "code");
   }
-  const waiting = `(SELECT COUNT(*) FROM authors WHERE state = 'asked') < ${WAITING}`;
+  const waiting = `(SELECT COUNT(*) FROM authors WHERE state = 'asked' AND door NOT IN ${LEFT}) < ${WAITING}`;
   if (!await db.prepare(`SELECT 1 AS room WHERE ${waiting}`).first()) throw new Refusal(429, "waiting");
   await spend(env, 5);
   if (proof && !await proof.use()) throw new Refusal(401, "code");
@@ -176,7 +175,7 @@ async function ask(request, env, context) {
 
 async function requests(request, env) {
   const me = await needs(request, env, "authors");
-  const { results } = await env.ACCOUNTS.prepare(`SELECT id, state, email, pen, link, about, asked, note, decided, by, lang FROM authors WHERE state <> 'new' AND pen IS NOT NULL
+  const { results } = await env.ACCOUNTS.prepare(`SELECT id, state, email, pen, link, about, asked, note, decided, by, lang, ${GONE_AT} AS leaving FROM authors a WHERE state <> 'new' AND pen IS NOT NULL AND (state <> 'asked' OR door NOT IN ${LEFT})
     ORDER BY state <> 'asked', CASE state WHEN 'asked' THEN asked ELSE -decided END LIMIT 300`).all();
   // Who decided is only for super admins, like the activity.
   if (!me.super) for (const author of results) delete author.by;

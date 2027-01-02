@@ -17,6 +17,12 @@ class AccountPreferences(store: PreferenceStore) {
     /** The address someone signed in with, with most of it left out, or "google". Only to show it on this phone. */
     val door: Preference<String> = store.getString(Preference.appStateKey("account_door"), "")
 
+    /** The whole address. It only goes along when the account is deleted, so that its owner gets an email about it. */
+    val email: Preference<String> = store.getString(Preference.appStateKey("account_email"), "")
+
+    /** Until when the account that was deleted here can come back, in milliseconds since 1970, or 0. */
+    val goneAt: Preference<Long> = store.getLong(Preference.appStateKey("account_gone_at"), 0)
+
     /** Whether someone was signed out by the website, to say so once. */
     val wasSignedOut: Preference<Boolean> = store.getBoolean(Preference.appStateKey("account_was_signed_out"), false)
 

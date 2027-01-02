@@ -310,8 +310,13 @@ describe("staying signed in", () => {
     assert.equal((await s.call("/api/library?have=1", { token: one })).headers.get("X-Account"), before);
     assert.equal(await which(await s.person("1")), await which(one));
     assert.notEqual(await which(await s.person("2")), await which(one));
-    // A new account at the same door is another one, as its library starts empty.
-    await s.call("/api/account", { token: one, method: "DELETE" });
+    // One that comes back is still the same, so the phone goes on where it was. One made later is another, as its library starts empty.
+    const leave = async () => s.call("/api/account", { token: await s.person("1"), method: "DELETE" });
+    await leave();
+    assert.equal(await which(await s.person("1")), before);
+    await leave();
+    s.wait(31 * DAY);
+    await s.clean();
     assert.notEqual(await which(await s.person("1")), before);
   });
 
@@ -378,11 +383,14 @@ describe("saving and loading", () => {
     assert.equal(await older(), 5);
   });
 
-  test("deleting the account removes everything of it at once, and nothing of others", async () => {
+  test("deleting the account signs out at once and removes everything of it after thirty days, and nothing of others", async () => {
     const s = start(), one = await s.email("me@example.com"), two = await s.person("2");
     await s.save(one, 0); await s.save(two, 0);
-    assert.equal((await s.call("/api/account", { token: one, method: "DELETE" })).status, 204);
+    assert.equal((await s.call("/api/account", { token: one, method: "DELETE" })).status, 200);
     assert.equal((await s.call("/api/library", { token: one })).status, 401);
+    assert.equal(s.count("saves"), 2);
+    s.wait(31 * DAY);
+    await s.clean();
     for (const table of ["accounts", "sessions", "saves"]) assert.equal(s.count(table), 1, table);
     assert.equal(s.count("codes"), 0);
     assert.equal(s.sqlite.prepare("SELECT bytes FROM room").get().bytes, 100);

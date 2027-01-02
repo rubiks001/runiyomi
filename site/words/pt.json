@@ -274,7 +274,7 @@
       ],
       [
         "Por quanto tempo fica",
-        "Até você excluir a conta ou passar dois anos sem usá-la. Além da sua biblioteca mais recente há uma cópia mais antiga, para desfazer um erro. Depois da exclusão, as cópias de segurança do próprio banco de dados podem levar até 30 dias para expirar."
+        "Até você excluir a conta ou passar dois anos sem usá-la. Além da sua biblioteca mais recente há uma cópia mais antiga, para desfazer um erro. Depois que você a exclui, tudo fica por mais 30 dias, para que você possa recuperá-la se foi um engano ou se outra pessoa fez isso. Se você entrou com e-mail, também recebe um aviso por e-mail. Depois ela é excluída para sempre, e as cópias de segurança do próprio banco de dados podem levar até mais 30 dias para expirar."
       ],
       [
         "Proteção contra abuso",
@@ -302,7 +302,7 @@
       ],
       [
         "Se você publica mangá",
-        "A conta de autor é separada da conta de leitura. Quando você pede para publicar, guardo seu nome artístico, seu link, o que você escreve sobre o seu mangá, seu idioma e seu e-mail, para que eu possa responder. Só os administradores do Runiyomi veem isso. Os leitores verão seu nome artístico quando você publicar. Contas de autor que nunca foram aceitas são removidas depois de 90 dias sem uso. Se você excluir a sua, tudo isso some na hora. Duas coisas ficam: por um ano, o registro das decisões dos administradores, com seu nome artístico e minhas mensagens para você, e, se recusei seu pedido ou excluí você, uma forma embaralhada do seu acesso, para eu reconhecer você. Suas capas e páginas ficam guardadas na Cloudflare até você apagá-las."
+        "A conta de autor é separada da conta de leitura. Quando você pede para publicar, guardo seu nome artístico, seu link, o que você escreve sobre o seu mangá, seu idioma e seu e-mail, para que eu possa responder. Só os administradores do Runiyomi veem isso. Os leitores verão seu nome artístico quando você publicar. Contas de autor que nunca foram aceitas são removidas depois de 90 dias sem uso. Se você excluir a sua, os leitores deixam de ver seus mangás na hora, e tudo isso some depois de 30 dias, a menos que você a recupere antes. Duas coisas ficam: por um ano, o registro das decisões dos administradores, com seu nome artístico e minhas mensagens para você, e, se recusei seu pedido ou excluí você, uma forma embaralhada do seu acesso, para eu reconhecer você. Suas capas e páginas ficam guardadas na Cloudflare até você apagá-las."
       ],
       [
         "Se você doa",
@@ -310,7 +310,7 @@
       ],
       [
         "Ver ou excluir",
-        "Na {account} você vê quando sua biblioteca foi salva e pode excluir tudo de uma vez. No app, fica em Mais → Conta. Para perguntas há um {contact}."
+        "Na {account} você vê quando sua biblioteca foi salva e pode excluir sua conta. No app, fica em Mais → Conta. Para perguntas há um {contact}."
       ]
     ],
     "account": "página da conta",
@@ -449,10 +449,10 @@
     "nothing": "Ainda não há nada salvo nesta conta.",
     "sign_out": "Sair da conta",
     "delete": "Excluir conta",
-    "sure": "Excluir a conta e tudo o que foi salvo? Não dá para desfazer. A biblioteca do seu celular continua.",
-    "sure_yes": "Sim, excluir tudo",
+    "sure": "Excluir sua conta? Você sairá em todos os lugares. O que está salvo nela fica por mais 30 dias, caso tenha sido um engano ou outra pessoa tenha feito isso: entre de novo nesse período para recuperá-la. Depois, ela some para sempre. A biblioteca do seu celular continua.",
+    "sure_yes": "Sim, excluir minha conta",
     "sure_no": "Cancelar",
-    "deleted": "Sua conta e tudo o que havia nela foram excluídos.",
+    "deleted": "Sua conta será excluída em {date}. Se quiser recuperá-la, entre antes disso.",
     "error_email": "Isso não parece um endereço de e-mail.",
     "error_code": "Este código não está certo ou é antigo demais.",
     "error_many": "Tentativas demais. Tente mais tarde.",
@@ -474,14 +474,25 @@
     "copy": "Copiar código",
     "copied": "Copiado",
     "code_missing": "Não há código aqui. Abra de novo o link do e-mail.",
-    "code_title": "Seu código | Runiyomi"
+    "code_title": "Seu código | Runiyomi",
+    "leaving": "Esta conta foi excluída. Até {date} você pode recuperá-la, com tudo o que há nela.",
+    "back_yes": "Recuperar",
+    "back_done": "Sua conta voltou, com tudo o que havia nela.",
+    "deleted_now": "Sua conta foi excluída."
   },
-  "news_version": "0.19.0",
+  "news_version": "1.0.0",
   "news": [
-    "Runiyomi Originals: mangás que os próprios autores publicam aqui. Ficam em Navegar, sem precisar instalar nada",
-    "Você é autor no Runiyomi? Adicione seus mangás e capítulos no próprio app, em Mais → Publique seu mangá. O envio continua enquanto você faz outra coisa",
-    "Tem algo errado com algum deles? Escolha “Denunciar este mangá” no menu dele. Ninguém vê quem enviou",
-    "Agora o Android também pergunta antes de atualizar cada extensão, como já faz na instalação. Se você escolheu outro instalador nas configurações, ele continua como está"
+    "Traduza as páginas que você lê: toque em “Traduzir” no leitor, instale uma vez um pequeno complemento e escolha seu idioma. É grátis e funciona no celular, ou com sua própria chave de IA",
+    "Segure uma página e escolha “Texto” para ler e copiar as palavras, com a tradução embaixo",
+    "Pedir para publicar seu mangá voltou a funcionar depois de entrar com o Google. O código é verificado na hora, e o formulário diz o que ainda falta",
+    "O Runiyomi Originals agora tem uma página no site, e você pode compartilhar cada mangá",
+    "Relate um problema pelo app e veja ali quando foi resolvido. Se o app fechar sozinho ou travar, ele pergunta se pode me enviar o registro",
+    "“Perguntas e respostas”, em “Mais”, explica cada parte do app, com busca",
+    "Você pode desligar minhas mensagens em Configurações → Mensagens e perguntas",
+    "O que você baixou agora fica até você apagar, mesmo que a fonte tire o capítulo do ar ou mude o endereço dele",
+    "Se sua conta for excluída por engano ou por outra pessoa, você pode entrar de novo em até 30 dias e recuperá-la",
+    "Corrigido: uma biblioteca vazia podia ficar carregando para sempre",
+    "Quer apoiar meu trabalho? “Apoie quem cria o Runiyomi” agora está em “Mais”"
   ],
   "authors": {
     "title": "Publique seu mangá | Runiyomi",
@@ -493,8 +504,7 @@
     "had": "Você já tinha uma conta de autor, então já entrou.",
     "none": "Ainda não há conta de autor com {email}.",
     "none_google": "Ainda não há conta de autor com esta conta do Google.",
-    "sure": "Excluir sua conta de autor e tudo o que há nela? Não dá para desfazer.",
-    "deleted": "Sua conta de autor foi excluída.",
+    "sure": "Excluir sua conta de autor? Os leitores deixam de ver seus mangás na hora. Sua conta e seus mangás ficam por mais 30 dias, caso tenha sido um engano ou outra pessoa tenha feito isso: entre de novo nesse período para recuperá-los. Depois, eles somem para sempre.",
     "pen": "Nome artístico",
     "pen_hint": "O nome que os leitores veem.",
     "link": "Link para o seu trabalho",

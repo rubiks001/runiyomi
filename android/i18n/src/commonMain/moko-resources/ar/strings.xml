@@ -1353,8 +1353,12 @@
     <string name="account_sign_out">تسجيل الخروج</string>
     <string name="account_sign_out_text">تبقى مكتبتك على هذا الهاتف وفي حسابك، لكن التغييرات لن تنتقل بينهما بعد الآن.</string>
     <string name="account_delete">حذف الحساب</string>
-    <string name="account_delete_text">يُحذف كل ما تم حفظه فورًا ولا يمكن استعادته. تبقى المكتبة على هذا الهاتف.</string>
+    <string name="account_delete_text">سيُسجَّل خروجك من كل الأجهزة. يبقى ما حُفظ فيه 30 يومًا أخرى، تحسبًا لخطأ أو لأن شخصًا آخر فعل ذلك: سجّل الدخول مجددًا خلال هذه المدة لاستعادته. بعدها يختفي نهائيًا. تبقى المكتبة على هذا الهاتف.</string>
     <string name="account_deleted">تم حذف الحساب</string>
+    <string name="account_leaving">سيُحذف حسابك في %1$s. إن أردت استعادته، فسجّل الدخول قبل ذلك.</string>
+    <string name="account_gone">حُذف هذا الحساب. يمكنك استعادته بكل ما فيه حتى %1$s.</string>
+    <string name="account_bring_back">استعادة الحساب</string>
+    <string name="account_back">عاد حسابك بكل ما فيه.</string>
     <string name="account_ask_waiting">بانتظار قرارك</string>
     <string name="account_ask_first_title">مكتبتان مختلفتان</string>
     <string name="account_ask_first">توجد مكتبة على هذا الهاتف وأخرى في حسابك. ماذا تريد أن تفعل بهما؟</string>
@@ -1418,8 +1422,7 @@
     <string name="author_had_one">لديك حساب مؤلف بالفعل، لذلك تم تسجيل دخولك.</string>
     <string name="author_none_email">لا يوجد حساب مؤلف بالعنوان %1$s بعد.</string>
     <string name="author_none_google">لا يوجد حساب مؤلف مرتبط بحساب Google هذا بعد.</string>
-    <string name="author_delete_text">هل تريد حذف حساب المؤلف وكل ما فيه؟ لا يمكن التراجع عن ذلك.</string>
-    <string name="author_deleted">حُذف حساب المؤلف الخاص بك.</string>
+    <string name="author_delete_text">تختفي المانجا الخاصة بك عن القراء فورًا. يبقى حسابك وأعمالك 30 يومًا أخرى، تحسبًا لخطأ أو لأن شخصًا آخر فعل ذلك: سجّل الدخول مجددًا خلال هذه المدة لاستعادتها. بعدها تختفي نهائيًا.</string>
     <string name="author_pen">الاسم الفني</string>
     <string name="author_pen_hint">الاسم الذي يراه القراء.</string>
     <string name="author_link">رابط لأعمالك</string>

@@ -225,8 +225,9 @@ describe("the admin's decision", () => {
     await boss.decide(1, "yes");
     assert.equal((await boss.decide(1, "out", "Copied pages.")).status, 204);
     assert.equal((await ask(s, token)).status, 409);
-    assert.equal((await s.call("/api/author", { method: "DELETE", token })).status, 204);
-    s.wait(DAY);
+    assert.equal((await s.call("/api/author", { method: "DELETE", token })).status, 200);
+    s.wait(31 * DAY);
+    await s.clean();
     const again = await author(s);
     assert.equal((await mine(s, again)).state, "out");
     assert.equal((await ask(s, again)).status, 409);
@@ -234,10 +235,12 @@ describe("the admin's decision", () => {
 });
 
 describe("what is kept of an author", () => {
-  test("everything is gone after deleting, and a reader never gets to see an address", async () => {
+  test("everything is gone thirty days after deleting, and a reader never gets to see an address", async () => {
     const s = go(), token = await author(s);
     await ask(s, token);
-    assert.equal((await s.call("/api/author", { method: "DELETE", token })).status, 204);
+    assert.equal((await s.call("/api/author", { method: "DELETE", token })).status, 200);
+    s.wait(31 * DAY);
+    await s.clean();
     for (const table of ["authors", "author_sessions", "codes"]) assert.ok(!JSON.stringify(s.sqlite.prepare(`SELECT * FROM ${table}`).all()).includes("example.com"), table);
     assert.equal(s.count("authors"), 0);
     assert.equal(s.count("author_sessions"), 0);

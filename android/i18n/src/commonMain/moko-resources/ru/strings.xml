@@ -1414,8 +1414,12 @@
     <string name="account_sign_out">Выйти</string>
     <string name="account_sign_out_text">Библиотека останется на этом телефоне и в аккаунте, но изменения больше не будут передаваться.</string>
     <string name="account_delete">Удалить аккаунт</string>
-    <string name="account_delete_text">Всё сохранённое удаляется сразу, и вернуть это нельзя. Библиотека на этом телефоне останется.</string>
+    <string name="account_delete_text">Вы выйдете из него на всех устройствах. Всё сохранённое останется ещё на 30 дней — на случай ошибки или если это сделал кто-то другой: войдите снова за это время, чтобы всё вернуть. После этого оно исчезнет навсегда. Библиотека на этом телефоне останется.</string>
     <string name="account_deleted">Аккаунт удалён</string>
+    <string name="account_leaving">Ваш аккаунт будет удалён %1$s. Если хотите его вернуть, войдите до этого дня.</string>
+    <string name="account_gone">Этот аккаунт удалён. Его можно вернуть вместе со всем содержимым до этой даты: %1$s.</string>
+    <string name="account_bring_back">Вернуть</string>
+    <string name="account_back">Ваш аккаунт снова с вами, вместе со всем содержимым.</string>
     <string name="account_ask_waiting">Ждёт вашего решения</string>
     <string name="account_ask_first_title">Две разные библиотеки</string>
     <string name="account_ask_first">На этом телефоне одна библиотека, а в аккаунте другая. Что с ними сделать?</string>
@@ -1479,8 +1483,7 @@
     <string name="author_had_one">У вас уже был аккаунт автора, поэтому вы вошли в него.</string>
     <string name="author_none_email">Аккаунта автора с адресом %1$s ещё нет.</string>
     <string name="author_none_google">Аккаунта автора с этим аккаунтом Google ещё нет.</string>
-    <string name="author_delete_text">Удалить аккаунт автора и всё, что в нём есть? Отменить это нельзя.</string>
-    <string name="author_deleted">Ваш аккаунт автора удалён.</string>
+    <string name="author_delete_text">Читатели сразу перестанут видеть вашу мангу. Аккаунт и манга останутся ещё на 30 дней — на случай ошибки или если это сделал кто-то другой: войдите снова за это время, чтобы всё вернуть. После этого они исчезнут навсегда.</string>
     <string name="author_pen">Псевдоним</string>
     <string name="author_pen_hint">Имя, которое видят читатели.</string>
     <string name="author_link">Ссылка на ваши работы</string>

@@ -1409,8 +1409,12 @@
     <string name="account_sign_out">로그아웃</string>
     <string name="account_sign_out_text">서재는 이 휴대폰과 계정에 남지만, 변경 사항이 더 이상 서로 전달되지 않습니다.</string>
     <string name="account_delete">계정 삭제</string>
-    <string name="account_delete_text">저장된 모든 것이 즉시 삭제되며 되돌릴 수 없습니다. 이 휴대폰의 서재는 그대로 남습니다.</string>
+    <string name="account_delete_text">모든 기기에서 로그아웃됩니다. 실수였거나 다른 사람이 한 일일 수 있으므로 저장된 내용은 30일 더 보관됩니다. 그동안 다시 로그인하면 되돌릴 수 있습니다. 그 뒤에는 완전히 사라집니다. 이 휴대폰의 서재는 그대로 남습니다.</string>
     <string name="account_deleted">계정이 삭제되었습니다</string>
+    <string name="account_leaving">계정은 %1$s에 삭제됩니다. 되돌리고 싶다면 그 전에 로그인하세요.</string>
+    <string name="account_gone">삭제된 계정입니다. %1$s까지 안의 모든 내용과 함께 되돌릴 수 있습니다.</string>
+    <string name="account_bring_back">되돌리기</string>
+    <string name="account_back">계정이 모든 내용과 함께 돌아왔습니다.</string>
     <string name="account_ask_waiting">결정을 기다리는 중</string>
     <string name="account_ask_first_title">서로 다른 두 서재</string>
     <string name="account_ask_first">이 휴대폰과 계정에 서로 다른 서재가 있습니다. 어떻게 할까요?</string>
@@ -1474,8 +1478,7 @@
     <string name="author_had_one">이미 작가 계정이 있어서 로그인했습니다.</string>
     <string name="author_none_email">%1$s 주소로 된 작가 계정이 아직 없습니다.</string>
     <string name="author_none_google">이 Google 계정으로 된 작가 계정이 아직 없습니다.</string>
-    <string name="author_delete_text">작가 계정과 그 안의 모든 내용을 삭제할까요? 되돌릴 수 없습니다.</string>
-    <string name="author_deleted">작가 계정이 삭제되었습니다.</string>
+    <string name="author_delete_text">독자는 바로 내 만화를 볼 수 없게 됩니다. 실수였거나 다른 사람이 한 일일 수 있으므로 계정과 만화는 30일 더 보관됩니다. 그동안 다시 로그인하면 되돌릴 수 있습니다. 그 뒤에는 완전히 사라집니다.</string>
     <string name="author_pen">필명</string>
     <string name="author_pen_hint">독자에게 보이는 이름입니다.</string>
     <string name="author_link">작품 링크</string>

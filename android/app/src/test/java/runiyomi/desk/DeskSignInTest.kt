@@ -78,6 +78,32 @@ class DeskSignInTest {
     }
 
     @Test
+    fun `An author who deleted their account is asked before it comes back`() {
+        coEvery { authors.signIn(any(), any(), any(), false) } throws AccountRefusal("leaving", 410, 86_400)
+        coEvery { authors.signIn(any(), any(), any(), true) } returns SignedIn("token", back = true)
+        mine.goneAt.set(7)
+        signInAsAuthor()
+        author.state.value.leaving?.proof shouldBe Proof.Email("me@example.com", "123456")
+        mine.token.get() shouldBe ""
+
+        author.bringBack()
+        mine.token.get() shouldBe "token"
+        mine.goneAt.get() shouldBe 0
+        author.state.value.isBack shouldBe true
+        author.state.value.hadOne shouldBe false
+    }
+
+    @Test
+    fun `After deleting, the phone knows until when it can come back`() {
+        signInAsAuthor()
+        coEvery { authors.delete() } returns 5_000
+        author.delete()
+        mine.goneAt.get() shouldBe 5_000
+        mine.token.get() shouldBe ""
+        author.wasDeleted.value shouldBe false
+    }
+
+    @Test
     fun `Who came by email has shown that the address is theirs`() {
         signInAsAuthor()
         author.knownEmail shouldBe "me@example.com"

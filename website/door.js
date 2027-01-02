@@ -2,7 +2,7 @@
 // tab closes. names: what this tab keeps the token under. api: where to sign in. me: where the account itself is. to: the page that
 // Google leads back to. open: shows what is inside, and gets what the server says about the account.
 import { nameAccount } from "./bar.js";
-import { cube, words } from "./plain.js";
+import { cube, date, words } from "./plain.js";
 
 const [message, ways, choose, have, fresh, google, email, ask, enter, sent, go, other, none, noneText, make, stop, inside, out, all, remove, sure, yes, no] =
   ["message", "ways", "choose", "have", "new", "google", "email", "ask", "enter", "sent", "go", "other", "none", "none-text", "make", "back", "inside", "out", "all", "delete", "sure", "yes", "no"].map((id) => document.getElementById(id));
@@ -21,14 +21,17 @@ export function kept(name) {
   try { return own[name] ?? sessionStorage.getItem(name); } catch { return own[name]; }
 }
 
-export class Refused extends Error {}
+/** wait: after how many seconds it makes sense to try again, or how long something is still there. */
+export class Refused extends Error {
+  constructor(reason, wait) { super(reason); this.wait = wait; }
+}
 
 /** Sends a file as it is, and everything else as JSON. A picture comes back as a file. */
 export async function call(method, path, body) {
   const token = kept(way.name), file = body instanceof Blob, headers = { ...(body && !file && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) };
   const res = await fetch(path, { method, headers, body: body && (file ? body : JSON.stringify(body)) });
   if (res.ok) return res.status === 204 ? null : res.headers.get("Content-Type")?.startsWith("image/") ? res.blob() : res.json();
-  throw new Refused((await res.json().catch(() => ({}))).error ?? "broken");
+  throw new Refused((await res.json().catch(() => ({}))).error ?? "broken", Number(res.headers.get("Retry-After")));
 }
 
 export function tell(text, wrong) {
@@ -103,25 +106,33 @@ export async function signedIn() {
   title();
 }
 
-let proof;
-async function signIn(next) {
+/** What was right, but leads nowhere yet: none when there is no account, leaving when it was deleted and can still come back. */
+let proof, lacks;
+async function signIn(next, back = false) {
   proof = next;
   try {
-    const { token, made } = await call("POST", `${way.api}/login`, { ...proof, new: creating, web: true, lang });
+    const { token, made, back: returned } = await call("POST", `${way.api}/login`, { ...proof, new: creating, back, web: true, lang });
     keep(way.name, token);
     keep(`${way.name}-email`, proof.email);
     await signedIn();
     cube.hop();
-    if (made) tell(words.made); else if (creating) tell(words.had);
+    if (returned) tell(words.back_done); else if (made) tell(words.made); else if (creating) tell(words.had);
   } catch (error) {
-    if (error.message !== "none") throw error;
+    if (!["none", "leaving"].includes(error.message)) throw error;
+    lacks = error.message;
+    if (lacks === "leaving") choice(false);
     doors ??= await call("GET", "/api/options");
-    noneText.textContent = proof.email ? say(words.none, { email: proof.email }) : words.none_google;
+    make.textContent = lacks === "leaving" ? words.back_yes : words.make;
+    noneText.textContent = lacks === "leaving" ? say(words.leaving, { date: date(Date.now() + error.wait * 1000) }) : proof.email ? say(words.none, { email: proof.email }) : words.none_google;
     show(none);
     make.focus();
   }
 }
-make.onclick = () => busy(async () => { choice(true); await signIn(proof); });
+make.onclick = () => busy(async () => {
+  if (lacks === "leaving") return signIn(proof, true);
+  choice(true);
+  await signIn(proof);
+});
 stop.onclick = () => { tell(); first(); };
 
 email.onclick = () => { show(ask); tell(); ask.email.focus(); };
@@ -150,7 +161,15 @@ out.onclick = () => busy(async () => { await call("POST", `${way.api}/logout`); 
 all.onclick = () => busy(async () => { await call("POST", `${way.api}/logout?all`); leave(); await signedOut(); tell(words.everywhere_done); });
 remove.onclick = () => { sure.hidden = false; no.focus(); };
 no.onclick = () => { sure.hidden = true; remove.focus(); };
-yes.onclick = () => busy(async () => { await call("DELETE", way.me); leave(); await signedOut(); tell(words.deleted); });
+yes.onclick = () => busy(async () => {
+  // The address is only for the email that says so. An account with nothing in it is gone at once.
+  const stays = await call("DELETE", way.me, { email: kept(`${way.name}-email`), lang });
+  leave();
+  choice(false);
+  await signedOut();
+  tell(stays ? say(words.deleted, { date: date(stays.until) }) : words.deleted_now);
+  message.scrollIntoView({ block: "center" });
+});
 
 let way;
 /** Starts the page. */

@@ -55,7 +55,7 @@ data class Requests(val authors: List<Request> = emptyList()) {
     val waiting get() = authors.count { it.state == "asked" }
 }
 
-/** An author as admins see them. [by] is only there for super admins. */
+/** An author as admins see them. [by] is only there for super admins. [leaving] is until when an account that was deleted can come back. */
 @Serializable
 data class Request(
     val id: Int,
@@ -69,6 +69,7 @@ data class Request(
     val decided: Long? = null,
     val by: String? = null,
     val lang: String = "en",
+    val leaving: Long? = null,
 )
 
 /** Something that was counted on a day. */

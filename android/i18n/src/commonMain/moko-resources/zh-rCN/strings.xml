@@ -1406,8 +1406,12 @@
     <string name="account_sign_out">退出登录</string>
     <string name="account_sign_out_text">书架会保留在这部手机和你的账号中，但更改不再互相同步。</string>
     <string name="account_delete">删除账号</string>
-    <string name="account_delete_text">已保存的所有内容会立即删除，且无法恢复。这部手机上的书架会保留。</string>
+    <string name="account_delete_text">你将在所有设备上退出登录。为防误操作或他人所为，其中保存的内容会再保留 30 天：在此期间重新登录即可恢复。之后将永久消失。这部手机上的书架会保留。</string>
     <string name="account_deleted">账号已删除</string>
+    <string name="account_leaving">你的账号将于%1$s删除。如果想恢复，请在此之前登录。</string>
+    <string name="account_gone">此账号已被删除。在%1$s之前，你可以恢复账号及其中的所有内容。</string>
+    <string name="account_bring_back">恢复</string>
+    <string name="account_back">你的账号已恢复，所有内容都在。</string>
     <string name="account_ask_waiting">等待你的决定</string>
     <string name="account_ask_first_title">两个不同的书架</string>
     <string name="account_ask_first">这部手机上有一个书架，你的账号中有另一个。要如何处理？</string>
@@ -1471,8 +1475,7 @@
     <string name="author_had_one">你已有作者账号，因此已直接登录。</string>
     <string name="author_none_email">%1$s 还没有作者账号。</string>
     <string name="author_none_google">此 Google 账号还没有作者账号。</string>
-    <string name="author_delete_text">要删除你的作者账号及其中的所有内容吗？此操作无法撤销。</string>
-    <string name="author_deleted">你的作者账号已删除。</string>
+    <string name="author_delete_text">读者会立即看不到你的漫画。为防误操作或他人所为，你的账号和漫画会再保留 30 天：在此期间重新登录即可恢复。之后将永久消失。</string>
     <string name="author_pen">笔名</string>
     <string name="author_pen_hint">读者看到的名字。</string>
     <string name="author_link">作品链接</string>

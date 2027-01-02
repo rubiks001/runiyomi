@@ -65,7 +65,7 @@ export async function works({ badge, again }) {
   const fill = () => {
     const words = sought.trim().toLowerCase(), fit = all.series.filter((one) => `${one.title} ${one.pen}`.toLowerCase().includes(words)).sort(ORDERS[order][1]);
     list.replaceChildren(...fit.map((one) => make("button", { type: "button", onclick: () => open(one.id) }, cover(one), make("span", {}, make("strong", { text: one.title }), make("small", { text: facts(one) }), make("small", { text: `${some(one.chapters, "chapter")} · ${some(one.reads, "reader")} · ${size(one.size)}` }),
-      ...(one.state === "out" || one.author !== "yes" ? [make("em", { className: "state is-no", text: one.state === "out" ? "Removed" : "Its author is shut out" })] : [])))), ...(fit.length ? [] : [make("p", { className: "hint", text: words ? "No manga fits what you typed." : "No author has added a manga yet." })]));
+      ...(one.state === "out" || one.author !== "yes" ? [make("em", { className: "state is-no", text: one.state === "out" ? "Removed" : one.author === "leaving" ? "Its author deleted their account" : "Its author is shut out" })] : [])))), ...(fit.length ? [] : [make("p", { className: "hint", text: words ? "No manga fits what you typed." : "No author has added a manga yet." })]));
   };
   const search = make("input", { type: "search", value: sought, placeholder: "Title or author", oninput: () => { sought = search.value; fill(); } });
   fill();

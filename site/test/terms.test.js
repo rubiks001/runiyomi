@@ -41,6 +41,8 @@ describe("a reader", () => {
     const s = start(), token = await s.email(ME);
     await s.post("/api/agree", { terms: TERMS }, { token });
     await s.call("/api/account", { method: "DELETE", token });
+    s.wait(31 * DAY);
+    await s.clean();
     assert.equal(s.count("agreed"), 0);
     await s.post("/api/agree", { terms: TERMS }, { token: await s.email("two@example.com", { ip: "2.2.2.2" }) });
     s.wait(3 * 365 * DAY);
@@ -73,7 +75,7 @@ describe("an author", () => {
     assert.equal(s.sqlite.prepare("SELECT terms FROM agreed").get().terms, TERMS);
   });
   test("leaves nothing behind when the account goes, by themselves or after a while", async () => {
-    for (const go of [async (s, token) => s.call("/api/author", { method: "DELETE", token }), async (s) => { s.sqlite.exec("UPDATE authors SET state = 'no', decided = 1"); s.wait(100 * DAY); await s.clean(); }]) {
+    for (const go of [async (s, token) => { await s.call("/api/author", { method: "DELETE", token }); s.wait(31 * DAY); await s.clean(); }, async (s) => { s.sqlite.exec("UPDATE authors SET state = 'no', decided = 1"); s.wait(100 * DAY); await s.clean(); }]) {
       const s = start({ env: { ADMIN_EMAILS: BOSS } }), token = await author(s);
       await ask(s, token, { terms: TERMS });
       await go(s, token);

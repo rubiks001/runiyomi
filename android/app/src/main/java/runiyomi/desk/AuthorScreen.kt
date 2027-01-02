@@ -63,6 +63,7 @@ import runiyomi.account.BusyButton
 import runiyomi.account.CODE_LENGTH
 import runiyomi.account.Confirm
 import runiyomi.account.ErrorText
+import runiyomi.account.LeavingNotice
 import runiyomi.account.SignInCard
 import runiyomi.account.SignInForm
 import runiyomi.account.TermsLinks
@@ -108,9 +109,15 @@ class AuthorScreen(private val googleResult: String? = null) : Screen() {
                 viewModel.hadOneShown()
             }
         }
+        if (state.isBack) {
+            LaunchedEffect(Unit) {
+                context.toast(MR.strings.account_back)
+                viewModel.returnShown()
+            }
+        }
         if (wasDeleted) {
             LaunchedEffect(Unit) {
-                context.toast(MR.strings.author_deleted)
+                context.toast(MR.strings.account_deleted)
                 viewModel.deletionShown()
             }
         }
@@ -134,10 +141,12 @@ class AuthorScreen(private val googleResult: String? = null) : Screen() {
                 if (token.isEmpty()) {
                     var usesEmail by rememberSaveable { mutableStateOf(false) }
                     SignInCard(
-                        title = if (state.isNew) MR.strings.author_create_title else MR.strings.author_sign_in_title,
+                        title = if (state.isNew && state.leaving == null) MR.strings.author_create_title else MR.strings.author_sign_in_title,
                         text = MR.strings.author_intro,
                         isTyping = state.doors?.email == true && (usesEmail || state.codeFor != null),
                     ) {
+                        val goneAt by viewModel.preferences.goneAt.collectAsState()
+                        if (state.leaving == null) LeavingNotice(goneAt)
                         SignInForm(
                             state = state,
                             actions = viewModel,

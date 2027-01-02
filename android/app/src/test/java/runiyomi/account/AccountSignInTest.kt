@@ -128,6 +128,75 @@ class AccountSignInTest {
         state.error shouldBe MR.strings.account_error_code
     }
 
+    private fun deleted() {
+        coEvery { website.signIn(any(), any(), any(), false) } throws AccountRefusal("leaving", 410, 86_400)
+        coEvery { website.signIn(any(), any(), any(), true) } returns SignedIn("token", back = true)
+    }
+
+    @Test
+    fun `A deleted account is only brought back when someone says so`() {
+        deleted()
+        val before = System.currentTimeMillis()
+        enterCode()
+
+        state.leaving?.proof shouldBe email
+        (state.leaving!!.goneAt - before in 86_400_000L..86_460_000L) shouldBe true
+        state.unknown shouldBe null
+        state.error shouldBe null
+        verify(exactly = 0) { sync.signedIn(any(), any()) }
+
+        viewModel.bringBack()
+        verify(exactly = 1) { sync.signedIn("token", "m…@example.com") }
+        state.leaving shouldBe null
+        state.isBack shouldBe true
+    }
+
+    @Test
+    fun `The same goes for Google, and for who wanted a new one at that address`() {
+        deleted()
+        viewModel.choose(isNew = true)
+        viewModel.googleAddress()
+        viewModel.googleAnswered(google.ticket)
+        state.leaving?.proof shouldBe google
+
+        viewModel.bringBack()
+        verify(exactly = 1) { sync.signedIn("token", AccountViewModel.GOOGLE) }
+        state.hadOne shouldBe false
+    }
+
+    @Test
+    fun `Who doesn't want it back can go on without`() {
+        deleted()
+        enterCode()
+        viewModel.choose(isNew = false)
+        state.leaving shouldBe null
+        state.codeFor shouldBe null
+        coVerify(exactly = 0) { website.signIn(any(), any(), any(), true) }
+    }
+
+    @Test
+    fun `The whole address is only kept for the email about deleting, and not for Google`() {
+        viewModel.choose(isNew = true)
+        enterCode()
+        preferences.email.get() shouldBe "me@example.com"
+        viewModel.googleAddress()
+        viewModel.googleAnswered(google.ticket)
+        preferences.email.get() shouldBe ""
+    }
+
+    @Test
+    fun `Deleting only says that it's gone when it is`() {
+        viewModel.choose(isNew = true)
+        coEvery { sync.delete() } returns 5_000
+        viewModel.delete()
+        // The next step is to sign in again, not to create one
+        state.isNew shouldBe false
+        state.wasDeleted shouldBe false
+        coEvery { sync.delete() } returns null
+        viewModel.delete()
+        state.wasDeleted shouldBe true
+    }
+
     private fun withoutTerms(made: Boolean) {
         coEvery { website.doors() } returns AccountDoors(email = true, terms = "2027-01-01")
         coEvery { website.signIn(any(), any(), true) } returns SignedIn("token", made = made, agreed = false)

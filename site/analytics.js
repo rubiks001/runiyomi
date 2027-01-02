@@ -1,4 +1,5 @@
 // The numbers for the admin page: /api/admin/analytics. Only how many, never who: no marks, no doors and no addresses leave the database.
+import { LEFT } from "./leaving.js";
 import { ADMIN_LIMITS, answer, ROOM } from "./accounts.js";
 import { needs } from "./admin.js";
 import { today } from "./counts.js";
@@ -15,7 +16,7 @@ async function analytics(request, env) {
     db.batch([
       db.prepare("SELECT COUNT(*) AS n, COUNT(CASE WHEN seen > ?1 THEN 1 END) AS active, (SELECT COUNT(*) FROM saves) AS syncing, (SELECT COUNT(*) FROM sessions WHERE web = 0 AND expires > ?2) AS phones FROM accounts").bind(now - ACTIVE, now),
       db.prepare("SELECT date(created / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM accounts GROUP BY 1 ORDER BY 1"),
-      db.prepare("SELECT state, COUNT(*) AS n FROM authors GROUP BY state"),
+      db.prepare(`SELECT state, COUNT(*) AS n FROM authors WHERE state <> 'asked' OR door NOT IN ${LEFT} GROUP BY state`),
       db.prepare("SELECT lang, COUNT(*) AS n FROM authors WHERE state <> 'new' GROUP BY lang ORDER BY n DESC"),
       db.prepare("SELECT bytes, (SELECT COALESCE(SUM(emails), 0) FROM days WHERE day >= ?) AS emailsThisMonth FROM room").bind(month),
       db.prepare("SELECT day, writes, emails FROM days ORDER BY day"),

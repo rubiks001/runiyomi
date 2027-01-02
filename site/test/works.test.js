@@ -380,7 +380,10 @@ describe("taking something away", () => {
     assert.deepEqual([s.files.size, s.count("series"), s.count("chapters")], [0, 0, 0]);
     await ada.chapter((await ada.series()).id);
     assert.equal(s.files.size, 3);
-    assert.equal((await s.call("/api/author", { method: "DELETE", token: ada.token })).status, 204);
+    assert.equal((await s.call("/api/author", { method: "DELETE", token: ada.token })).status, 200);
+    assert.equal(s.files.size, 3);
+    s.wait(31 * DAY);
+    await s.clean();
     assert.deepEqual([s.files.size, s.count("series"), s.count("chapters")], [0, 0, 0]);
   });
 });

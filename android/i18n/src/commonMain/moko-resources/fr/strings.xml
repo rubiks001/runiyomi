@@ -1339,8 +1339,12 @@
     <string name="account_sign_out">Se déconnecter</string>
     <string name="account_sign_out_text">Votre bibliothèque reste sur ce téléphone et dans votre compte, mais les changements ne passent plus de l’un à l’autre.</string>
     <string name="account_delete">Supprimer le compte</string>
-    <string name="account_delete_text">Tout ce qui a été enregistré est supprimé immédiatement et ne peut pas être récupéré. La bibliothèque de ce téléphone reste.</string>
+    <string name="account_delete_text">Vous serez déconnecté partout. Ce qui y est enregistré reste encore 30 jours, au cas où ce serait une erreur ou si quelqu’un d’autre l’a fait : reconnectez-vous pendant ce temps pour le récupérer. Ensuite, il disparaît pour de bon. La bibliothèque de ce téléphone reste.</string>
     <string name="account_deleted">Compte supprimé</string>
+    <string name="account_leaving">Votre compte sera supprimé le %1$s. Si vous voulez le récupérer, connectez-vous avant.</string>
+    <string name="account_gone">Ce compte a été supprimé. Jusqu’au %1$s, vous pouvez le récupérer avec tout son contenu.</string>
+    <string name="account_bring_back">Le récupérer</string>
+    <string name="account_back">Votre compte est de retour, avec tout son contenu.</string>
     <string name="account_ask_waiting">En attente de votre décision</string>
     <string name="account_ask_first_title">Deux bibliothèques différentes</string>
     <string name="account_ask_first">Il y a une bibliothèque sur ce téléphone et une autre dans votre compte. Que faut-il en faire ?</string>
@@ -1404,8 +1408,7 @@
     <string name="author_had_one">Vous aviez déjà un compte d’auteur, vous êtes donc connecté.</string>
     <string name="author_none_email">Il n’y a pas encore de compte d’auteur avec %1$s.</string>
     <string name="author_none_google">Il n’y a pas encore de compte d’auteur avec ce compte Google.</string>
-    <string name="author_delete_text">Supprimer votre compte d’auteur et tout ce qu’il contient ? C’est irréversible.</string>
-    <string name="author_deleted">Votre compte d’auteur est supprimé.</string>
+    <string name="author_delete_text">Vos mangas disparaissent aussitôt pour les lecteurs. Votre compte et vos mangas restent encore 30 jours, au cas où ce serait une erreur ou si quelqu’un d’autre l’a fait : reconnectez-vous pendant ce temps pour les récupérer. Ensuite, ils disparaissent pour de bon.</string>
     <string name="author_pen">Nom d’artiste</string>
     <string name="author_pen_hint">Le nom que voient les lecteurs.</string>
     <string name="author_link">Lien vers votre travail</string>

@@ -274,7 +274,7 @@
       ],
       [
         "Berapa lama disimpan",
-        "Sampai Anda menghapus akun, atau tidak memakainya selama dua tahun. Selain perpustakaan terbaru ada satu salinan lama, supaya kesalahan bisa dibatalkan. Setelah dihapus, salinan pengaman basis data bisa perlu sampai 30 hari untuk kedaluwarsa."
+        "Sampai Anda menghapus akun, atau tidak memakainya selama dua tahun. Selain perpustakaan terbaru ada satu salinan lama, supaya kesalahan bisa dibatalkan. Setelah dihapus, semuanya tetap ada 30 hari lagi, supaya Anda bisa memulihkannya jika itu tidak sengaja atau dilakukan orang lain. Jika Anda masuk dengan email, Anda juga mendapat email tentang itu. Setelah itu akun dihapus selamanya, dan salinan pengaman basis data bisa perlu sampai 30 hari lagi untuk kedaluwarsa."
       ],
       [
         "Perlindungan dari penyalahgunaan",
@@ -302,7 +302,7 @@
       ],
       [
         "Jika Anda menerbitkan manga",
-        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, saya menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar saya bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, semua itu langsung hilang. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan saya kepada Anda, dan, jika saya menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar saya bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya."
+        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, saya menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar saya bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, pembaca langsung tidak bisa melihat manga Anda, dan semua itu hilang setelah 30 hari, kecuali Anda memulihkannya sebelum itu. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan saya kepada Anda, dan, jika saya menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar saya bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya."
       ],
       [
         "Jika Anda berdonasi",
@@ -310,7 +310,7 @@
       ],
       [
         "Lihat atau hapus",
-        "Di {account} Anda bisa melihat kapan perpustakaan disimpan, dan menghapus semuanya sekaligus. Di aplikasi ada di Lainnya → Akun. Untuk pertanyaan ada {contact}."
+        "Di {account} Anda bisa melihat kapan perpustakaan disimpan, dan menghapus akun Anda. Di aplikasi ada di Lainnya → Akun. Untuk pertanyaan ada {contact}."
       ]
     ],
     "account": "halaman akun",
@@ -449,10 +449,10 @@
     "nothing": "Belum ada yang disimpan di akun ini.",
     "sign_out": "Keluar",
     "delete": "Hapus akun",
-    "sure": "Hapus akun dan semua yang tersimpan? Ini tidak bisa dibatalkan. Perpustakaan di ponsel Anda tetap ada.",
-    "sure_yes": "Ya, hapus semuanya",
+    "sure": "Hapus akun Anda? Anda akan keluar di semua perangkat. Yang tersimpan di dalamnya tetap ada 30 hari lagi, kalau-kalau ini tidak sengaja atau dilakukan orang lain: masuk lagi dalam waktu itu untuk memulihkannya. Setelah itu hilang selamanya. Perpustakaan di ponsel Anda tetap ada.",
+    "sure_yes": "Ya, hapus akun saya",
     "sure_no": "Batal",
-    "deleted": "Akun Anda dan semua isinya sudah dihapus.",
+    "deleted": "Akun Anda akan dihapus pada {date}. Jika ingin memulihkannya, masuklah sebelum itu.",
     "error_email": "Itu sepertinya bukan alamat email.",
     "error_code": "Kode ini salah atau sudah kedaluwarsa.",
     "error_many": "Terlalu banyak percobaan. Coba lagi nanti.",
@@ -474,14 +474,25 @@
     "copy": "Salin kode",
     "copied": "Tersalin",
     "code_missing": "Tidak ada kode di sini. Buka lagi tautan di email.",
-    "code_title": "Kode Anda | Runiyomi"
+    "code_title": "Kode Anda | Runiyomi",
+    "leaving": "Akun ini sudah dihapus. Sampai {date} Anda bisa memulihkannya beserta semua isinya.",
+    "back_yes": "Pulihkan",
+    "back_done": "Akun Anda sudah kembali beserta semua isinya.",
+    "deleted_now": "Akun Anda sudah dihapus."
   },
-  "news_version": "0.19.0",
+  "news_version": "1.0.0",
   "news": [
-    "Runiyomi Originals: manga yang diterbitkan penulisnya sendiri di sini. Ada di Jelajahi, tanpa perlu memasang apa pun",
-    "Kamu penulis di Runiyomi? Tambahkan manga dan babmu langsung di aplikasi, di Lainnya → Terbitkan manga kamu. Pengiriman tetap berjalan saat kamu melakukan hal lain",
-    "Ada yang salah dengan salah satunya? Pilih “Laporkan manga ini” di menunya. Tidak ada yang tahu siapa pengirimnya",
-    "Android kini juga bertanya sebelum setiap pembaruan ekstensi, sama seperti saat kamu memasangnya. Jika kamu memilih penginstal lain di pengaturan, pilihan itu tetap berlaku"
+    "Terjemahkan halaman yang Anda baca: ketuk “Terjemahkan” di pembaca, pasang add-on kecil sekali saja, lalu pilih bahasa Anda. Gratis dan berjalan di ponsel, atau dengan kunci AI Anda sendiri",
+    "Tahan sebuah halaman dan pilih “Teks” untuk membaca dan menyalin kata-katanya, dengan terjemahan di bawahnya",
+    "Permintaan untuk menerbitkan manga berfungsi lagi setelah masuk dengan Google. Kodenya langsung diperiksa, dan formulir memberi tahu apa yang masih kurang",
+    "Runiyomi Originals kini punya halaman di situs web, dan Anda bisa membagikan setiap manga",
+    "Laporkan masalah dari aplikasi dan lihat di sana kapan sudah diperbaiki. Jika aplikasi tertutup sendiri atau macet, aplikasi bertanya apakah boleh mengirimkan lognya kepada saya",
+    "“Tanya jawab” di “Lainnya” menjelaskan setiap bagian aplikasi, lengkap dengan pencarian",
+    "Pesan dari saya bisa dimatikan di Pengaturan → Pesan dan pertanyaan",
+    "Unduhan kini tetap ada sampai Anda menghapusnya, walaupun sumbernya menghapus bab itu atau mengubah alamatnya",
+    "Jika akun Anda terhapus tidak sengaja atau oleh orang lain, Anda bisa masuk lagi dalam 30 hari dan memulihkannya",
+    "Diperbaiki: pustaka kosong bisa terus memuat tanpa henti",
+    "Ingin mendukung pekerjaan saya? “Dukung pengembang” kini ada di menu Lainnya"
   ],
   "authors": {
     "title": "Terbitkan manga Anda | Runiyomi",
@@ -493,8 +504,7 @@
     "had": "Anda sudah punya akun kreator, jadi Anda sudah masuk.",
     "none": "Belum ada akun kreator dengan {email}.",
     "none_google": "Belum ada akun kreator dengan akun Google ini.",
-    "sure": "Hapus akun kreator Anda beserta semua isinya? Ini tidak bisa dibatalkan.",
-    "deleted": "Akun kreator Anda sudah dihapus.",
+    "sure": "Hapus akun kreator Anda? Pembaca langsung tidak bisa melihat manga Anda. Akun dan manga Anda tetap ada 30 hari lagi, kalau-kalau ini tidak sengaja atau dilakukan orang lain: masuk lagi dalam waktu itu untuk memulihkannya. Setelah itu semuanya hilang selamanya.",
     "pen": "Nama pena",
     "pen_hint": "Nama yang dilihat pembaca.",
     "link": "Tautan ke karya Anda",

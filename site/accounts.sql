@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS helpers (
   id INTEGER PRIMARY KEY AUTOINCREMENT, door TEXT NOT NULL UNIQUE, email TEXT NOT NULL, added INTEGER NOT NULL, by TEXT NOT NULL,
   rights TEXT NOT NULL DEFAULT 'authors' -- what a super admin lets them do, see RIGHTS in admin.js. Added 2027-01-01: ALTER TABLE helpers ADD COLUMN rights TEXT NOT NULL DEFAULT 'authors'
 );
+-- Accounts that were deleted, and when. They stay for thirty days and come back when someone signs in again, see leaving.js. For readers and authors.
+CREATE TABLE IF NOT EXISTS leaving (door TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID;
 -- Which terms someone accepted and when, see terms.js. For readers, authors and admins: each of their doors is another one.
 CREATE TABLE IF NOT EXISTS agreed (door TEXT PRIMARY KEY, terms TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
 -- Who is signed in as an admin, for twelve hours at most. Whether they still are one is asked again every time.

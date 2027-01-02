@@ -97,6 +97,12 @@ class AccountScreen(private val googleResult: String? = null) : Screen() {
                 viewModel.hadOneShown()
             }
         }
+        if (state.isBack) {
+            LaunchedEffect(Unit) {
+                context.toast(MR.strings.account_back)
+                viewModel.returnShown()
+            }
+        }
         if (state.wasDeleted) {
             LaunchedEffect(Unit) {
                 context.toast(MR.strings.account_deleted)
@@ -135,13 +141,14 @@ private val widest = Modifier.widthIn(max = 480.dp).fillMaxWidth()
 @Composable
 private fun SignedOut(viewModel: AccountViewModel, state: AccountViewModel.State) {
     val wasSignedOut by viewModel.preferences.wasSignedOut.collectAsState()
+    val goneAt by viewModel.preferences.goneAt.collectAsState()
     var usesEmail by rememberSaveable { mutableStateOf(false) }
 
     val isPending = state.pending != null
     SignInCard(
         title = when {
             isPending -> MR.strings.terms_account_title
-            state.isNew -> MR.strings.account_create_title
+            state.isNew && state.leaving == null -> MR.strings.account_create_title
             else -> MR.strings.account_sign_in_title
         },
         text = (if (wasSignedOut) MR.strings.account_was_signed_out else MR.strings.account_intro).takeIf { !isPending },
@@ -151,6 +158,7 @@ private fun SignedOut(viewModel: AccountViewModel, state: AccountViewModel.State
             AcceptTerms(state.error, state.isBusy) { viewModel.agree() }
             TextButton(onClick = { viewModel.decline() }, enabled = !state.isBusy) { Text(stringResource(MR.strings.action_cancel)) }
         } else {
+            if (state.leaving == null) LeavingNotice(goneAt)
             SignInForm(state, viewModel, usesEmail, useEmail = { usesEmail = true })
         }
     }

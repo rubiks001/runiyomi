@@ -1409,8 +1409,12 @@
     <string name="account_sign_out">Keluar</string>
     <string name="account_sign_out_text">Perpustakaanmu tetap ada di ponsel ini dan di akunmu, tetapi perubahan tidak lagi dipindahkan di antara keduanya.</string>
     <string name="account_delete">Hapus akun</string>
-    <string name="account_delete_text">Semua yang tersimpan langsung dihapus dan tidak bisa dikembalikan. Perpustakaan di ponsel ini tetap ada.</string>
+    <string name="account_delete_text">Kamu akan keluar di semua perangkat. Yang tersimpan di dalamnya tetap ada 30 hari lagi, kalau-kalau ini tidak sengaja atau dilakukan orang lain: masuk lagi dalam waktu itu untuk memulihkannya. Setelah itu hilang selamanya. Perpustakaan di ponsel ini tetap ada.</string>
     <string name="account_deleted">Akun dihapus</string>
+    <string name="account_leaving">Akunmu akan dihapus pada %1$s. Jika ingin memulihkannya, masuklah sebelum itu.</string>
+    <string name="account_gone">Akun ini sudah dihapus. Sampai %1$s kamu bisa memulihkannya beserta semua isinya.</string>
+    <string name="account_bring_back">Pulihkan</string>
+    <string name="account_back">Akunmu sudah kembali beserta semua isinya.</string>
     <string name="account_ask_waiting">Menunggu keputusanmu</string>
     <string name="account_ask_first_title">Dua perpustakaan berbeda</string>
     <string name="account_ask_first">Ada perpustakaan di ponsel ini dan satu lagi di akunmu. Mau diapakan keduanya?</string>
@@ -1474,8 +1478,7 @@
     <string name="author_had_one">Kamu sudah punya akun kreator, jadi kamu sudah masuk.</string>
     <string name="author_none_email">Belum ada akun kreator dengan %1$s.</string>
     <string name="author_none_google">Belum ada akun kreator dengan akun Google ini.</string>
-    <string name="author_delete_text">Hapus akun kreator kamu beserta semua isinya? Ini tidak bisa dibatalkan.</string>
-    <string name="author_deleted">Akun kreator kamu sudah dihapus.</string>
+    <string name="author_delete_text">Pembaca langsung tidak bisa melihat mangamu. Akun dan mangamu tetap ada 30 hari lagi, kalau-kalau ini tidak sengaja atau dilakukan orang lain: masuk lagi dalam waktu itu untuk memulihkannya. Setelah itu semuanya hilang selamanya.</string>
     <string name="author_pen">Nama pena</string>
     <string name="author_pen_hint">Nama yang dilihat pembaca.</string>
     <string name="author_link">Tautan ke karya kamu</string>

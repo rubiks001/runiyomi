@@ -274,7 +274,7 @@
       ],
       [
         "How long it is kept",
-        "Until you delete your account, or don’t use it for two years. Besides your newest library there is one older copy, so that a mistake can be undone. After deleting, the database’s own safety copies can take up to 30 days to run out."
+        "Until you delete your account, or don’t use it for two years. Besides your newest library there is one older copy, so that a mistake can be undone. After you delete it, everything stays for 30 more days, so that you can bring it back if it was a mistake or someone else did it. If you signed in by email, you also get an email about it. Then it’s deleted for good, and the database’s own safety copies can take up to 30 more days to run out."
       ],
       [
         "Protection against abuse",
@@ -302,7 +302,7 @@
       ],
       [
         "If you publish manga",
-        "An author account is separate from the one for reading. When you ask to publish, I keep your pen name, your link, what you write about your manga, your language, and your email address so that I can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, all of that is gone at once. Two things stay: for a year, the admins’ record of their decisions, with your pen name and my messages to you, and, if I declined or shut you out, a scrambled form of your sign-in, so that I recognise you. Your covers and pages are stored at Cloudflare until you delete them."
+        "An author account is separate from the one for reading. When you ask to publish, I keep your pen name, your link, what you write about your manga, your language, and your email address so that I can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, readers stop seeing your manga at once, and all of this is gone after 30 days, unless you bring it back before then. Two things stay: for a year, the admins’ record of their decisions, with your pen name and my messages to you, and, if I declined or shut you out, a scrambled form of your sign-in, so that I recognise you. Your covers and pages are stored at Cloudflare until you delete them."
       ],
       [
         "If you donate",
@@ -310,7 +310,7 @@
       ],
       [
         "See it or delete it",
-        "On the {account} you can see when your library was saved, and delete everything at once. The app has the same under More → Account. For questions there is a {contact}."
+        "On the {account} you can see when your library was saved, and delete your account. The app has the same under More → Account. For questions there is a {contact}."
       ]
     ],
     "account": "account page",
@@ -449,10 +449,10 @@
     "nothing": "Nothing is saved in this account yet.",
     "sign_out": "Sign out",
     "delete": "Delete account",
-    "sure": "Delete the account and everything that was saved? This can’t be undone. The library on your phone stays.",
-    "sure_yes": "Yes, delete everything",
+    "sure": "Delete your account? You’ll be signed out everywhere. What is saved in it stays for 30 more days, in case it was a mistake or someone else did it: sign in again during that time to bring it back. After that it’s gone for good. The library on your phone stays.",
+    "sure_yes": "Yes, delete my account",
     "sure_no": "Cancel",
-    "deleted": "Your account and everything in it are deleted.",
+    "deleted": "Your account will be deleted on {date}. If you want it back, sign in before then.",
     "error_email": "That doesn’t look like an email address.",
     "error_code": "This code isn’t right or is too old.",
     "error_many": "Too many tries. Try again later.",
@@ -474,7 +474,11 @@
     "copy": "Copy code",
     "copied": "Copied",
     "code_missing": "There’s no code here. Open the link in the email once more.",
-    "code_title": "Your code | Runiyomi"
+    "code_title": "Your code | Runiyomi",
+    "leaving": "This account was deleted. Until {date} you can bring it back, with everything in it.",
+    "back_yes": "Bring it back",
+    "back_done": "Your account is back, with everything in it.",
+    "deleted_now": "Your account is deleted."
   },
   "authors": {
     "title": "Publish your manga | Runiyomi",
@@ -486,8 +490,7 @@
     "had": "You already had an author account, so you’re signed in.",
     "none": "There’s no author account with {email} yet.",
     "none_google": "There’s no author account with this Google account yet.",
-    "sure": "Delete your author account and everything in it? This can’t be undone.",
-    "deleted": "Your author account is deleted.",
+    "sure": "Delete your author account? Readers stop seeing your manga at once. Your account and your manga stay for 30 more days, in case it was a mistake or someone else did it: sign in again during that time to bring them back. After that they’re gone for good.",
     "pen": "Pen name",
     "pen_hint": "The name readers see.",
     "link": "Link to your work",

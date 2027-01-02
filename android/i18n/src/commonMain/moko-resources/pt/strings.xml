@@ -1328,8 +1328,12 @@
     <string name="account_sign_out">Sair da conta</string>
     <string name="account_sign_out_text">Sua biblioteca continua neste celular e na sua conta, mas as mudanças não passam mais de um lado para o outro.</string>
     <string name="account_delete">Excluir conta</string>
-    <string name="account_delete_text">Tudo o que foi salvo é removido na hora e não pode ser recuperado. A biblioteca deste celular continua.</string>
+    <string name="account_delete_text">Você sairá em todos os lugares. O que está salvo nela fica por mais 30 dias, caso tenha sido um engano ou outra pessoa tenha feito isso: entre de novo nesse período para recuperá-la. Depois, ela some para sempre. A biblioteca deste celular continua.</string>
     <string name="account_deleted">Conta excluída</string>
+    <string name="account_leaving">Sua conta será excluída em %1$s. Se quiser recuperá-la, entre antes disso.</string>
+    <string name="account_gone">Esta conta foi excluída. Até %1$s você pode recuperá-la, com tudo o que há nela.</string>
+    <string name="account_bring_back">Recuperar</string>
+    <string name="account_back">Sua conta voltou, com tudo o que havia nela.</string>
     <string name="account_ask_waiting">Aguardando sua decisão</string>
     <string name="account_ask_first_title">Duas bibliotecas diferentes</string>
     <string name="account_ask_first">Há uma biblioteca neste celular e outra na sua conta. O que fazer com elas?</string>
@@ -1393,8 +1397,7 @@
     <string name="author_had_one">Você já tinha uma conta de autor, então já entrou.</string>
     <string name="author_none_email">Ainda não há conta de autor com %1$s.</string>
     <string name="author_none_google">Ainda não há conta de autor com esta conta do Google.</string>
-    <string name="author_delete_text">Excluir sua conta de autor e tudo o que há nela? Não dá para desfazer.</string>
-    <string name="author_deleted">Sua conta de autor foi excluída.</string>
+    <string name="author_delete_text">Os leitores deixam de ver seus mangás na hora. Sua conta e seus mangás ficam por mais 30 dias, caso tenha sido um engano ou outra pessoa tenha feito isso: entre de novo nesse período para recuperá-los. Depois, eles somem para sempre.</string>
     <string name="author_pen">Nome artístico</string>
     <string name="author_pen_hint">O nome que os leitores veem.</string>
     <string name="author_link">Link para o seu trabalho</string>
