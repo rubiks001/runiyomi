@@ -51,7 +51,7 @@
       "Gardez au même endroit les pages que vous aimez, classées par manga. Zoomez, recadrez, tournez, renommez, partagez ou supprimez-les."
     ],
     [
-      "Huit présentations",
+      "Onze présentations",
       "Commencez avec Spotlight, où ce que vous lisez passe en premier, ou choisissez l’aspect classique, les grandes couvertures, les étagères, les cases de manga ou le verre dépoli. Tout fonctionne de la même façon."
     ],
     [
@@ -92,6 +92,9 @@
     "Présentation Index : une liste de titres avec leur progression",
     "Présentation Deck : une grande couverture à la fois",
     "Présentation Glass : les nouveaux chapitres derrière une barre en verre dépoli",
+    "Présentation Bookcase : des livres côte à côte sur des étagères, et celui que vous lisez montre sa couverture",
+    "Présentation Mosaic : des couvertures en tuiles de tailles différentes",
+    "Présentation Magazine : votre lecture en une, avec un sommaire en dessous",
     "La page d’un manga aux couleurs de sa couverture",
     "Historique dans Panels : des cases avec des étiquettes inclinées",
     "Historique dans Poster : de larges couvertures avec un bouton pour reprendre la lecture",
@@ -302,7 +305,7 @@
       ],
       [
         "Si vous publiez des mangas",
-        "Un compte d’auteur est distinct de celui pour lire. Lorsque vous demandez à publier, je conserve votre nom d’artiste, votre lien, ce que vous écrivez sur votre manga, votre langue et votre adresse e-mail, afin de pouvoir vous répondre. Seuls les administrateurs de Runiyomi le voient. Les lecteurs verront votre nom d’artiste lorsque vous publierez. Les comptes d’auteur qui n’ont jamais été acceptés sont supprimés après 90 jours sans utilisation. Si vous supprimez le vôtre, vos mangas disparaissent aussitôt pour les lecteurs, et tout cela disparaît après 30 jours, sauf si vous le récupérez avant. Deux choses restent : pendant un an, le registre des décisions des administrateurs, avec votre nom d’artiste et mes messages, et, si j’ai refusé votre demande ou vous ai exclu, une forme brouillée de votre connexion, afin de vous reconnaître. Vos couvertures et vos pages sont conservées chez Cloudflare jusqu’à ce que vous les supprimiez."
+        "Un compte d’auteur est distinct de celui pour lire. Lorsque vous demandez à publier, je conserve votre nom d’artiste, votre lien, ce que vous écrivez sur votre manga, votre langue et votre adresse e-mail, afin de pouvoir vous répondre. Seuls les administrateurs de Runiyomi le voient. Les lecteurs verront votre nom d’artiste lorsque vous publierez. Les comptes d’auteur qui n’ont jamais été acceptés sont supprimés après 90 jours sans utilisation. Si vous supprimez le vôtre, vos mangas disparaissent aussitôt pour les lecteurs, et tout cela disparaît après 30 jours, sauf si vous le récupérez avant. Deux choses restent : pendant un an, le registre des décisions des administrateurs, avec votre nom d’artiste et mes messages, et, si j’ai refusé votre demande ou vous ai exclu, une forme brouillée de votre connexion, afin de vous reconnaître. Vos couvertures et vos pages sont conservées chez Cloudflare jusqu’à ce que vous les supprimiez, puis 30 jours de plus pour que vous puissiez les récupérer."
       ],
       [
         "Si vous faites un don",
@@ -484,14 +487,15 @@
   "news": [
     "Traduisez les pages que vous lisez : touchez « Traduire » dans le lecteur, installez une fois un petit module et choisissez votre langue. C’est gratuit et cela fonctionne sur votre téléphone, ou avec votre propre clé d’IA",
     "Maintenez une page et choisissez « Texte » pour lire et copier ses mots, avec la traduction en dessous",
+    "Trois nouvelles présentations : Bookcase avec le dos de vos livres, Mosaic avec des tuiles de toutes tailles et Magazine avec un titre à la une. La vôtre ne change pas tant que vous ne la changez pas dans Paramètres → Apparence",
     "Demander à publier votre manga fonctionne à nouveau après une connexion avec Google. Le code est vérifié tout de suite, et le formulaire indique ce qui manque",
     "Runiyomi Originals a maintenant une page sur le site, et vous pouvez partager chaque manga",
     "Signalez un problème depuis l’application et voyez-y quand il est réparé. Si l’application plante ou se fige, elle demande si elle peut m’envoyer le journal",
     "« Questions et réponses », sous « Plus », explique chaque partie de l’application, avec une recherche",
     "Vous pouvez désactiver mes messages sous Paramètres → Messages et questions",
     "Ce que vous téléchargez reste maintenant jusqu’à ce que vous le supprimiez, même si la source retire le chapitre ou change son adresse",
-    "Si votre compte est supprimé par erreur ou par quelqu’un d’autre, vous pouvez vous reconnecter dans les 30 jours et le récupérer",
-    "Corrigé : une bibliothèque vide pouvait charger sans fin",
+    "Si votre compte est supprimé par erreur ou par quelqu’un d’autre, vous pouvez vous reconnecter dans les 30 jours et le récupérer. Les auteurs peuvent aussi récupérer les mangas et les chapitres qu’ils ont supprimés",
+    "Corrigé : une bibliothèque vide pouvait charger sans fin, et sur les anciens téléphones, certaines couvertures de vos propres fichiers manquaient",
     "Envie de soutenir mon travail ? « Soutenir le développement » se trouve maintenant dans « Plus »"
   ],
   "authors": {
@@ -595,11 +599,18 @@
     "change": "Modifier",
     "view": "Voir les pages",
     "delete": "Supprimer",
-    "sure_chapter": "Supprimer le chapitre {number} ? C’est irréversible.",
-    "sure_series": "Supprimer « {title} » et tous ses chapitres ? C’est irréversible.",
+    "sure_chapter": "Supprimer le chapitre {number} ? Il disparaît aussitôt pour les lecteurs. Vous pouvez le récupérer pendant 30 jours.",
+    "sure_series": "Supprimer « {title} » et tous ses chapitres ? Il disparaît aussitôt pour les lecteurs. Vous pouvez le récupérer pendant 30 jours.",
     "sent_open": "Le chapitre {number} est en ligne. Les lecteurs peuvent le voir.",
     "sent_waiting": "Le chapitre {number} est envoyé. Un administrateur va le regarder, et vous recevrez un e-mail.",
-    "deleted": "Supprimé.",
+    "sure_up": "Supprimer le chapitre {number} ? Il n’a jamais été terminé : impossible de le récupérer ensuite.",
+    "deleted": "Supprimé. Vous pouvez le récupérer jusqu’au {date}.",
+    "deleted_now": "Supprimé.",
+    "bin": "Supprimés récemment",
+    "bin_hint": "Vous pouvez les récupérer jusqu’à la date indiquée. Ensuite, ils disparaissent pour de bon.",
+    "bin_until": "Jusqu’au {date}",
+    "bin_back": "Récupérer",
+    "bin_done": "C’est de retour, comme avant.",
     "out": "J’ai retiré ce manga. Les lecteurs ne peuvent pas le voir.",
     "retry": "Réessayer",
     "e_picture": "« {name} » n’est pas une image lisible.",

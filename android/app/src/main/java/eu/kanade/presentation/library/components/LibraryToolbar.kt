@@ -25,6 +25,7 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.headSize
 import runiyomi.layout.SearchFieldBar
 import runiyomi.layout.SelectionBar
 import runiyomi.theme.ThemeBox
@@ -126,6 +127,7 @@ private fun LibraryRegularToolbar(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title.text,
+                    autoSize = headSize(),
                     maxLines = 1,
                     modifier = Modifier.weight(1f, false),
                     overflow = TextOverflow.Ellipsis,

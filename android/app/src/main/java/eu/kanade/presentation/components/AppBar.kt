@@ -60,7 +60,11 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
+import runiyomi.layout.AppLayout
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.headSize
+import runiyomi.layout.headStyle
+import runiyomi.layout.headline
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
@@ -139,8 +143,11 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val layout = LocalAppLayout.current
+    // Pages of their own have long titles, those of the tabs have room for big ones
+    val isHead = navigateUp == null && !isActionMode && !layout.isClassic
     Column(
-        modifier = modifier,
+        modifier = if (navigateUp == null && layout == AppLayout.MAGAZINE) modifier.headline() else modifier,
     ) {
         CompositionLocalProvider(LocalBarButtonModifier provides buttonModifier) {
             TopAppBar(
@@ -161,9 +168,8 @@ fun AppBar(
                     }
                 },
                 title = {
-                    // Pages of their own have long titles, those of the tabs have room for big ones
-                    if (navigateUp == null && !isActionMode && !LocalAppLayout.current.isClassic) {
-                        ProvideTextStyle(MaterialTheme.typography.headlineMedium, titleContent)
+                    if (isHead) {
+                        ProvideTextStyle(layout.headStyle, titleContent)
                     } else {
                         titleContent()
                     }
@@ -190,6 +196,7 @@ fun AppBarTitle(
         title?.let {
             Text(
                 text = it,
+                autoSize = headSize(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

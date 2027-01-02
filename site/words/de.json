@@ -51,7 +51,7 @@
       "Sammle deine Lieblingsseiten an einem Ort, nach Manga sortiert. Zoome, schneide zu, drehe, benenne um, teile oder lösche sie."
     ],
     [
-      "Acht Layouts",
+      "Elf Layouts",
       "Starte mit Spotlight, wo ganz oben steht, was du gerade liest, oder nimm das klassische Aussehen, große Titelbilder, Bücherregale, Manga-Panels oder Milchglas. Alles funktioniert überall gleich."
     ],
     [
@@ -92,6 +92,9 @@
     "Layout Index: eine Liste der Titel mit Lesefortschritt",
     "Layout Deck: ein großes Titelbild nach dem anderen",
     "Layout Glass: neue Kapitel hinter einer Milchglasleiste",
+    "Layout Bookcase: Bücher nebeneinander auf Brettern, und was du gerade liest, zeigt sein Titelbild",
+    "Layout Mosaic: Titelbilder als Kacheln in verschiedenen Größen",
+    "Layout Magazine: Was du gerade liest, ist die Titelgeschichte, darunter steht ein Inhaltsverzeichnis",
     "Die Seite eines Mangas in den Farben seines Titelbilds",
     "Verlauf in Panels: Manga-Panels mit schrägen Schildern",
     "Verlauf in Poster: breite Titelbilder mit einem Knopf zum Weiterlesen",
@@ -302,7 +305,7 @@
       ],
       [
         "Wenn du Manga veröffentlichst",
-        "Ein Autorenkonto ist getrennt von dem zum Lesen. Wenn du veröffentlichen möchtest, speichere ich deinen Künstlernamen, deinen Link, was du über deinen Manga schreibst, deine Sprache und deine E-Mail-Adresse, damit ich antworten kann. Das sehen nur die Admins von Runiyomi. Leser sehen deinen Künstlernamen, sobald du etwas veröffentlichst. Autorenkonten, die nie angenommen wurden, werden entfernt, wenn sie 90 Tage nicht benutzt wurden. Löschst du deins, sehen Leser deine Manga sofort nicht mehr, und nach 30 Tagen ist all das weg, außer du holst es vorher zurück. Zwei Dinge bleiben: ein Jahr lang das Protokoll der Admins über ihre Entscheidungen, mit deinem Künstlernamen und meinen Nachrichten an dich, und, falls ich abgelehnt oder dich ausgeschlossen habe, eine verschlüsselte Form deiner Anmeldung, damit ich dich wiedererkenne. Deine Cover und Seiten liegen bei Cloudflare, bis du sie löschst."
+        "Ein Autorenkonto ist getrennt von dem zum Lesen. Wenn du veröffentlichen möchtest, speichere ich deinen Künstlernamen, deinen Link, was du über deinen Manga schreibst, deine Sprache und deine E-Mail-Adresse, damit ich antworten kann. Das sehen nur die Admins von Runiyomi. Leser sehen deinen Künstlernamen, sobald du etwas veröffentlichst. Autorenkonten, die nie angenommen wurden, werden entfernt, wenn sie 90 Tage nicht benutzt wurden. Löschst du deins, sehen Leser deine Manga sofort nicht mehr, und nach 30 Tagen ist all das weg, außer du holst es vorher zurück. Zwei Dinge bleiben: ein Jahr lang das Protokoll der Admins über ihre Entscheidungen, mit deinem Künstlernamen und meinen Nachrichten an dich, und, falls ich abgelehnt oder dich ausgeschlossen habe, eine verschlüsselte Form deiner Anmeldung, damit ich dich wiedererkenne. Deine Cover und Seiten liegen bei Cloudflare, bis du sie löschst, und dann noch 30 Tage, damit du sie zurückholen kannst."
       ],
       [
         "Wenn du spendest",
@@ -484,14 +487,15 @@
   "news": [
     "Übersetze die Seiten, die du liest: Tippe im Reader auf „Übersetzen“, hole dir einmal eine kleine Erweiterung und wähle deine Sprache. Kostenlos auf deinem Handy, oder mit deinem eigenen KI-Schlüssel",
     "Halte eine Seite gedrückt und wähle „Text“, um ihre Wörter zu lesen und zu kopieren, mit der Übersetzung darunter",
+    "Drei neue Layouts: Bookcase mit den Rücken deiner Bücher, Mosaic mit Kacheln in allen Größen und Magazine mit einer Titelgeschichte. Deins bleibt, wie es ist, bis du es unter Einstellungen → Erscheinungsbild änderst",
     "Die Anfrage zum Veröffentlichen klappt wieder, wenn du dich mit Google anmeldest. Der Code wird sofort geprüft, und das Formular sagt dir, was noch fehlt",
     "Runiyomi Originals hat jetzt eine Seite auf der Website, und du kannst jeden Manga von dort teilen",
     "Melde ein Problem direkt in der App und sieh dort, wenn es behoben ist. Stürzt die App ab oder hängt sie, fragt sie, ob sie mir das Protokoll schicken darf",
     "„Fragen und Antworten“ unter „Mehr“ erklärt jeden Teil der App, mit Suche",
     "Meine Nachrichten lassen sich unter Einstellungen → Nachrichten und Fragen ausschalten",
     "Was du heruntergeladen hast, bleibt jetzt, bis du es löschst, auch wenn eine Quelle das Kapitel entfernt oder seine Adresse ändert",
-    "Wird dein Konto aus Versehen oder von jemand anderem gelöscht, kannst du dich innerhalb von 30 Tagen wieder anmelden und es zurückholen",
-    "Behoben: Eine leere Bibliothek konnte endlos laden",
+    "Wird dein Konto aus Versehen oder von jemand anderem gelöscht, kannst du dich innerhalb von 30 Tagen wieder anmelden und es zurückholen. Autoren können auch gelöschte Manga und Kapitel so lange zurückholen",
+    "Behoben: Eine leere Bibliothek konnte endlos laden, und auf älteren Handys fehlten manche Titelbilder deiner eigenen Dateien",
     "Möchtest du meine Arbeit unterstützen? „Entwicklung unterstützen“ steht jetzt unter „Mehr“"
   ],
   "authors": {
@@ -595,11 +599,18 @@
     "change": "Ändern",
     "view": "Seiten ansehen",
     "delete": "Löschen",
-    "sure_chapter": "Kapitel {number} löschen? Das lässt sich nicht rückgängig machen.",
-    "sure_series": "„{title}“ mit allen Kapiteln löschen? Das lässt sich nicht rückgängig machen.",
+    "sure_chapter": "Kapitel {number} löschen? Leser sehen es sofort nicht mehr. Du kannst es 30 Tage lang zurückholen.",
+    "sure_series": "„{title}“ mit allen Kapiteln löschen? Leser sehen ihn sofort nicht mehr. Du kannst ihn 30 Tage lang zurückholen.",
     "sent_open": "Kapitel {number} ist erschienen. Leser können es jetzt sehen.",
     "sent_waiting": "Kapitel {number} ist gesendet. Ein Admin sieht es sich an, und du bekommst eine E-Mail.",
-    "deleted": "Gelöscht.",
+    "sure_up": "Kapitel {number} löschen? Es wurde nie fertig und lässt sich deshalb nicht zurückholen.",
+    "deleted": "Gelöscht. Bis {date} kannst du es zurückholen.",
+    "deleted_now": "Gelöscht.",
+    "bin": "Kürzlich gelöscht",
+    "bin_hint": "Bis zum Datum daneben kannst du alles zurückholen. Danach ist es endgültig weg.",
+    "bin_until": "Bis {date}",
+    "bin_back": "Zurückholen",
+    "bin_done": "Wieder da, so wie vorher.",
     "out": "Ich habe diesen Manga entfernt. Leser können ihn nicht sehen.",
     "retry": "Erneut versuchen",
     "e_picture": "„{name}“ ist kein Bild, das sich öffnen lässt.",

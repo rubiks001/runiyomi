@@ -280,5 +280,73 @@ private fun DrawScope.drawLibrary(layout: AppLayout, colors: ColorScheme) {
                 )
             }
         }
+        AppLayout.BOOKCASE -> {
+            box(text, 8f, 9f, 36f, 7f, 2f)
+            val cloth = listOf(Color(0xFFB0532B), Color(0xFF145E70), Color(0xFF8A8468), Color(0xFF8E2F2C), Color(0xFF2F4E3B), Color(0xFF5A3B96))
+            repeat(3) { row ->
+                val y = 60f + row * 41f
+                val front = if (row == 1) 36f else 8f
+                box(covers[row + 1], front, y - 33f, 23f, 33f, 1f)
+                if (row < 2) drawCircle(colors.primaryContainer, 4.5f, Offset(front + 17f, y - 6f))
+                var x = if (row == 1) 8f else 34f
+                for (book in 0 until listOf(4, 5, 2)[row]) {
+                    if (row == 1 && x in 30f..40f) x = 62f
+                    val width = 8f + (book + row) % 3 * 2.5f
+                    val height = 31f - (book * 2 + row) % 4 * 2.5f
+                    box(cloth[(book + row * 2) % 6], x, y - height, width, height, 1f)
+                    box(Color.White.copy(alpha = 0.8f), x + width / 2 - 1f, y - height + 5f, 2f, height * 0.5f, 1f)
+                    x += width + 1.5f
+                }
+                box(colors.secondaryContainer, 0f, y, 100f, 3f)
+            }
+            box(colors.outlineVariant, 0f, 147f, 100f, 0.8f)
+            box(colors.primary, 20f, 147f, 4f, 6f)
+            dots(154f, colors.outline, colors.primary)
+        }
+        AppLayout.MOSAIC -> {
+            box(text, 8f, 9f, 36f, 7f, 2f)
+            box(colors.ink, 6f, 21f, 26f, 9f, 4f)
+            box(colors.tile, 35f, 21f, 24f, 9f, 4f)
+            box(colors.tile, 62f, 21f, 20f, 9f, 4f)
+            box(covers[2], 6f, 34f, 57f, 54f, 6f)
+            drawCircle(colors.primaryContainer, 6.5f, Offset(53f, 78f))
+            box(Color.White, 11f, 74f, 30f, 4f, 2f)
+            box(colors.primaryContainer, 66f, 34f, 28f, 21f, 6f)
+            box(colors.onPrimaryContainer, 71f, 39f, 4f, 8f, 1f)
+            box(colors.onPrimaryContainer, 77f, 39f, 4f, 8f, 1f)
+            box(covers[3], 66f, 58f, 28f, 30f, 6f)
+            box(covers[4], 6f, 91f, 42f, 20f, 6f)
+            box(covers[1], 6f, 114f, 26f, 21f, 6f)
+            box(covers[5], 35f, 114f, 13f, 21f, 4f)
+            box(covers[2], 51f, 91f, 43f, 44f, 6f)
+            box(colors.ink, 6f, 140f, 30f, 15f, 5f)
+            repeat(4) {
+                box(colors.tile, 39f + it * 14f, 140f, 12f, 15f, 4f)
+                drawCircle(colors.outline, 2.4f, Offset(45f + it * 14f, 147.5f))
+            }
+        }
+        AppLayout.MAGAZINE -> {
+            box(text, 7f, 7f, 52f, 11f, 1f)
+            box(text, 0f, 22f, 100f, 2.5f)
+            box(colors.outline, 7f, 28f, 30f, 2.5f)
+            box(colors.primary, 70f, 28f, 23f, 2.5f)
+            box(covers[2], 0f, 34f, 100f, 42f)
+            box(colors.primaryContainer, 72f, 38f, 24f, 9f)
+            box(colors.background, 0f, 64f, 78f, 12f)
+            box(text, 7f, 67f, 60f, 5f, 1f)
+            box(text, 7f, 75f, 42f, 5f, 1f)
+            repeat(3) {
+                val y = 88f + it * 18f
+                box(text, 7f, y, 86f, 0.8f)
+                box(if (it < 2) colors.primary else colors.outlineVariant, 7f, y + 5f, 5f, 8f, 1f)
+                box(if (it < 2) colors.primary else colors.outlineVariant, 13.5f, y + 5f, 5f, 8f, 1f)
+                box(text, 25f, y + 5f, 38f - it * 5f, 3.5f, 1f)
+                box(colors.outline, 25f, y + 10.5f, 24f, 2f, 1f)
+                box(covers[it + 1], 84f, y + 3f, 9f, 12.5f)
+            }
+            box(text, 0f, 143f, 100f, 2.5f)
+            repeat(5) { box(if (it == 0) text else colors.outline, 6f + it * 18.5f, 150f, 14f, 3f, 1f) }
+            box(colors.primary, 6f, 155f, 14f, 2f)
+        }
     }
 }

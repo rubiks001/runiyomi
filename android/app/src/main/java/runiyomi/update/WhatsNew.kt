@@ -59,6 +59,7 @@ object WhatsNew {
     private val pages = listOf(
         Page(null, "Runiyomi ${BuildConfig.VERSION_NAME.substringBefore('-')}", MR.strings.whats_new_hello, CubeScene.FAST),
         Page(MR.strings.translate_title, text = MR.strings.whats_new_translate, scene = CubeScene.STRIP, isBeta = true),
+        Page(MR.strings.whats_new_layouts_title, text = MR.strings.whats_new_layouts, scene = CubeScene.LAYOUT),
         Page(null, "Runiyomi Originals", MR.strings.whats_new_author, CubeScene.NEW_CHAPTER),
         Page(MR.strings.support_runiyomi, text = MR.strings.whats_new_support, scene = CubeScene.SAVED),
     )

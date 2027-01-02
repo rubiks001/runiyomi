@@ -91,6 +91,8 @@ internal val Entry.did: String
         "work-back" -> "gave back the manga"
         "work-adult" -> if (note == "yes") "marked as 18+" else "took the 18+ label off"
         "work-reports" -> "closed the reports about"
+        "work-destroy" -> "deleted for good"
+        "destroy" -> "deleted for good the account of"
         "more" -> "asked a question to"
         "no" -> "declined"
         "out" -> "shut out"
@@ -118,7 +120,7 @@ internal val ACTIONS = listOf(
     "" to "Everything", "in" to "Signing in", "terms" to "Accepted terms", "yes" to "Accepted authors", "more" to "Questions to authors",
     "no" to "Declined authors", "out" to "Authors shut out", "add" to "Added admins", "remove" to "Removed admins", "rights" to "Changed privileges",
     "survey-add,survey-change,survey-end,survey-remove" to "Surveys", "message-add,message-end,message-remove" to "Messages",
-    "work-yes,work-no" to "Chapters", "work-out,work-back" to "Manga removed or given back", "work-adult,work-reports" to "18+ labels and reports", "event" to "Yearly event", "setting" to "Settings",
+    "work-yes,work-no" to "Chapters", "work-out,work-back" to "Manga removed or given back", "work-destroy,destroy" to "Deleted for good", "work-adult,work-reports" to "18+ labels and reports", "event" to "Yearly event", "setting" to "Settings",
 )
 
 // ---- Manga ----

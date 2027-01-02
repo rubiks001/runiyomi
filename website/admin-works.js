@@ -27,6 +27,19 @@ function waiting(one, again) {
     button("Decline", () => act("decide", { chapter: one.id, state: "no" }, again, `Done. ${one.pen} gets an email.`, box))));
 }
 
+/** Only super admins get to see what authors deleted, and can take it away before the thirty days are over. */
+const forGood = (body, name, again, more = "") => {
+  const ask = button("Delete for good now", () => { ask.replaceWith(sure); }, "danger");
+  const sure = make("div", { className: "sure" }, make("p", { text: `Delete ${name} for good? Nobody can bring it back after that, not even you.${more}` }), make("p", { className: "actions" },
+    button("Yes, delete it", () => act("destroy", body, again, "It’s gone for good."), "danger"), button("Cancel", () => sure.replaceWith(ask))));
+  return ask;
+};
+function deleted(one, again) {
+  const isOne = one.kind === "chapter", name = isOne ? `${one.title}, chapter ${number(one.number)}${one.name ? `: ${one.name}` : ""}` : one.title;
+  return make("li", {}, make("div", {}, make("strong", { text: name }), make("small", { text: `by ${one.pen} · ${isOne ? "" : "the whole manga · "}${some(one.pages, "page")} · ${size(one.size)} · its author can bring it back until ${when(one.until)}` })),
+    make("p", { className: "actions" }, ...(isOne ? [reading(one, one, one.pages)] : []), forGood({ kind: one.kind, id: one.id }, `“${name}”`, again)));
+}
+
 function report(one, again, open) {
   return make("article", { className: "author" }, make("div", { className: "fronted" }, cover(one), make("div", {}, make("h3", { text: one.title }), make("p", { className: "hint", text: `by ${one.pen}${one.adult ? " · 18+" : ""}` }))),
     make("ul", { className: "entries" }, ...one.all.map((told) => make("li", {}, make("span", {}, make("b", { text: REASONS[told.reason] ?? told.reason }), told.number === null ? "" : ` · chapter ${number(told.number)}`, ...(told.note ? [make("q", { text: told.note })] : [])), make("small", { text: when(told.made) })))),
@@ -48,7 +61,7 @@ async function inside(id, again, open) {
     make("p", {}, button("← All manga", () => open(null))),
     make("div", { className: "fronted" }, cover(one), make("div", {}, make("h3", { text: one.title }), make("p", { className: "hint", text: facts(one) }), make("p", { className: "hint", text: one.genres.join(", ") }))),
     make("p", { className: "about", text: one.about }),
-    ...(out ? [make("blockquote", {}, make("strong", { text: "Removed. Message to the author" }), make("span", { text: one.note })), button("Give it back to readers", () => act("series", { series: id, state: "ok" }, again, "Readers can see it again."), "")]
+    ...(out ? [make("blockquote", {}, make("strong", { text: "Removed. Message to the author" }), make("span", { text: one.note })), button("Give it back to readers", () => act("series", { series: id, state: "ok" }, again, "Readers can see it again."), ""), ...(one.super ? [forGood({ kind: "series", id }, `“${one.title}”`, again)] : [])]
       : [box, button("Remove this manga", () => act("series", { series: id, state: "out" }, again, `Readers can’t see it any more, and ${one.pen} gets an email.`, box), "danger")]),
     make("p", { className: "hint", text: out ? "30 days after it was removed it’s deleted for good." : "It disappears at once. You can give it back within 30 days." }),
     make("label", { className: "tick" }, label, "Only for adults (18+)"), make("h3", { text: "Chapters" }), make("ul", { className: "chapters" }, ...rows),
@@ -75,6 +88,7 @@ export async function works({ badge, again }) {
     ...(all.reports.length ? [make("h3", { text: `Reported by readers (${all.reports.length})` }), ...all.reports.map((one) => report(one, again, open))] : []),
     ...(all.waiting.length || all.reports.length ? [] : [make("p", { className: "calm", text: "No chapters are waiting, and nothing is reported." })]),
     make("h3", { text: `All manga (${all.series.length})` }), make("div", { className: "filters" }, make("label", {}, "Search", search), choice("Order", Object.entries(ORDERS).map(([id, [name]]) => [id, name]), order, (value) => { order = value; fill(); })), list,
+    ...(all.gone?.length ? [make("h3", { text: `Deleted by their authors (${all.gone.length})` }), make("p", { className: "hint", text: "Each stays for 30 days in case it was a mistake. Only you and the other super admins see this list." }), make("ul", { className: "chapters" }, ...all.gone.map((one) => deleted(one, again)))] : []),
     make("p", { className: "hint", text: `${size(all.used)} of ${size(all.most)} used by all authors together.` }),
   ];
 }

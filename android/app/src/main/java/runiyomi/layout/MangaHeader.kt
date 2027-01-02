@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -189,6 +192,71 @@ internal fun LayoutMangaHeader(
             }
         }
 
+        // A closed book on its board, seen a little from the side
+        AppLayout.BOOKCASE -> Column {
+            val cover = rememberCoverTone(manga)
+            val height = 222.dp
+            Spacer(Modifier.height(appBarPadding))
+            Box(Modifier.board(height + 4.dp), contentAlignment = Alignment.BottomCenter) {
+                Row(Modifier.height(height).shadow(10.dp, MaterialTheme.shapes.extraSmall)) {
+                    Box(Modifier.width(24.dp).fillMaxHeight().spine(spineColor(cover, manga.id)))
+                    MangaCover.Book(
+                        data = ImageRequest.Builder(LocalContext.current).data(manga).crossfade(true).build(),
+                        modifier = Modifier.width(height * MangaCover.Book.ratio).background(colors.surfaceVariant),
+                        contentDescription = stringResource(MR.strings.manga_cover),
+                        shape = RoundedCornerShape(0.dp),
+                        onClick = onCoverClick,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { info(typography.headlineSmall, TextAlign.Center) }
+        }
+
+        AppLayout.MOSAIC -> Box(Modifier.padding(start = 12.dp, end = 12.dp, top = appBarPadding, bottom = 4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.weight(COVER_PART))
+                Column(
+                    modifier = Modifier
+                        .weight(1f - COVER_PART)
+                        .heightIn(min = 226.dp)
+                        .clip(TileShape)
+                        .background(colors.tile)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.Bottom),
+                ) { info(typography.titleLarge, null) }
+            }
+            // As high as the text needs it
+            Row(Modifier.matchParentSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WideCover(
+                    manga = manga,
+                    onClick = onCoverClick,
+                    modifier = Modifier.weight(COVER_PART).fillMaxHeight().clip(TileShape),
+                )
+                Spacer(Modifier.weight(1f - COVER_PART))
+            }
+        }
+
+        // The title lies on a corner of the picture
+        AppLayout.MAGAZINE -> Box {
+            WideCover(
+                manga = manga,
+                onClick = onCoverClick,
+                modifier = Modifier.fillMaxWidth().height(appBarPadding + 240.dp).scrim(appBarPadding),
+            )
+            Column(
+                modifier = Modifier
+                    .padding(top = appBarPadding + 186.dp, end = 44.dp)
+                    .fillMaxWidth()
+                    .background(colors.background)
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) { info(typography.headlineLarge, null) }
+        }
+
         AppLayout.INDEX -> Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -207,6 +275,9 @@ internal fun LayoutMangaHeader(
         }
     }
 }
+
+/** Of the width, next to the tile with the text. */
+private const val COVER_PART = 0.42f
 
 @Composable
 private fun WideCover(manga: Manga, onClick: (() -> Unit)?, modifier: Modifier) {
@@ -250,6 +321,17 @@ internal fun Modifier.onCover(layout: AppLayout, visibility: () -> Float): Modif
             val inner = area.deflate(panelLine.toPx())
             drawRect(colors.background, inner.topLeft, inner.size, alpha)
         }
+        AppLayout.BOOKCASE, AppLayout.MOSAIC, AppLayout.MAGAZINE -> {
+            val corner = when (layout) {
+                AppLayout.BOOKCASE -> 4.dp
+                AppLayout.MOSAIC -> 12.dp
+                else -> 0.dp
+            }
+            padding(horizontal = 2.dp).drawBehind {
+                val area = Rect(Offset.Zero, size).deflate(3.dp.toPx())
+                drawRoundRect(colors.background, area.topLeft, area.size, CornerRadius(corner.toPx()), alpha = 0.9f * visibility())
+            }
+        }
         else -> padding(horizontal = 2.dp).drawBehind {
             drawCircle(colors.background, size.minDimension / 2 - 3.dp.toPx(), alpha = 0.8f * visibility())
         }
@@ -262,5 +344,7 @@ internal fun Modifier.actionRow(layout: AppLayout): Modifier = when (layout) {
     AppLayout.PANELS -> border(panelLine, lineColor).padding(panelLine)
     AppLayout.SPOTLIGHT, AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS ->
         background(MaterialTheme.colorScheme.card, MaterialTheme.shapes.large).padding(4.dp)
+    AppLayout.MOSAIC -> background(MaterialTheme.colorScheme.tile, TileShape).padding(4.dp)
+    AppLayout.MAGAZINE -> topRule(1.dp).padding(vertical = 4.dp)
     else -> this
 }

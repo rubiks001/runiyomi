@@ -32,7 +32,7 @@ PLAIN = ["privacy", "terms", "donate", "originals", "report", "faq"]  # The page
 QUESTIONS = json.loads((HERE / "faq/order.json").read_text(encoding="utf-8"))
 # Where the app keeps its texts in each language, the first that has one counts, like on a phone.
 FOLDERS = {"en": ["base"], "pt": ["pt-rBR", "pt", "base"], "id": ["in", "base"], "zh": ["zh-rCN", "base"]}
-SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
+SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "bookcase", "mosaic", "magazine", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 # These are laid over the first picture, to move in pieces (style.css).
 MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
 WORKS = {"bj": "Give My Regards to Black Jack", "pc": "Pepper&Carrot", "cam": "Caminandes", "nemo": "Little Nemo",

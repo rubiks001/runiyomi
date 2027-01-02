@@ -35,7 +35,7 @@ import java.time.Instant
 class AdminAuthorsScreen : Screen() {
 
     @Composable
-    override fun Content() = AdminPage("Authors", AdminWebsite::authors) { (all), work, website ->
+    override fun Content() = AdminPage("Authors", AdminWebsite::authors) { (all, isSuper), work, website ->
         var sought by rememberSaveable { mutableStateOf("") }
         var shown by rememberSaveable { mutableStateOf("") }
         if (all.isEmpty()) {
@@ -55,7 +55,8 @@ class AdminAuthorsScreen : Screen() {
             Title("$title (${here.size})")
             here.forEach { one ->
                 key(one.id, one.state) {
-                    RequestCard(one, isBusy = work.isBusy, onEmpty = { work.tell(adminError("wrong")) }) { next, note ->
+                    val onDestroy = { work.run("It’s gone for good.") { website.destroyAuthor(one.id) } }.takeIf { isSuper }
+                    RequestCard(one, isBusy = work.isBusy, onEmpty = { work.tell(adminError("wrong")) }, onDestroy) { next, note ->
                         work.run("Done. ${one.pen} gets an email.") { website.decide(one.id, next, note) }
                     }
                 }
@@ -72,7 +73,7 @@ private val REASONS = mapOf(
 )
 
 @Composable
-private fun RequestCard(author: Request, isBusy: Boolean, onEmpty: () -> Unit, onDecide: (state: String, note: String) -> Unit) {
+private fun RequestCard(author: Request, isBusy: Boolean, onEmpty: () -> Unit, onDestroy: (() -> Unit)?, onDecide: (state: String, note: String) -> Unit) {
     val context = LocalContext.current
     var note by rememberSaveable { mutableStateOf("") }
     var asking by rememberSaveable { mutableStateOf(false) }
@@ -83,6 +84,7 @@ private fun RequestCard(author: Request, isBusy: Boolean, onEmpty: () -> Unit, o
     Panel {
         Text(author.pen.orEmpty(), style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
         author.leaving?.let { Text("This account was deleted. It comes back if they sign in before ${time(it)}. Until then readers don’t see their manga.", color = MaterialTheme.colorScheme.error) }
+        if (author.leaving != null && onDestroy != null) DestroyButton("the account of ${author.pen.orEmpty()} and all their manga", isBusy, onDestroy)
         Text(author.about.orEmpty(), style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
         // Only what the website let through opens
         if (link.startsWith("https://")) TextButton(onClick = { context.openInBrowser(link) }) { Text(link) }

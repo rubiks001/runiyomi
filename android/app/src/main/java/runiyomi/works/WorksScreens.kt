@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -63,6 +64,7 @@ import eu.kanade.presentation.util.Screen
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Close
+import runiyomi.account.dayOf
 import runiyomi.account.websiteLanguage
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
@@ -127,6 +129,23 @@ internal fun ColumnScope.MyManga(works: Works, viewModel: WorksViewModel, naviga
     }
     LinearProgressIndicator(progress = { (works.used.toFloat() / works.most).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
     Hint(stringResource(MR.strings.works_used, size(works.used), size(works.most)))
+    if (works.gone.isNotEmpty()) Bin(works.gone, viewModel)
+}
+
+/** What was deleted, for as long as it can come back. */
+@Composable
+private fun ColumnScope.Bin(gone: List<Deleted>, viewModel: WorksViewModel) {
+    val isBusy = viewModel.state.collectAsState().value.isBusy
+    Title(stringResource(MR.strings.works_bin))
+    Hint(stringResource(MR.strings.works_bin_hint))
+    gone.forEach { one ->
+        Panel {
+            val chapter = one.number?.let { WorkChapter(one.id, it, one.name, state = "").title }
+            Text(listOfNotNull(one.title, chapter).joinToString(" · "), style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
+            Hint(stringResource(MR.strings.works_bin_until, dayOf(one.until)))
+            OutlinedButton(onClick = { viewModel.run(Said(MR.strings.works_bin_done)) { viewModel.website.bringBack(one) } }, enabled = !isBusy) { Text(stringResource(MR.strings.works_bin_back)) }
+        }
+    }
 }
 
 @Composable
@@ -202,15 +221,18 @@ class WorkScreen(private val id: Int) : Screen() {
 
             val cancel = stringResource(MR.strings.works_cancel)
             val delete = stringResource(MR.strings.works_delete)
-            val deleted = Said(MR.strings.works_deleted)
+            val context = LocalContext.current
             if (isDeleting) {
                 Sure(one.title, stringResource(MR.strings.works_sure_series, one.title), delete, onClose = { isDeleting = false }, cancel) {
                     viewModel.run(then = navigator::pop) { viewModel.website.removeSeries(id) }
                 }
             }
             one.chapters.find { it.id == deleting }?.let { chapter ->
-                Sure(chapter.title, stringResource(MR.strings.works_sure_chapter, plain(chapter.number)), delete, onClose = { deleting = null }, cancel) {
-                    viewModel.run(deleted) { viewModel.website.removeChapter(chapter.id) }
+                val sure = if (chapter.state == "up") MR.strings.works_sure_up else MR.strings.works_sure_chapter
+                Sure(chapter.title, stringResource(sure, plain(chapter.number)), delete, onClose = { deleting = null }, cancel) {
+                    viewModel.runSaying {
+                        viewModel.website.removeChapter(chapter.id)?.let { Said(MR.strings.works_deleted, listOf(dayOf(context, it))) } ?: Said(MR.strings.works_deleted_now)
+                    }
                 }
             }
             one.chapters.find { it.id == changing }?.let { chapter ->

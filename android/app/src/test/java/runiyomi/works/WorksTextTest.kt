@@ -24,6 +24,13 @@ class WorksTextTest {
     }
 
     @Test
+    fun `An author with nothing but deleted manga still finds them`() {
+        Works().isEmpty shouldBe true
+        Works(gone = listOf(Deleted("series", 1, "A"))).isEmpty shouldBe false
+        Works(open = true).isEmpty shouldBe false
+    }
+
+    @Test
     fun `A problem names the file, and unknown ones are still said`() {
         WorkProblem("picture", "3.png").said() shouldBe Said(MR.strings.works_e_picture, listOf("3.png"))
         WorkProblem("something new").said() shouldBe Said(MR.strings.account_problem_broken)

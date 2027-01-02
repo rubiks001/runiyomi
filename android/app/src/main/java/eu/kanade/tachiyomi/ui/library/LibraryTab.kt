@@ -13,6 +13,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +65,9 @@ import runiyomi.combine.CombineSheet
 import runiyomi.layout.AppLayout
 import runiyomi.layout.ContinueRow
 import runiyomi.layout.KeepReadingPanel
+import runiyomi.layout.LibraryNow
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.LocalLibraryNow
 import runiyomi.layout.QuickFilters
 import runiyomi.layout.SpotlightTop
 import runiyomi.layout.pickForSpotlight
@@ -157,6 +160,9 @@ data object LibraryTab : Tab {
                 viewModel.findReading(opened.values.flatten().map { it.id }.distinct())
             }
         }
+        val showsNew by remember { context.appGraph.libraryPreferences.newShowUpdatesCount }.collectAsState()
+        val newCount by remember { context.appGraph.libraryPreferences.newUpdatesCount }.collectAsState()
+        val newChapters = if (showsNew) newCount else 0
         val picks = remember(layout, showKeepReading, state.libraryData, state.hasActiveFilters) {
             if (layout != AppLayout.SPOTLIGHT || !showKeepReading || state.hasActiveFilters) return@remember null
             pickForSpotlight(
@@ -269,80 +275,92 @@ data object LibraryTab : Tab {
                     )
                 }
                 else -> {
-                    LibraryContent(
-                        categories = state.displayedCategories,
-                        searchQuery = state.searchQuery,
-                        selection = state.selection,
-                        contentPadding = contentPadding,
-                        currentPage = state.coercedActiveCategoryIndex,
-                        hasActiveFilters = state.hasActiveFilters,
-                        showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
-                        showAllCategories = showAllCategories,
-                        onChangeCurrentPage = viewModel::updateActiveCategoryIndex,
-                        onClickManga = { navigator.push(MangaScreen(it)) },
-                        showContinueButton = state.showMangaContinueButton,
-                        onContinueReadingClicked = onContinue,
-                        quickFilters = {
-                            QuickFilters(
-                                preferences = settingsViewModel.libraryPreferences,
-                                downloadedOnly = settingsViewModel.preferences.downloadedOnly.collectAsState().value,
-                            )
-                        },
-                        keepReading = if (layout == AppLayout.SPOTLIGHT) {
-                            picks?.takeIf { state.searchQuery.isNullOrEmpty() }?.let {
-                                {
-                                    SpotlightTop(
-                                        picks = it,
-                                        reading = reading,
-                                        selection = state.selection,
-                                        onSelect = { manga ->
-                                            val category = state.displayedCategories.find { it.id in manga.categories }
-                                                ?: state.displayedCategories.first()
-                                            viewModel.toggleSelection(category, manga)
-                                        },
-                                        onOpen = { navigator.push(MangaScreen(it.manga.id)) },
-                                        onContinue = onContinue,
-                                    )
-                                }
-                            }
-                        } else {
-                            lastRead?.takeIf { state.searchQuery.isNullOrEmpty() }?.let(readingPanel)
-                        },
-                        keepReadingIn = { category ->
-                            val items = opened[category.id].orEmpty().takeIf { state.searchQuery.isNullOrEmpty() }.orEmpty()
-                            when {
-                                items.isEmpty() -> null
-                                !showAllCategories -> readingPanel(items.first())
-                                // With a single category it would be the same as what is at the top
-                                state.hasActiveFilters || state.displayedCategories.size < 2 -> null
-                                else -> {
+                    val isSearching = !state.searchQuery.isNullOrEmpty()
+                    val now = remember(reading, showKeepReading, isSearching, newChapters) {
+                        LibraryNow(
+                            reading = reading,
+                            showsReading = showKeepReading && !isSearching,
+                            newChapters = newChapters,
+                            onContinue = onContinue,
+                            onShowNew = { scope.launch { HomeScreen.openTab(HomeScreen.Tab.Updates) } },
+                        )
+                    }
+                    CompositionLocalProvider(LocalLibraryNow provides now) {
+                        LibraryContent(
+                            categories = state.displayedCategories,
+                            searchQuery = state.searchQuery,
+                            selection = state.selection,
+                            contentPadding = contentPadding,
+                            currentPage = state.coercedActiveCategoryIndex,
+                            hasActiveFilters = state.hasActiveFilters,
+                            showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
+                            showAllCategories = showAllCategories,
+                            onChangeCurrentPage = viewModel::updateActiveCategoryIndex,
+                            onClickManga = { navigator.push(MangaScreen(it)) },
+                            showContinueButton = state.showMangaContinueButton,
+                            onContinueReadingClicked = onContinue,
+                            quickFilters = {
+                                QuickFilters(
+                                    preferences = settingsViewModel.libraryPreferences,
+                                    downloadedOnly = settingsViewModel.preferences.downloadedOnly.collectAsState().value,
+                                )
+                            },
+                            keepReading = if (layout == AppLayout.SPOTLIGHT) {
+                                picks?.takeIf { state.searchQuery.isNullOrEmpty() }?.let {
                                     {
-                                        ContinueRow(
-                                            items = items,
+                                        SpotlightTop(
+                                            picks = it,
                                             reading = reading,
-                                            enabled = !state.selectionMode,
+                                            selection = state.selection,
+                                            onSelect = { manga ->
+                                                val category = state.displayedCategories.find { it.id in manga.categories }
+                                                    ?: state.displayedCategories.first()
+                                                viewModel.toggleSelection(category, manga)
+                                            },
                                             onOpen = { navigator.push(MangaScreen(it.manga.id)) },
                                             onContinue = onContinue,
                                         )
                                     }
                                 }
-                            }
-                        },
-                        onToggleSelection = viewModel::toggleSelection,
-                        onToggleRangeSelection = { category, manga ->
-                            viewModel.toggleRangeSelection(category, manga)
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        },
-                        onRefresh = { onClickRefresh(state.activeCategory) },
-                        onRefreshAll = { onClickRefresh(null) },
-                        onGlobalSearchClicked = {
-                            navigator.push(GlobalSearchScreen(viewModel.state.value.searchQuery ?: ""))
-                        },
-                        getItemCountForCategory = { state.getItemCountForCategory(it) },
-                        getDisplayMode = { viewModel.getDisplayMode() },
-                        getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
-                        getItemsForCategory = { state.getItemsForCategory(it) },
-                    )
+                            } else {
+                                lastRead?.takeIf { state.searchQuery.isNullOrEmpty() }?.let(readingPanel)
+                            },
+                            keepReadingIn = { category ->
+                                val items = opened[category.id].orEmpty().takeIf { state.searchQuery.isNullOrEmpty() }.orEmpty()
+                                when {
+                                    items.isEmpty() -> null
+                                    !showAllCategories -> readingPanel(items.first())
+                                    // With a single category it would be the same as what is at the top
+                                    state.hasActiveFilters || state.displayedCategories.size < 2 -> null
+                                    else -> {
+                                        {
+                                            ContinueRow(
+                                                items = items,
+                                                reading = reading,
+                                                enabled = !state.selectionMode,
+                                                onOpen = { navigator.push(MangaScreen(it.manga.id)) },
+                                                onContinue = onContinue,
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                            onToggleSelection = viewModel::toggleSelection,
+                            onToggleRangeSelection = { category, manga ->
+                                viewModel.toggleRangeSelection(category, manga)
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            },
+                            onRefresh = { onClickRefresh(state.activeCategory) },
+                            onRefreshAll = { onClickRefresh(null) },
+                            onGlobalSearchClicked = {
+                                navigator.push(GlobalSearchScreen(viewModel.state.value.searchQuery ?: ""))
+                            },
+                            getItemCountForCategory = { state.getItemCountForCategory(it) },
+                            getDisplayMode = { viewModel.getDisplayMode() },
+                            getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
+                            getItemsForCategory = { state.getItemsForCategory(it) },
+                        )
+                    }
                 }
             }
         }

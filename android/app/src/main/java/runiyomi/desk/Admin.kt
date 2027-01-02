@@ -50,8 +50,9 @@ enum class Right(val title: String) {
     }
 }
 
+/** @param isSuper whether who asks may delete an account for good. */
 @Serializable
-data class Requests(val authors: List<Request> = emptyList()) {
+data class Requests(val authors: List<Request> = emptyList(), @SerialName("super") val isSuper: Boolean = false) {
     val waiting get() = authors.count { it.state == "asked" }
 }
 
@@ -443,6 +444,9 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     suspend fun decideChapter(chapter: Int, state: String, note: String) = post("works/decide", ChapterDecision(chapter, state, note))
     suspend fun decideWork(series: Int, state: String, note: String) = post("works/series", WorkDecision(series, state, note))
     suspend fun labelWork(series: Int, adult: Boolean) = post("works/adult", WorkLabel(series, adult))
+    /** Deletes something for good now, before its thirty days are over. Only for super admins. @param kind series or chapter. */
+    suspend fun destroyWork(kind: String, id: Int) = post("works/destroy", Destroyed(kind, id))
+    suspend fun destroyAuthor(id: Int) = post("author/destroy", mapOf("id" to id))
     suspend fun closeReports(series: Int) = post("works/reports", mapOf("series" to series))
 
     /** @param before only what is older than this entry. */
@@ -515,6 +519,9 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
 
     @Serializable
     private class WorkLabel(val series: Int, val adult: Boolean)
+
+    @Serializable
+    private class Destroyed(val kind: String, val id: Int)
 
     @Serializable
     private class Rights(val id: Int, val rights: List<String>)

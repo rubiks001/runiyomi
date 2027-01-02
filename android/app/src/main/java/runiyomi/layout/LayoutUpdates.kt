@@ -216,6 +216,24 @@ internal fun DayHeader(layout: AppLayout, text: String, modifier: Modifier) {
                 style = MaterialTheme.typography.titleSmall,
             )
         }
+        AppLayout.MOSAIC -> Text(
+            text = text,
+            modifier = modifier
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 6.dp)
+                .background(colors.ink, ChipShape)
+                .padding(horizontal = 14.dp, vertical = 7.dp),
+            color = colors.onInk,
+            style = MaterialTheme.typography.titleSmall,
+        )
+        AppLayout.MAGAZINE -> Text(
+            text = text,
+            modifier = modifier
+                .padding(start = 16.dp, end = 16.dp, top = 18.dp)
+                .topRule(headRule)
+                .fillMaxWidth()
+                .padding(top = 12.dp, bottom = 6.dp),
+            style = MaterialTheme.typography.headlineSmall,
+        )
         else -> Text(
             text = text,
             modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
@@ -231,7 +249,11 @@ private fun GroupCount(count: Int, isOpen: Boolean) {
         modifier = Modifier
             .background(
                 colors.secondaryContainer,
-                if (LocalAppLayout.current == AppLayout.PANELS) RoundedCornerShape(0.dp) else CircleShape,
+                when (LocalAppLayout.current) {
+                    AppLayout.PANELS, AppLayout.MAGAZINE -> RoundedCornerShape(0.dp)
+                    AppLayout.BOOKCASE, AppLayout.MOSAIC -> MaterialTheme.shapes.small
+                    else -> CircleShape
+                },
             )
             .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -289,11 +311,14 @@ private fun UpdateRow(
             val top = if (isInGroup) 0.dp else 18.dp
             val bottom = if (isLast) 18.dp else 0.dp
             Modifier
-                .padding(start = 16.dp, end = 16.dp, bottom = if (isLast) 10.dp else 0.dp)
+                .padding(horizontal = if (layout == AppLayout.MOSAIC) 12.dp else 16.dp)
+                .padding(bottom = if (isLast) 10.dp else 0.dp)
                 .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
-                .background(MaterialTheme.colorScheme.card)
+                .background(MaterialTheme.colorScheme.run { if (layout == AppLayout.MOSAIC) tile else card })
         }
         layout == AppLayout.PANELS && isLast -> Modifier.listRow(layout, isFirst = false, isLast = true)
+        // The chapters of one manga belong together
+        (layout == AppLayout.BOOKCASE || layout == AppLayout.MAGAZINE) && isLast -> Modifier.listRow(layout, isFirst = false, isLast = false)
         layout == AppLayout.INDEX -> Modifier.listRow(layout, isFirst = false, isLast = false)
         else -> Modifier
     }

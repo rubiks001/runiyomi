@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,10 +32,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,7 +58,7 @@ internal fun LayoutNavigationBar(layout: AppLayout, tabs: List<LayoutTab>) {
     val line = lineColor
     val bar = Modifier.fillMaxWidth().background(colors.background)
     when (layout) {
-        AppLayout.CLASSIC, AppLayout.SPOTLIGHT, AppLayout.GLASS, AppLayout.PANELS -> TabRow(
+        AppLayout.CLASSIC, AppLayout.SPOTLIGHT, AppLayout.GLASS, AppLayout.MOSAIC, AppLayout.PANELS -> TabRow(
             modifier = bar
                 .drawBehind { drawRect(line, size = size.copy(height = panelLine.toPx())) }
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)
@@ -153,7 +157,60 @@ internal fun LayoutNavigationBar(layout: AppLayout, tabs: List<LayoutTab>) {
                 )
             }
         }
+
+        // A bookmark hangs out of the open page
+        AppLayout.BOOKCASE -> TabRow(
+            modifier = bar
+                .drawBehind { drawRect(colors.outlineVariant, size = size.copy(height = 1.dp.toPx())) }
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .height(64.dp),
+            tabs = tabs,
+        ) { tab ->
+            TabColumn(
+                tab = tab,
+                color = if (tab.isSelected) colors.primary else colors.onSurfaceVariant,
+                modifier = Modifier.drawBehind { if (tab.isSelected) bookmark(colors.primary) },
+            )
+        }
+
+        AppLayout.MAGAZINE -> TabRow(
+            modifier = bar
+                .drawBehind { drawRect(line, size = size.copy(height = headRule.toPx())) }
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .padding(start = 8.dp, end = 8.dp, top = headRule)
+                .height(54.dp),
+            tabs = tabs,
+        ) { tab ->
+            Box {
+                TabLabel(
+                    tab = tab,
+                    color = if (tab.isSelected) colors.onBackground else colors.onSurfaceVariant,
+                    modifier = Modifier
+                        .underlined(if (tab.isSelected) colors.primary else Color.Transparent, bottom = 0.dp)
+                        .padding(bottom = 9.dp),
+                )
+                // Above the word, which has no icon to put it on
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-13).dp)) { tab.badge?.invoke() }
+            }
+        }
     }
+}
+
+/** From the upper edge, next to the icon. */
+private fun DrawScope.bookmark(color: Color) {
+    val width = 12.dp.toPx()
+    val height = 20.dp.toPx()
+    val side = if (layoutDirection == LayoutDirection.Ltr) 1 else -1
+    val x = size.width / 2 + side * 22.dp.toPx() - width / 2
+    val path = Path().apply {
+        moveTo(x, 0f)
+        lineTo(x + width, 0f)
+        lineTo(x + width, height)
+        lineTo(x + width / 2, height - 5.dp.toPx())
+        lineTo(x, height)
+        close()
+    }
+    drawPath(path, color)
 }
 
 @Composable

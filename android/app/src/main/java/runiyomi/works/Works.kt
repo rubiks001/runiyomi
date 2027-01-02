@@ -12,6 +12,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import runiyomi.account.Website
+import runiyomi.account.goneAt
 import runiyomi.account.websiteLanguage
 import runiyomi.desk.AuthorPreferences
 import runiyomi.desk.DeskWebsite
@@ -34,13 +35,26 @@ data class Works(
     val genres: List<Genre> = emptyList(),
     val langs: List<String> = emptyList(),
     val series: List<Work> = emptyList(),
+    val gone: List<Deleted> = emptyList(),
 ) {
+    /** Whether there is anything to show to an author. */
+    val isEmpty get() = !open && series.isEmpty() && gone.isEmpty()
+
     @Serializable
     data class Limits(val page: Long = 5_000_000, val pages: Int = 200, val chapter: Long = 30_000_000, val cover: Long = 1_000_000)
 
     @Serializable
     data class Genre(val id: String, val name: String)
 }
+
+/**
+ * What an author deleted, and can have back.
+ *
+ * @param kind series or chapter. [title] is that of the manga for both.
+ * @param until when it's gone for good.
+ */
+@Serializable
+data class Deleted(val kind: String, val id: Int, val title: String, val number: Double? = null, val name: String? = null, val until: Long = 0)
 
 /** @param state ok, or out when an admin removed it. */
 @Serializable
@@ -114,7 +128,8 @@ class WorksWebsite(website: Website, preferences: AuthorPreferences) : DeskWebsi
     /** @return the id of the new manga. */
     suspend fun add(details: WorkDetails): Int = made("/api/author/series", details)
     suspend fun change(details: WorkDetails) = send("PUT", "/api/author/series", details)
-    suspend fun removeSeries(id: Int) = drop("/api/author/series?id=$id")
+    /** @return until when it can come back, or null if it can't. */
+    suspend fun removeSeries(id: Int): Long? = drop("/api/author/series?id=$id")
     suspend fun setCover(series: Int, picture: ByteArray) = website.call("PUT", "/api/author/cover?series=$series", token, picture.toRequestBody(PICTURE)) {}
 
     /** Takes the room for a chapter. @return its id, for [sendPage] and [finish]. */
@@ -125,7 +140,9 @@ class WorksWebsite(website: Website, preferences: AuthorPreferences) : DeskWebsi
     suspend fun finish(chapter: Int): String =
         website.json.decodeFromString<Finished>(website.text("POST", "/api/author/done", token, website.body(mapOf("id" to chapter)))).state
     suspend fun rename(chapter: Int, number: Double, name: String) = send("PUT", "/api/author/chapter", Renamed(chapter, number, name))
-    suspend fun removeChapter(id: Int) = drop("/api/author/chapter?id=$id")
+    suspend fun removeChapter(id: Int): Long? = drop("/api/author/chapter?id=$id")
+
+    suspend fun bringBack(one: Deleted) = send("POST", "/api/author/back", Back(one.kind, one.id))
 
     suspend fun cover(series: Int): ByteArray = picture("/api/author/cover?series=$series")
     suspend fun page(chapter: Int, n: Int): ByteArray = picture("/api/author/page?chapter=$chapter&n=$n")
@@ -133,7 +150,7 @@ class WorksWebsite(website: Website, preferences: AuthorPreferences) : DeskWebsi
     private val token get() = preferences.token.get()
 
     private suspend fun picture(path: String) = website.call("GET", path, token) { it.body.bytes() }
-    private suspend fun drop(path: String) = website.call("DELETE", path, token) {}
+    private suspend fun drop(path: String): Long? = website.goneAt(website.call("DELETE", path, token) { it.body.string() })
     private suspend inline fun <reified T> made(path: String, value: T): Int =
         website.json.decodeFromString<Made>(website.text("POST", path, token, website.body(value))).id
 
@@ -142,6 +159,9 @@ class WorksWebsite(website: Website, preferences: AuthorPreferences) : DeskWebsi
 
     @Serializable
     private class Renamed(val id: Int, val number: Double, val name: String)
+
+    @Serializable
+    private class Back(val kind: String, val id: Int)
 
     @Serializable
     private class Made(val id: Int)

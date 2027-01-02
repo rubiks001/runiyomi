@@ -1,6 +1,6 @@
 // The words of the emails to authors, in every language of the app. What isn't here is the same as for readers, see mail-words.js.
 // Every list is an email: subject, title, text. in, up, have, none and gone as in mail-words.js. confirm: for someone who signed in with Google.
-// yes, more, no and out: what an admin decided about an author. work_: about a chapter (yes, no) or a series (out, back).
+// yes, more, no and out: what an admin decided about an author. work_: about a chapter (yes, no) or a series (out, back). work_gone: its author deleted it, and {date} is when it can’t come back any more.
 import { MAIL_WORDS } from "./mail-words.js";
 
 const WORDS = {
@@ -21,6 +21,8 @@ const WORDS = {
     work_no: ["{title}: chapter {number} can’t be shown", "Your chapter can’t be shown", "Readers can’t see chapter {number} of “{title}”. The reason is below. It is deleted after 30 days, and you can send it again once it’s changed."],
     work_out: ["{title} was removed", "Your manga was removed", "Readers can’t see “{title}” any more. The reason is below. If you think this is a mistake, write to me with “Report a problem” within 30 days. After that it is deleted."],
     work_back: ["{title} is back", "Your manga is back", "Readers can see “{title}” again."],
+    work_gone: ["“{title}” will be deleted on {date}", "Your manga was deleted", "“{title}” was just deleted in the app or on the website, and readers can’t see it any more. Until {date} you can bring it back with all its chapters, on your author page. After that it’s gone for good."],
+    work_gone_not: "If that wasn’t you, bring it back. If someone else can read your emails, change the password of your mailbox first.",
     account: "Open the author page", note: "My message", not_text: "Then someone else can read your emails. Change the password of your mailbox first, and tell me with “Report a problem”.",
   },
   es: {
@@ -40,6 +42,8 @@ const WORDS = {
     work_no: ["{title}: el capítulo {number} no se puede mostrar", "Tu capítulo no se puede mostrar", "Los lectores no pueden ver el capítulo {number} de «{title}». Abajo está el motivo. Se borrará dentro de 30 días, y puedes volver a enviarlo cuando lo hayas cambiado."],
     work_out: ["He retirado {title}", "He retirado tu manga", "Los lectores ya no pueden ver «{title}». Abajo está el motivo. Si crees que es un error, escríbeme con «Informar de un problema» en un plazo de 30 días. Después se borrará."],
     work_back: ["{title} vuelve a estar disponible", "Tu manga vuelve a estar disponible", "Los lectores pueden ver «{title}» de nuevo."],
+    work_gone: ["«{title}» se eliminará el {date}", "Tu manga se ha eliminado", "«{title}» se acaba de eliminar en la aplicación o en el sitio web, y los lectores ya no lo ven. Hasta el {date} puedes recuperarlo con todos sus capítulos en tu página de autor. Después desaparecerá para siempre."],
+    work_gone_not: "Si no fuiste tú, recupéralo. Si alguien más puede leer tu correo, cambia primero la contraseña de tu correo.",
     account: "Abrir la página de autores", note: "Mi mensaje", not_text: "Entonces alguien más puede leer tu correo. Cambia primero la contraseña de tu correo y avísame desde «Informar de un problema».",
   },
   pt: {
@@ -59,6 +63,8 @@ const WORDS = {
     work_no: ["{title}: o capítulo {number} não pode ser exibido", "Seu capítulo não pode ser exibido", "Os leitores não podem ver o capítulo {number} de “{title}”. O motivo está abaixo. Ele será apagado em 30 dias, e você pode enviá-lo de novo depois de mudar o que for preciso."],
     work_out: ["{title} foi removido", "Seu mangá foi removido", "Os leitores não podem mais ver “{title}”. O motivo está abaixo. Se você acha que é um engano, escreva para mim em “Relatar um problema” em até 30 dias. Depois disso, ele será apagado."],
     work_back: ["{title} está de volta", "Seu mangá está de volta", "Os leitores podem ver “{title}” de novo."],
+    work_gone: ["“{title}” será excluído em {date}", "Seu mangá foi excluído", "“{title}” acabou de ser excluído no aplicativo ou no site, e os leitores não o veem mais. Até {date} você pode recuperá-lo com todos os capítulos na sua página de autor. Depois, ele some para sempre."],
+    work_gone_not: "Se não foi você, recupere-o. Se outra pessoa consegue ler seus e-mails, mude primeiro a senha do seu e-mail.",
     account: "Abrir a página de autores", note: "Minha mensagem", not_text: "Então outra pessoa consegue ler seus e-mails. Troque primeiro a senha do seu e-mail e me avise em “Relatar um problema”.",
   },
   fr: {
@@ -78,6 +84,8 @@ const WORDS = {
     work_no: ["{title} : le chapitre {number} ne peut pas être affiché", "Votre chapitre ne peut pas être affiché", "Les lecteurs ne peuvent pas voir le chapitre {number} de « {title} ». La raison est indiquée ci-dessous. Il sera supprimé dans 30 jours, et vous pouvez le renvoyer une fois corrigé."],
     work_out: ["{title} a été retiré", "Votre manga a été retiré", "Les lecteurs ne peuvent plus voir « {title} ». La raison est indiquée ci-dessous. Si vous pensez que c’est une erreur, écrivez-moi avec « Signaler un problème » dans les 30 jours. Ensuite, il sera supprimé."],
     work_back: ["{title} est de retour", "Votre manga est de retour", "Les lecteurs peuvent de nouveau voir « {title} »."],
+    work_gone: ["« {title} » sera supprimé le {date}", "Votre manga a été supprimé", "« {title} » vient d’être supprimé dans l’application ou sur le site, et les lecteurs ne le voient plus. Jusqu’au {date}, vous pouvez le récupérer avec tous ses chapitres sur votre page d’auteur. Ensuite, il disparaîtra pour de bon."],
+    work_gone_not: "Si ce n’était pas vous, récupérez-le. Si quelqu’un d’autre peut lire vos e-mails, changez d’abord le mot de passe de votre messagerie.",
     account: "Ouvrir la page des auteurs", note: "Mon message", not_text: "Alors quelqu’un d’autre peut lire vos e-mails. Changez d’abord le mot de passe de votre messagerie, puis prévenez-moi avec « Signaler un problème ».",
   },
   de: {
@@ -97,6 +105,8 @@ const WORDS = {
     work_no: ["{title}: Kapitel {number} kann nicht gezeigt werden", "Dein Kapitel kann nicht gezeigt werden", "Leser können Kapitel {number} von „{title}“ nicht sehen. Den Grund findest du unten. Nach 30 Tagen wird es gelöscht, und du kannst es geändert noch einmal schicken."],
     work_out: ["{title} wurde entfernt", "Dein Manga wurde entfernt", "Leser können „{title}“ nicht mehr sehen. Den Grund findest du unten. Wenn du das für einen Fehler hältst, schreib mir innerhalb von 30 Tagen über „Problem melden“. Danach wird er gelöscht."],
     work_back: ["{title} ist wieder da", "Dein Manga ist wieder da", "Leser können „{title}“ wieder sehen."],
+    work_gone: ["„{title}“ wird am {date} gelöscht", "Dein Manga wurde gelöscht", "„{title}“ wurde gerade in der App oder auf der Website gelöscht, und Leser sehen ihn nicht mehr. Bis {date} kannst du ihn mit allen Kapiteln auf deiner Autorenseite zurückholen. Danach ist er endgültig weg."],
+    work_gone_not: "Wenn du das nicht warst, hol ihn zurück. Wenn jemand anderes deine E-Mails lesen kann, ändere zuerst das Passwort deines Postfachs.",
     account: "Autorenseite öffnen", note: "Meine Nachricht", not_text: "Dann kann jemand anderes deine E-Mails lesen. Ändere zuerst das Passwort deines Postfachs und sag mir über „Problem melden“ Bescheid.",
   },
   id: {
@@ -116,6 +126,8 @@ const WORDS = {
     work_no: ["{title}: bab {number} tidak bisa ditampilkan", "Babmu tidak bisa ditampilkan", "Pembaca tidak bisa melihat bab {number} dari “{title}”. Alasannya ada di bawah. Bab ini dihapus setelah 30 hari, dan kamu bisa mengirimnya lagi setelah diperbaiki."],
     work_out: ["{title} dihapus dari Runiyomi", "Mangamu dihapus dari Runiyomi", "Pembaca tidak bisa lagi melihat “{title}”. Alasannya ada di bawah. Kalau menurutmu ini keliru, tulis kepada saya lewat “Laporkan masalah” dalam 30 hari. Setelah itu, manga ini dihapus sepenuhnya."],
     work_back: ["{title} sudah kembali", "Mangamu sudah kembali", "Pembaca bisa melihat “{title}” lagi."],
+    work_gone: ["“{title}” akan dihapus pada {date}", "Mangamu telah dihapus", "“{title}” baru saja dihapus di aplikasi atau di situs web, dan pembaca tidak bisa melihatnya lagi. Sampai {date} kamu bisa memulihkannya beserta semua babnya di halaman kreatormu. Setelah itu manga ini hilang selamanya."],
+    work_gone_not: "Kalau itu bukan kamu, pulihkan manganya. Jika orang lain bisa membaca emailmu, ganti dulu kata sandi emailmu.",
     account: "Buka halaman kreator", note: "Pesan saya", not_text: "Berarti orang lain bisa membaca emailmu. Ubah dulu kata sandi kotak suratmu, lalu beri tahu saya lewat “Laporkan masalah”.",
   },
   ru: {
@@ -135,6 +147,8 @@ const WORDS = {
     work_no: ["{title}: главу {number} нельзя показать", "Вашу главу нельзя показать", "Читатели не видят главу {number} манги «{title}». Причина указана ниже. Через 30 дней глава будет удалена. Вы можете исправить её и отправить снова."],
     work_out: ["{title}: манга убрана", "Ваша манга убрана", "Читатели больше не видят «{title}». Причина указана ниже. Если вы считаете, что это ошибка, напишите мне через «Сообщить о проблеме» в течение 30 дней. Потом манга будет удалена."],
     work_back: ["{title} снова доступна", "Ваша манга снова доступна", "Читатели снова видят «{title}»."],
+    work_gone: ["«{title}» будет удалена {date}", "Ваша манга удалена", "«{title}» только что удалили в приложении или на сайте, и читатели её больше не видят. Вернуть её со всеми главами можно на вашей странице автора до этой даты: {date}. После этого она исчезнет навсегда."],
+    work_gone_not: "Если это были не вы, верните её. Если кто-то ещё может читать вашу почту, сначала смените пароль от почтового ящика.",
     account: "Открыть страницу для авторов", note: "Моё сообщение", not_text: "Значит, кто-то ещё читает вашу почту. Сначала смените пароль от почты, а затем напишите мне через «Сообщить о проблеме».",
   },
   ar: {
@@ -154,6 +168,8 @@ const WORDS = {
     work_no: ["{title}: لا يمكن عرض الفصل {number}", "لا يمكن عرض فصلك", "لا يمكن للقرّاء رؤية الفصل {number} من «{title}». السبب مكتوب أدناه. سيُحذف بعد 30 يومًا، ويمكنك إرساله مرة أخرى بعد تعديله."],
     work_out: ["أُزيلت {title}", "أُزيلت المانجا الخاصة بك", "لم يعد بإمكان القرّاء رؤية «{title}». السبب مكتوب أدناه. إذا كنت تظن أن هذا خطأ، فاكتب إليّ عبر «الإبلاغ عن مشكلة» خلال 30 يومًا. بعد ذلك ستُحذف."],
     work_back: ["عادت {title}", "عادت المانجا الخاصة بك", "يمكن للقرّاء رؤية «{title}» من جديد."],
+    work_gone: ["ستُحذف «{title}» في {date}", "حُذفت المانجا الخاصة بك", "حُذفت «{title}» للتو من التطبيق أو من الموقع، ولم يعد القراء يرونها. يمكنك استعادتها مع كل فصولها من صفحتك كمؤلف حتى {date}. بعدها تختفي نهائيًا."],
+    work_gone_not: "إن لم تكن أنت من فعل ذلك، فاستعدها. وإن كان غيرك يستطيع قراءة بريدك، فغيّر كلمة مرور بريدك أولًا.",
     account: "افتح صفحة المؤلفين", note: "رسالتي", not_text: "إذن يستطيع شخص آخر قراءة بريدك. غيّر كلمة مرور بريدك أولًا، ثم أخبرني عبر «الإبلاغ عن مشكلة».",
   },
   ja: {
@@ -173,6 +189,8 @@ const WORDS = {
     work_no: ["「{title}」第{number}話は公開できません", "この話は公開できません", "「{title}」の第{number}話は読者に表示されません。理由は下に書いてあります。30日後に削除されます。直したあとで、もう一度送ることができます。"],
     work_out: ["「{title}」は公開を停止しました", "あなたの漫画は公開を停止しました", "読者は「{title}」を見られなくなりました。理由は下に書いてあります。間違いだと思う場合は、30日以内に「問題を報告」からご連絡ください。その後は削除されます。"],
     work_back: ["「{title}」がまた公開されました", "あなたの漫画がまた公開されました", "読者はまた「{title}」を読めます。"],
+    work_gone: ["「{title}」は{date}に削除されます", "あなたの漫画が削除されました", "アプリまたはウェブサイトで「{title}」の削除が行われました。読者にはもう表示されません。{date}までは、作者ページですべての話と一緒に元に戻せます。その後は完全に消えます。"],
+    work_gone_not: "心当たりがない場合は、元に戻してください。ほかの人があなたのメールを読める場合は、先にメールのパスワードを変更してください。",
     account: "作者ページを開く", note: "運営からのメッセージ", not_text: "その場合、ほかの人があなたのメールを読める状態です。まずメールのパスワードを変更し、「問題を報告」からお知らせください。",
   },
   ko: {
@@ -192,6 +210,8 @@ const WORDS = {
     work_no: ["{title}: {number}화를 공개할 수 없습니다", "회차를 공개할 수 없습니다", "독자가 “{title}” {number}화를 볼 수 없습니다. 이유는 아래에 있습니다. 30일 후에 삭제되며, 고친 뒤 다시 보낼 수 있습니다."],
     work_out: ["{title}: 공개가 중단되었습니다", "만화 공개가 중단되었습니다", "독자가 더 이상 “{title}”을(를) 볼 수 없습니다. 이유는 아래에 있습니다. 잘못되었다고 생각하면 30일 안에 “문제 신고”로 알려 주세요. 그 후에는 삭제됩니다."],
     work_back: ["{title}: 다시 공개되었습니다", "만화가 다시 공개되었습니다", "독자가 “{title}”을(를) 다시 볼 수 있습니다."],
+    work_gone: ["“{title}”이(가) {date}에 삭제됩니다", "만화가 삭제되었습니다", "방금 앱이나 웹사이트에서 “{title}”이(가) 삭제되어 독자가 더 이상 볼 수 없습니다. {date}까지는 작가 페이지에서 모든 화와 함께 되돌릴 수 있습니다. 그 뒤에는 완전히 사라집니다."],
+    work_gone_not: "본인이 한 일이 아니라면 되돌리세요. 다른 사람이 내 이메일을 읽을 수 있다면 먼저 이메일 비밀번호를 바꾸세요.",
     account: "작가 페이지 열기", note: "운영자 메시지", not_text: "그렇다면 다른 사람이 메일을 읽을 수 있습니다. 먼저 메일 비밀번호를 바꾸고 ‘문제 신고’로 알려 주세요.",
   },
   zh: {
@@ -211,6 +231,8 @@ const WORDS = {
     work_no: ["《{title}》第 {number} 话无法展示", "你的章节无法展示", "读者看不到《{title}》第 {number} 话。原因见下方。30 天后它会被删除，你可以修改后重新发送。"],
     work_out: ["《{title}》已被移除", "你的漫画已被移除", "读者不能再看到《{title}》。原因见下方。如果你认为这是误判，请在 30 天内通过“报告问题”联系我。之后它会被删除。"],
     work_back: ["《{title}》已恢复", "你的漫画已恢复", "读者又可以看到《{title}》了。"],
+    work_gone: ["《{title}》将于{date}删除", "你的漫画已被删除", "《{title}》刚刚在应用或网站上被删除，读者已看不到它。在{date}之前，你可以在作者页面把它和所有章节一起恢复。之后将永久消失。"],
+    work_gone_not: "如果不是你本人操作，请恢复它。如果别人能看到你的邮件，请先更改邮箱密码。",
     account: "打开作者页面", note: "我的留言", not_text: "那么有其他人能看到你的邮件。请先更改邮箱密码，再通过“报告问题”告诉我。",
   },
 };

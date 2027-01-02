@@ -274,6 +274,7 @@ figcaption { margin-top: .75rem; font-weight: 700; text-align: center; }
 .turnbox figure, .turnbox .top { position: absolute; inset: 0; box-sizing: border-box; border: 4px solid #111; backface-visibility: hidden; }
 .turnbox figure { --shade: 0; display: grid; place-items: center; background: #7c3aed; }
 .turnbox figure:nth-child(even) { background: #2e1065; }
+.turnbox figure:last-child:nth-child(even) { background: #5b21b6; } /* With an odd number it's next to the first, which is as dark. */
 .turnbox figure::after { content: ""; position: absolute; inset: 0; background: #0b0810; opacity: var(--shade); pointer-events: none; }
 .turnbox .top { bottom: auto; height: var(--wide); background: #cdb8ff; transform: translateY(-50%) rotateX(90deg); }
 .turnbox .shot { width: calc(var(--wide) - 2.4rem); }
@@ -569,8 +570,9 @@ footer { background: var(--raised); padding-block: 2.5rem 3rem; }
 .state.is-waiting, .state.is-up { background: #fff0c9; color: #5f4300; }
 .state.is-no { justify-self: start; background: #fde7e5; color: #7a1712; }
 #works .does { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.bin { display: grid; gap: .5rem; margin-top: 1.5rem; }
 .sure { padding: 1.25rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--raised); }
-#works .sure .actions { margin-top: 1rem; }
+#works .sure .actions, .chapters .sure .actions, .author .sure .actions { margin-top: 1rem; }
 #works details { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); }
 #works summary { color: var(--link); font-weight: 700; cursor: pointer; }
 #works details > form { margin-top: 1.25rem; }

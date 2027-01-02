@@ -5,14 +5,15 @@
     "notes": [
       "Translate the pages you read: tap Translate in the reader, get a small add-on once, and choose your language. It’s free and works on your phone, or with your own AI key",
       "Hold a page and choose “Text” to read and copy its words, with the translation below",
+      "Three new layouts: Bookcase with the spines of your books, Mosaic with tiles of every size, and Magazine with a cover story. Yours stays as it is until you change it under Settings → Appearance",
       "Asking to publish your manga works again after signing in with Google. The code is checked at once, and the form tells you what is still missing",
       "Runiyomi Originals now has a page on the website, and you can share each manga from there",
       "Report a problem from the app, and see there when it’s fixed. If the app ever crashes or freezes, it asks whether it may send me the log",
       "“Questions and answers” under More explains every part of the app, with a search",
       "You can turn off my messages under Settings → Messages and questions",
       "What you downloaded now stays until you delete it, even when a source removes the chapter or changes its address",
-      "If your account gets deleted by mistake or by someone else, you can sign in again within 30 days and bring it back",
-      "Fixed: an empty library could keep loading forever",
+      "If your account gets deleted by mistake or by someone else, you can sign in again within 30 days and bring it back. Authors can do the same with manga and chapters they deleted",
+      "Fixed: an empty library could keep loading forever, and on older phones some covers of your own files were missing",
       "Want to support my work? “Support the developer” is now under More"
     ],
     "files": {

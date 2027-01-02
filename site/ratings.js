@@ -1,7 +1,7 @@
 // What people think of the layouts: 1 to 5 cubes, sent by the app when someone rates one. No names and no addresses are kept.
 import { dayMark, MARK, today } from "./counts.js";
 
-export const LAYOUTS = { SPOTLIGHT: "Spotlight", CLASSIC: "Classic", PANELS: "Panels", SHELF: "Shelf", POSTER: "Poster", INDEX: "Index", DECK: "Deck", GLASS: "Glass" };
+export const LAYOUTS = { SPOTLIGHT: "Spotlight", CLASSIC: "Classic", PANELS: "Panels", SHELF: "Shelf", POSTER: "Poster", INDEX: "Index", DECK: "Deck", GLASS: "Glass", BOOKCASE: "Bookcase", MOSAIC: "Mosaic", MAGAZINE: "Magazine" };
 /** A layout only counts as the highest rated with this many ratings and this much of a lead. */
 export const ENOUGH = 50, LEAD = 0.2;
 // A few ratings say little, so each layout starts with this many average ones.

@@ -1,5 +1,6 @@
 package runiyomi.account
 
+import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -215,7 +216,9 @@ internal fun LeavingNotice(goneAt: Long) {
 }
 
 @Composable
-internal fun dayOf(millis: Long): String = DateUtils.formatDateTime(LocalContext.current, millis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
+internal fun dayOf(millis: Long): String = dayOf(LocalContext.current, millis)
+
+internal fun dayOf(context: Context, millis: Long): String = DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
 
 @Composable
 private fun NewOrNot(state: SignInState, actions: SignInActions) {

@@ -51,7 +51,7 @@
       "Guarda en un solo lugar las páginas que te encantan, ordenadas por manga. Amplía, recorta, gira, renombra, comparte o bórralas."
     ],
     [
-      "Ocho diseños",
+      "Once diseños",
       "Empieza con Spotlight, donde lo que estás leyendo aparece primero, o elige el aspecto clásico, portadas grandes, estanterías, viñetas de manga o cristal esmerilado. Todo funciona igual en cada uno."
     ],
     [
@@ -92,6 +92,9 @@
     "Diseño Index: una lista de títulos con su progreso de lectura",
     "Diseño Deck: una portada grande cada vez",
     "Diseño Glass: capítulos nuevos detrás de una barra esmerilada",
+    "Diseño Bookcase: libros en fila sobre estantes, y el que estás leyendo muestra su portada",
+    "Diseño Mosaic: portadas como baldosas de distintos tamaños",
+    "Diseño Magazine: lo que estás leyendo como tema de portada, con un índice debajo",
     "La página de un manga con los colores de su portada",
     "Historial en Panels: viñetas con etiquetas inclinadas",
     "Historial en Poster: portadas anchas con un botón para seguir leyendo",
@@ -302,7 +305,7 @@
       ],
       [
         "Si publicas manga",
-        "Una cuenta de autor es distinta de la de lectura. Cuando pides publicar, guardo tu nombre artístico, tu enlace, lo que escribes sobre tu manga, tu idioma y tu correo, para poder responderte. Solo lo ven los administradores de Runiyomi. Los lectores verán tu nombre artístico cuando publiques. Las cuentas de autor que nunca se aceptaron se eliminan si no se usan durante 90 días. Si eliminas la tuya, los lectores dejan de ver tu manga al momento, y todo esto desaparece a los 30 días, a menos que la recuperes antes. Quedan dos cosas: durante un año, el registro de las decisiones de los administradores, con tu nombre artístico y mis mensajes para ti, y, si te rechacé o te excluí, una forma cifrada de tu acceso, para poder reconocerte. Tus portadas y páginas se guardan en Cloudflare hasta que las borres."
+        "Una cuenta de autor es distinta de la de lectura. Cuando pides publicar, guardo tu nombre artístico, tu enlace, lo que escribes sobre tu manga, tu idioma y tu correo, para poder responderte. Solo lo ven los administradores de Runiyomi. Los lectores verán tu nombre artístico cuando publiques. Las cuentas de autor que nunca se aceptaron se eliminan si no se usan durante 90 días. Si eliminas la tuya, los lectores dejan de ver tu manga al momento, y todo esto desaparece a los 30 días, a menos que la recuperes antes. Quedan dos cosas: durante un año, el registro de las decisiones de los administradores, con tu nombre artístico y mis mensajes para ti, y, si te rechacé o te excluí, una forma cifrada de tu acceso, para poder reconocerte. Tus portadas y páginas se guardan en Cloudflare hasta que las borres, y 30 días más para que puedas recuperarlas."
       ],
       [
         "Si donas",
@@ -484,14 +487,15 @@
   "news": [
     "Traduce las páginas que lees: toca «Traducir» en el lector, instala una vez un pequeño complemento y elige tu idioma. Es gratis y funciona en tu teléfono, o con tu propia clave de IA",
     "Mantén pulsada una página y elige «Texto» para leer y copiar sus palabras, con la traducción debajo",
+    "Tres diseños nuevos: Bookcase con los lomos de tus libros, Mosaic con piezas de todos los tamaños y Magazine con un tema de portada. El tuyo se queda como está hasta que lo cambies en Ajustes → Apariencia",
     "Pedir publicar tu manga vuelve a funcionar tras iniciar sesión con Google. El código se comprueba al momento y el formulario te dice qué falta",
     "Runiyomi Originals tiene ahora una página en el sitio web, y puedes compartir cada manga",
     "Informa de un problema desde la aplicación y mira ahí cuándo está arreglado. Si la aplicación se cierra o se bloquea, pregunta si puede enviarme el registro",
     "«Preguntas y respuestas», en «Más», explica cada parte de la aplicación y tiene buscador",
     "Puedes apagar mis mensajes en Ajustes → Mensajes y preguntas",
     "Lo que descargas se queda hasta que tú lo borres, aunque la fuente quite el capítulo o cambie su dirección",
-    "Si tu cuenta se elimina por error o lo hace otra persona, puedes iniciar sesión de nuevo en 30 días y recuperarla",
-    "Arreglado: una biblioteca vacía podía quedarse cargando para siempre",
+    "Si tu cuenta se elimina por error o lo hace otra persona, puedes iniciar sesión de nuevo en 30 días y recuperarla. Los autores también pueden recuperar así los mangas y capítulos que borraron",
+    "Arreglado: una biblioteca vacía podía quedarse cargando para siempre, y en móviles antiguos faltaban algunas portadas de tus propios archivos",
     "¿Quieres apoyar mi trabajo? «Apoya a quien crea Runiyomi» está ahora en «Más»"
   ],
   "authors": {
@@ -595,11 +599,18 @@
     "change": "Cambiar",
     "view": "Ver páginas",
     "delete": "Eliminar",
-    "sure_chapter": "¿Eliminar el capítulo {number}? No se puede deshacer.",
-    "sure_series": "¿Eliminar «{title}» con todos sus capítulos? No se puede deshacer.",
+    "sure_chapter": "¿Eliminar el capítulo {number}? Los lectores dejan de verlo al momento. Puedes recuperarlo durante 30 días.",
+    "sure_series": "¿Eliminar «{title}» con todos sus capítulos? Los lectores dejan de verlo al momento. Puedes recuperarlo durante 30 días.",
     "sent_open": "El capítulo {number} ya está publicado. Los lectores ya pueden verlo.",
     "sent_waiting": "El capítulo {number} se ha enviado. Un administrador lo mirará y recibirás un correo.",
-    "deleted": "Eliminado.",
+    "sure_up": "¿Eliminar el capítulo {number}? Nunca se terminó, así que no se puede recuperar.",
+    "deleted": "Eliminado. Puedes recuperarlo hasta el {date}.",
+    "deleted_now": "Eliminado.",
+    "bin": "Eliminado hace poco",
+    "bin_hint": "Puedes recuperarlo hasta la fecha que aparece al lado. Después desaparece para siempre.",
+    "bin_until": "Hasta el {date}",
+    "bin_back": "Recuperar",
+    "bin_done": "Ya está de vuelta, tal como estaba.",
     "out": "He retirado este manga y los lectores no pueden verlo.",
     "retry": "Reintentar",
     "e_picture": "«{name}» no es una imagen que se pueda abrir.",

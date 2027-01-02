@@ -46,9 +46,12 @@ import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import runiyomi.layout.AlphabetBar
 import runiyomi.layout.AlphabetBarRoom
 import runiyomi.layout.AppLayout
+import runiyomi.layout.BookcaseLibrary
 import runiyomi.layout.DeckLibrary
 import runiyomi.layout.IndexCell
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.MagazineLibrary
+import runiyomi.layout.MosaicLibrary
 import runiyomi.layout.PanelCell
 import runiyomi.layout.PosterCell
 import runiyomi.layout.ShelfLibrary
@@ -154,6 +157,21 @@ internal fun LibraryAllCategories(
         )
         return
     }
+    if (layout == AppLayout.BOOKCASE) {
+        BookcaseLibrary(
+            sections = sections,
+            contentPadding = contentPadding,
+            selection = selection,
+            onClick = onClickManga,
+            onLongClick = onLongClickManga,
+            onClickContinueReading = onClickContinueReading,
+            searchQuery = searchQuery,
+            onGlobalSearchClicked = onGlobalSearchClicked,
+            keepReading = keepReading,
+            onCategoryVisible = onCategoryVisible,
+        )
+        return
+    }
     if (layout == AppLayout.DECK && !isSearching) {
         DeckLibrary(
             sections = sections,
@@ -210,9 +228,41 @@ internal fun LibrarySections(
     keepReading: (@Composable () -> Unit)? = null,
     keepReadingIn: (Category) -> (@Composable () -> Unit)? = { null },
 ) {
+    val layout = LocalAppLayout.current
+    if (layout == AppLayout.MOSAIC) {
+        MosaicLibrary(
+            sections = sections,
+            showHeaders = showHeaders,
+            contentPadding = contentPadding,
+            selection = selection,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onClickContinueReading = onClickContinueReading,
+            searchQuery = searchQuery,
+            onGlobalSearchClicked = onGlobalSearchClicked,
+            onHeaderClick = onHeaderClick,
+            onCategoryVisible = onCategoryVisible,
+        )
+        return
+    }
+    if (layout == AppLayout.MAGAZINE) {
+        MagazineLibrary(
+            sections = sections,
+            showHeaders = showHeaders,
+            contentPadding = contentPadding,
+            selection = selection,
+            onClick = onClick,
+            onLongClick = onLongClick,
+            onClickContinueReading = onClickContinueReading,
+            searchQuery = searchQuery,
+            onGlobalSearchClicked = onGlobalSearchClicked,
+            onHeaderClick = onHeaderClick,
+            onCategoryVisible = onCategoryVisible,
+        )
+        return
+    }
     val showSearchItem = !searchQuery.isNullOrEmpty()
     val leadingItems = listOf(showSearchItem, keepReading != null).count { it }
-    val layout = LocalAppLayout.current
     val isList = displayMode.isList || layout == AppLayout.INDEX
     // The room for the letters comes off the covers, so every category has the same number next to each other
     val coverWidth = { hasAlphabet: Boolean ->
@@ -410,7 +460,7 @@ internal fun ReportVisibleCategory(
 }
 
 @Composable
-private fun LibrarySectionHeader(
+internal fun LibrarySectionHeader(
     section: LibrarySection,
     keepReading: (@Composable () -> Unit)?,
     onClick: () -> Unit,

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.util.Screen
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import runiyomi.originals.plain
 import runiyomi.works.PrivateCover
@@ -53,7 +54,26 @@ data class WorksDesk(
     val used: Long = 0,
     val most: Long = 1,
     val open: Boolean = false,
+    /** What authors deleted. Only for super admins. */
+    val gone: List<Deleted> = emptyList(),
 ) {
+    /** @param kind series or chapter, see [runiyomi.works.Deleted]. */
+    @Serializable
+    data class Deleted(
+        val kind: String,
+        val id: Int,
+        val title: String,
+        val pen: String = "",
+        val number: Double? = null,
+        val name: String? = null,
+        val pages: Int = 0,
+        val size: Long = 0,
+        val until: Long = 0,
+    ) {
+        /** What it is, with the chapter if it's only one. */
+        val what get() = title + number?.let { ", chapter ${named(it, name)}" }.orEmpty()
+    }
+
     /** A chapter that an admin has to look at. @param first whether it's the first one of a new author. */
     @Serializable
     data class Waiting(
@@ -114,6 +134,7 @@ data class DeskWork(
     val state: String = "ok",
     val note: String? = null,
     val chapters: List<Chapter> = emptyList(),
+    @SerialName("super") val isSuper: Boolean = false,
 ) : KnownManga {
     @Serializable
     data class Chapter(val id: Int, val number: Double, val name: String? = null, val state: String = "", val note: String? = null, val pages: Int = 0, val size: Long = 0, val reads: Int = 0)
@@ -202,8 +223,33 @@ class AdminWorksScreen : Screen() {
                 }
             }
         }
+        if (desk.gone.isNotEmpty()) {
+            Title("Deleted by their authors (${desk.gone.size})")
+            Hint("Each stays for 30 days in case it was a mistake. Only you and the other super admins see this list.")
+        }
+        desk.gone.forEach { one ->
+            key(one.kind, one.id) {
+                Panel {
+                    Written(one.what)
+                    val whole = "the whole manga · ".takeIf { one.number == null }.orEmpty()
+                    Hint("by ${one.pen} · $whole${counted(one.pages, "page", "pages")} · ${size(one.size)} · its author can bring it back until ${time(one.until)}")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (one.number != null) OutlinedButton(onClick = { navigator.push(WorkPagesScreen(one.what, one.id, one.pages, isAdmin = true)) }) { Text("Read it") }
+                        DestroyButton("“${one.what}”", work.isBusy) { work.run("It’s gone for good.") { website.destroyWork(one.kind, one.id) } }
+                    }
+                }
+            }
+        }
         Hint("${size(desk.used)} of ${size(desk.most)} used by all authors together.")
     }
+}
+
+/** Deletes something before its thirty days are over, for super admins. */
+@Composable
+internal fun DestroyButton(what: String, isBusy: Boolean, onYes: () -> Unit) {
+    var isAsking by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { isAsking = true }, enabled = !isBusy) { Text("Delete for good now", color = MaterialTheme.colorScheme.error) }
+    if (isAsking) Sure("Delete for good?", "This deletes $what. Nobody can bring it back after that, not even you.", "Delete", onClose = { isAsking = false }, onYes = onYes)
 }
 
 @Composable
@@ -255,6 +301,7 @@ class AdminWorkScreen(private val id: Int) : Screen() {
             Text("Removed. Message to the author: ${one.note.orEmpty()}", color = MaterialTheme.colorScheme.error)
             Button(onClick = { work.run("Readers can see it again.") { website.decideWork(id, "ok", "") } }, enabled = !work.isBusy) { Text("Give it back to readers") }
             Hint("30 days after it was removed it’s deleted for good.")
+            if (one.isSuper) DestroyButton("“${one.title}”", work.isBusy) { work.run("It’s gone for good.") { website.destroyWork("series", id) } }
         } else {
             NoteField(note) { note = it }
             OutlinedButton(

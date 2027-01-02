@@ -56,6 +56,10 @@ internal fun Modifier.listRow(layout: AppLayout, isFirst: Boolean, isLast: Boole
     return when (layout) {
         AppLayout.CLASSIC -> this
         AppLayout.PANELS -> bottomLine(lineColor, 2.dp)
+        // Every row stands on a thin board
+        AppLayout.BOOKCASE -> bottomLine(colors.secondaryContainer, 3.dp)
+        AppLayout.MOSAIC -> padding(horizontal = 12.dp, vertical = 3.dp).clip(MaterialTheme.shapes.small).background(colors.tile)
+        AppLayout.MAGAZINE -> if (isLast) this else bottomLine(lineColor, 1.dp, 16.dp)
         AppLayout.POSTER, AppLayout.INDEX -> if (isLast) this else bottomLine(colors.outlineVariant, 1.dp, 16.dp)
         AppLayout.SPOTLIGHT, AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS -> {
             val radius = 20.dp
@@ -79,7 +83,7 @@ private fun Modifier.bottomLine(color: Color, width: Dp, inset: Dp = 0.dp) =
     }
 
 /** The chapter's number in front of its name, for layouts that make it big. */
-internal val AppLayout.showsChapterNumbers get() = this == AppLayout.PANELS || this == AppLayout.INDEX
+internal val AppLayout.showsChapterNumbers get() = this == AppLayout.PANELS || this == AppLayout.INDEX || this == AppLayout.MAGAZINE
 
 /**
  * The name without the number, which is already shown next to it: "Ep.03 The Price" becomes "The Price".
@@ -114,6 +118,7 @@ internal fun ContinueBar(
         AppLayout.SHELF, AppLayout.DECK -> RoundedCornerShape(20.dp)
         AppLayout.SPOTLIGHT, AppLayout.POSTER, AppLayout.GLASS -> CircleShape
         AppLayout.INDEX -> MaterialTheme.shapes.small
+        AppLayout.BOOKCASE, AppLayout.MOSAIC, AppLayout.MAGAZINE -> MaterialTheme.shapes.medium
     }
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()

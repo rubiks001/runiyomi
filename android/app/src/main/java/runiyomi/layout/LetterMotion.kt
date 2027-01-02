@@ -2,8 +2,11 @@ package runiyomi.layout
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,23 +80,39 @@ internal fun AppLayout.letterMotion(distance: Float, wave: Float): LetterMotion 
             LetterMotion(away = 42.dp * it, scale = 1f + 0.55f * it, turn = distance.coerceIn(-4f, 4f) * 9f * it)
         }
         AppLayout.GLASS -> near(7f).let { LetterMotion(away = 46.dp * it, scale = 1f + 0.9f * it) }
+        // Tipped out of the row by its upper end
+        AppLayout.BOOKCASE -> near(1.2f).let { LetterMotion(away = 24.dp * it, scale = 1f + 0.45f * it, turn = -14f * it) }
+        // Three sizes, like the tiles
+        AppLayout.MOSAIC -> {
+            val step = when {
+                abs(distance) <= 0.5f -> 1f
+                abs(distance) <= 1.5f -> 0.5f
+                abs(distance) <= 2.5f -> 0.2f
+                else -> 0f
+            }
+            LetterMotion(away = 18.dp * (step * wave), scale = 1f + 0.7f * step * wave)
+        }
+        // Stays in its column, and the others turn grey
+        AppLayout.MAGAZINE -> near(0.8f).let {
+            LetterMotion(scale = 1f + 0.6f * it, alpha = (1f - 0.55f * (wave - it)).coerceIn(0f, 1f))
+        }
     }
 }
 
 /** How much the letters swing before they stand still. */
 internal val AppLayout.letterDamping: Float
     get() = when (this) {
-        AppLayout.CLASSIC, AppLayout.INDEX, AppLayout.POSTER -> 1f
-        AppLayout.PANELS -> 0.7f
-        AppLayout.SPOTLIGHT, AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS -> 0.5f
+        AppLayout.CLASSIC, AppLayout.INDEX, AppLayout.POSTER, AppLayout.MAGAZINE -> 1f
+        AppLayout.PANELS, AppLayout.MOSAIC -> 0.7f
+        AppLayout.SPOTLIGHT, AppLayout.SHELF, AppLayout.DECK, AppLayout.GLASS, AppLayout.BOOKCASE -> 0.5f
     }
 
 internal val AppLayout.letterShape: Shape
     get() = when (this) {
         AppLayout.SPOTLIGHT, AppLayout.CLASSIC, AppLayout.GLASS -> CircleShape
-        AppLayout.PANELS -> RoundedCornerShape(0.dp)
-        AppLayout.SHELF, AppLayout.INDEX -> RoundedCornerShape(2.dp)
-        AppLayout.POSTER, AppLayout.DECK -> RoundedCornerShape(5.dp)
+        AppLayout.PANELS, AppLayout.MAGAZINE -> RoundedCornerShape(0.dp)
+        AppLayout.SHELF, AppLayout.INDEX, AppLayout.BOOKCASE -> RoundedCornerShape(2.dp)
+        AppLayout.POSTER, AppLayout.DECK, AppLayout.MOSAIC -> RoundedCornerShape(5.dp)
     }
 
 /** A drop whose tip points to the letters. */
@@ -282,6 +301,48 @@ internal fun BoxScope.ChosenLetter(
                 .border(1.dp, BubbleShine, CircleShape),
             contentAlignment = Alignment.Center,
         ) { Letter(letter, colors.onPrimaryContainer) }
+
+        // The back of a book, tipped over by the finger
+        AppLayout.BOOKCASE -> Box(
+            modifier = Modifier
+                .atFinger(92.dp, end = 70.dp, turn = if (isLtr) -9f else 9f)
+                .size(50.dp, 92.dp)
+                .spine(colors.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) { Letter(letter, colors.onPrimaryContainer) }
+
+        AppLayout.MOSAIC -> Row(
+            modifier = Modifier.atFinger(76.dp, end = 64.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val tile = RoundedCornerShape(16.dp)
+            Box(
+                modifier = Modifier.size(76.dp).background(colors.ink, tile),
+                contentAlignment = Alignment.Center,
+            ) { Letter(letter, colors.onInk) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(35.dp).background(colors.primary, RoundedCornerShape(10.dp)))
+                Box(Modifier.size(35.dp).background(colors.secondaryContainer, RoundedCornerShape(10.dp)))
+            }
+        }
+
+        // An initial, as at the start of an article
+        AppLayout.MAGAZINE -> Box(
+            modifier = Modifier
+                .atFinger(104.dp, end = 52.dp)
+                .size(92.dp, 104.dp)
+                .background(colors.background)
+                .border(1.dp, lineColor)
+                .topRule(headRule),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = letter,
+                color = colors.primary,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp, lineHeight = 72.sp),
+                maxLines = 1,
+            )
+        }
     }
 }
 

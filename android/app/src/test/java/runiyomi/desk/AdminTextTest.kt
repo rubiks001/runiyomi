@@ -28,6 +28,22 @@ class AdminTextTest {
     }
 
     @Test
+    fun `Something deleted for good is told apart from what was only removed`() {
+        Entry(who = "a", what = "work-destroy", about = "Lighthouse, chapter 2").did shouldBe "deleted for good"
+        Entry(who = "a", what = "destroy", about = "Kim").did shouldBe "deleted for good the account of"
+        WorksDesk.Deleted("chapter", 1, "Lighthouse", number = 2.5, name = "Storm").what shouldBe "Lighthouse, chapter 2.5: Storm"
+        WorksDesk.Deleted("series", 1, "Lighthouse").what shouldBe "Lighthouse"
+    }
+
+    @Test
+    fun `What only super admins may do isn't there for others`() {
+        json.decodeFromString<WorksDesk>("""{"waiting":[]}""").gone shouldBe emptyList()
+        json.decodeFromString<WorksDesk>("""{"gone":[{"kind":"series","id":1,"title":"A","pen":"Ada","number":null,"name":null,"pages":4,"size":9,"until":5}]}""").gone.single().until shouldBe 5
+        json.decodeFromString<Requests>("""{"authors":[]}""").isSuper shouldBe false
+        json.decodeFromString<Requests>("""{"authors":[],"super":true}""").isSuper shouldBe true
+    }
+
+    @Test
     fun `A change says how it was before`() {
         Entry(who = "a", what = "rights", was = "authors", note = "authors, surveys").said shouldBe "Authors → Authors, Surveys"
         Entry(who = "a", what = "rights", was = "authors", note = "").said shouldBe "Authors → Nothing"

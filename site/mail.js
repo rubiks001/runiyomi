@@ -143,6 +143,13 @@ export function workMail(env, to, lang, kind, { title: name, number, note }) {
   return send(env, to, subject, `${title}\n\n${text}\n${note ? `\n${words.note}:\n${note}\n` : ""}\n${home}${foot(words)}`, letter(lang, words, { title: safe(title), first: safe(text), body: paragraph(safe(text)) + said + button(home, words.account) }));
 }
 
+/** Tells an author that a series was deleted, and until when it can come back. */
+export function binMail(env, to, asked, { title: name, until }) {
+  const lang = known(asked) ? asked : "en", words = wordsFor(lang, "author"), home = `${SITE}${lang === "en" ? "" : `/${lang}`}/authors/`;
+  const [subject, title, text] = words.work_gone.map((one) => one.replace("{date}", () => longDate(lang, until)).replace("{title}", () => name));
+  return send(env, to, subject, `${title}\n\n${text}\n\n${words.work_gone_not}\n${home}${foot(words)}`, letter(lang, words, { title, first: safe(text), body: paragraph(safe(text)) + paragraph(words.work_gone_not, "font-size:15px;margin-bottom:22px") + button(home, words.account) }));
+}
+
 /** To the first admin on the list, in English. */
 function adminMail(env, to, subject, title, text, more = "") {
   const words = ADMIN_WORDS, home = `${SITE}/admin/`;

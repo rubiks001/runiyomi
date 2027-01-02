@@ -29,7 +29,7 @@ async function load() { all = await call("GET", `/api/author/works?lang=${lang}`
 /** @return whether there is anything to show. Without it the page says that uploading isn't open yet. */
 export async function works() {
   await load();
-  holder.hidden = !all.open && !all.series.length;
+  holder.hidden = !all.open && !all.series.length && !all.gone.length;
   if (!holder.hidden) draw();
   return !holder.hidden;
 }
@@ -63,9 +63,15 @@ function overview() {
   return [
     make("h2", { text: words.title }), ...(all.open ? [] : [make("p", { className: "hint", text: words.closed })]),
     ...(all.series.length ? [list] : [make("p", { className: "hint", text: words.none })]),
-    ...(all.open ? [make("p", { className: "actions" }, button(words.new, () => go("new"), ""))] : []), room(),
+    ...(all.open ? [make("p", { className: "actions" }, button(words.new, () => go("new"), ""))] : []), room(), ...bin(),
   ];
 }
+const day = (at) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { dateStyle: "long" }).format(at);
+/** What was deleted, for as long as it can come back. */
+const bin = () => (all.gone.length ? [make("section", { className: "bin" }, make("h3", { text: words.bin }), make("p", { className: "hint", text: words.bin_hint }),
+  make("ul", { className: "chapters" }, ...all.gone.map(({ kind, id, until, ...one }) => make("li", {}, make("div", {}, make("strong", { text: kind === "series" ? one.title : `${one.title} · ${title(one)}` }), make("small", { text: say(words.bin_until, { date: day(until) }) })),
+    make("p", { className: "actions" }, button(words.bin_back, () => act(async () => { await call("POST", "/api/author/back", { kind, id }); await again(words.bin_done); })))))))] : []);
+const drop = async (path) => { const answer = await call("DELETE", path); return answer?.until ? say(words.deleted, { date: day(answer.until) }) : words.deleted_now; };
 const back = () => make("button", { type: "button", className: "quiet return", text: words.back, onclick: () => go(null) });
 
 // ---- What a manga is about ----
@@ -111,7 +117,7 @@ const adding = () => [back(), make("h2", { text: words.new }), details(null, () 
 
 function inside(one) {
   const sure = (text, work) => { const box = make("div", { className: "sure", role: "alertdialog" }, make("p", { text }), make("p", { className: "actions" }, button(words.delete, work, "danger"), make("button", { type: "button", className: "quiet", text: words.cancel, onclick: () => box.remove() }))); return box; };
-  const fixed = one.state === "out", chapters = one.chapters.map((chapter) => row(one, chapter, sure)), remove = button(`${words.delete}: ${one.title}`, () => { remove.parentNode.after(sure(say(words.sure_series, { title: one.title }), () => act(async () => { await call("DELETE", `/api/author/series?id=${one.id}`); at = null; await again(words.deleted); }))); });
+  const fixed = one.state === "out", chapters = one.chapters.map((chapter) => row(one, chapter, sure)), remove = button(`${words.delete}: ${one.title}`, () => { remove.parentNode.after(sure(say(words.sure_series, { title: one.title }), () => act(async () => { const text = await drop(`/api/author/series?id=${one.id}`); at = null; await again(text); }))); });
   return [
     back(), make("div", { className: "fronted" }, cover(one), make("div", {}, make("h2", { text: one.title }), make("p", { className: "hint", text: facts(one) }))),
     ...(fixed ? [make("p", { text: words.out }), ...(one.note ? [make("blockquote", {}, make("strong", { text: page.note }), make("span", { text: one.note }))] : [])] : []),
@@ -135,7 +141,7 @@ function row(one, chapter, sure) {
     ...(note ? [make("blockquote", {}, make("strong", { text: page.note }), make("span", { text: note }))] : []),
     make("p", { className: "does" }, ...(state === "up" ? [] : [link(words.view, () => showPages(`${one.title} · ${title(chapter)}`, pages, async (n) => URL.createObjectURL(await call("GET", `/api/author/page?chapter=${id}&n=${n}`)), { close: page.close, direction: one.direction }))]),
       ...(all.open && state !== "up" ? [link(words.change, change)] : []),
-      link(words.delete, () => { line.querySelector(".sure")?.remove(); line.append(sure(say(words.sure_chapter, { number: plain.format(number) }), () => act(async () => { await call("DELETE", `/api/author/chapter?id=${id}`); await again(words.deleted); }))); })));
+      link(words.delete, () => { line.querySelector(".sure")?.remove(); line.append(sure(say(state === "up" ? words.sure_up : words.sure_chapter, { number: plain.format(number) }), () => act(async () => { await again(await drop(`/api/author/chapter?id=${id}`)); }))); })));
   return line;
 }
 

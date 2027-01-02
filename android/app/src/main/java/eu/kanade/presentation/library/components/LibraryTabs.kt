@@ -7,6 +7,9 @@ import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.visualName
+import runiyomi.layout.CategoryTabs
+import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.hasOwnCategoryTabs
 import tachiyomi.domain.category.model.Category
 import tachiyomi.presentation.core.components.material.TabText
 
@@ -18,6 +21,16 @@ internal fun LibraryTabs(
     onTabItemClick: (Int) -> Unit,
 ) {
     val currentPageIndex = pagerState.currentPage.coerceAtMost(categories.lastIndex)
+    val layout = LocalAppLayout.current
+    if (layout.hasOwnCategoryTabs) {
+        CategoryTabs(
+            layout = layout,
+            tabs = categories.map { it.visualName to getItemCountForCategory(it) },
+            selected = currentPageIndex,
+            onClick = onTabItemClick,
+        )
+        return
+    }
     PrimaryScrollableTabRow(
         selectedTabIndex = currentPageIndex,
         edgePadding = 0.dp,

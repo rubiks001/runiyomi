@@ -102,6 +102,7 @@ import mihon.icons.materialsymbols.roundedfilled.Warning
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.findChildOfType
+import runiyomi.layout.AppLayout
 import runiyomi.layout.LayoutMangaHeader
 import runiyomi.layout.LocalAppLayout
 import runiyomi.layout.actionRow
@@ -230,7 +231,8 @@ fun MangaActionRow(
     }
 
     val layout = LocalAppLayout.current
-    Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp).actionRow(layout)) {
+    val side = if (layout == AppLayout.MOSAIC) 12.dp else 16.dp
+    Row(modifier = modifier.padding(start = side, top = 8.dp, end = side).actionRow(layout)) {
         MangaActionButton(
             title = if (favorite) {
                 stringResource(MR.strings.in_library)

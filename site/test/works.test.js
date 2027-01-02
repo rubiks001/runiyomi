@@ -31,9 +31,14 @@ async function author(s, email = "ada@example.com", state = "yes") {
   const { token } = await json(await s.post("/api/author/login", { email, code: s.lastCode(), new: true }));
   s.sqlite.prepare("UPDATE authors SET state = ?, pen = ?, email = ?, decided = ? WHERE id = (SELECT MAX(id) FROM authors)").run(state, email.split("@")[0], email, Date.now());
   const { id } = s.sqlite.prepare("SELECT MAX(id) AS id FROM authors").get();
-  const call = async (method, path, body) => json(await s.call(`/api/author/${path}`, { method, body, token }));
+  const call = async (method, path, body) => json(await s.call(`/api/author/${path}`, { method, body, token: me.token }));
   const me = {
     id, token, call,
+    /** After a while they have to sign in again. */
+    async enter() {
+      await s.post("/api/author/code", { email });
+      me.token = (await json(await s.post("/api/author/login", { email, code: s.lastCode() }))).token;
+    },
     works: () => call("GET", "works"),
     series: async (more = {}) => {
       const made = await call("POST", "series", { ...SERIES, ...more });
@@ -175,17 +180,19 @@ describe("sending a chapter", () => {
     assert.deepEqual(await eve.start(other, 1, [5 * MB]), { status: 507, error: "full" });
     assert.equal((await eve.start(other, 1, [2 * MB])).status, 200);
   });
-  test("what is being deleted still counts until it's gone", async (t) => {
+  test("what couldn't be deleted is tried again the day after", async (t) => {
     t.mock.method(console, "error", () => {});
     const s = go(), ada = await author(s), { id: series } = await ada.series(), { id } = await ada.chapter(series, 1, [200]);
     const { delete: works } = s.env.PAGES;
     s.env.PAGES.delete = async () => { throw new Error("no"); };
-    assert.equal((await ada.call("DELETE", `chapter?id=${id}`)).status, 204);
-    assert.equal((await ada.works()).used, MB + 200);
-    assert.deepEqual((await ada.works()).series[0].chapters, []);
+    await ada.call("DELETE", `chapter?id=${id}`);
+    s.wait(30 * DAY);
+    await s.clean();
+    const again = await admin(s);
+    assert.equal((await again.get("works")).used, MB + 200);
     s.env.PAGES.delete = works;
     await s.clean();
-    assert.equal((await ada.works()).used, MB);
+    assert.equal((await again.get("works")).used, MB);
     assert.deepEqual([...s.files.keys()], [`cover/${series}`]);
   });
   test("30 chapters a day", async () => {
@@ -372,19 +379,188 @@ describe("taking something away", () => {
     await s.clean();
     assert.deepEqual([s.count("series"), s.files.size], [0, 0]);
   });
-  test("an author can delete a chapter, a series and the whole account with everything in it", async () => {
-    const { s, ada, series } = await published(), { id } = await ada.chapter(series, 2);
-    assert.equal((await ada.call("DELETE", `chapter?id=${id}`)).status, 204);
-    assert.equal(s.files.size, 3);
-    assert.equal((await ada.call("DELETE", `series?id=${series}`)).status, 204);
-    assert.deepEqual([s.files.size, s.count("series"), s.count("chapters")], [0, 0, 0]);
-    await ada.chapter((await ada.series()).id);
-    assert.equal(s.files.size, 3);
-    assert.equal((await s.call("/api/author", { method: "DELETE", token: ada.token })).status, 200);
-    assert.equal(s.files.size, 3);
+});
+
+describe("what an author deletes", () => {
+  const gone = async (ada) => (await ada.works()).gone;
+  const drop = (ada, kind, id) => ada.call("DELETE", `${kind}?id=${id}`), back = (ada, kind, id) => ada.call("POST", "back", { kind, id });
+
+  test("a chapter stays for 30 days, without readers seeing it, and comes back as it was", async () => {
+    const { s, ada, series, chapter } = await published(), now = Date.now(), { length } = [...s.files.keys()];
+    await ada.chapter(series, 2);
+    assert.deepEqual(await drop(ada, "chapter", chapter), { status: 200, until: now + 30 * DAY });
+    assert.equal(s.files.size, length + 2);
+    assert.deepEqual((await json(await s.call(`/api/originals/series?id=${series}`))).chapters.map(({ number }) => number), [2]);
+    assert.equal((await s.call(`/api/originals/page?chapter=${chapter}&n=1`)).status, 404);
+    assert.deepEqual(await gone(ada), [{ kind: "chapter", id: chapter, title: "The Lighthouse", number: 1, name: "", until: now + 30 * DAY }]);
+    s.wait(29 * DAY);
+    await s.clean();
+    await ada.enter();
+    assert.equal((await back(ada, "chapter", chapter)).status, 204);
+    assert.deepEqual((await json(await s.call(`/api/originals/series?id=${series}`))).chapters.map(({ number }) => number), [2, 1]);
+    assert.deepEqual([await gone(ada), (await back(ada, "chapter", chapter)).status, s.count("bin")], [[], 404, 0]);
+  });
+  test("a series comes back with its chapters, but not with one that was deleted before", async () => {
+    const { s, ada, series, chapter } = await published(), { id: second } = await ada.chapter(series, 2);
+    await drop(ada, "chapter", second);
+    assert.equal((await drop(ada, "series", series)).status, 200);
+    assert.deepEqual([await shelf(s), (await ada.works()).series], [[], []]);
+    // The chapter can only come back into something, so it isn't offered by itself.
+    assert.deepEqual((await gone(ada)).map(({ kind, id, title }) => [kind, id, title]), [["series", series, "The Lighthouse"]]);
+    assert.equal((await back(ada, "chapter", second)).status, 404);
+    assert.equal((await back(ada, "series", series)).status, 204);
+    assert.deepEqual([await titles(s), (await ada.works()).series[0].chapters.map(({ id }) => id), (await gone(ada)).map(({ id }) => id)], [["The Lighthouse"], [chapter], [second]]);
+  });
+  test("is gone for good after 30 days, with its pages", async () => {
+    const { s, ada, series, chapter } = await published();
+    await ada.chapter(series, 2);
+    await drop(ada, "chapter", chapter);
+    s.wait(30 * DAY);
+    await s.clean();
+    assert.deepEqual([s.count("chapters"), s.count("bin"), s.files.size], [1, 0, 3]);
+    await ada.enter();
+    await drop(ada, "series", series);
+    s.wait(30 * DAY);
+    await s.clean();
+    assert.deepEqual([...["series", "chapters", "bin"].map(s.count), s.files.size], [0, 0, 0, 0]);
+  });
+  test("goes with the account", async () => {
+    const { s, ada, series, chapter } = await published();
+    await ada.chapter(series, 2);
+    await s.call("/api/author", { method: "DELETE", token: ada.token });
+    s.sqlite.prepare("INSERT INTO bin SELECT 'chapter', id, state, ? FROM chapters WHERE id = ?").run(Date.now() + 20 * DAY, chapter);
+    s.sqlite.prepare("INSERT INTO bin SELECT 'series', id, state, ? FROM series").run(Date.now() + 20 * DAY);
+    s.sqlite.exec("UPDATE series SET state = 'gone'");
     s.wait(31 * DAY);
     await s.clean();
-    assert.deepEqual([s.files.size, s.count("series"), s.count("chapters")], [0, 0, 0]);
+    assert.deepEqual([...["authors", "series", "chapters", "bin"].map(s.count), s.files.size], [0, 0, 0, 0, 0]);
+  });
+  test("a chapter that was never finished isn't worth keeping", async () => {
+    const { s, ada, series } = await published(), { id } = await ada.start(series, 2), { size } = s.files;
+    await ada.page(id, 1, png(200));
+    assert.equal((await drop(ada, "chapter", id)).status, 204);
+    assert.deepEqual([await gone(ada), s.count("chapters"), s.files.size], [[], 1, size]);
+  });
+  test("its number can be used again, and then it can't come back", async () => {
+    const { ada, series, chapter } = await published();
+    await drop(ada, "chapter", chapter);
+    const { id } = await ada.chapter(series, 1);
+    assert.deepEqual(await back(ada, "chapter", chapter), { status: 409, error: "there" });
+    await ada.call("PUT", "chapter", { id, number: 1.5, name: "" });
+    assert.equal((await back(ada, "chapter", chapter)).status, 204);
+  });
+  test("makes room for something else at once, and needs that room to come back", async () => {
+    const s = go(), ada = await author(s), { id } = await ada.series(), full = Array(6).fill(5 * MB);
+    for (let n = 1; n <= 16; n++) await ada.start(id, n, full);
+    s.sqlite.exec("UPDATE chapters SET state = 'waiting'");
+    await drop(ada, "chapter", 1);
+    assert.equal((await ada.works()).used, 451 * MB);
+    assert.equal((await ada.start(id, 17, full)).status, 200);
+    assert.deepEqual(await back(ada, "chapter", 1), { status: 507, error: "room" });
+    await drop(ada, "chapter", 2);
+    assert.equal((await back(ada, "chapter", 1)).status, 204);
+  });
+  test("but not without end: twice the room of an author at most, with what was deleted", async () => {
+    const s = go(), ada = await author(s), { id } = await ada.series();
+    await ada.start(id, 1, [5 * MB]);
+    s.sqlite.exec("UPDATE chapters SET state = 'waiting', size = 995000000");
+    await drop(ada, "chapter", 1);
+    assert.deepEqual(await ada.start(id, 2, [5 * MB]), { status: 507, error: "full" });
+    assert.equal((await ada.start(id, 2, [3 * MB])).status, 200);
+  });
+  test("a deleted series takes none of the 20 places, and needs one to come back", async () => {
+    const s = go(), ada = await author(s);
+    for (let n = 0; n < 20; n++) await ada.series();
+    await drop(ada, "series", 1);
+    assert.equal((await ada.series()).status, 200);
+    assert.deepEqual(await back(ada, "series", 1), { status: 429, error: "most" });
+  });
+  test("nobody else can bring it back, or see that it was there", async () => {
+    const { s, ada, series } = await published(), eve = await author(s, "eve@example.com");
+    await drop(ada, "series", series);
+    assert.deepEqual([(await back(eve, "series", series)).status, await gone(eve), (await back(ada, "door", series)).status], [404, [], 400]);
+  });
+  test("no way around the admins: what waited still waits, and 18+ is looked at again", async () => {
+    const { s, ada, boss, series, chapter } = await published({ settings: { adult: "true" } });
+    await ada.chapter(series, 2);
+    await drop(ada, "chapter", chapter);
+    await ada.call("PUT", "series", { ...SERIES, id: series, adult: true });
+    await back(ada, "chapter", chapter);
+    assert.deepEqual((await boss.get("works")).waiting.map(({ number }) => number), [1, 2]);
+    await boss.post("works/series", { series, state: "out", note: "Stolen" });
+    s.wait(10 * DAY);
+    await ada.enter();
+    await drop(ada, "series", series);
+    await back(ada, "series", series);
+    assert.equal((await ada.works()).series[0].state, "out");
+    // It was removed ten days ago, so it doesn't get another thirty.
+    await drop(ada, "series", series);
+    s.wait(20 * DAY);
+    await s.clean();
+    assert.equal(s.count("series"), 0);
+  });
+  test("an admin doesn't see what waits or was reported in it meanwhile", async () => {
+    const { s, ada, boss, series } = await published({ settings: { adult: "true" } });
+    await s.post("/api/originals/report", { series, reason: "copied" });
+    await drop(ada, "series", series);
+    const during = await boss.get("works");
+    await back(ada, "series", series);
+    const after = await boss.get("works");
+    assert.deepEqual([during.reports.length, during.series.length, after.reports.length, after.series.length], [0, 0, 1, 1]);
+  });
+  test("an author hears of a deleted series by email, as someone else may have done it", async () => {
+    const { s, ada, series } = await published();
+    await drop(ada, "series", series);
+    const mail = s.mails.at(-1);
+    assert.deepEqual([mail.to, /The Lighthouse/.test(mail.subject), /\d{4}/.test(mail.subject)], [["ada@example.com"], true, true]);
+    assert.ok(!/[{}]/.test(mail.subject + mail.text), mail.text);
+  });
+});
+
+describe("deleting for good", () => {
+  const files = (s) => s.files.size;
+  test("a super admin sees what authors deleted, and can take it away at once", async () => {
+    const { s, ada, boss, series, chapter } = await published(), now = Date.now();
+    await ada.chapter(series, 2);
+    await ada.call("DELETE", `chapter?id=${chapter}`);
+    assert.deepEqual((await boss.get("works")).gone, [{ kind: "chapter", id: chapter, title: "The Lighthouse", pen: "ada", number: 1, name: "", pages: 2, size: 450, until: now + 30 * DAY }]);
+    assert.equal((await boss.post("works/destroy", { kind: "chapter", id: chapter })).status, 204);
+    assert.deepEqual([s.count("chapters"), s.count("bin"), files(s), (await ada.works()).gone], [1, 0, 3, []]);
+    await ada.call("DELETE", `series?id=${series}`);
+    assert.deepEqual((await boss.get("works")).gone.map(({ kind, size, pages }) => [kind, size, pages]), [["series", 450, 2]]);
+    assert.equal((await boss.post("works/destroy", { kind: "series", id: series })).status, 204);
+    assert.deepEqual([...["series", "chapters", "bin"].map(s.count), files(s)], [0, 0, 0, 0]);
+    assert.deepEqual(s.sqlite.prepare("SELECT about, was FROM activity WHERE what = 'work-destroy' ORDER BY id").all().map(Object.values), [["The Lighthouse, chapter 1", "gone"], ["The Lighthouse", "gone"]]);
+  });
+  test("also a manga that an admin removed, but nothing that readers can see", async () => {
+    const { s, boss, series, chapter } = await published();
+    for (const body of [{ kind: "series", id: series }, { kind: "chapter", id: chapter }]) assert.equal((await boss.post("works/destroy", body)).status, 409);
+    assert.equal((await boss.post("works/destroy", { kind: "settings", id: 1 })).status, 400);
+    await boss.post("works/series", { series, state: "out", note: "Stolen" });
+    assert.equal((await boss.post("works/destroy", { kind: "series", id: series })).status, 204);
+    assert.deepEqual([...["series", "chapters"].map(s.count), files(s)], [0, 0, 0]);
+  });
+  test("other admins can't, and aren't told about it", async () => {
+    const { s, ada, boss, series } = await published();
+    await boss.post("add", { email: "helper@example.com" });
+    await boss.post("rights", { id: 1, rights: ["works", "authors"] });
+    await ada.call("DELETE", `series?id=${series}`);
+    const helper = await admin(s, "helper@example.com");
+    assert.equal("gone" in await helper.get("works"), false);
+    assert.equal((await helper.post("works/destroy", { kind: "series", id: series })).status, 403);
+    assert.equal((await helper.post("author/destroy", { id: ada.id })).status, 403);
+    assert.equal(s.count("series"), 1);
+  });
+  test("an author's deleted account with everything in it, and only a deleted one", async () => {
+    const { s, ada, boss } = await published(), eve = await author(s, "eve@example.com");
+    await eve.chapter((await eve.series()).id);
+    assert.equal((await boss.post("author/destroy", { id: ada.id })).status, 409);
+    await s.call("/api/author", { method: "DELETE", token: ada.token });
+    await s.call("/api/author", { method: "DELETE", token: eve.token });
+    assert.equal((await boss.post("author/destroy", { id: ada.id })).status, 204);
+    assert.deepEqual([...["authors", "series", "chapters", "leaving"].map(s.count), files(s)], [1, 1, 1, 1, 3]);
+    assert.deepEqual(s.sqlite.prepare("SELECT about FROM activity WHERE what = 'destroy'").all().map(Object.values), [["ada"]]);
+    assert.equal((await boss.post("author/destroy", { id: ada.id })).status, 409);
   });
 });
 

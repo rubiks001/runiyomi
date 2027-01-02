@@ -2,10 +2,10 @@
 // A chapter says how large its pages are before the first one is sent, and that room is taken at once. So nothing can go over a limit:
 // not the 500 MB of an author, and not the 10 GB that are free for all of them together.
 import { answer, once, read, Refusal, spend } from "./accounts.js";
-import { adminList, needs } from "./admin.js";
+import { adminList, needs, superAdmin } from "./admin.js";
 import { long, notice, who } from "./authors.js";
-import { LEFT } from "./leaving.js";
-import { waitingMail, workMail } from "./mail.js";
+import { LEFT, STAYS } from "./leaving.js";
+import { binMail, waitingMail, workMail } from "./mail.js";
 import { kindOf } from "./pictures.js";
 import { adultOpen, uploadsOpen } from "./plans.js";
 import { genres, isGenre, LANGS } from "./shelves.js";
@@ -72,18 +72,24 @@ const myChapter = async (env, author, id) => {
 
 /** The room an author has taken, or everyone together. Covers count as a whole megabyte, as they can be exchanged. */
 const usedBy = (author) => `((SELECT COALESCE(SUM(size), 0) FROM chapters ${author ? `WHERE series IN (SELECT id FROM series WHERE author = ${author})` : ""}) + ${COVER} * (SELECT COUNT(*) FROM series ${author ? `WHERE author = ${author}` : ""}))`;
+/** The same for an author, without what they deleted. */
+const nowBy = (author) => `((SELECT COALESCE(SUM(size), 0) FROM chapters WHERE state <> 'gone' AND series IN (SELECT id FROM series WHERE author = ${author} AND state <> 'gone')) + ${COVER} * ${seriesOf(author)})`;
+const seriesOf = (author) => `(SELECT COUNT(*) FROM series WHERE author = ${author} AND state <> 'gone')`;
+/** Whether there is room for something. What was deleted stays a while, so together with that it can be twice as much, but not without end. */
+const fits = (author, more) => `${nowBy(author)} + ${more} <= ${AUTHOR} AND ${usedBy(author)} + ${more} <= ${2 * AUTHOR} AND ${usedBy()} + ${more} <= ${EVERYTHING}`;
 const labels = (one) => ({ ...one, genres: one.genres.split(",").filter(Boolean), adult: Boolean(one.adult), ai: Boolean(one.ai) });
 
 async function works(request, env) {
   const { author } = await who(request, env, env.FAST), db = env.ACCOUNTS;
-  const [{ results: series }, { results: chapters }, { results: [{ used }] }] = await db.batch([
+  const [{ results: series }, { results: chapters }, { results: [{ used }] }, { results: gone }] = await db.batch([
     db.prepare("SELECT id, title, about, lang, genres, status, direction, adult, ai, cover, state, note, updated FROM series WHERE author = ? AND state <> 'gone' ORDER BY updated DESC, id DESC").bind(author.id),
     db.prepare("SELECT id, series, number, name, state, note, json_array_length(sizes) AS pages, size, made, opened, reads FROM chapters WHERE state <> 'gone' AND series IN (SELECT id FROM series WHERE author = ? AND state <> 'gone') ORDER BY number DESC, id DESC").bind(author.id),
-    db.prepare(`SELECT ${usedBy("?1")} AS used`).bind(author.id),
+    db.prepare(`SELECT ${nowBy("?1")} AS used`).bind(author.id),
+    db.prepare(binned("b.kind, b.id, s.title, c.number, c.name", "AND s.author = ?")).bind(author.id),
   ]);
   const [open, adult] = await Promise.all([uploadsOpen(env), adultOpen(env)]), lang = new URL(request.url).searchParams.get("lang");
   return answer(200, {
-    open: open && author.state === "yes", adult, used, most: AUTHOR, limits: { page: PAGE, pages: PAGES, chapter: CHAPTER, cover: COVER, side: SIDE, pixels: PIXELS }, genres: genres(lang), langs: LANGS(),
+    open: open && author.state === "yes", adult, used, most: AUTHOR, limits: { page: PAGE, pages: PAGES, chapter: CHAPTER, cover: COVER, side: SIDE, pixels: PIXELS }, genres: genres(lang), langs: LANGS(), gone,
     series: series.map((one) => ({ ...labels(one), chapters: chapters.filter((chapter) => chapter.series === one.id) })),
   });
 }
@@ -103,7 +109,7 @@ async function add(request, env) {
   const author = await publisher(request, env), values = await described(env, await read(request, 12_000)), now = Date.now();
   await spend(env, 3, WRITES);
   const { results: [made] } = await env.ACCOUNTS.prepare(`INSERT INTO series (title, about, lang, genres, status, direction, adult, ai, find, author, since, made)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?10, ?11, ?11 WHERE (SELECT COUNT(*) FROM series WHERE author = ?10) < ${SERIES} AND ${usedBy("?10")} + ${COVER} <= ${AUTHOR} AND ${usedBy()} + ${COVER} <= ${EVERYTHING} RETURNING id`).bind(...values, author.id, now).all();
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?10, ?11, ?11 WHERE ${seriesOf("?10")} < ${SERIES} AND ${fits("?10", COVER)} RETURNING id`).bind(...values, author.id, now).all();
   if (!made) throw new Refusal(429, "most");
   return answer(200, { id: made.id });
 }
@@ -117,6 +123,7 @@ async function change(request, env, context) {
     db.prepare("UPDATE series SET title = ?, about = ?, lang = ?, genres = ?, status = ?, direction = ?, adult = ?, ai = ?, find = ? WHERE id = ? AND state = 'ok'").bind(...values, old.id),
     // Every 18+ series is looked at by an admin, so this one starts over.
     db.prepare("UPDATE chapters SET state = 'waiting', since = ? WHERE ? AND series = ? AND state = 'open' RETURNING number").bind(Date.now(), Number(again), old.id),
+    db.prepare("UPDATE bin SET was = 'waiting' WHERE ? AND kind = 'chapter' AND was = 'open' AND id IN (SELECT id FROM chapters WHERE series = ?)").bind(Number(again), old.id),
   ]);
   if (results.length) tellAdmin(env, context, { title: values[0], pen: author.pen, number: Math.min(...results.map((one) => one.number)) });
   return answer(204);
@@ -157,18 +164,17 @@ async function begin(request, env, context) {
   const size = sizes.reduce((all, one) => all + one, 0);
   if (size > CHAPTER || sizes.some((one) => one > PAGE)) throw new Refusal(413, "large");
   if (await db.prepare(`SELECT 1 AS there WHERE ${SENT}`).bind(series.id, at, 0).first()) throw new Refusal(409, "there");
-  const room = { own: `${usedBy("?8")} + ?5 <= ${AUTHOR}`, all: `${usedBy()} + ?5 <= ${EVERYTHING}` };
   await spend(env, 5, WRITES);
   await once(request, env, "chapter", { who: author.id, reason: "chapters" });
   const [{ results: [made] }, { results: old }] = await db.batch([
-    db.prepare(`INSERT INTO chapters (series, number, name, sizes, size, made, since) SELECT ?1, ?2, ?4, ?6, ?5, ?7, ?7 WHERE NOT ${SENT} AND ${room.own} AND ${room.all} RETURNING id`)
+    db.prepare(`INSERT INTO chapters (series, number, name, sizes, size, made, since) SELECT ?1, ?2, ?4, ?6, ?5, ?7, ?7 WHERE NOT ${SENT} AND ${fits("?8", "?5")} RETURNING id`)
       .bind(series.id, at, 0, name, size, JSON.stringify(sizes), now, author.id),
     db.prepare(`UPDATE chapters SET state = 'gone' WHERE series = ?1 AND number = ?2 AND state = 'up'
       AND id < (SELECT MAX(id) FROM chapters WHERE series = ?1 AND number = ?2 AND state = 'up') RETURNING id`).bind(series.id, at),
   ]);
   if (old.length) context.waitUntil(emptyBin(env));
   if (made) return answer(200, { id: made.id });
-  const { used } = await db.prepare(`SELECT ${usedBy("?1")} AS used`).bind(author.id).first();
+  const { used } = await db.prepare(`SELECT ${nowBy("?1")} AS used`).bind(author.id).first();
   throw new Refusal(507, used + size > AUTHOR ? "room" : "full");
 }
 
@@ -230,32 +236,69 @@ async function rename(request, env) {
 
 // ---- Deleting ----
 
+/** What was deleted and can come back, with when it's gone for good. A chapter of a deleted series comes back with that, so it isn't there itself. */
+const binned = (what, more = "") => `SELECT ${what}, b.at + ${STAYS} AS until FROM bin b LEFT JOIN chapters c ON b.kind = 'chapter' AND c.id = b.id JOIN series s ON s.id = COALESCE(c.series, b.id) JOIN authors a ON a.id = s.author
+  WHERE (b.kind = 'series' OR (c.id IS NOT NULL AND s.state <> 'gone')) ${more} ORDER BY b.at DESC, b.id DESC LIMIT 300`;
+const KINDS = { series: "series", chapter: "chapters" };
+const inBin = (kind, id) => `EXISTS (SELECT 1 FROM bin WHERE kind = '${kind}' AND id = ${id})`;
+
+/** Takes it from readers at once, and from us in thirty days. What an admin had refused or removed has had some of them already. */
+async function toBin(env, kind, id) {
+  const table = KINDS[kind], db = env.ACCOUNTS, [{ results: [kept] }] = await db.batch([
+    db.prepare(`INSERT OR IGNORE INTO bin SELECT '${kind}', id, state, CASE WHEN state IN ('no', 'out') THEN since ELSE ${Date.now()} END FROM ${table} WHERE id = ? AND state NOT IN ('up', 'gone') RETURNING at`).bind(id),
+    db.prepare(`UPDATE ${table} SET state = 'gone' WHERE id = ?`).bind(id),
+  ]);
+  return kept && kept.at + STAYS;
+}
 /** Also works while uploading is closed: what someone made is theirs to take back. */
 async function dropChapter(request, env, context) {
   const { id } = await myChapter(env, await pen(request, env), asked(request, "id"));
-  await env.ACCOUNTS.prepare("UPDATE chapters SET state = 'gone' WHERE id = ?").bind(id).run();
+  const until = await toBin(env, "chapter", id);
+  if (until) return answer(200, { until });
   context.waitUntil(emptyBin(env));
   return answer(204);
 }
 async function dropSeries(request, env, context) {
-  const { id } = await mine(env, await pen(request, env), asked(request, "id"));
-  await env.ACCOUNTS.prepare("UPDATE series SET state = 'gone' WHERE id = ?").bind(id).run();
-  context.waitUntil(emptyBin(env));
-  return answer(204);
+  const { id, title } = await mine(env, await pen(request, env), asked(request, "id")), until = await toBin(env, "series", id);
+  if (!until) throw unknown();
+  const to = await env.ACCOUNTS.prepare(AUTHOR_OF).bind(id).first();
+  // In case it was someone else.
+  if (to?.email) context.waitUntil(notice(env, () => binMail(env, to.email, to.lang, { title, until })));
+  return answer(200, { until });
+}
+
+/** Brings back what its author deleted, as it was. */
+async function back(request, env) {
+  const author = await pen(request, env), { kind, id } = await read(request), db = env.ACCOUNTS;
+  if (!Object.hasOwn(KINDS, String(kind)) || !Number.isInteger(id)) throw wrong();
+  const one = await db.prepare(kind === "series" ? `SELECT (SELECT COALESCE(SUM(size), 0) FROM chapters WHERE series = s.id AND state <> 'gone') + ${COVER} AS size FROM series s WHERE id = ? AND author = ? AND state = 'gone' AND ${inBin(kind, "s.id")}`
+    : `SELECT c.size, c.series, c.number, b.was FROM chapters c JOIN series s ON s.id = c.series JOIN bin b ON b.kind = 'chapter' AND b.id = c.id WHERE c.id = ? AND s.author = ? AND c.state = 'gone' AND s.state <> 'gone'`).bind(id, author.id).first();
+  if (!one) throw unknown();
+  await spend(env, 3, WRITES);
+  const table = KINDS[kind], room = `${nowBy("?4")} + ?5 <= ${AUTHOR}`, free = kind === "series" ? `${seriesOf("?4")} < ${SERIES}` : one.was === "no" ? "?1 = ?1 AND ?2 = ?2" : `NOT ${TAKEN}`;
+  const [{ results: [done] }] = await db.batch([
+    db.prepare(`UPDATE ${table} SET state = (SELECT was FROM bin WHERE kind = '${kind}' AND id = ?3) WHERE id = ?3 AND state = 'gone' AND ${inBin(kind, "?3")} AND ${room} AND ${free} RETURNING id`)
+      .bind(one.series ?? 0, one.number ?? 0, id, author.id, one.size),
+    db.prepare(`DELETE FROM bin WHERE kind = '${kind}' AND id = ?1 AND EXISTS (SELECT 1 FROM ${table} WHERE id = ?1 AND state <> 'gone')`).bind(id),
+  ]);
+  if (done) return answer(204);
+  const { fit } = await db.prepare(`SELECT ${nowBy("?1")} + ?2 <= ${AUTHOR} AS fit`).bind(author.id, one.size).first();
+  throw !fit ? new Refusal(507, "room") : kind === "series" ? new Refusal(429, "most") : new Refusal(409, "there");
 }
 
 /** Deletes the files first and what we know about them last, so that files still count for as long as they're there. */
 export async function emptyBin(env) {
-  const db = env.ACCOUNTS, remove = (table, ids) => db.prepare(`DELETE FROM ${table} WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids));
+  const db = env.ACCOUNTS, remove = (table, ids, more = "") => db.prepare(`DELETE FROM ${table} WHERE ${more}id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids));
   try {
     for (let round = 0; round < 4; round++) {
-      const { results } = await db.prepare("SELECT c.id, json_array_length(sizes) AS pages FROM chapters c LEFT JOIN series s ON s.id = series WHERE c.state = 'gone' OR s.id IS NULL OR s.state = 'gone' LIMIT 50").all();
+      const { results } = await db.prepare(`SELECT c.id, json_array_length(sizes) AS pages FROM chapters c LEFT JOIN series s ON s.id = series WHERE s.id IS NULL OR (c.state = 'gone' AND NOT ${inBin("chapter", "c.id")}) OR (s.state = 'gone' AND NOT ${inBin("series", "s.id")}) LIMIT 50`).all();
       if (!results.length) break;
       const keys = results.flatMap(({ id, pages }) => Array.from({ length: pages }, (_, at) => pageKey(id, at + 1)));
       for (let at = 0; at < keys.length; at += 1000) await env.PAGES.delete(keys.slice(at, at + 1000));
-      await remove("chapters", results.map((one) => one.id)).run();
+      const ids = results.map((one) => one.id);
+      await db.batch([remove("chapters", ids), remove("bin", ids, "kind = 'chapter' AND ")]);
     }
-    const { results } = await db.prepare("SELECT id FROM series WHERE state = 'gone' AND NOT EXISTS (SELECT 1 FROM chapters WHERE series = series.id) LIMIT 500").all(), ids = results.map((one) => one.id);
+    const { results } = await db.prepare(`SELECT id FROM series WHERE state = 'gone' AND NOT ${inBin("series", "series.id")} AND NOT EXISTS (SELECT 1 FROM chapters WHERE series = series.id) LIMIT 500`).all(), ids = results.map((one) => one.id);
     if (!ids.length) return;
     await env.PAGES.delete(ids.map(coverKey));
     await db.batch([db.prepare("DELETE FROM reports WHERE series IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)), remove("series", ids)]);
@@ -266,6 +309,7 @@ export async function emptyBin(env) {
 export async function cleanWorks(env) {
   const now = Date.now(), db = env.ACCOUNTS, old = now - KEEP;
   await db.batch([
+    db.prepare("DELETE FROM bin WHERE at <= ?1 OR (kind = 'series' AND id IN (SELECT s.id FROM series s LEFT JOIN authors a ON a.id = s.author WHERE a.id IS NULL OR (a.state = 'out' AND decided <= ?1)))").bind(now - STAYS),
     db.prepare("UPDATE chapters SET state = 'gone' WHERE (state = 'up' AND made <= ?) OR (state = 'no' AND since <= ?)").bind(now - DAY, old),
     db.prepare("UPDATE series SET state = 'gone' WHERE state <> 'gone' AND ((state = 'out' AND since <= ?1) OR NOT EXISTS (SELECT 1 FROM authors WHERE id = author AND (state <> 'out' OR decided > ?1)))").bind(old),
     db.prepare("DELETE FROM reports WHERE closed <= ?").bind(old),
@@ -275,35 +319,36 @@ export async function cleanWorks(env) {
 
 // ---- What admins see and decide ----
 
+const OF_BIN = (sum) => `(SELECT COALESCE(${sum}, 0) FROM chapters WHERE CASE b.kind WHEN 'chapter' THEN id = b.id ELSE series = b.id AND state <> 'gone' END)`;
 const ABOUT = "s.title, s.adult, s.ai, s.lang, s.cover, a.pen";
 async function desk(request, env) {
-  await needs(request, env, "works");
-  const db = env.ACCOUNTS;
-  const [{ results: waiting }, { results: told }, { results: series }, { results: [{ used }] }] = await db.batch([
+  const me = await needs(request, env, "works"), db = env.ACCOUNTS;
+  const [{ results: waiting }, { results: told }, { results: series }, { results: [{ used }] }, { results: gone }] = await db.batch([
     db.prepare(`SELECT c.id, c.number, c.name, json_array_length(c.sizes) AS pages, c.size, c.since, s.id AS series, s.about, ${ABOUT}, NOT ${SEEN("s.author = a.id")} AS first
       FROM chapters c JOIN series s ON s.id = c.series JOIN authors a ON a.id = s.author WHERE c.state = 'waiting' AND s.state = 'ok' AND a.state = 'yes' AND a.door NOT IN ${LEFT} ORDER BY s.id, c.number LIMIT 200`),
-    db.prepare(`SELECT r.id, r.series, r.reason, r.note, r.made, c.number, r.chapter, s.state, ${ABOUT} FROM reports r JOIN series s ON s.id = r.series JOIN authors a ON a.id = s.author LEFT JOIN chapters c ON c.id = r.chapter WHERE closed IS NULL ORDER BY r.id LIMIT 300`),
+    db.prepare(`SELECT r.id, r.series, r.reason, r.note, r.made, c.number, r.chapter, s.state, ${ABOUT} FROM reports r JOIN series s ON s.id = r.series JOIN authors a ON a.id = s.author LEFT JOIN chapters c ON c.id = r.chapter WHERE closed IS NULL AND s.state <> 'gone' ORDER BY r.id LIMIT 300`),
     db.prepare(`SELECT s.id, s.state, s.note, s.updated, ${ABOUT}, CASE WHEN a.door IN ${LEFT} THEN 'leaving' ELSE a.state END AS author, COUNT(c.id) AS chapters, COALESCE(SUM(c.reads), 0) AS reads, COALESCE(SUM(c.size), 0) AS size
       FROM series s JOIN authors a ON a.id = s.author LEFT JOIN chapters c ON c.series = s.id AND c.state <> 'gone' WHERE s.state <> 'gone' GROUP BY s.id ORDER BY s.updated DESC, s.id DESC LIMIT 300`),
     db.prepare(`SELECT ${usedBy()} AS used`),
+    db.prepare(binned(`b.kind, b.id, s.title, a.pen, c.number, c.name, ${OF_BIN("SUM(json_array_length(sizes))")} AS pages, ${OF_BIN("SUM(size)")} AS size`)),
   ]);
   const flags = (one) => ({ ...one, adult: Boolean(one.adult), ai: Boolean(one.ai) });
   const reports = Object.values(Object.groupBy(told, (one) => one.series)).map((all) => {
     const { series: id, title, pen: by, state, adult, cover } = all[0];
     return { series: id, title, pen: by, state, adult: Boolean(adult), cover, all: all.map(({ id: report, reason, note, made, number: at, chapter }) => ({ id: report, reason, note, made, number: at, chapter })) };
   });
-  return answer(200, { waiting: waiting.map((one) => ({ ...flags(one), first: Boolean(one.first) })), reports, series: series.map(flags), used, most: EVERYTHING, open: await uploadsOpen(env), adult: await adultOpen(env) });
+  return answer(200, { waiting: waiting.map((one) => ({ ...flags(one), first: Boolean(one.first) })), reports, series: series.map(flags), used, most: EVERYTHING, open: await uploadsOpen(env), adult: await adultOpen(env), ...(me.super && { gone }) });
 }
 
 async function one(request, env) {
-  await needs(request, env, "works");
+  const me = await needs(request, env, "works");
   const db = env.ACCOUNTS, id = asked(request, "series");
   const [{ results: [series] }, { results: chapters }] = await db.batch([
     db.prepare(`SELECT s.id, s.about, s.genres, s.status, s.direction, s.state, s.note, ${ABOUT} FROM series s JOIN authors a ON a.id = s.author WHERE s.id = ? AND s.state <> 'gone'`).bind(id),
     db.prepare("SELECT id, number, name, state, note, json_array_length(sizes) AS pages, size, since, reads FROM chapters WHERE series = ? AND state NOT IN ('gone', 'up') ORDER BY number DESC, id DESC").bind(id),
   ]);
   if (!series) throw unknown();
-  return answer(200, { ...labels(series), chapters });
+  return answer(200, { ...labels(series), chapters, ...(me.super && { super: true }) });
 }
 async function adminPage(request, env) {
   await needs(request, env, "works");
@@ -376,9 +421,25 @@ async function closeReports(request, env) {
   return answer(204);
 }
 
+/** Deletes something for good now, which its author or an admin had taken from readers before. */
+async function destroy(request, env, context) {
+  const me = await superAdmin(request, env), { kind, id } = await read(request), db = env.ACCOUNTS;
+  if (!Object.hasOwn(KINDS, String(kind)) || !Number.isInteger(id)) throw wrong();
+  const table = KINDS[kind], here = `id = ?2 AND (${inBin(kind, "?2")}${kind === "series" ? " OR state = 'out'" : ""})`;
+  const name = kind === "series" ? "title" : "(SELECT title FROM series WHERE id = chapters.series) || ', chapter ' || printf('%.9g', number)";
+  const [, { results: [done] }] = await db.batch([
+    db.prepare(`${log(env, me, "work-destroy")}, ${name}, state, NULL FROM ${table} WHERE ${here}`).bind(me.email, id),
+    db.prepare(`UPDATE ${table} SET state = 'gone' WHERE ${here.replaceAll("?2", "?1")} RETURNING id`).bind(id),
+    db.prepare(`DELETE FROM bin WHERE kind = '${kind}' AND id = ?`).bind(id),
+  ]);
+  if (!done) throw new Refusal(409, "changed");
+  context.waitUntil(emptyBin(env));
+  return answer(204);
+}
+
 export const WORK_ROUTES = {
   "GET /api/author/works": works, "POST /api/author/series": add, "PUT /api/author/series": change, "DELETE /api/author/series": dropSeries, "GET /api/author/cover": myCover, "PUT /api/author/cover": setCover,
-  "POST /api/author/chapter": begin, "PUT /api/author/chapter": rename, "DELETE /api/author/chapter": dropChapter, "GET /api/author/page": myPage, "PUT /api/author/page": setPage, "POST /api/author/done": done,
+  "POST /api/author/chapter": begin, "PUT /api/author/chapter": rename, "DELETE /api/author/chapter": dropChapter, "GET /api/author/page": myPage, "PUT /api/author/page": setPage, "POST /api/author/done": done, "POST /api/author/back": back,
   "GET /api/admin/works": desk, "GET /api/admin/work": one, "GET /api/admin/page": adminPage, "GET /api/admin/cover": adminCover,
-  "POST /api/admin/works/decide": decide, "POST /api/admin/works/series": decideSeries, "POST /api/admin/works/adult": label, "POST /api/admin/works/reports": closeReports,
+  "POST /api/admin/works/decide": decide, "POST /api/admin/works/series": decideSeries, "POST /api/admin/works/adult": label, "POST /api/admin/works/reports": closeReports, "POST /api/admin/works/destroy": destroy,
 };

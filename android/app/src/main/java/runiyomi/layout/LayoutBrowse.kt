@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -58,8 +59,8 @@ import kotlin.math.absoluteValue
 /** How many sources are next to each other. With one they are rows, which look like those of [browseRow]. */
 internal val AppLayout.sourcesPerRow: Int
     get() = when (this) {
-        AppLayout.CLASSIC, AppLayout.INDEX, AppLayout.DECK -> 1
-        AppLayout.SPOTLIGHT, AppLayout.PANELS, AppLayout.POSTER, AppLayout.GLASS -> 2
+        AppLayout.CLASSIC, AppLayout.INDEX, AppLayout.DECK, AppLayout.BOOKCASE, AppLayout.MAGAZINE -> 1
+        AppLayout.SPOTLIGHT, AppLayout.PANELS, AppLayout.POSTER, AppLayout.GLASS, AppLayout.MOSAIC -> 2
         AppLayout.SHELF -> 3
     }
 
@@ -77,7 +78,7 @@ internal fun Modifier.browseRow(layout: AppLayout): Modifier {
             .background(colors.card)
         AppLayout.POSTER -> padding(horizontal = 12.dp, vertical = 4.dp).clip(MaterialTheme.shapes.large)
             .background(colors.surfaceContainerHigh)
-        AppLayout.INDEX -> listRow(layout, isFirst = false, isLast = false)
+        AppLayout.INDEX, AppLayout.BOOKCASE, AppLayout.MOSAIC, AppLayout.MAGAZINE -> listRow(layout, isFirst = false, isLast = false)
         AppLayout.DECK -> padding(
             start = 16.dp,
             end = 16.dp,
@@ -137,6 +138,7 @@ internal fun SourceTiles(
                 AppLayout.SHELF -> ShelfTile(tile)
                 AppLayout.POSTER -> PosterTile(tile)
                 AppLayout.GLASS -> GlassTile(tile)
+                AppLayout.MOSAIC -> PlainTile(tile)
                 else -> PanelTile(tile)
             }
         }
@@ -275,6 +277,19 @@ private fun RowScope.GlassTile(tile: Tile) {
 }
 
 @Composable
+private fun RowScope.PlainTile(tile: Tile) {
+    Column(Modifier.weight(1f).clip(TileShape).background(MaterialTheme.colorScheme.tile).then(tile.tap)) {
+        Row(Modifier.padding(start = 14.dp, top = 6.dp, end = 4.dp)) {
+            SourceIcon(tile.source, Modifier.padding(top = 8.dp).size(44.dp).clip(ChipShape))
+            Spacer(Modifier.weight(1f))
+            tile.pin()
+        }
+        TileTexts(tile, Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp))
+        Box(Modifier.heightIn(min = 48.dp).padding(start = 2.dp), contentAlignment = Alignment.CenterStart) { tile.latest() }
+    }
+}
+
+@Composable
 private fun BoxScope.HugeIcon(source: Source) {
     Box(Modifier.matchParentSize().clipToBounds(), contentAlignment = Alignment.Center) {
         SourceIcon(
@@ -323,6 +338,20 @@ internal fun BrowseHeader(
     modifier: Modifier = Modifier,
     action: @Composable RowScope.() -> Unit = {},
 ) {
+    if (layout == AppLayout.MAGAZINE) {
+        Row(
+            modifier = modifier
+                .padding(start = 16.dp, end = 16.dp, top = 18.dp)
+                .topRule(headRule)
+                .fillMaxWidth()
+                .padding(top = 12.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            action()
+        }
+        return
+    }
     Row(modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         DayHeader(layout, text, Modifier)
         Spacer(Modifier.weight(1f))
@@ -340,14 +369,23 @@ internal fun LayoutTabs(layout: AppLayout, tabs: List<Pair<String, Int?>>, state
     val colors = MaterialTheme.colorScheme
     val isDark = colors.background.luminance() < 0.5f
     val isPanels = layout == AppLayout.PANELS
-    val shape: Shape = if (isPanels) Slanted else CircleShape
+    val shape: Shape = when (layout) {
+        AppLayout.PANELS -> Slanted
+        AppLayout.MOSAIC -> ChipShape
+        // A book on the board, and a line below the words
+        AppLayout.BOOKCASE -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+        AppLayout.MAGAZINE -> RoundedCornerShape(0.dp)
+        else -> CircleShape
+    }
+    val isMagazine = layout == AppLayout.MAGAZINE
     val marker = when {
-        isPanels -> colors.ink
+        isPanels || layout == AppLayout.MOSAIC -> colors.ink
         layout == AppLayout.POSTER -> colors.onBackground
         else -> colors.primaryContainer
     }
     val onMarker = when {
-        isPanels -> colors.onInk
+        isPanels || layout == AppLayout.MOSAIC -> colors.onInk
+        isMagazine -> colors.onBackground
         layout == AppLayout.POSTER -> colors.background
         else -> colors.onPrimaryContainer
     }
@@ -355,7 +393,12 @@ internal fun LayoutTabs(layout: AppLayout, tabs: List<Pair<String, Int?>>, state
         AppLayout.GLASS -> Modifier.floating(CircleShape, isDark) { 0.3f }.background(colors.card, CircleShape)
             .background(glassSheen(isDark), CircleShape).border(1.dp, glassEdge(isDark), CircleShape)
         AppLayout.PANELS -> Modifier.border(panelLine, lineColor).background(colors.card)
-        AppLayout.POSTER -> Modifier
+        AppLayout.POSTER, AppLayout.MAGAZINE -> Modifier
+        AppLayout.MOSAIC -> Modifier.background(colors.tile, MaterialTheme.shapes.medium)
+        AppLayout.BOOKCASE -> Modifier.drawBehind {
+            val thick = 6.dp.toPx()
+            drawRect(colors.secondaryContainer, Offset(0f, size.height - thick), size.copy(height = thick))
+        }
         else -> Modifier.background(colors.card, CircleShape)
     }
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -364,12 +407,23 @@ internal fun LayoutTabs(layout: AppLayout, tabs: List<Pair<String, Int?>>, state
             .fillMaxWidth()
             .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
             .then(track)
-            .padding(if (isPanels) panelLine else 4.dp)
+            .padding(
+                when (layout) {
+                    AppLayout.PANELS -> PaddingValues(panelLine)
+                    AppLayout.BOOKCASE -> PaddingValues(start = 8.dp, end = 8.dp, bottom = 6.dp)
+                    else -> PaddingValues(4.dp)
+                },
+            )
             .drawBehind {
                 val tab = Size(size.width / tabs.size, size.height)
                 val at = (state.currentPage + state.currentPageOffsetFraction) * tab.width
                 translate(left = if (isLtr) at else size.width - tab.width - at) {
-                    drawOutline(shape.createOutline(tab, layoutDirection, this), marker)
+                    if (isMagazine) {
+                        val thick = 4.dp.toPx()
+                        drawRect(colors.primary, Offset(tab.width * 0.2f, tab.height - thick), Size(tab.width * 0.6f, thick))
+                    } else {
+                        drawOutline(shape.createOutline(tab, layoutDirection, this), marker)
+                    }
                 }
             }
             .selectableGroup(),

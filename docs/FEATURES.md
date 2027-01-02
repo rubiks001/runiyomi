@@ -142,6 +142,12 @@ Added in 0.15.0:
 
 Added in 1.0.0:
 
+- Three new layouts, which makes eleven. Nobody's layout changes by itself
+  - Bookcase: every category is a shelf with the spines of its books, in the colours of their covers and thicker the longer the
+    series is. What you are reading shows its cover, with a button to go on. History is a pile of books
+  - Mosaic: tiles of different sizes. The biggest one is what you are reading, next to it is how many new chapters there are, and
+    the bar at the bottom is made of tiles too
+  - Magazine: what you are reading is the cover story, and the rest is a list of contents with the number of chapters left to read
 - Translation in the reader. Translate in the menu at the bottom gets an add-on once, "Transight for Runiyomi", and asks for the
   language. The words are then replaced in their place, and a tap on Translate shows the original again. It works on the phone, or
   with an own key for Claude, ChatGPT, Gemini or DeepSeek
@@ -226,6 +232,7 @@ Added in 0.16.0:
   removed. If both already have a library, Runiyomi asks what to do. It makes a normal backup before the first change, and
   asks again before most of a library would go. One older copy can be brought back
 - Signing out or deleting the account, in the app or on the website. A deleted account stays for 30 days: signing in again brings it back, and an email says so, in case someone else did it. After that everything in it is removed
+- What authors delete, a chapter or a whole manga, stays for 30 days too: readers stop seeing it at once, and the author page has "Bring it back". A deleted manga is also told by email
 - The server can't be overloaded: every save, sign-in and email has a limit for each person, each place and everyone
   together, and accounts that weren't used for two years are removed (site/accounts.js, with its tests in site/test)
 - A privacy page on the website, in all eleven languages

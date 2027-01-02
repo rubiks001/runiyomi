@@ -51,7 +51,7 @@
       "Keep the pages you love in one place, sorted by manga. Zoom, crop, rotate, rename, share or delete them."
     ],
     [
-      "Eight layouts",
+      "Eleven layouts",
       "Start with Spotlight, where what you’re reading comes first, or pick the classic look, big covers, bookshelves, manga panels or frosted glass. Everything works the same in each one."
     ],
     [
@@ -92,6 +92,9 @@
     "Index layout: a list of titles with their reading progress",
     "Deck layout: one large cover at a time",
     "Glass layout: new chapters behind a frosted bar",
+    "Bookcase layout: books side by side on boards, and what you are reading shows its cover",
+    "Mosaic layout: covers as tiles in different sizes",
+    "Magazine layout: what you are reading as the cover story, with a list of contents below",
     "A manga’s page in the colours of its cover",
     "History in Panels: comic panels with slanted labels",
     "History in Poster: wide covers with a button to go on reading",
@@ -302,7 +305,7 @@
       ],
       [
         "If you publish manga",
-        "An author account is separate from the one for reading. When you ask to publish, I keep your pen name, your link, what you write about your manga, your language, and your email address so that I can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, readers stop seeing your manga at once, and all of this is gone after 30 days, unless you bring it back before then. Two things stay: for a year, the admins’ record of their decisions, with your pen name and my messages to you, and, if I declined or shut you out, a scrambled form of your sign-in, so that I recognise you. Your covers and pages are stored at Cloudflare until you delete them."
+        "An author account is separate from the one for reading. When you ask to publish, I keep your pen name, your link, what you write about your manga, your language, and your email address so that I can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, readers stop seeing your manga at once, and all of this is gone after 30 days, unless you bring it back before then. Two things stay: for a year, the admins’ record of their decisions, with your pen name and my messages to you, and, if I declined or shut you out, a scrambled form of your sign-in, so that I recognise you. Your covers and pages are stored at Cloudflare until you delete them, and for 30 more days, so that you can bring them back."
       ],
       [
         "If you donate",
@@ -581,11 +584,18 @@
     "change": "Change",
     "view": "View pages",
     "delete": "Delete",
-    "sure_chapter": "Delete chapter {number}? This can’t be undone.",
-    "sure_series": "Delete “{title}” with all its chapters? This can’t be undone.",
+    "sure_chapter": "Delete chapter {number}? Readers stop seeing it at once. You can bring it back for 30 days.",
+    "sure_series": "Delete “{title}” with all its chapters? Readers stop seeing it at once. You can bring it back for 30 days.",
     "sent_open": "Chapter {number} is out. Readers can see it now.",
     "sent_waiting": "Chapter {number} is sent. An admin looks at it, and you get an email.",
-    "deleted": "Deleted.",
+    "sure_up": "Delete chapter {number}? It was never finished, so it can’t be brought back.",
+    "deleted": "Deleted. You can bring it back until {date}.",
+    "deleted_now": "Deleted.",
+    "bin": "Recently deleted",
+    "bin_hint": "You can bring this back until the date next to it. After that it’s gone for good.",
+    "bin_until": "Until {date}",
+    "bin_back": "Bring it back",
+    "bin_done": "It’s back, as it was before.",
     "out": "I removed this manga, so readers can’t see it.",
     "retry": "Try again",
     "e_picture": "“{name}” isn’t a picture that can be opened.",

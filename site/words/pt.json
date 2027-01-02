@@ -51,7 +51,7 @@
       "Guarde em um só lugar as páginas que você ama, organizadas por mangá. Amplie, corte, gire, renomeie, compartilhe ou apague."
     ],
     [
-      "Oito layouts",
+      "Onze layouts",
       "Comece com o Spotlight, em que aparece primeiro o que você está lendo, ou escolha o visual clássico, capas grandes, estantes, quadros de mangá ou vidro fosco. Tudo funciona igual em cada um."
     ],
     [
@@ -92,6 +92,9 @@
     "Layout Index: uma lista de títulos com o progresso de leitura",
     "Layout Deck: uma capa grande por vez",
     "Layout Glass: novos capítulos atrás de uma barra fosca",
+    "Layout Bookcase: livros lado a lado nas prateleiras, e o que você está lendo mostra a capa",
+    "Layout Mosaic: capas como peças de tamanhos diferentes",
+    "Layout Magazine: o que você está lendo como matéria de capa, com um sumário embaixo",
     "A página de um mangá nas cores da sua capa",
     "Histórico no Panels: quadros com etiquetas inclinadas",
     "Histórico no Poster: capas largas com um botão para continuar lendo",
@@ -302,7 +305,7 @@
       ],
       [
         "Se você publica mangá",
-        "A conta de autor é separada da conta de leitura. Quando você pede para publicar, guardo seu nome artístico, seu link, o que você escreve sobre o seu mangá, seu idioma e seu e-mail, para que eu possa responder. Só os administradores do Runiyomi veem isso. Os leitores verão seu nome artístico quando você publicar. Contas de autor que nunca foram aceitas são removidas depois de 90 dias sem uso. Se você excluir a sua, os leitores deixam de ver seus mangás na hora, e tudo isso some depois de 30 dias, a menos que você a recupere antes. Duas coisas ficam: por um ano, o registro das decisões dos administradores, com seu nome artístico e minhas mensagens para você, e, se recusei seu pedido ou excluí você, uma forma embaralhada do seu acesso, para eu reconhecer você. Suas capas e páginas ficam guardadas na Cloudflare até você apagá-las."
+        "A conta de autor é separada da conta de leitura. Quando você pede para publicar, guardo seu nome artístico, seu link, o que você escreve sobre o seu mangá, seu idioma e seu e-mail, para que eu possa responder. Só os administradores do Runiyomi veem isso. Os leitores verão seu nome artístico quando você publicar. Contas de autor que nunca foram aceitas são removidas depois de 90 dias sem uso. Se você excluir a sua, os leitores deixam de ver seus mangás na hora, e tudo isso some depois de 30 dias, a menos que você a recupere antes. Duas coisas ficam: por um ano, o registro das decisões dos administradores, com seu nome artístico e minhas mensagens para você, e, se recusei seu pedido ou excluí você, uma forma embaralhada do seu acesso, para eu reconhecer você. Suas capas e páginas ficam guardadas na Cloudflare até você apagá-las, e por mais 30 dias, para que você possa recuperá-las."
       ],
       [
         "Se você doa",
@@ -484,14 +487,15 @@
   "news": [
     "Traduza as páginas que você lê: toque em “Traduzir” no leitor, instale uma vez um pequeno complemento e escolha seu idioma. É grátis e funciona no celular, ou com sua própria chave de IA",
     "Segure uma página e escolha “Texto” para ler e copiar as palavras, com a tradução embaixo",
+    "Três novos layouts: Bookcase com as lombadas dos seus livros, Mosaic com blocos de todos os tamanhos e Magazine com uma matéria de capa. O seu continua igual até você mudar em Configurações → Aparência",
     "Pedir para publicar seu mangá voltou a funcionar depois de entrar com o Google. O código é verificado na hora, e o formulário diz o que ainda falta",
     "O Runiyomi Originals agora tem uma página no site, e você pode compartilhar cada mangá",
     "Relate um problema pelo app e veja ali quando foi resolvido. Se o app fechar sozinho ou travar, ele pergunta se pode me enviar o registro",
     "“Perguntas e respostas”, em “Mais”, explica cada parte do app, com busca",
     "Você pode desligar minhas mensagens em Configurações → Mensagens e perguntas",
     "O que você baixou agora fica até você apagar, mesmo que a fonte tire o capítulo do ar ou mude o endereço dele",
-    "Se sua conta for excluída por engano ou por outra pessoa, você pode entrar de novo em até 30 dias e recuperá-la",
-    "Corrigido: uma biblioteca vazia podia ficar carregando para sempre",
+    "Se sua conta for excluída por engano ou por outra pessoa, você pode entrar de novo em até 30 dias e recuperá-la. Autores também podem recuperar os mangás e capítulos que excluíram",
+    "Corrigido: uma biblioteca vazia podia ficar carregando para sempre, e em celulares mais antigos faltavam algumas capas dos seus próprios arquivos",
     "Quer apoiar meu trabalho? “Apoie quem cria o Runiyomi” agora está em “Mais”"
   ],
   "authors": {
@@ -595,11 +599,18 @@
     "change": "Mudar",
     "view": "Ver páginas",
     "delete": "Excluir",
-    "sure_chapter": "Excluir o capítulo {number}? Não dá para desfazer.",
-    "sure_series": "Excluir “{title}” com todos os capítulos? Não dá para desfazer.",
+    "sure_chapter": "Excluir o capítulo {number}? Os leitores deixam de vê-lo na hora. Você pode recuperá-lo por 30 dias.",
+    "sure_series": "Excluir “{title}” com todos os capítulos? Os leitores deixam de vê-lo na hora. Você pode recuperá-lo por 30 dias.",
     "sent_open": "O capítulo {number} foi publicado. Os leitores já podem ver.",
     "sent_waiting": "O capítulo {number} foi enviado. Um administrador vai olhar, e você receberá um e-mail.",
-    "deleted": "Excluído.",
+    "sure_up": "Excluir o capítulo {number}? Ele nunca foi concluído, então não dá para recuperá-lo.",
+    "deleted": "Excluído. Você pode recuperá-lo até {date}.",
+    "deleted_now": "Excluído.",
+    "bin": "Excluídos há pouco",
+    "bin_hint": "Você pode recuperar tudo isto até a data ao lado. Depois, some para sempre.",
+    "bin_until": "Até {date}",
+    "bin_back": "Recuperar",
+    "bin_done": "Voltou, como era antes.",
     "out": "Removi este mangá, e os leitores não podem vê-lo.",
     "retry": "Tentar de novo",
     "e_picture": "“{name}” não é uma imagem que possa ser aberta.",

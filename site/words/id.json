@@ -51,7 +51,7 @@
       "Simpan halaman favoritmu di satu tempat, diurutkan per manga. Perbesar, potong, putar, ganti nama, bagikan, atau hapus."
     ],
     [
-      "Delapan tata letak",
+      "Sebelas tata letak",
       "Mulai dengan Spotlight, yang menampilkan bacaanmu saat ini paling atas, atau pilih tampilan klasik, sampul besar, rak buku, panel manga, atau kaca buram. Semuanya bekerja dengan cara yang sama."
     ],
     [
@@ -92,6 +92,9 @@
     "Tata letak Index: daftar judul dengan progres baca",
     "Tata letak Deck: satu sampul besar setiap kali",
     "Tata letak Glass: bab baru di balik bilah kaca buram",
+    "Tata letak Bookcase: buku berjajar di papan rak, dan yang sedang dibaca memperlihatkan sampulnya",
+    "Tata letak Mosaic: sampul sebagai ubin dengan berbagai ukuran",
+    "Tata letak Magazine: yang sedang dibaca menjadi cerita utama, dengan daftar isi di bawahnya",
     "Halaman sebuah manga dengan warna sampulnya",
     "Riwayat di Panels: panel komik dengan label miring",
     "Riwayat di Poster: sampul lebar dengan tombol untuk lanjut membaca",
@@ -302,7 +305,7 @@
       ],
       [
         "Jika Anda menerbitkan manga",
-        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, saya menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar saya bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, pembaca langsung tidak bisa melihat manga Anda, dan semua itu hilang setelah 30 hari, kecuali Anda memulihkannya sebelum itu. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan saya kepada Anda, dan, jika saya menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar saya bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya."
+        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, saya menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar saya bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, pembaca langsung tidak bisa melihat manga Anda, dan semua itu hilang setelah 30 hari, kecuali Anda memulihkannya sebelum itu. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan saya kepada Anda, dan, jika saya menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar saya bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya, lalu 30 hari lagi agar Anda bisa memulihkannya."
       ],
       [
         "Jika Anda berdonasi",
@@ -484,14 +487,15 @@
   "news": [
     "Terjemahkan halaman yang Anda baca: ketuk “Terjemahkan” di pembaca, pasang add-on kecil sekali saja, lalu pilih bahasa Anda. Gratis dan berjalan di ponsel, atau dengan kunci AI Anda sendiri",
     "Tahan sebuah halaman dan pilih “Teks” untuk membaca dan menyalin kata-katanya, dengan terjemahan di bawahnya",
+    "Tiga tata letak baru: Bookcase dengan punggung buku, Mosaic dengan petak berbagai ukuran, dan Magazine dengan cerita utama. Tata letak Anda tetap sama sampai Anda menggantinya di Pengaturan → Tampilan",
     "Permintaan untuk menerbitkan manga berfungsi lagi setelah masuk dengan Google. Kodenya langsung diperiksa, dan formulir memberi tahu apa yang masih kurang",
     "Runiyomi Originals kini punya halaman di situs web, dan Anda bisa membagikan setiap manga",
     "Laporkan masalah dari aplikasi dan lihat di sana kapan sudah diperbaiki. Jika aplikasi tertutup sendiri atau macet, aplikasi bertanya apakah boleh mengirimkan lognya kepada saya",
     "“Tanya jawab” di “Lainnya” menjelaskan setiap bagian aplikasi, lengkap dengan pencarian",
     "Pesan dari saya bisa dimatikan di Pengaturan → Pesan dan pertanyaan",
     "Unduhan kini tetap ada sampai Anda menghapusnya, walaupun sumbernya menghapus bab itu atau mengubah alamatnya",
-    "Jika akun Anda terhapus tidak sengaja atau oleh orang lain, Anda bisa masuk lagi dalam 30 hari dan memulihkannya",
-    "Diperbaiki: pustaka kosong bisa terus memuat tanpa henti",
+    "Jika akun Anda terhapus tidak sengaja atau oleh orang lain, Anda bisa masuk lagi dalam 30 hari dan memulihkannya. Kreator juga bisa memulihkan manga dan bab yang mereka hapus",
+    "Diperbaiki: pustaka kosong bisa terus memuat tanpa henti, dan di ponsel lama beberapa sampul dari berkas Anda sendiri tidak muncul",
     "Ingin mendukung pekerjaan saya? “Dukung pengembang” kini ada di menu Lainnya"
   ],
   "authors": {
@@ -595,11 +599,18 @@
     "change": "Ubah",
     "view": "Lihat halaman",
     "delete": "Hapus",
-    "sure_chapter": "Hapus bab {number}? Ini tidak bisa dibatalkan.",
-    "sure_series": "Hapus “{title}” beserta semua babnya? Ini tidak bisa dibatalkan.",
+    "sure_chapter": "Hapus bab {number}? Pembaca langsung tidak bisa melihatnya lagi. Bab ini bisa dipulihkan selama 30 hari.",
+    "sure_series": "Hapus “{title}” beserta semua babnya? Pembaca langsung tidak bisa melihatnya lagi. Manga ini bisa dipulihkan selama 30 hari.",
     "sent_open": "Bab {number} sudah terbit. Pembaca bisa melihatnya sekarang.",
     "sent_waiting": "Bab {number} sudah dikirim. Admin akan melihatnya, lalu Anda mendapat email.",
-    "deleted": "Dihapus.",
+    "sure_up": "Hapus bab {number}? Bab ini belum pernah selesai, jadi tidak bisa dipulihkan.",
+    "deleted": "Dihapus. Masih bisa dipulihkan sampai {date}.",
+    "deleted_now": "Dihapus.",
+    "bin": "Baru dihapus",
+    "bin_hint": "Semua ini bisa dipulihkan sampai tanggal di sampingnya. Setelah itu hilang selamanya.",
+    "bin_until": "Sampai {date}",
+    "bin_back": "Pulihkan",
+    "bin_done": "Sudah kembali seperti semula.",
     "out": "Saya menghapus manga ini, jadi pembaca tidak bisa melihatnya.",
     "retry": "Coba lagi",
     "e_picture": "“{name}” bukan gambar yang bisa dibuka.",

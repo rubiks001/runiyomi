@@ -246,7 +246,7 @@ private fun ColumnScope.Published(notYet: @Composable () -> Unit) {
             state.said?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
             OutlinedButton(onClick = viewModel::load, modifier = Modifier.fillMaxWidth()) { Text(stringResource(MR.strings.action_retry)) }
         }
-        known.open || known.series.isNotEmpty() -> MyManga(known, viewModel, navigator)
+        !known.isEmpty -> MyManga(known, viewModel, navigator)
         else -> notYet()
     }
 }

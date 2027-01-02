@@ -1,10 +1,11 @@
 // Authors: signing in, asking to publish, and what an admin decides: /api/author. An author's account has nothing to do with the
 // account of a reader, even with the same address. Nobody can publish before an admin has confirmed them.
-import { adminList, needs } from "./admin.js";
+import { adminList, needs, superAdmin } from "./admin.js";
 import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, left, maybe, newCode, NOTICES, once, quick, random, read, Refusal, returns, scramble, sha, spend, theirs, TOKEN } from "./accounts.js";
-import { comeBack, GONE_AT, leave, LEFT } from "./leaving.js";
+import { comeBack, forGood, GONE_AT, leave, LEFT } from "./leaving.js";
 import { paused } from "./plans.js";
 import { agree } from "./terms.js";
+import { emptyBin } from "./works.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
 /** How long someone stays signed in. A phone is one person's, so the app asks less often than a browser does. */
@@ -179,7 +180,7 @@ async function requests(request, env) {
     ORDER BY state <> 'asked', CASE state WHEN 'asked' THEN asked ELSE -decided END LIMIT 300`).all();
   // Who decided is only for super admins, like the activity.
   if (!me.super) for (const author of results) delete author.by;
-  return answer(200, { authors: results });
+  return answer(200, { authors: results, ...(me.super && { super: true }) });
 }
 
 async function decide(request, env, context) {
@@ -198,6 +199,21 @@ async function decide(request, env, context) {
   return answer(204);
 }
 
+/** Takes away a deleted account, with everything in it, before its thirty days are over. */
+async function destroy(request, env, context) {
+  const me = await superAdmin(request, env), { id } = await read(request), db = env.ACCOUNTS;
+  if (!Number.isInteger(id)) throw new Refusal(400, "wrong");
+  const author = await db.prepare(`SELECT door, pen, state FROM authors WHERE id = ? AND door IN ${LEFT}`).bind(id).first();
+  if (!author) throw new Refusal(409, "changed");
+  await db.batch([
+    db.prepare("INSERT INTO activity (at, who, what, about, was) VALUES (?, ?, 'destroy', ?, ?)").bind(Date.now(), me.email, author.pen, author.state),
+    db.prepare("DELETE FROM bin WHERE (kind = 'series' AND id IN (SELECT id FROM series WHERE author = ?1)) OR (kind = 'chapter' AND id IN (SELECT id FROM chapters WHERE series IN (SELECT id FROM series WHERE author = ?1)))").bind(id),
+    ...forGood(env, `door = '${author.door}'`),
+  ]);
+  context.waitUntil(emptyBin(env));
+  return answer(204);
+}
+
 const unused = "FROM authors WHERE state IN ('new', 'more', 'no') AND seen < ?1 AND COALESCE(decided, 0) < ?1 ORDER BY id LIMIT 300";
 /** Once a day, see accounts.js. Who was shut out stays known, without anything about them. */
 export const cleanAuthors = (env) => [
@@ -208,5 +224,5 @@ export const cleanAuthors = (env) => [
 
 export const AUTHOR_ROUTES = {
   "POST /api/author/code": sendCode, "POST /api/author/login": login, "POST /api/author/logout": logout, "GET /api/author": look, "DELETE /api/author": remove,
-  "POST /api/author/confirm": confirm, "PUT /api/author/confirm": confirmed, "PUT /api/author/request": ask, "GET /api/admin/authors": requests, "POST /api/admin/decide": decide,
+  "POST /api/author/confirm": confirm, "PUT /api/author/confirm": confirmed, "PUT /api/author/request": ask, "GET /api/admin/authors": requests, "POST /api/admin/decide": decide, "POST /api/admin/author/destroy": destroy,
 };

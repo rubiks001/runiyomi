@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.size.Precision
@@ -105,6 +107,9 @@ internal fun LayoutHistoryItem(
         AppLayout.INDEX -> TimelineEntry(entry, isFirst, isLast, resume, modifier, actions)
         AppLayout.DECK -> DeckEntry(entry, resume, modifier, actions)
         AppLayout.GLASS -> GlassEntry(entry, resume, modifier, actions)
+        AppLayout.BOOKCASE -> LyingEntry(entry, resume, modifier, actions)
+        AppLayout.MOSAIC -> TilesEntry(entry, resume, modifier, actions)
+        AppLayout.MAGAZINE -> ContentsEntry(entry, isFirst, resume, modifier, actions)
     }
 }
 
@@ -423,6 +428,130 @@ private fun GlassEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier
             }
             Row { actions() }
         }
+    }
+}
+
+/** Books that were put down on top of each other, with their backs to the reader. */
+@Composable
+private fun LyingEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier, actions: @Composable () -> Unit) {
+    val id = entry.history.mangaId
+    val cloth = spineColor(rememberCoverTone(entry.cover, entry.cover.run { "$mangaId;$url;$lastModified" }), id)
+    Row(
+        modifier = modifier
+            // Nobody puts them down exactly above each other
+            .padding(start = 12.dp + 5.dp * id.mod(4L).toInt(), end = 12.dp + 5.dp * (id / 4).mod(3L).toInt(), bottom = 2.dp)
+            .fillMaxWidth()
+            .lyingSpine(cloth)
+            .then(resume)
+            .padding(start = 26.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MangaCover.Book(
+            data = entry.cover,
+            modifier = Modifier.width(42.dp),
+            shape = BookmarkedShape,
+            onClick = entry.onClickCover,
+        )
+        CompositionLocalProvider(LocalContentColor provides Color.White) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Title(entry.title, MaterialTheme.typography.titleMedium)
+                Caption(entry.subtitle)
+            }
+            Row { actions() }
+        }
+    }
+}
+
+private val BookmarkedShape = RoundedCornerShape(2.dp)
+
+/** Like [spine], for a book that lies down. */
+private fun Modifier.lyingSpine(color: Color): Modifier = clip(RoundedCornerShape(3.dp)).drawBehind {
+    drawRect(color)
+    listOf(11.dp, 15.dp).forEach {
+        for (x in listOf(it.toPx(), size.width - it.toPx())) {
+            drawLine(Color.White.copy(alpha = 0.28f), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+        }
+    }
+    drawRect(
+        Brush.verticalGradient(
+            0f to Color.Black.copy(alpha = 0.22f),
+            0.14f to Color.White.copy(alpha = 0.14f),
+            0.4f to Color.Transparent,
+            1f to Color.Black.copy(alpha = 0.3f),
+        ),
+    )
+}
+
+/** The cover is one tile, the text the other. */
+@Composable
+private fun TilesEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier, actions: @Composable () -> Unit) {
+    Row(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(108.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CoverCrop(
+            entry,
+            Modifier.width(108.dp).fillMaxHeight().clip(TileShape).clickable(onClick = entry.onClickCover),
+        )
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(TileShape)
+                .background(MaterialTheme.colorScheme.tile)
+                .then(resume)
+                .padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Title(entry.title, MaterialTheme.typography.titleMedium)
+                Caption(entry.subtitle)
+            }
+            Column { actions() }
+        }
+    }
+}
+
+/** The chapter as a big number, like the page in a list of contents. */
+@Composable
+private fun ContentsEntry(
+    entry: HistoryEntry,
+    isFirst: Boolean,
+    resume: Modifier,
+    modifier: Modifier,
+    actions: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.headlineMedium
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(resume)
+            .then(if (isFirst) Modifier else Modifier.topRule(1.dp, 16.dp))
+            .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = entry.history.chapterNumber.takeIf { it > -1 }?.let(::formatChapterNumber) ?: "–",
+            modifier = Modifier.width(52.dp),
+            color = colors.primary,
+            autoSize = TextAutoSize.StepBased(12.sp, style.fontSize, 1.sp),
+            style = style,
+            maxLines = 1,
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Title(entry.title, MaterialTheme.typography.titleMedium)
+            Caption(entry.subtitle)
+        }
+        MangaCover.Book(
+            data = entry.cover,
+            modifier = Modifier.width(44.dp),
+            shape = RoundedCornerShape(0.dp),
+            onClick = entry.onClickCover,
+        )
+        Row { actions() }
     }
 }
 

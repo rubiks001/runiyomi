@@ -116,7 +116,7 @@ export function setUpLayouts() {
   area.replaceChildren(view, about, store);
   area.classList.add("turning-shots");
 
-  // at counts quarter turns without end: 8 is the first side again. Sides away from the eye are hidden, so eight fit on four.
+  // at counts quarter turns without end: after the last comes the first side again. Sides away from the eye are hidden, so any number fits on four.
   let at = 0, to = 0, frame = 0, current = -1;
   const near = (index) => { const round = Math.round((to - index) / count) * count + index; return round; };
   function draw() {

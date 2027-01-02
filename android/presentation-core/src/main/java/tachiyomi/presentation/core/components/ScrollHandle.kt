@@ -55,6 +55,15 @@ enum class HandleStyle {
 
     /** A lamp that lights up the page next to it. */
     LAMP,
+
+    /** The back of a book that is tipped out of its row. */
+    BOOK,
+
+    /** Two tiles, of which one grows. */
+    TILE,
+
+    /** A line down the column, with a block on it. */
+    RULE,
     ;
 
     /** Comes out of the edge of the screen instead of floating next to it. */
@@ -88,6 +97,9 @@ fun Modifier.scrollHandle(style: HandleStyle, color: Color, isHeld: Boolean, alp
                     HandleStyle.TAB -> tab(color, onColor, held)
                     HandleStyle.CARDS -> cards(color, card, line, held)
                     HandleStyle.LAMP -> lamp(color, held)
+                    HandleStyle.BOOK -> book(color, onColor, held)
+                    HandleStyle.TILE -> tiles(color, line, held)
+                    HandleStyle.RULE -> rule(color, line, held)
                 }
             }
         }
@@ -154,6 +166,39 @@ private fun DrawScope.lamp(color: Color, held: Float) {
         )
     }
     bar(color, width)
+}
+
+private fun DrawScope.book(color: Color, onColor: Color, held: Float) {
+    val width = 16.dp.toPx()
+    val left = size.width - width
+    // By its upper end, and it stays on its lower one
+    rotate(-9f * held, Offset(size.width, size.height)) {
+        drawRoundRect(color, Offset(left, 0f), Size(width, size.height), CornerRadius(2.dp.toPx()))
+        listOf(5.dp, 8.dp).forEach {
+            for (y in listOf(it.toPx(), size.height - it.toPx())) {
+                drawLine(onColor, Offset(left, y), Offset(size.width, y), 1.dp.toPx(), alpha = 0.7f)
+            }
+        }
+    }
+}
+
+private fun DrawScope.tiles(color: Color, line: Color, held: Float) {
+    val gap = 3.dp.toPx()
+    val corner = CornerRadius(5.dp.toPx())
+    val big = size.height * (0.5f + 0.2f * held) - gap / 2
+    val right = size.width - 2.dp.toPx()
+    val width = 14.dp.toPx() + 11.dp.toPx() * held
+    drawRoundRect(color, Offset(right - width, 0f), Size(width, big), corner)
+    drawRoundRect(line, Offset(right - 14.dp.toPx(), big + gap), Size(14.dp.toPx(), size.height - big - gap), corner)
+}
+
+private fun DrawScope.rule(color: Color, line: Color, held: Float) {
+    val thin = 2.dp.toPx()
+    val x = size.width - 5.dp.toPx()
+    drawRect(line, Offset(x - thin / 2, 0f), Size(thin, size.height))
+    val width = 9.dp.toPx() + 14.dp.toPx() * held
+    val height = size.height * 0.5f
+    drawRect(color, Offset(size.width - width, (size.height - height) / 2), Size(width, height))
 }
 
 private fun DrawScope.cards(color: Color, card: Color, line: Color, held: Float) {

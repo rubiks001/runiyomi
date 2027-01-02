@@ -29,15 +29,18 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
     INDEX(MR.strings.layout_index, MR.strings.layout_index_summary),
     DECK(MR.strings.layout_deck, MR.strings.layout_deck_summary),
     GLASS(MR.strings.layout_glass, MR.strings.layout_glass_summary),
+    BOOKCASE(MR.strings.layout_bookcase, MR.strings.layout_bookcase_summary),
+    MOSAIC(MR.strings.layout_mosaic, MR.strings.layout_mosaic_summary),
+    MAGAZINE(MR.strings.layout_magazine, MR.strings.layout_magazine_summary),
     ;
 
     val isClassic get() = this == CLASSIC
 
     /** Has all categories on one page, whatever is set for the tabs. */
-    val showsAllCategories get() = this == SPOTLIGHT || this == SHELF || this == DECK
+    val showsAllCategories get() = this == SPOTLIGHT || this == SHELF || this == DECK || this == BOOKCASE
 
     /** Has one arrangement for the library, so there is no display mode to choose. */
-    val ignoresDisplayMode get() = this == INDEX || this == DECK
+    val ignoresDisplayMode get() = this == INDEX || this == DECK || hasOwnPlaceForReading
 
     /** Has the library's search and buttons at the bottom, within reach of the thumb. */
     val hasBarAtBottom get() = this == POSTER
@@ -45,10 +48,14 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
     /** Has a search field that is always there, instead of a button for it. */
     val hasSearchField get() = this == SHELF || this == POSTER
 
-    val showsKeepReading get() = this == SPOTLIGHT || this == PANELS || this == SHELF || this == INDEX || this == GLASS
+    val showsKeepReading
+        get() = this == SPOTLIGHT || this == PANELS || this == SHELF || this == INDEX || this == GLASS || this == MOSAIC || this == MAGAZINE
+
+    /** What is being read is part of the arrangement and not above it, see [LibraryNow]. */
+    val hasOwnPlaceForReading get() = this == BOOKCASE || this == MOSAIC || this == MAGAZINE
 
     /** Has a bar at the bottom that lies on top of the page. */
-    val hasFloatingBar get() = this == SPOTLIGHT || this == GLASS
+    val hasFloatingBar get() = this == SPOTLIGHT || this == GLASS || this == MOSAIC
 
     /** What long lists are dragged by where there are no letters. */
     internal val handleStyle get() = when (this) {
@@ -60,10 +67,13 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
         INDEX -> HandleStyle.TAB
         DECK -> HandleStyle.CARDS
         GLASS -> HandleStyle.GLASS
+        BOOKCASE -> HandleStyle.BOOK
+        MOSAIC -> HandleStyle.TILE
+        MAGAZINE -> HandleStyle.RULE
     }
 
     /** The list of chapters is on a card. */
-    val usesCards get() = this == SPOTLIGHT || this == SHELF || this == DECK || this == GLASS
+    val usesCards get() = this == SPOTLIGHT || this == SHELF || this == DECK || this == GLASS || this == MOSAIC
 
     /** Null for Material's own. */
     internal val shapes: Shapes? get() = when (this) {
@@ -75,6 +85,9 @@ enum class AppLayout(val titleRes: StringResource, val summaryRes: StringResourc
         INDEX -> shapes(2.dp, 4.dp, 4.dp, 8.dp, 12.dp)
         DECK -> shapes(16.dp, 20.dp, 24.dp, 28.dp, 36.dp)
         GLASS -> shapes(12.dp, 18.dp, 22.dp, 28.dp, 36.dp)
+        BOOKCASE -> shapes(3.dp, 4.dp, 6.dp, 10.dp, 14.dp)
+        MOSAIC -> shapes(8.dp, 12.dp, 18.dp, 18.dp, 24.dp)
+        MAGAZINE -> shapes(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
     }
 
     /** Lets the cards of the shelves stand out by day. At night they already do. */
@@ -122,6 +135,9 @@ private fun shapes(extraSmall: Dp, small: Dp, medium: Dp, large: Dp, extraLarge:
 /** Raised above the page, by day as well as at night. */
 internal val ColorScheme.card: Color
     get() = if (background.luminance() < 0.5f) surfaceContainer else surfaceContainerLowest
+
+/** The tiles that aren't covers, and everything else that is a tile in Mosaic. */
+internal val ColorScheme.tile: Color get() = surfaceContainer
 
 /** Behind the chosen tab, dates and captions, like a black panel in a manga. */
 internal val ColorScheme.ink: Color

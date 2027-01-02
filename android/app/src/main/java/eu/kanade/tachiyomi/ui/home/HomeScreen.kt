@@ -79,8 +79,10 @@ import runiyomi.layout.KeepReading
 import runiyomi.layout.LayoutNavigationBar
 import runiyomi.layout.LayoutTab
 import runiyomi.layout.LocalAppLayout
+import runiyomi.layout.MosaicNavigationBar
 import runiyomi.layout.SpotlightNavigationBar
 import runiyomi.layout.glassBarSpace
+import runiyomi.layout.mosaicBarSpace
 import runiyomi.layout.rememberBackdrop
 import runiyomi.layout.seenThrough
 import runiyomi.layout.spotlightBarSpace
@@ -193,7 +195,11 @@ object HomeScreen : Screen() {
                     val isBarShown = navigationSuiteState.targetValue == NavigationSuiteScaffoldValue.Visible
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Box(if (isGlass) Modifier.seenThrough(backdrop) else Modifier) {
-                            val space = if (isGlass) glassBarSpace else spotlightBarSpace
+                            val space = when (layout) {
+                                AppLayout.GLASS -> glassBarSpace
+                                AppLayout.MOSAIC -> mosaicBarSpace
+                                else -> spotlightBarSpace
+                            }
                             CompositionLocalProvider(
                                 LocalBarOverContent provides if (isBarShown) space else 0.dp,
                                 content = tabContent,
@@ -209,6 +215,8 @@ object HomeScreen : Screen() {
                                 val tabs = TABS.fastMap { layoutTab(it) }
                                 if (isGlass) {
                                     GlassNavigationBar(tabs, backdrop)
+                                } else if (layout == AppLayout.MOSAIC) {
+                                    MosaicNavigationBar(tabs)
                                 } else {
                                     SpotlightNavigationBar(
                                         tabs = tabs,

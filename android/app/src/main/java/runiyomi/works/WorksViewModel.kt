@@ -67,12 +67,19 @@ class WorksViewModel(
     fun load() = run {}
 
     /** Does [work], and shows how everything is after it. @param then only when it went well. */
-    fun run(said: Said? = null, then: () -> Unit = {}, work: suspend () -> Unit) {
+    fun run(said: Said? = null, then: () -> Unit = {}, work: suspend () -> Unit) = runSaying(then) {
+        work()
+        said
+    }
+
+    /** The same, for [work] that only knows afterwards what there is to say. */
+    fun runSaying(then: () -> Unit = {}, work: suspend () -> Said?) {
         if (state.value.isBusy) return
         mutableState.value = State(isBusy = true)
         viewModelScope.launch {
+            var said: Said? = null
             val problem = attempt {
-                work()
+                said = work()
                 works.load()
             }
             // What is on the screen is old then
