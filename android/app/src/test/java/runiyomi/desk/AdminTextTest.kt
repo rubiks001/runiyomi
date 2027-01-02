@@ -152,7 +152,7 @@ class AdminTextTest {
         val seen = Overview.load(website)
 
         seen.analytics shouldBe null
-        seen.waiting shouldBe listOf(Triple(Right.AUTHORS, "1", "author wants to publish"))
+        seen.waiting shouldBe listOf(Triple("Authors", "1", "author wants to publish"))
         seen.tiles shouldBe emptyList()
     }
 
@@ -169,12 +169,12 @@ class AdminTextTest {
     fun `Problems are found by what was written and by the phone`() {
         val all = listOf(
             ProblemDesk.Problem(1, "reading", "The reader stays black", mapOf("version" to "1.0.0", "phone" to "Google Pixel 7", "lang" to "de")),
-            ProblemDesk.Problem(2, "crash", "IllegalStateException", mapOf("version" to "1.0.1"), state = ProblemDesk.FIXED),
+            ProblemDesk.Problem(2, "looks", "IllegalStateException", mapOf("version" to "1.0.1"), state = ProblemDesk.FIXED),
         )
         all.sought("", "pixel black").map { it.id } shouldBe listOf(1)
-        all.sought("crash", "").map { it.id } shouldBe listOf(2)
+        all.sought("looks", "").map { it.id } shouldBe listOf(2)
         all.sought("", "German").map { it.id } shouldBe listOf(1)
-        all.sought("crash", "pixel") shouldBe emptyList()
+        all.sought("looks", "pixel") shouldBe emptyList()
         all.first().from() shouldBe "1.0.0 · Google Pixel 7 · German"
         ProblemDesk(all).of(ProblemDesk.OPEN).map { it.id } shouldBe listOf(1)
     }
@@ -183,8 +183,9 @@ class AdminTextTest {
     fun `Only super admins are told about problems`() = runTest {
         val website = mockk<AdminWebsite>(relaxed = true)
         coEvery { website.problems() } returns ProblemDesk(listOf(ProblemDesk.Problem(1, "reading", "Black")))
+        coEvery { website.crashes() } returns CrashDesk(listOf(CrashDesk.One(1, "crash", "Error in Trash.restore"), CrashDesk.One(2, "freeze", "Stuck", state = ProblemDesk.FIXED)))
         coEvery { website.me() } returns Admin("a@b.c", isSuper = true, agreed = true)
-        Overview.load(website).waiting shouldBe listOf(Triple(null, "1", "problem to look at"))
+        Overview.load(website).waiting shouldBe listOf(Triple("Problems", "1", "problem to look at"), Triple("Crashes", "1", "crash to look at"))
         coEvery { website.me() } returns Admin("a@b.c", agreed = true)
         Overview.load(website).waiting shouldBe emptyList()
     }

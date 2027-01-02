@@ -40,6 +40,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.toast
 import java.time.LocalDate
 import kotlinx.serialization.json.Json
+import mihon.app.di.appGraph
 import runiyomi.brand.RuniyomiCube
 import runiyomi.today.LookPicture
 import runiyomi.today.Message
@@ -56,7 +57,7 @@ class AdminMessagesScreen : Screen() {
         var stopping by remember { mutableStateOf<Messages.Sent?>(null) }
         var removing by remember { mutableStateOf<Messages.Sent?>(null) }
         val looks = remember { ready(context).looks }
-        Hint("Everyone sees a message once: within 15 minutes, or the next time they open the app.")
+        Hint("Everyone sees a message once. Each phone looks for new ones every 15 minutes while the app is open.")
         Button(onClick = { navigator.push(AdminMessageScreen()) }, modifier = Modifier.fillMaxWidth()) { Text("New message") }
         if (all.isEmpty()) Hint("There are no messages yet.")
         all.forEach { one ->
@@ -74,7 +75,10 @@ class AdminMessagesScreen : Screen() {
         }
         stopping?.let { one ->
             Sure("Stop this message?", "Whoever hasn’t seen it yet won’t see it any more. It can’t be started again.", "Stop it", onClose = { stopping = null }) {
-                work.run("The message is stopped.") { website.endMessage(one.id) }
+                work.run("The message is stopped.") {
+                    website.endMessage(one.id)
+                    context.askAgain()
+                }
             }
         }
         removing?.let { one ->
@@ -83,6 +87,12 @@ class AdminMessagesScreen : Screen() {
             }
         }
     }
+}
+
+/** So that whoever sends or stops a message sees on their own phone that it worked. */
+private fun Context.askAgain() = appGraph.today.run {
+    forget()
+    opened()
 }
 
 private val json = Json
@@ -166,7 +176,10 @@ class AdminMessageScreen : Screen() {
                     context.toast(if (starts <= today) "The message is sent." else "The message starts on ${date(starts)}.")
                     navigator.pop()
                     null
-                }) { website.sendMessage(messageWords(words), look, link, starts, ends) }
+                }) {
+                    website.sendMessage(messageWords(words), look, link, starts, ends)
+                    context.askAgain()
+                }
             }
         }
     }

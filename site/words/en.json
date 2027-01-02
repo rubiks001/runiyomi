@@ -254,7 +254,7 @@
     "parts": [
       [
         "Without an account",
-        "Your library, history and settings stay on your phone. Nothing about what you read is sent to me, except for Runiyomi Originals, as described below."
+        "Your library, history and settings stay on your phone. Nothing about what you read is sent to me, except for Runiyomi Originals and the logs you choose to send, as described below."
       ],
       [
         "What an account saves",
@@ -295,6 +295,10 @@
       [
         "If you report a problem",
         "The app sends me what you write, what it’s about, the versions of the app and of Android, your phone’s model, the app’s language and your layout, with random numbers, so that the app can show you my answer and nobody can flood me with reports. If you add an email address, I use it only to ask about the problem. The app’s error log only comes along if you tick it: it can contain names and addresses of what you opened. Only I can read all this. It’s deleted 180 days after the problem is fixed, and spam after 30 days. If the service itself makes a mistake, I note what failed, without anything about you."
+      ],
+      [
+        "If the app crashes or freezes",
+        "The app asks whether you want to send me the log. Nothing is sent unless you say yes, or have chosen that it’s always sent. You can see everything first. It contains what went wrong, the versions of the app and of Android, your phone’s model, its free memory and storage, the app’s language and your layout, which pages of the app were open before, how far you were in a chapter, and a random number that tells phones apart. Names and addresses of what you opened can be in it too, along with what you write. Only I can read it, and it’s deleted after 180 days. In the app you can change this under More → Settings → Messages and questions."
       ],
       [
         "If you publish manga",
@@ -400,13 +404,13 @@
     "old": "The terms have just changed. Load the page again, please."
   },
   "donate": {
-    "title": "Support Runiyomi",
-    "h1": "Support Runiyomi",
-    "intro": "Runiyomi is free, has no ads, and stays that way. If you like it, you can help pay for what it costs to run.",
+    "title": "Support the developer",
+    "h1": "Support the developer",
+    "intro": "Runiyomi is free, has no ads, and stays that way. I work on it alone. If you like it, you can support me and help with what it costs.",
     "parts": [
       [
         "What it pays for",
-        "Room for libraries and for the manga of authors. Also the emails, the website, and time to build what’s next."
+        "My work on Runiyomi, so that I can keep going and build new features. Also the storage for libraries and the manga of authors, the emails and the website."
       ],
       [
         "Good to know",

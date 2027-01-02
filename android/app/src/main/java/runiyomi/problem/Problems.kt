@@ -38,9 +38,6 @@ enum class ProblemKind(val title: StringResource) {
     ACCOUNT(MR.strings.account),
     LOOKS(MR.strings.pref_category_layout),
     OTHER(MR.strings.originals_other),
-
-    /** Only from the page after a crash. */
-    CRASH(MR.strings.crash_screen_title),
     ;
 
     val id = name.lowercase()
@@ -129,15 +126,20 @@ class Problems(
         "layout" to uiPreferences.appLayout.get().name,
     )
 
+    /** The random number of this phone, which crashes are sent with too. */
+    fun sender(): String {
+        if (phone.get().isEmpty()) phone.set(UUID.randomUUID().toString())
+        return phone.get()
+    }
+
     /**
      * Throws when it didn't arrive.
      *
      * @param mark the same one when it's tried again, so that it can't arrive twice.
      */
     suspend fun tell(mark: String, kind: ProblemKind, text: String, mail: String = "", log: String = "", now: Long = System.currentTimeMillis()) {
-        if (phone.get().isEmpty()) phone.set(UUID.randomUUID().toString())
         val said = text.trim().take(LONGEST)
-        website.send(ProblemToSend(mark, phone.get(), kind.id, said, about(), mail.trim(), log))
+        website.send(ProblemToSend(mark, sender(), kind.id, said, about(), mail.trim(), log))
         sent.set((listOf(SentProblem(mark, kind.id, said.take(300), now)) + sent.get()).distinctBy { it.mark }.take(KEPT))
     }
 

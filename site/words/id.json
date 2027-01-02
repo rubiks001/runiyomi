@@ -254,7 +254,7 @@
     "parts": [
       [
         "Tanpa akun",
-        "Perpustakaan, riwayat, dan setelan Anda tetap di ponsel Anda. Tidak ada informasi tentang bacaan Anda yang dikirim kepada saya. Pengecualiannya adalah Runiyomi Originals, seperti dijelaskan di bawah."
+        "Perpustakaan, riwayat, dan setelan Anda tetap di ponsel Anda. Tidak ada informasi tentang bacaan Anda yang dikirim kepada saya. Pengecualiannya adalah Runiyomi Originals dan log yang Anda pilih untuk dikirim, seperti dijelaskan di bawah."
       ],
       [
         "Yang disimpan akun",
@@ -295,6 +295,10 @@
       [
         "Jika Anda melaporkan masalah",
         "Aplikasi mengirimkan kepada saya apa yang Anda tulis, tentang apa masalahnya, versi aplikasi dan Android, model ponsel, bahasa aplikasi, dan tata letak Anda, beserta angka acak agar aplikasi bisa menampilkan jawaban saya dan tidak ada yang membanjiri saya dengan laporan. Jika Anda menambahkan alamat email, saya memakainya hanya untuk bertanya tentang masalah itu. Log kesalahan aplikasi hanya ikut dikirim jika Anda mencentangnya: isinya bisa memuat nama dan alamat dari yang Anda buka. Hanya saya yang bisa membaca semua ini. Semuanya dihapus 180 hari setelah masalah diperbaiki, dan spam setelah 30 hari. Jika layanan ini sendiri mengalami kesalahan, saya mencatat apa yang gagal, tanpa apa pun tentang Anda."
+      ],
+      [
+        "Jika aplikasi tertutup sendiri atau macet",
+        "Aplikasi bertanya apakah Anda ingin mengirimkan lognya kepada saya. Tidak ada yang dikirim tanpa persetujuan Anda, kecuali Anda memilih agar selalu dikirim. Anda bisa melihat semuanya lebih dulu. Isinya adalah apa yang salah, versi aplikasi dan Android, model ponsel, memori dan penyimpanan yang tersisa, bahasa aplikasi dan tata letak Anda, halaman aplikasi yang terbuka sebelumnya, sejauh mana Anda membaca sebuah bab, dan angka acak untuk membedakan ponsel. Nama dan alamat dari yang Anda buka juga bisa ada di dalamnya, beserta apa yang Anda tulis. Hanya saya yang bisa membacanya, dan log dihapus setelah 180 hari. Di aplikasi, Anda bisa mengubahnya lewat Lainnya → Pengaturan → Pesan dan pertanyaan."
       ],
       [
         "Jika Anda menerbitkan manga",
@@ -400,13 +404,13 @@
     "old": "Ketentuannya baru saja berubah. Silakan muat ulang halaman ini."
   },
   "donate": {
-    "title": "Dukung Runiyomi",
-    "h1": "Dukung Runiyomi",
-    "intro": "Runiyomi gratis, tanpa iklan, dan akan tetap begitu. Jika Anda menyukainya, Anda bisa membantu membayar biaya operasionalnya.",
+    "title": "Dukung pengembang",
+    "h1": "Dukung pengembang",
+    "intro": "Runiyomi gratis, tanpa iklan, dan akan tetap begitu. Saya mengerjakannya sendirian. Jika Anda menyukainya, Anda bisa mendukung saya dan membantu biayanya.",
     "parts": [
       [
         "Untuk apa",
-        "Ruang untuk pustaka dan untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
+        "Pekerjaan saya untuk Runiyomi, agar saya bisa terus melanjutkannya dan membuat fitur baru. Juga ruang untuk pustaka dan manga para kreator, email, dan situs web."
       ],
       [
         "Perlu diketahui",

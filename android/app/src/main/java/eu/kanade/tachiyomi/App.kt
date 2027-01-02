@@ -75,6 +75,9 @@ import mihon.telemetry.TelemetryConfig
 import org.conscrypt.Conscrypt
 import runiyomi.extension.ContentWarnings
 import runiyomi.layout.LayoutRatings
+import runiyomi.problem.FreezeGuard
+import runiyomi.problem.OpenPages
+import runiyomi.problem.isMainProcess
 import runiyomi.trash.Trash
 import runiyomi.update.WhatsNew
 import tachiyomi.core.common.i18n.stringResource
@@ -124,6 +127,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Inject @AppCoroutineScope
     private lateinit var scope: CoroutineScope
 
+    private var freezeGuard: FreezeGuard? = null
+
     private val disableIncognitoReceiver = DisableIncognitoReceiver()
 
     @SuppressLint("LaunchActivityFromNotification")
@@ -149,6 +154,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         TelemetryConfig.init(applicationContext)
 
         GlobalExceptionHandler.initialize(applicationContext, CrashActivity::class.java)
+        if (isMainProcess) {
+            freezeGuard = FreezeGuard(graph.crashes::froze)
+            registerActivityLifecycleCallbacks(OpenPages)
+        }
 
         // TLS 1.3 support for Android < 10
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -298,11 +307,13 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     override fun onStart(owner: LifecycleOwner) {
         SecureActivityDelegate.onApplicationStart(this)
         graph.accountSync.opened()
+        freezeGuard?.start()
     }
 
     override fun onStop(owner: LifecycleOwner) {
         SecureActivityDelegate.onApplicationStopped(this)
         graph.accountSync.left()
+        freezeGuard?.stop()
     }
 
     override fun getPackageName(): String {

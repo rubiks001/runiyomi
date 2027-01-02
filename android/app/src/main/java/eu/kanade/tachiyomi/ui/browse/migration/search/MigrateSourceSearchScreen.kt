@@ -33,13 +33,12 @@ import mihon.feature.migration.list.MigrationListScreen
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.presentation.core.util.collectAsLazyPagingItems
-import tachiyomi.core.common.Constants
+import runiyomi.rubiks.questionsAddress
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.source.local.LocalSource
 
 data class MigrateSourceSearchScreen(
     private val currentManga: Manga,
@@ -119,8 +118,8 @@ data class MigrateSourceSearchScreen(
                         ),
                     )
                 },
-                onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
-                onLocalSourceHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) },
+                onHelpClick = { uriHandler.openUri(questionsAddress(id = "broken")) },
+                onLocalSourceHelpClick = { uriHandler.openUri(questionsAddress(id = "arrange")) },
                 onMangaClick = openMigrateDialog,
                 onMangaLongClick = { navigator.push(MangaScreen(it.id, true)) },
             )

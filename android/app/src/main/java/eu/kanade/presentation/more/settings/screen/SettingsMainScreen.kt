@@ -42,6 +42,7 @@ import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Info
+import mihon.icons.materialsymbols.rounded.Mail
 import mihon.icons.materialsymbols.rounded.Palette
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
@@ -196,6 +197,12 @@ object SettingsMainScreen : Screen() {
             },
             icon = MaterialSymbols.Rounded.Translate,
             screen = AppLanguageScreen(),
+        ),
+        Item(
+            titleRes = MR.strings.pref_category_news,
+            subtitleRes = MR.strings.pref_news_summary,
+            icon = MaterialSymbols.Rounded.Mail,
+            screen = SettingsNewsScreen,
         ),
         Item(
             titleRes = MR.strings.pref_category_library,

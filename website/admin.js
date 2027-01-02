@@ -3,6 +3,7 @@ import { activity } from "./admin-activity.js";
 import { analytics } from "./admin-analytics.js";
 import { authors } from "./admin-authors.js";
 import { busy, call, make, on, tell, working } from "./admin-kit.js";
+import { crashes } from "./admin-crashes.js";
 import { donations } from "./admin-donations.js";
 import { messages } from "./admin-messages.js";
 import { overview } from "./admin-overview.js";
@@ -16,9 +17,9 @@ import { cube, words } from "./plain.js";
 
 const [ask, enter, agree, leave, other, inside, who, out, menu, part, google, or] = ["ask", "enter", "agree", "leave", "other", "inside", "who", "out", "menu", "part", "google", "or"].map((id) => document.getElementById(id));
 /** Each has an address of its own, and is only loaded when it's opened. */
-const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], works: ["Manga", works], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], messages: ["Messages", messages], schedule: ["Schedule", schedule], settings: ["Settings", settings], problems: ["Problems", problems], donations: ["Donations", donations], activity: ["Activity", activity], team: ["Admins", team] };
+const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], works: ["Manga", works], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], messages: ["Messages", messages], schedule: ["Schedule", schedule], settings: ["Settings", settings], problems: ["Problems", problems], crashes: ["Crashes", crashes], donations: ["Donations", donations], activity: ["Activity", activity], team: ["Admins", team] };
 /** What belongs together, in the menu. */
-const GROUPS = [["", ["overview"]], ["Publishing", ["authors", "works"]], ["Readers", ["surveys", "messages", "schedule"]], ["Runiyomi", ["analytics", "problems", "donations", "settings"]], ["Team", ["team", "activity"]]];
+const GROUPS = [["", ["overview"]], ["Publishing", ["authors", "works"]], ["Readers", ["surveys", "messages", "schedule"]], ["Runiyomi", ["analytics", "problems", "crashes", "donations", "settings"]], ["Team", ["team", "activity"]]];
 
 function show(step) {
   for (const one of [ask, enter, agree, inside]) one.hidden = one !== step;
@@ -41,7 +42,9 @@ async function door() {
 // ---- The sections ----
 
 let me;
-const can = (id) => id === "overview" || (["team", "donations", "problems"].includes(id) ? me.super : me.rights.includes(id));
+/** Only for super admins. */
+const SUPER = ["team", "donations", "problems", "crashes"];
+const can = (id) => id === "overview" || (SUPER.includes(id) ? me.super : me.rights.includes(id));
 /** How many are waiting, behind the name of a section. */
 function badge(id, n) {
   const count = menu.querySelector(`[href="#${id}"] span`);
@@ -51,7 +54,7 @@ function badge(id, n) {
 async function open() {
   const asked = location.hash.slice(1), id = Object.hasOwn(SECTIONS, asked) && can(asked) ? asked : "overview", [title, draw] = SECTIONS[id];
   for (const link of menu.querySelectorAll("a")) link.ariaCurrent = link.hash === `#${id}` ? "page" : null;
-  const shown = await draw({ me, badge, again: open, ready: Object.keys(SECTIONS).filter((one) => !["overview", "team", "donations", "problems"].includes(one)) });
+  const shown = await draw({ me, badge, again: open, ready: Object.keys(SECTIONS).filter((one) => one !== "overview" && !SUPER.includes(one)) });
   part.replaceChildren(make("h2", { text: title }), ...shown);
   // On a phone the menu is only there on the first page, and the others lead back to it.
   inside.dataset.at = id;
@@ -69,6 +72,7 @@ async function load() {
   await open();
   if (can("authors") && !["", "#overview", "#authors"].includes(location.hash)) badge("authors", (await call("GET", "/api/admin/authors")).authors.filter(({ state }) => state === "asked").length);
   if (can("problems") && !["#overview", "#problems"].includes(location.hash || "#overview")) badge("problems", (await call("GET", "/api/admin/problems")).problems.filter(({ state }) => state === "open").length);
+  if (can("crashes") && !["#overview", "#crashes"].includes(location.hash || "#overview")) badge("crashes", (await call("GET", "/api/admin/crashes")).crashes.filter(({ state }) => state === "open").length);
   if (can("works") && !["#overview", "#works"].includes(location.hash || "#overview")) { const { waiting, reports } = await call("GET", "/api/admin/works"); badge("works", waiting.length + reports.length); }
 }
 on.signedOut = () => { part.replaceChildren(); return door(); };

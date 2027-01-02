@@ -14,4 +14,11 @@
                 tools:ignore="AcceptsUserCertificates" />
         </trust-anchors>
     </base-config>
+    <!-- Accounts go through here, so nothing that was added to the phone may listen in -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">rubiks.website</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

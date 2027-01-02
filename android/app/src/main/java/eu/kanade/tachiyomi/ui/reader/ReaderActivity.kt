@@ -112,6 +112,7 @@ import runiyomi.brand.CubeScene
 import runiyomi.moment.CubeMoments
 import runiyomi.originals.OriginalsSource
 import runiyomi.player.PlayerActivity
+import runiyomi.problem.PhoneFacts
 import runiyomi.translate.PageTextSheet
 import runiyomi.translate.TranslateButton
 import runiyomi.translate.TranslateNotice
@@ -449,6 +450,7 @@ class ReaderActivity : BaseActivity() {
      */
     override fun onDestroy() {
         super.onDestroy()
+        PhoneFacts.reading = ""
         viewModel.state.value.viewer?.destroy()
         config = null
         menuToggleToast?.cancel()
@@ -824,6 +826,9 @@ class ReaderActivity : BaseActivity() {
      * bottom menu and delegates the change to the presenter.
      */
     fun onPageSelected(page: ReaderPage) {
+        // Only how, never what, for when it crashes
+        val viewer = viewModel.state.value.viewer?.javaClass?.simpleName
+        PhoneFacts.reading = "page ${page.number} of ${page.chapter.pages?.size}, $viewer, ${page.chapter.pageLoader?.javaClass?.simpleName}"
         viewModel.onPageSelected(page)
     }
 

@@ -207,7 +207,7 @@ internal fun Survey.state(today: String) = when {
 /** What a problem can be about, as in site/problems.js. */
 internal val PROBLEM_KINDS = mapOf(
     "reading" to "Reader", "library" to "Library", "sources" to "Extensions", "downloads" to "Downloads", "video" to "Videos", "translate" to "Translation",
-    "account" to "Account", "looks" to "Layout", "other" to "Something else", "crash" to "Crash", "server" to "Website",
+    "account" to "Account", "looks" to "Layout", "other" to "Something else", "server" to "Website",
 )
 
 internal fun problemKind(kind: String) = PROBLEM_KINDS[kind] ?: kind
@@ -228,6 +228,32 @@ internal fun ProblemDesk.Problem.from(): String = listOfNotNull(
     about["lang"]?.let { languageName(it) },
     about["layout"]?.let { layout -> "${layout.lowercase().replaceFirstChar(Char::uppercase)} layout" },
 ).joinToString(" · ")
+
+/** What a crash can be, as in site/crashes.js. */
+internal fun crashKind(what: String) = when (what) {
+    "crash" -> "Crash"
+    "freeze" -> "Freeze"
+    "native" -> "Crash below the app"
+    "memory" -> "Memory full"
+    else -> what
+}
+
+private val CRASH_FACTS = mapOf(
+    "version" to "Version", "code" to "Build", "android" to "Android", "phone" to "Phone", "chip" to "Chip", "lang" to "Language", "layout" to "Layout", "memory" to "Memory of the app",
+    "ram" to "Free memory of the phone", "space" to "Free storage", "screen" to "Open page", "reading" to "In the reader", "up" to "Open for", "took" to "Frozen for", "thread" to "Thread",
+)
+
+/** What the phone said about itself, a line each. */
+internal fun CrashReport.facts(): String = CRASH_FACTS.mapNotNull { (id, name) -> about[id]?.let { "$name: ${if (id == "lang") languageName(it) else it}" } }.joinToString("\n")
+
+/** Everything about it, to paste somewhere. */
+internal fun CrashReport.whole(crash: CrashDesk.One): String = listOf(
+    "${crashKind(crash.what)}: ${crash.title}\n${counted(crash.n, "time", "times")}, versions ${crash.versions.joinToString()}",
+    facts(),
+    if (text.isEmpty()) "" else "They wrote: $text",
+    log,
+    if (steps.isEmpty()) "" else "Before that:\n$steps",
+).filter { it.isNotEmpty() }.joinToString("\n\n")
 
 /** @param sought words in what was written, or in what the phone says about itself. */
 internal fun List<ProblemDesk.Problem>.sought(kind: String, sought: String) = filter { one ->

@@ -26,7 +26,7 @@ import mihon.icons.materialsymbols.rounded.RocketLaunch
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
 import mihon.icons.materialsymbols.rounded.VerifiedUser
-import tachiyomi.core.common.Constants
+import runiyomi.rubiks.questionsAddress
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -177,9 +177,10 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_help),
+                    title = stringResource(MR.strings.questions_answers),
+                    subtitle = stringResource(MR.strings.questions_answers_summary),
                     icon = MaterialSymbols.AutoMirroredRounded.Help,
-                    onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
+                    onPreferenceClick = { uriHandler.openUri(questionsAddress()) },
                 )
             }
             item {

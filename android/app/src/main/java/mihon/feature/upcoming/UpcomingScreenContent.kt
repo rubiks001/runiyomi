@@ -31,7 +31,7 @@ import mihon.feature.upcoming.components.calendar.Calendar
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.FilterList
-import tachiyomi.core.common.Constants
+import runiyomi.rubiks.questionsAddress
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -117,7 +117,7 @@ private fun UpcomingToolbar(
                     AppBar.Action(
                         title = stringResource(MR.strings.upcoming_guide),
                         icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = { uriHandler.openUri(Constants.URL_HELP_UPCOMING) },
+                        onClick = { uriHandler.openUri(questionsAddress(id = "upcoming")) },
                     ),
                 ),
             )

@@ -64,6 +64,16 @@ CREATE TABLE IF NOT EXISTS problems (
 );
 CREATE INDEX IF NOT EXISTS problems_sender ON problems (sender);
 CREATE INDEX IF NOT EXISTS problems_state ON problems (state, since);
+-- What the app writes down when it crashes or stops answering, see crashes.js. spot: what makes two of them the same, scrambled. what: crash, freeze, native, memory.
+-- until: the newest version there was when it was ticked off as fixed. n: how often, phones: about how many. Only the newest reports of each are kept.
+CREATE TABLE IF NOT EXISTS crashes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, spot TEXT NOT NULL UNIQUE, what TEXT NOT NULL, title TEXT NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', until TEXT NOT NULL DEFAULT '',
+  n INTEGER NOT NULL DEFAULT 1, phones INTEGER NOT NULL DEFAULT 1, made INTEGER NOT NULL, since INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS crash_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, crash INTEGER NOT NULL, mark TEXT NOT NULL UNIQUE, sender TEXT NOT NULL, text TEXT NOT NULL, about TEXT NOT NULL, steps TEXT NOT NULL, log TEXT NOT NULL, made INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS crash_reports_crash ON crash_reports (crash, id);
 CREATE TABLE IF NOT EXISTS blocked (sender TEXT PRIMARY KEY, since INTEGER NOT NULL) WITHOUT ROWID;
 -- What admins chose for everyone, as JSON. What isn't here is as in plans.js.
 CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;

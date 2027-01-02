@@ -298,6 +298,39 @@ data class Entry(
 /** What to show of the activity. Empty means everything. */
 data class Wanted(val who: String = "", val what: String = "", val from: String = "", val to: String = "")
 
+/** Where the app crashed or froze. The same crash from many phones is one of them. Only for super admins. */
+@Serializable
+data class CrashDesk(val crashes: List<One> = emptyList()) {
+
+    /**
+     * @param what as in site/crashes.js: crash, freeze, native, memory.
+     * @param title the error and where it was.
+     * @param came whether it was ticked off as fixed, and a newer version crashed the same way.
+     * @param versions of the app that it happened in, the newest first.
+     * @param texts what people wrote about it, the newest first.
+     */
+    @Serializable
+    data class One(
+        val id: Int,
+        val what: String,
+        val title: String,
+        val state: String = ProblemDesk.OPEN,
+        val note: String = "",
+        val n: Int = 1,
+        val phones: Int = 1,
+        val since: Long = 0,
+        val came: Boolean = false,
+        val versions: List<String> = emptyList(),
+        val texts: List<String> = emptyList(),
+    )
+
+    fun of(state: String) = crashes.filter { it.state == state }
+}
+
+/** One time that it happened. */
+@Serializable
+data class CrashReport(val text: String = "", val about: Map<String, String> = emptyMap(), val steps: String = "", val log: String = "", val made: Long = 0)
+
 /**
  * What users say is broken. Only for super admins.
  *
@@ -397,6 +430,11 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
 
     suspend fun emptySpam() = post("problems/empty", emptyMap<String, String>())
 
+    suspend fun crashes(): CrashDesk = get("/api/admin/crashes")
+    suspend fun crashReports(id: Int): List<CrashReport> = get<CrashReports>("/api/admin/crash?id=$id").reports
+    suspend fun changeCrash(id: Int, state: String? = null, note: String? = null) = post("crash", CrashChange(id, state, note))
+    suspend fun removeCrash(id: Int) = post("crash/remove", mapOf("id" to id))
+
     suspend fun works(): WorksDesk = get("/api/admin/works")
     suspend fun work(series: Int): DeskWork = get("/api/admin/work?series=$series")
     suspend fun workCover(series: Int): ByteArray = website.call("GET", "/api/admin/cover?series=$series", preferences.token.get()) { it.body.bytes() }
@@ -427,6 +465,12 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
 
     @Serializable
     private class ProblemChange(val id: Int, val state: String? = null, val note: String? = null, val answer: String? = null)
+
+    @Serializable
+    private class CrashChange(val id: Int, val state: String? = null, val note: String? = null)
+
+    @Serializable
+    private class CrashReports(val reports: List<CrashReport> = emptyList())
 
     @Serializable
     private class ProblemBlock(val id: Int, val block: Boolean)

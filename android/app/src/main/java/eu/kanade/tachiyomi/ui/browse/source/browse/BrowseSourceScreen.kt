@@ -74,7 +74,7 @@ import runiyomi.local.FolderShelfScreen
 import runiyomi.local.HiddenFilesNotice
 import runiyomi.local.LocalFoldersScreen
 import runiyomi.local.LocalReaderProgress
-import tachiyomi.core.common.Constants
+import runiyomi.rubiks.questionsAddress
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -129,7 +129,7 @@ data class BrowseSourceScreen(
         val uriHandler = LocalUriHandler.current
         val snackbarHostState = remember { SnackbarHostState() }
 
-        val onHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) }
+        val onHelpClick = { uriHandler.openUri(questionsAddress(id = "arrange")) }
         val onWebViewClick = f@{
             val httpSource = source as? HttpSource ?: return@f
             navigator.push(
@@ -330,7 +330,7 @@ data class BrowseSourceScreen(
                 snackbarHostState = snackbarHostState,
                 contentPadding = paddingValues,
                 onWebViewClick = onWebViewClick,
-                onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
+                onHelpClick = { uriHandler.openUri(questionsAddress(id = "broken")) },
                 onLocalSourceHelpClick = onHelpClick,
                 onPublishClick = { navigator.push(AuthorScreen()) },
                 onMangaClick = {

@@ -254,7 +254,7 @@
     "parts": [
       [
         "Ohne Konto",
-        "Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Handy. Nichts darüber, was du liest, wird an mich gesendet. Ausgenommen sind Runiyomi Originals, siehe unten."
+        "Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Handy. Nichts darüber, was du liest, wird an mich gesendet. Ausgenommen sind Runiyomi Originals und Protokolle, die du mir selbst schickst, siehe unten."
       ],
       [
         "Was ein Konto speichert",
@@ -295,6 +295,10 @@
       [
         "Wenn du ein Problem meldest",
         "Die App schickt mir, was du schreibst, worum es geht, die Versionen der App und von Android, das Modell deines Handys, die Sprache der App und dein Layout, dazu Zufallszahlen, damit die App dir meine Antwort zeigen kann und mich niemand mit Meldungen überhäuft. Gibst du eine E-Mail-Adresse an, nutze ich sie nur für Fragen zu dem Problem. Das Fehlerprotokoll der App kommt nur mit, wenn du es ankreuzt: Es kann Namen und Adressen von dem enthalten, was du geöffnet hast. Nur ich kann das alles lesen. Gelöscht wird es 180 Tage, nachdem das Problem behoben ist, Spam nach 30 Tagen. Macht der Dienst selbst einen Fehler, notiere ich, was nicht funktioniert hat, ohne etwas über dich."
+      ],
+      [
+        "Wenn die App abstürzt oder hängt",
+        "Die App fragt, ob du mir das Protokoll schicken willst. Ohne dein Ja wird nichts gesendet, außer du hast gewählt, dass es immer geschickt wird. Du kannst dir vorher alles ansehen. Darin steht, was schiefging, die Versionen der App und von Android, das Modell deines Handys, freier Arbeitsspeicher und Speicherplatz, die Sprache der App und dein Layout, welche Seiten der App vorher offen waren, wie weit du in einem Kapitel warst, und eine Zufallszahl, die Handys voneinander unterscheidet. Auch Namen und Adressen von dem, was du geöffnet hast, können darin stehen, dazu das, was du schreibst. Nur ich kann es lesen, und nach 180 Tagen wird es gelöscht. In der App änderst du das unter Mehr → Einstellungen → Nachrichten und Fragen."
       ],
       [
         "Wenn du Manga veröffentlichst",
@@ -400,13 +404,13 @@
     "old": "Die Bedingungen haben sich gerade geändert. Bitte lade die Seite neu."
   },
   "donate": {
-    "title": "Runiyomi unterstützen",
-    "h1": "Runiyomi unterstützen",
-    "intro": "Runiyomi ist kostenlos, hat keine Werbung, und das bleibt so. Wenn es dir gefällt, kannst du helfen, die laufenden Kosten zu bezahlen.",
+    "title": "Entwicklung unterstützen",
+    "h1": "Entwicklung unterstützen",
+    "intro": "Runiyomi ist kostenlos, hat keine Werbung, und das bleibt so. Ich arbeite allein daran. Wenn es dir gefällt, kannst du mich unterstützen und bei den Kosten helfen.",
     "parts": [
       [
         "Wofür es gebraucht wird",
-        "Platz für Bibliotheken und für die Manga der Autoren. Dazu die E-Mails, die Website und Zeit für das, was als Nächstes kommt."
+        "Meine Arbeit an Runiyomi, damit ich weitermachen und neue Funktionen bauen kann. Dazu der Platz für Bibliotheken und die Manga der Autoren, die E-Mails und die Website."
       ],
       [
         "Gut zu wissen",

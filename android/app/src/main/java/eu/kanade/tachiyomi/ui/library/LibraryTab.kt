@@ -42,7 +42,6 @@ import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
-import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
@@ -72,6 +71,7 @@ import runiyomi.layout.pickForSpotlight
 import runiyomi.layout.readingIn
 import runiyomi.moment.CubeMoments
 import runiyomi.player.chapterIntent
+import runiyomi.rubiks.questionsAddress
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
@@ -146,7 +146,8 @@ data object LibraryTab : Tab {
         val lastRead = remember(opened) { opened.values.flatten().maxByOrNull { it.libraryManga.lastRead!! } }
         var isKeepReadingKnown by rememberSaveable { mutableStateOf(false) }
         val lifecycle = LocalLifecycleOwner.current.lifecycle
-        LaunchedEffect(showKeepReading, opened) {
+        // An empty library looks the same before and after it's loaded, so that has to start it again too
+        LaunchedEffect(showKeepReading, opened, state.isLoading) {
             if (!showKeepReading || state.isLoading) return@LaunchedEffect
             // Also after coming back from the reader
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -262,7 +263,7 @@ data object LibraryTab : Tab {
                             EmptyScreenAction(
                                 stringRes = MR.strings.getting_started_guide,
                                 icon = MaterialSymbols.AutoMirroredRounded.Help,
-                                onClick = { handler.openUri(GETTING_STARTED_URL) },
+                                onClick = { handler.openUri(questionsAddress(id = "manga")) },
                             ),
                         ),
                     )

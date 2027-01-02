@@ -1,12 +1,13 @@
 package eu.kanade.presentation.crash
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,19 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.icerock.moko.resources.StringResource
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
-import java.io.IOException
-import java.util.UUID
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.BugReport
-import runiyomi.account.AccountRefusal
-import runiyomi.account.ErrorText
-import runiyomi.problem.ProblemKind
-import runiyomi.problem.Problems
-import runiyomi.problem.problemError
+import runiyomi.problem.CrashFields
+import runiyomi.problem.rememberCrashForm
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,58 +40,44 @@ fun CrashScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
-    val mark = rememberSaveable { UUID.randomUUID().toString() }
+    val crash = remember { context.appGraph.crashes.last() }
+    val form = rememberCrashForm()
     var isSent by rememberSaveable { mutableStateOf(false) }
-    var isBusy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<StringResource?>(null) }
 
-    fun send() {
-        val log = exception?.message ?: exception.toString()
-        isBusy = true
-        error = null
-        scope.launch {
-            try {
-                context.appGraph.problems.tell(mark, ProblemKind.CRASH, log.lineSequence().first().take(500).padEnd(Problems.SHORTEST, '.'), log = log.take(Problems.LOG))
-                isSent = true
-            } catch (e: AccountRefusal) {
-                error = problemError(e.reason)
-            } catch (_: IOException) {
-                error = problemError("offline")
-            } finally {
-                isBusy = false
-            }
-        }
+    val restart = {
+        // It was asked about here
+        context.appGraph.crashes.passedBy()
+        onRestartClick()
     }
+    val canSend = crash != null && !isSent
 
     InfoScreen(
         icon = MaterialSymbols.Rounded.BugReport,
         headingText = stringResource(MR.strings.crash_screen_title),
-        subtitleText = stringResource(MR.strings.crash_screen_description, stringResource(MR.strings.app_name)),
-        acceptText = stringResource(if (isSent) MR.strings.problem_sent else MR.strings.problem_send_crash),
-        canAccept = !isSent && !isBusy,
-        onAcceptClick = ::send,
-        rejectText = stringResource(MR.strings.crash_screen_restart_application),
-        onRejectClick = onRestartClick,
-        rejectAction = {
-            OutlinedButton(onClick = { scope.launch { crashLogUtil.dumpLogs(exception) } }, modifier = Modifier.weight(1f)) {
-                Text(stringResource(MR.strings.pref_dump_crash_logs))
-            }
-        },
+        subtitleText = if (isSent) stringResource(MR.strings.problem_sent) else stringResource(MR.strings.crash_screen_description, stringResource(MR.strings.app_name)),
+        acceptText = stringResource(if (canSend) MR.strings.problem_send_crash else MR.strings.crash_screen_restart_application),
+        canAccept = !form.isBusy,
+        onAcceptClick = { if (crash != null && !isSent) form.send(crash) { isSent = true } else restart() },
+        rejectText = if (canSend) stringResource(MR.strings.crash_screen_restart_application) else null,
+        onRejectClick = restart,
     ) {
-        ErrorText(error)
-        Box(
-            modifier = Modifier
-                .padding(vertical = MaterialTheme.padding.small)
-                .clip(MaterialTheme.shapes.small)
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
+        if (crash != null) {
+            // What is sent can be seen here too
+            if (!isSent) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { CrashFields(form, crash) }
+        } else {
             Text(
-                text = exception.toString(),
+                text = exception?.stackTraceToString().orEmpty(),
                 modifier = Modifier
+                    .padding(vertical = MaterialTheme.padding.small)
+                    .clip(MaterialTheme.shapes.small)
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(all = MaterialTheme.padding.small),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        TextButton(onClick = { scope.launch { crashLogUtil.dumpLogs(exception) } }) {
+            Text(stringResource(MR.strings.pref_dump_crash_logs))
         }
     }
 }

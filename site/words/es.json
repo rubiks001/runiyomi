@@ -254,7 +254,7 @@
     "parts": [
       [
         "Sin cuenta",
-        "Tu biblioteca, tu historial y tus ajustes se quedan en tu teléfono. No se me envía nada sobre lo que lees. La excepción es Runiyomi Originals, como se explica más abajo."
+        "Tu biblioteca, tu historial y tus ajustes se quedan en tu teléfono. No se me envía nada sobre lo que lees. Las excepciones son Runiyomi Originals y los registros que decidas enviarme, como se explica más abajo."
       ],
       [
         "Qué guarda una cuenta",
@@ -295,6 +295,10 @@
       [
         "Si informas de un problema",
         "La aplicación me envía lo que escribes, de qué se trata, las versiones de la aplicación y de Android, el modelo de tu teléfono, el idioma de la aplicación y tu diseño, junto con números aleatorios, para que la aplicación pueda mostrarte mi respuesta y nadie me inunde de avisos. Si añades un correo, lo uso solo para preguntarte por el problema. El registro de errores de la aplicación solo se envía si lo marcas: puede contener nombres y direcciones de lo que abriste. Solo yo puedo leer todo esto. Se borra 180 días después de que el problema esté arreglado, y el spam a los 30 días. Si el propio servicio comete un error, anoto qué falló, sin nada sobre ti."
+      ],
+      [
+        "Si la aplicación se cierra o se bloquea",
+        "La aplicación pregunta si quieres enviarme el registro. No se envía nada sin tu sí, salvo que hayas elegido enviarlo siempre. Antes puedes verlo todo. Contiene qué falló, las versiones de la aplicación y de Android, el modelo de tu teléfono, la memoria y el espacio libres, el idioma de la aplicación y tu diseño, qué páginas de la aplicación estaban abiertas antes, por dónde ibas en un capítulo y un número aleatorio que distingue un teléfono de otro. También puede contener nombres y direcciones de lo que abriste, junto con lo que escribas. Solo yo puedo leerlo, y se borra a los 180 días. En la aplicación puedes cambiarlo en Más → Ajustes → Mensajes y preguntas."
       ],
       [
         "Si publicas manga",
@@ -400,13 +404,13 @@
     "old": "Las condiciones acaban de cambiar. Vuelve a cargar la página, por favor."
   },
   "donate": {
-    "title": "Apoya a Runiyomi",
-    "h1": "Apoya a Runiyomi",
-    "intro": "Runiyomi es gratis, no tiene anuncios y seguirá así. Si te gusta, puedes ayudar a pagar lo que cuesta mantenerlo.",
+    "title": "Apoya a quien crea Runiyomi",
+    "h1": "Apoya a quien crea Runiyomi",
+    "intro": "Runiyomi es gratis, no tiene anuncios y seguirá así. Solo yo trabajo en él. Si te gusta, puedes apoyarme y ayudar con lo que cuesta.",
     "parts": [
       [
         "Para qué sirve",
-        "Espacio para las bibliotecas y para el manga de los autores. También los correos, el sitio web y tiempo para crear lo siguiente."
+        "Mi trabajo en Runiyomi, para poder seguir y crear funciones nuevas. También el espacio para las bibliotecas y el manga de los autores, los correos y el sitio web."
       ],
       [
         "Bueno saberlo",

@@ -5,7 +5,7 @@ import { compare, inside, span, total } from "./report.js";
 
 export async function overview({ me, badge }) {
   const can = (right) => me.rights.includes(right);
-  const [asked, seen, manga, told] = await Promise.all([can("authors") && call("GET", "/api/admin/authors"), can("analytics") && call("GET", "/api/admin/analytics"), can("works") && call("GET", "/api/admin/works"), me.super && call("GET", "/api/admin/problems")]);
+  const [asked, seen, manga, told, fell] = await Promise.all([can("authors") && call("GET", "/api/admin/authors"), can("analytics") && call("GET", "/api/admin/analytics"), can("works") && call("GET", "/api/admin/works"), me.super && call("GET", "/api/admin/problems"), me.super && call("GET", "/api/admin/crashes")]);
   const waits = [], tiles = [], wait = (n, one, many, where) => { if (n) waits.push(make("a", { className: "wait", href: `#${where}` }, make("b", { text: number(n) }), make("span", { text: n === 1 ? one : many }))); };
   if (asked) {
     const n = asked.authors.filter(({ state }) => state === "asked").length;
@@ -21,6 +21,11 @@ export async function overview({ me, badge }) {
     const n = told.problems.filter(({ state }) => state === "open").length;
     badge("problems", n);
     wait(n, "problem to look at", "problems to look at", "problems");
+  }
+  if (fell) {
+    const n = fell.crashes.filter(({ state }) => state === "open").length;
+    badge("crashes", n);
+    wait(n, "crash to look at", "crashes to look at", "crashes");
   }
   if (seen) {
     const week = span("7", seen.today), now = total(inside(seen.downloads, week)), full = Math.ceil(Math.max(seen.use.bytes / seen.use.room, seen.use.emailsThisMonth / seen.use.emailsAMonth) * 100);

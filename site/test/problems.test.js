@@ -1,7 +1,6 @@
 // What users say is broken, and the page on which it is ticked off.
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import { KINDS } from "../problems.js";
 import { DAY, start } from "./server.js";
 
 const BOSS = "boss@example.com", SITE = { Origin: "https://runiyomi.rubiks.website" };
@@ -35,9 +34,8 @@ describe("a problem", () => {
 
   test("needs words, a known kind and random numbers", async () => {
     const { tell, see } = await open();
-    for (const more of [{ text: "" }, { text: "short" }, { text: "x".repeat(2001) }, { kind: "nonsense" }, { kind: "server" }, { mark: "me" }, { sender: "me" }, { mail: "nonsense" }]) assert.equal((await tell(1, more)).status, 400, JSON.stringify(more).slice(0, 60));
+    for (const more of [{ text: "" }, { text: "short" }, { text: "x".repeat(2001) }, { kind: "nonsense" }, { kind: "server" }, { kind: "crash" }, { mark: "me" }, { sender: "me" }, { mail: "nonsense" }]) assert.equal((await tell(1, more)).status, 400, JSON.stringify(more).slice(0, 60));
     assert.equal((await see()).problems.length, 0);
-    assert.ok(KINDS.includes("crash"));
   });
 
   test("keeps only what it knows about a phone, and never too much", async () => {
@@ -56,12 +54,10 @@ describe("a problem", () => {
     assert.equal((await see()).problems.length, 1);
   });
 
-  test("can be told three times a day by one phone, and crashes three times besides", async () => {
+  test("can be told three times a day by one phone", async () => {
     const { s, tell } = await open();
     for (const n of [1, 2, 3]) assert.equal((await tell(n)).status, 204);
     assert.deepEqual(await reason(await tell(4)), [429, "phone"]);
-    for (const n of [5, 6, 7]) assert.equal((await tell(n, { kind: "crash", text: `java.lang.IllegalStateException: number ${n}` })).status, 204);
-    assert.deepEqual(await reason(await tell(8, { kind: "crash" })), [429, "phone"]);
     s.wait(DAY);
     assert.equal((await tell(9)).status, 204);
   });
@@ -76,7 +72,6 @@ describe("a problem", () => {
     assert.equal((await send("problems/limit", { aDay: 0 })).status, 204);
     s.wait(DAY);
     assert.deepEqual(await reason(await tell(3)), [503, "off"]);
-    assert.deepEqual(await reason(await tell(4, { kind: "crash", text: "java.lang.Error: here" })), [503, "off"]);
     for (const aDay of [-1, 4, "3", null, 1000]) assert.equal((await send("problems/limit", { aDay })).status, 400, String(aDay));
     assert.equal((await s.post("/api/admin/problems/limit", { aDay: 5 }, { headers: SITE })).status, 401);
   });

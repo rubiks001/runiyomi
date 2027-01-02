@@ -39,7 +39,7 @@ class AdminDonationsScreen : Screen() {
         var removing by remember { mutableStateOf<Int?>(null) }
         fun save(next: DonationDesk, said: String) = work.run(said) { website.saveDonations(next) }
 
-        Hint("People find this under “Support Runiyomi”, in the app and on the website. They pay on the website of the service, and the money goes straight to your account there.")
+        Hint("People find this under “Support the developer”, in the app and on the website. They pay on the website of the service, and the money goes straight to your account there.")
         OutlinedButton(onClick = { navigator.push(SupportScreen()) }, modifier = Modifier.fillMaxWidth()) { Text("See what people see") }
         if (desk.ways.size < desk.most) {
             Button(onClick = { navigator.push(AdminDonationScreen(null)) }, modifier = Modifier.fillMaxWidth()) { Text("Add a way to donate") }

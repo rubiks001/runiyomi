@@ -122,7 +122,7 @@ class Today(
     )
 
     /** Says when there may be something new to show. */
-    val changes: Flow<Unit> = merge(news.changes(), seen.changes(), basePreferences.shownOnboardingFlow.changes()).map {}
+    val changes: Flow<Unit> = merge(news.changes(), seen.changes(), uiPreferences.showMessages.changes(), basePreferences.shownOnboardingFlow.changes()).map {}
 
     /** Call when the app is opened, and now and then while it stays open. It costs nothing when there is nothing to do. */
     fun opened() {
@@ -156,11 +156,17 @@ class Today(
         }
     }
 
+    /** The next [refresh] asks the website, however recently it was asked. */
+    fun forget() {
+        restsSince = null
+        newsOf.set("")
+    }
+
     /** What someone new to the app starts with, if the website has a say in it and this version has that layout. */
     fun startLayout(): AppLayout? = AppLayout.entries.find { it.name == news.get().layout }
 
     /** The oldest message that wasn't closed yet. */
-    fun toShow(): Message? = news.get().messages.takeIf { basePreferences.shownOnboardingFlow.get() }?.find { it.id !in seen.get() }
+    fun toShow(): Message? = news.get().messages.takeIf { uiPreferences.showMessages.get() && basePreferences.shownOnboardingFlow.get() }?.find { it.id !in seen.get() }
 
     fun shown(message: Message) = seen.set(seen.get() + message.id)
 

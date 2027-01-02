@@ -254,7 +254,7 @@
     "parts": [
       [
         "Sans compte",
-        "Votre bibliothèque, votre historique et vos réglages restent sur votre téléphone. Rien de ce que vous lisez ne m’est envoyé. Les Runiyomi Originals font exception, comme expliqué plus bas."
+        "Votre bibliothèque, votre historique et vos réglages restent sur votre téléphone. Rien de ce que vous lisez ne m’est envoyé. Les Runiyomi Originals et les journaux que vous choisissez d’envoyer font exception, comme expliqué plus bas."
       ],
       [
         "Ce qu’un compte enregistre",
@@ -295,6 +295,10 @@
       [
         "Si vous signalez un problème",
         "L’application m’envoie ce que vous écrivez, de quoi il s’agit, les versions de l’application et d’Android, le modèle de votre téléphone, la langue de l’application et votre disposition, avec des numéros aléatoires, pour que l’application puisse vous montrer ma réponse et que personne ne m’inonde de messages. Si vous ajoutez une adresse e-mail, je ne l’utilise que pour vous poser des questions sur le problème. Le journal d’erreurs de l’application n’est joint que si vous le cochez : il peut contenir des noms et des adresses de ce que vous avez ouvert. Je suis la seule personne à pouvoir lire tout cela. C’est supprimé 180 jours après la réparation, et le spam après 30 jours. Si le service lui-même fait une erreur, je note ce qui a échoué, sans rien sur vous."
+      ],
+      [
+        "Si l’application plante ou se fige",
+        "L’application demande si vous voulez m’envoyer le journal. Rien n’est envoyé sans votre accord, sauf si vous avez choisi de toujours l’envoyer. Vous pouvez tout voir avant. Il contient ce qui a échoué, les versions de l’application et d’Android, le modèle de votre téléphone, la mémoire et le stockage libres, la langue de l’application et votre disposition, les pages de l’application ouvertes avant, où vous en étiez dans un chapitre, et un numéro aléatoire qui distingue les téléphones. Des noms et des adresses de ce que vous avez ouvert peuvent aussi y figurer, avec ce que vous écrivez. Je suis la seule personne à pouvoir le lire, et il est supprimé après 180 jours. Dans l’application, ce choix se change sous Plus → Paramètres → Messages et questions."
       ],
       [
         "Si vous publiez des mangas",
@@ -400,13 +404,13 @@
     "old": "Les conditions viennent de changer. Rechargez la page, s’il vous plaît."
   },
   "donate": {
-    "title": "Soutenir Runiyomi",
-    "h1": "Soutenir Runiyomi",
-    "intro": "Runiyomi est gratuit, sans publicité, et le restera. S’il vous plaît, vous pouvez aider à payer ce qu’il coûte.",
+    "title": "Soutenir le développement",
+    "h1": "Soutenir le développement",
+    "intro": "Runiyomi est gratuit, sans publicité, et le restera. J’y travaille sans équipe. S’il vous plaît, vous pouvez me soutenir et m’aider à couvrir ce qu’il coûte.",
     "parts": [
       [
         "À quoi ça sert",
-        "De la place pour les bibliothèques et pour les mangas des auteurs. Mais aussi les e-mails, le site et du temps pour créer la suite."
+        "Mon travail sur Runiyomi, pour que je puisse continuer et créer de nouvelles fonctions. Mais aussi la place pour les bibliothèques et les mangas des auteurs, les e-mails et le site."
       ],
       [
         "Bon à savoir",

@@ -1,7 +1,7 @@
 // What users say is broken, to tick off. Only super admins see it.
 import { button, busy, call, choice, done, field, languages, make, number, when } from "./admin-kit.js";
 
-const KINDS = { reading: "Reader", library: "Library", sources: "Extensions", downloads: "Downloads", video: "Videos", translate: "Translation", account: "Account", looks: "Layout", other: "Something else", crash: "Crash", server: "Website" };
+const KINDS = { reading: "Reader", library: "Library", sources: "Extensions", downloads: "Downloads", video: "Videos", translate: "Translation", account: "Account", looks: "Layout", other: "Something else", server: "Website" };
 const WHY = { links: "Put here by itself: it has several links.", noise: "Put here by itself: it doesn’t read like words.", again: "Put here by itself: this phone sent the same before.", sender: "Put here by itself: everything from this phone was spam so far.", you: "You put it here." };
 const TABS = [["open", "Open"], ["fixed", "Fixed"], ["spam", "Spam"]];
 const NONE = { open: "Nothing is broken, as far as anyone told you.", fixed: "What you tick off as fixed comes here, and is removed after half a year.", spam: "No spam. What looks like it comes here by itself, and is removed after 30 days." };
@@ -58,6 +58,6 @@ export async function problems({ again, badge }) {
   draw();
   const often = (n) => (n ? `${n} a day` : "None: reports are off"), least = make("details", { className: "keep" }, make("summary", { text: "How many a phone can send" }),
     choice("Reports from one phone", choices.map((n) => [String(n), often(n)]), String(aDay), (value) => act("problems/limit", { aDay: Number(value) }, "Saved.")),
-    make("p", { className: "hint", text: "As many crashes come on top, and one home can send ten a day in all. When reports are off, people can still write you an email." }));
+    make("p", { className: "hint", text: "One home can send ten a day in all. When reports are off, people can still write you an email." }));
   return [tabs, filters, list, exports, least];
 }

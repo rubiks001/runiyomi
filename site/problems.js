@@ -8,12 +8,12 @@ import { stored } from "./plans.js";
 import { line } from "./surveys.js";
 
 const DAY = 86400_000, LONGEST = 2000, LOG = 12_000, LARGEST = 60_000;
-/** Crashes are written by the app, when someone taps "Send". */
-export const KINDS = ["reading", "library", "sources", "downloads", "video", "translate", "account", "looks", "other", "crash"];
+/** Crashes have a page of their own, see crashes.js. */
+export const KINDS = ["reading", "library", "sources", "downloads", "video", "translate", "account", "looks", "other"];
 const ABOUT = ["version", "android", "phone", "lang", "layout"];
 /** Room for this many open ones. The page shows the newest of each kind. */
 const MOST_OPEN = 1000, SHOWN = 300, MOST_SERVER = 50;
-/** How many one phone can send in a day, and as many crashes besides. The super admins choose. With 0 nobody can. */
+/** How many one phone can send in a day. The super admins choose. With 0 nobody can. */
 const A_DAY = [0, 1, 2, 3, 5, 10], USUAL = 3, aDay = (env) => stored(env, "reports", USUAL);
 const KEEP_SPAM = 30 * DAY, KEEP_FIXED = 180 * DAY;
 
@@ -32,7 +32,6 @@ function check(sent) {
   const { mark, sender, kind, about = {}, log = "", mail = "" } = sent, text = lines(sent.text, LONGEST);
   if (!MARK.test(mark) || !MARK.test(sender) || !KINDS.includes(kind) || text.length < 10) throw new Refusal(400, "wrong");
   const known = Object.fromEntries(ABOUT.filter((name) => typeof about?.[name] === "string").map((name) => [name, line(about[name].slice(0, 80), 80)]).filter(([, value]) => value));
-  // The start of a crash says what happened.
   const clean = typeof log === "string" ? log.slice(0, LOG).replace(/[^\P{Cc}\n\t]/gu, "") : "";
   return { mark, sender, kind, text, about: JSON.stringify(known), log: clean, mail: mail === "" ? "" : address(mail) };
 }
@@ -49,11 +48,11 @@ async function tell(request, env) {
   if (there || blocked) return answer(204);
   const most = await aDay(env);
   if (!most) throw new Refusal(503, "off");
-  await once(request, env, one.kind === "crash" ? "crash" : "problem", { who, reason: "phone", most });
+  await once(request, env, "problem", { who, reason: "phone", most });
   await once(request, env, "problems");
   await spend(env, 6);
-  const isCrash = one.kind === "crash", why = before.length && before.every(({ state }) => state === "spam") ? "sender"
-    : isCrash ? null : before.some(({ text }) => plain(text) === plain(one.text)) ? "again" : smells(one.text);
+  const why = before.length && before.every(({ state }) => state === "spam") ? "sender"
+    : before.some(({ text }) => plain(text) === plain(one.text)) ? "again" : smells(one.text);
   const { results } = await db.prepare(`INSERT INTO problems (mark, sender, kind, text, about, log, mail, state, why, made, since)
     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10 WHERE (SELECT COUNT(*) FROM problems WHERE state <> 'fixed') < ${MOST_OPEN} ON CONFLICT DO NOTHING RETURNING id`)
     .bind(one.mark, who, one.kind, one.text, one.about, one.log, one.mail, why ? "spam" : "open", why, now).all();

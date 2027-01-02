@@ -953,4 +953,12 @@
     <string name="follow_language">Seguir o idioma</string>
     <string name="time_24_hours">24-horas</string>
     <string name="time_12_hours">12-horas</string>
+    <string name="pref_hardware_bitmap_threshold">Limite personalizado de bitmap por hardware</string>
+    <string name="pref_hardware_bitmap_threshold_default">Padrão (%d)</string>
+    <string name="pref_hardware_bitmap_threshold_summary">Se o leitor mostrar uma imagem em branco, diminua o limite aos poucos.\nSelecionado: %s</string>
+    <string name="pref_redact_sensitive_headers">Ocultar cabeçalhos sensíveis</string>
+    <string name="pref_redact_sensitive_headers_summary">Oculta certos valores sensíveis nos registros. Deixe ligado para sua segurança ao compartilhar registros com outras pessoas.</string>
+    <string name="pref_load_ahead_only_over_wifi">Carregar antes só no Wi-Fi</string>
+    <string name="pref_load_ahead_only_over_wifi_summary">Economiza dados móveis carregando só as páginas perto da que você lê</string>
+    <string name="refresh_tracker_error">Erro ao atualizar %1$s: %2$s</string>
 </resources>

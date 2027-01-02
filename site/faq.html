@@ -1,0 +1,17 @@
+  <div class="faq">
+    <aside class="aside">
+      <form class="seek" id="seek" role="search" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>
+        <input name="q" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="{{faq.seek}}" aria-label="{{faq.seek}}">
+      </form>
+      <nav class="topics" aria-label="{{faq.topics}}">{{topics}}</nav>
+    </aside>
+    <div>
+      <section id="found" aria-live="polite" hidden><h2></h2><p class="lead" hidden>{{faq.none_text}}</p></section>
+      <div id="hits" hidden></div>
+      <div id="groups">
+{{asks}}
+      </div>
+      <p class="lead report">{{report.ask}} <a href="{{report_link}}">{{faq.ask}}</a></p>
+    </div>
+  </div>

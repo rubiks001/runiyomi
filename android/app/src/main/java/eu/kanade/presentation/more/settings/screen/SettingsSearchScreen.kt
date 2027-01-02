@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,14 +54,17 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.collectLatest
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Close
 import runiyomi.brand.CubeScene
 import runiyomi.player.SettingsPlayerScreen
+import runiyomi.rubiks.questionsAddress
 import runiyomi.translate.SettingsTranslateScreen
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 
 class SettingsSearchScreen : Screen() {
@@ -182,7 +187,14 @@ private fun SearchResult(
         when {
             it == null -> {}
             it.isEmpty() -> {
-                EmptyScreen(stringResource(MR.strings.no_results_found), scene = CubeScene.LOST)
+                val uriHandler = LocalUriHandler.current
+                EmptyScreen(
+                    message = stringResource(MR.strings.no_results_found),
+                    // The keyboard is still open
+                    modifier = Modifier.imePadding(),
+                    scene = CubeScene.LOST,
+                    actions = listOf(EmptyScreenAction(MR.strings.questions_answers_look, MaterialSymbols.AutoMirroredRounded.Help) { uriHandler.openUri(questionsAddress(searchKey())) }),
+                )
             }
             else -> {
                 LazyColumn(
@@ -308,6 +320,7 @@ private val settingScreens = listOf(
     SettingsBrowseScreen,
     SettingsDataScreen,
     SettingsSecurityScreen,
+    SettingsNewsScreen,
     SettingsAdvancedScreen,
 )
 

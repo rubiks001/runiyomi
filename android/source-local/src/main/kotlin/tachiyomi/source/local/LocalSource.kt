@@ -748,7 +748,6 @@ class LocalSource(
 
     companion object {
         const val ID = 0L
-        const val HELP_URL = "https://mihon.app/docs/guides/local-source/"
 
         private const val PAGE_SIZE = 60
 

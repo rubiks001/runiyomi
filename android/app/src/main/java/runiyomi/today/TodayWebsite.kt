@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.network.jsonMime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okhttp3.CacheControl
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import runiyomi.account.AccountRefusal
@@ -22,7 +23,9 @@ class TodayWebsite(
     private val network: NetworkHelper,
     private val json: Json,
 ) {
-    suspend fun load(language: String): News = json.decodeFromString(call(GET("${websiteAddress(context)}/api/today?lang=$language")))
+    /** Never from the phone's cache: [Today] decides when there is something to ask for. */
+    suspend fun load(language: String): News =
+        json.decodeFromString(call(GET("${websiteAddress(context)}/api/today?lang=$language", cache = CacheControl.FORCE_NETWORK)))
 
     suspend fun send(answer: SurveyAnswer) {
         call(POST("${websiteAddress(context)}/api/answer", body = json.encodeToString(answer).toRequestBody(jsonMime)))

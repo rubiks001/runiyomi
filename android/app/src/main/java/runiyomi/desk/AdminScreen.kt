@@ -64,6 +64,7 @@ import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Schedule
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
+import mihon.icons.materialsymbols.roundedfilled.Dangerous
 import runiyomi.account.AccountRefusal
 import runiyomi.account.ErrorText
 import runiyomi.account.SignInCard
@@ -157,19 +158,20 @@ private fun Opening(viewModel: AdminViewModel, me: Admin?) {
 }
 
 /** What an admin sees first: what waits for them, and two numbers. Parts they may not use are null. */
-internal class Overview(val me: Admin, val requests: Requests?, val analytics: Analytics?, val works: WorksDesk? = null, val problems: ProblemDesk? = null) {
+internal class Overview(val me: Admin, val requests: Requests?, val analytics: Analytics?, val works: WorksDesk? = null, val problems: ProblemDesk? = null, val crashes: CrashDesk? = null) {
 
-    /** How many, and of what. Nothing that is at zero. Problems have no right, as only super admins see them. */
-    val waiting: List<Triple<Right?, String, String>>
+    /** In which section, how many, and of what. Nothing that is at zero. */
+    val waiting: List<Triple<String, String, String>>
         get() = buildList {
-            fun add(right: Right?, n: Int?, one: String, many: String) {
-                if (n != null && n > 0) add(Triple(right, number(n), if (n == 1) one else many))
+            fun add(section: String, n: Int?, one: String, many: String) {
+                if (n != null && n > 0) add(Triple(section, number(n), if (n == 1) one else many))
             }
-            add(Right.AUTHORS, requests?.waiting, "author wants to publish", "authors want to publish")
-            add(Right.WORKS, works?.waiting?.size, "chapter to look at", "chapters to look at")
-            add(Right.WORKS, works?.reports?.size, "reported manga", "reported manga")
-            add(null, problems?.of(ProblemDesk.OPEN)?.size, "problem to look at", "problems to look at")
-            analytics?.use?.fullest?.takeIf { it > 0.8 }?.let { add(Triple(Right.ANALYTICS, "${ceil(it * 100).toInt()}%", "of the free plan is used")) }
+            add(Right.AUTHORS.title, requests?.waiting, "author wants to publish", "authors want to publish")
+            add(Right.WORKS.title, works?.waiting?.size, "chapter to look at", "chapters to look at")
+            add(Right.WORKS.title, works?.reports?.size, "reported manga", "reported manga")
+            add(PROBLEMS, problems?.of(ProblemDesk.OPEN)?.size, "problem to look at", "problems to look at")
+            add(CRASHES, crashes?.of(ProblemDesk.OPEN)?.size, "crash to look at", "crashes to look at")
+            analytics?.use?.fullest?.takeIf { it > 0.8 }?.let { add(Triple(Right.ANALYTICS.title, "${ceil(it * 100).toInt()}%", "of the free plan is used")) }
         }
 
     val tiles: List<TileText>
@@ -183,13 +185,18 @@ internal class Overview(val me: Admin, val requests: Requests?, val analytics: A
         }.orEmpty()
 
     companion object {
+        /** Only super admins have these two. */
+        const val PROBLEMS = "Problems"
+        const val CRASHES = "Crashes"
+
         suspend fun load(website: AdminWebsite): Overview = coroutineScope {
             val me = website.me()
             val requests = async { part(me.can(Right.AUTHORS)) { website.authors() } }
             val analytics = async { part(me.can(Right.ANALYTICS)) { website.analytics() } }
             val works = async { part(me.can(Right.WORKS)) { website.works() } }
             val problems = async { part(me.isSuper) { website.problems() } }
-            Overview(me, requests.await(), analytics.await(), works.await(), problems.await())
+            val crashes = async { part(me.isSuper) { website.crashes() } }
+            Overview(me, requests.await(), analytics.await(), works.await(), problems.await(), crashes.await())
         }
 
         /** One that the website can't tell right now doesn't keep an admin from all the others. Its own page says what is wrong. */
@@ -202,8 +209,7 @@ internal class Overview(val me: Admin, val requests: Requests?, val analytics: A
     }
 }
 
-private fun screenOf(right: Right?) = when (right) {
-    null -> AdminProblemsScreen()
+private fun screenOf(right: Right) = when (right) {
     Right.AUTHORS -> AdminAuthorsScreen()
     Right.ANALYTICS -> AdminAnalyticsScreen()
     Right.SURVEYS -> AdminSurveysScreen()
@@ -240,7 +246,8 @@ private fun sections(overview: Overview): List<Pair<String, List<Section>>> {
         "Readers" to listOfNotNull(of(Right.SURVEYS), of(Right.MESSAGES), of(Right.SCHEDULE)),
         "Runiyomi" to listOfNotNull(
             of(Right.ANALYTICS),
-            Section("Problems", MaterialSymbols.Rounded.BugReport, { AdminProblemsScreen() }, overview.problems?.of(ProblemDesk.OPEN)?.size ?: 0).takeIf { me.isSuper },
+            Section(Overview.PROBLEMS, MaterialSymbols.Rounded.BugReport, { AdminProblemsScreen() }, overview.problems?.of(ProblemDesk.OPEN)?.size ?: 0).takeIf { me.isSuper },
+            Section(Overview.CRASHES, MaterialSymbols.RoundedFilled.Dangerous, { AdminCrashesScreen() }, overview.crashes?.of(ProblemDesk.OPEN)?.size ?: 0).takeIf { me.isSuper },
             Section("Donations", MaterialSymbols.Rounded.Favorite, { AdminDonationsScreen() }).takeIf { me.isSuper },
             of(Right.SETTINGS),
         ),
@@ -256,8 +263,9 @@ private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit
     val me = overview.me
     var isLeaving by rememberSaveable { mutableStateOf(false) }
     val waiting = overview.waiting
-    waiting.forEach { (right, n, what) ->
-        Surface(onClick = { navigator.push(screenOf(right)) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth()) {
+    val screens = sections(overview).flatMap { it.second }.associate { it.title to it.screen }
+    waiting.forEach { (section, n, what) ->
+        Surface(onClick = { screens[section]?.let { navigator.push(it()) } }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(n, style = MaterialTheme.typography.headlineMedium)
                 Text(what, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

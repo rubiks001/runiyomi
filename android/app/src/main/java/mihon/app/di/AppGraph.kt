@@ -61,6 +61,7 @@ import runiyomi.originals.OriginalsSource
 import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
 import runiyomi.rubiks.RubiksPages
+import runiyomi.problem.Crashes
 import runiyomi.problem.Problems
 import runiyomi.today.Today
 import runiyomi.translate.PageTranslator
@@ -147,6 +148,7 @@ interface AppGraph : ViewModelGraph {
     val layoutRatings: LayoutRatings
     val today: Today
     val problems: Problems
+    val crashes: Crashes
     val rubiksPages: RubiksPages
     val adminWebsite: AdminWebsite
     val adminPreferences: AdminPreferences

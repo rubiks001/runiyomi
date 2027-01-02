@@ -86,6 +86,7 @@ import runiyomi.layout.seenThrough
 import runiyomi.layout.spotlightBarSpace
 import runiyomi.layout.tabLabelSize
 import runiyomi.player.chapterIntent
+import runiyomi.problem.PhoneFacts
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
@@ -116,10 +117,12 @@ object HomeScreen : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val context = LocalContext.current
         TabNavigator(
             tab = LibraryTab,
             key = TabNavigatorKey,
         ) { tabNavigator ->
+            LaunchedEffect(tabNavigator.current) { PhoneFacts.open(context, tabNavigator.current.javaClass.simpleName) }
             // Provide usable navigator to content screen
             CompositionLocalProvider(LocalNavigator provides navigator) {
                 val tabletUi = isTabletUi()
@@ -129,7 +132,6 @@ object HomeScreen : Screen() {
                     NavigationSuiteType.NavigationBar
                 }
                 // The brand's own bar is as light as the page, with a line above it
-                val context = LocalContext.current
                 val appTheme by remember { context.appGraph.uiPreferences.appTheme }.collectAsState()
                 val isBrandTheme = appTheme == AppTheme.DEFAULT
                 val navigationSuiteState = rememberNavigationSuiteScaffoldState()

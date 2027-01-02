@@ -64,6 +64,7 @@ import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import runiyomi.local.LocalFoldersScreen
+import runiyomi.rubiks.questionsAddress
 import runiyomi.trash.TrashPreferences
 import runiyomi.trash.TrashScreen
 import tachiyomi.core.common.i18n.stringResource
@@ -81,7 +82,6 @@ import tachiyomi.presentation.core.util.collectAsState
 object SettingsDataScreen : SearchableSettings {
 
     val restorePreferenceKeyString = MR.strings.label_backup
-    const val HELP_URL = "https://mihon.app/docs/faq/storage"
 
     @ReadOnlyComposable
     @Composable
@@ -90,7 +90,7 @@ object SettingsDataScreen : SearchableSettings {
     @Composable
     override fun RowScope.AppBarAction() {
         val uriHandler = LocalUriHandler.current
-        IconButton(onClick = { uriHandler.openUri(HELP_URL) }) {
+        IconButton(onClick = { uriHandler.openUri(questionsAddress(id = "folder")) }) {
             Icon(
                 imageVector = MaterialSymbols.AutoMirroredRounded.Help,
                 contentDescription = stringResource(MR.strings.tracking_guide),

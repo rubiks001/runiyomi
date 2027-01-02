@@ -74,6 +74,17 @@ class TodayTest {
     }
 
     @Test
+    fun `Whoever turned messages off sees none, and sees them when they are on again`() = runTest {
+        val message = Message(1, "Hello", "We are back.")
+        coEvery { website.load(any()) } returns News(messages = listOf(message))
+        today.refresh(day, "en")
+        ui.showMessages.set(false)
+        today.toShow() shouldBe null
+        ui.showMessages.set(true)
+        today.toShow() shouldBe message
+    }
+
+    @Test
     fun `A message is shown once, the oldest first`() = runTest {
         val (first, second) = Message(1, "Hello", "We are back.") to Message(2, "News", "Look here.", "https://example.com")
         coEvery { website.load(any()) } returns News(messages = listOf(first, second))
@@ -103,6 +114,20 @@ class TodayTest {
         today.refresh(day, "en")
         today.refresh(day, "de")
         coVerify(exactly = 1) { website.load("de") }
+    }
+
+    @Test
+    fun `Whoever sends a message sees it at once`() = runTest {
+        coEvery { website.load(any()) } returns News(again = 900)
+        today.refresh(day, "en", now = 0)
+        val hello = Message(1, "Hello", "We are back.")
+        coEvery { website.load(any()) } returns News(messages = listOf(hello), again = 900)
+        today.forget()
+        today.refresh(day, "en", now = 1_000)
+        today.toShow() shouldBe hello
+        // After that it rests as usual
+        today.refresh(day, "en", now = 2_000)
+        coVerify(exactly = 2) { website.load(any()) }
     }
 
     @Test

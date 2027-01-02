@@ -66,6 +66,7 @@ import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.cache.ChapterCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
@@ -121,6 +122,8 @@ import runiyomi.local.LocalReader
 import runiyomi.local.SlimReaderProgress
 import runiyomi.moment.ConnectionMoments
 import runiyomi.moment.CubeMoments
+import runiyomi.problem.CrashDialog
+import runiyomi.problem.PhoneFacts
 import runiyomi.problem.ProblemNewsDialog
 import runiyomi.problem.ReportProblemScreen
 import runiyomi.notify.NotificationQuestion
@@ -246,6 +249,7 @@ class MainActivity : BaseActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                graph.crashes.opened()
                 while (true) {
                     graph.today.opened()
                     graph.problems.opened()
@@ -313,6 +317,7 @@ class MainActivity : BaseActivity() {
                         preferences.incognitoMode.set(false)
                     }
                 }
+                LaunchedEffect(navigator.lastItem) { PhoneFacts.open(this@MainActivity, navigator.lastItem.javaClass.simpleName) }
                 LaunchedEffect(navigator.lastItem) {
                     (navigator.lastItem as? BrowseSourceScreen)?.sourceId
                         .let(getIncognitoState::subscribe)
@@ -429,7 +434,11 @@ class MainActivity : BaseActivity() {
                     val message = messageToShow
                     val reports by graph.problems.sent.collectAsState()
                     val news = reports.find { !it.isHeard }
-                    if (message != null && !isNews) {
+                    val crash by graph.crashes.toAsk.collectAsState()
+                    val fell = crash
+                    if (fell != null) {
+                        CrashDialog(fell)
+                    } else if (message != null && !isNews) {
                         MessageDialog(message, onClose = { graph.today.shown(message) })
                     } else if (isHome && !isNews && news != null) {
                         ProblemNewsDialog(news, onClose = { graph.problems.heard(news.mark) })
@@ -646,6 +655,8 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleIntentAction(intent: Intent, navigator: Navigator): Boolean {
+        // For those who build the app, to see what a freeze looks like
+        if (BuildConfig.DEBUG) intent.getLongExtra("freeze", 0).takeIf { it > 0 }?.let(Thread::sleep)
         val notificationId = intent.getIntExtra("notificationId", -1)
         if (notificationId > -1) {
             NotificationReceiver.dismissNotification(

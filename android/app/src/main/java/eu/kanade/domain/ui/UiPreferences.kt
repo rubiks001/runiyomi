@@ -39,6 +39,9 @@ class UiPreferences(
     /** Whether to ask once, after two weeks, how a layout is. */
     val askLayoutRating: Preference<Boolean> = preferenceStore.getBoolean("pref_ask_layout_rating", true)
 
+    /** Whether to show what Rubiks tells everyone. An answer to a report of one's own always shows. */
+    val showMessages: Preference<Boolean> = preferenceStore.getBoolean("pref_show_messages", true)
+
     /** Whether to ask the short questions of the website, each of them once. */
     val askSurveys: Preference<Boolean> = preferenceStore.getBoolean("pref_ask_surveys", true)
 

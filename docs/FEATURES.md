@@ -150,7 +150,17 @@ Added in 1.0.0:
 - The form for authors checks the code as soon as it's complete and says what is still missing. Its button always answers
 - Runiyomi Originals has its own page on the website, with search, languages and genres. A manga there can be shared and opened in
   the browser
-- "Support Runiyomi" is always under More, and on the website. The ways to give are chosen on the admin page
+- "Support the developer" is always under More, and on the website. The ways to give are chosen on the admin page
+- "Report a problem" under More, without an account: what it's about, what happened, and the error log if someone ticks it. The
+  answer, and whether it's fixed, can be seen there. Each phone can send a few a day
+- After a crash or a freeze, the app asks the next time it's opened (or right away, on the page after a crash) whether to send the
+  log, with a message if someone wants to add one. Everything that would be sent can be read first. It can also always be sent, or
+  never. A watchdog writes down what the app was busy with when its screen stops answering for five seconds, and Android's
+  own word about the end is added from Android 11 on. Nothing says what was being read, other than names the log itself has
+- Questions and answers: a page on the website with a search, in all eleven languages, that More, the settings' search, and
+  every help button in the app lead to
+- Settings, Messages and questions: messages can be turned off, after a warning, as well as the short questions and the logs
+- Messages can look different: six designs, moving or plain. The app shows them in its own style
 
 Added in 0.19.0:
 

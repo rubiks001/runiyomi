@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Writes the website's pages in every language: python3 site/build.py
 
-The texts are in site/words, one file per language, and the pages in site/*.html. The version, its notes and its files come
-from website/updates.json. This script writes index.html, 404.html, privacy/, terms/, donate/, originals/, account/, authors/, code/, offline.html, releases.json,
+The texts are in site/words, one file per language, those of the questions and answers in site/faq, and the pages in site/*.html. The version, its notes and its files come
+from website/updates.json. This script writes index.html, 404.html, privacy/, terms/, donate/, originals/, faq/, account/, authors/, code/, offline.html, releases.json,
 sitemap.xml, the kept files' version in sw.js, and what the app shows about Rubiks and donations (more/, also in the app itself). The
 other things by Rubiks are in site/rubiks.json, and the ways to donate come from the server, see site/donations.js. The rest of website/ is
 edited by hand.
@@ -14,6 +14,7 @@ import datetime, hashlib, html, json, pathlib, re, sys, urllib.parse
 HERE = pathlib.Path(__file__).parent
 WEB = HERE.parent / "website"
 ASSETS = HERE.parent / "android/app/src/main/assets"
+APP_TEXTS = HERE.parent / "android/i18n/src/commonMain/moko-resources"
 SITE = "https://runiyomi.rubiks.website"
 CODE = "https://github.com/rubiks001/runiyomi"
 # In the order of the menu. The value is the Open Graph locale.
@@ -24,10 +25,13 @@ CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its a
 # Opens the page in the app, and the form for whoever doesn’t have it (or an older one, which doesn’t know this address).
 APP_LINK = f"intent://problem#Intent;scheme=runiyomi;package=website.rubiks.runiyomi;S.browser_fallback_url={urllib.parse.quote(CONTACT, safe='')};end"
 PRIVACY_CHANGED = "2027-01-02"  # Change it together with what the privacy page says.
-PAGES_CHANGED = "2027-01-02"  # The pages for donations and for what authors publish.
+PAGES_CHANGED = "2027-01-02"  # The pages for donations, for what authors publish and with the questions.
 TERMS = re.search(r'TERMS = "([\d-]+)"', (HERE / "terms.js").read_text(encoding="utf-8"))[1]  # When the terms changed, also their version.
 RUBIKS = json.loads((HERE / "rubiks.json").read_text(encoding="utf-8"))
-PLAIN = ["privacy", "terms", "donate", "originals", "report"]  # The pages with little more than text.
+PLAIN = ["privacy", "terms", "donate", "originals", "report", "faq"]  # The pages with little more than text.
+QUESTIONS = json.loads((HERE / "faq/order.json").read_text(encoding="utf-8"))
+# Where the app keeps its texts in each language, the first that has one counts, like on a phone.
+FOLDERS = {"en": ["base"], "pt": ["pt-rBR", "pt", "base"], "id": ["in", "base"], "zh": ["zh-rCN", "base"]}
 SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 # These are laid over the first picture, to move in pieces (style.css).
 MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
@@ -133,9 +137,56 @@ def around(at, lang, everyone, texts):
     return {"header": fill("header.html", values), "footer": fill("footer.html", values), "report_link": values["report_link"]}
 
 
-def plain(name, lang, everyone):
+def app_names(lang):
+    """What the buttons are called in the app, so that the answers say the same."""
+    files = [dict(re.findall(r'<string name="([\w.]+)"[^>]*>(.*?)</string>', (APP_TEXTS / folder / "strings.xml").read_text(encoding="utf-8"), re.S)) for folder in FOLDERS.get(lang, [lang, "base"])]
+    found = {name: next((file[key] for file in files if key in file), None) for name, key in QUESTIONS["names"].items()}
+    missing = [name for name, text in found.items() if not text or re.search(r"%|\\n", text)]
+    if missing:
+        sys.exit(f"The app has no name for {', '.join(missing)}, see faq/order.json.")
+    return {name: html.unescape(text).replace("\\'", "’").replace('\\"', '"') for name, text in found.items()}
+
+
+def asked(lang, everyone, faq):
+    """All questions with their answers and the words people search them by. Those of the home page are only written there."""
+    def one(of, key):
+        return [*everyone[of]["questions"][QUESTIONS["home"].index(key)], faq[of]["more"][key]] if key in QUESTIONS["home"] else faq[of][key]
+    found = {}
+    for key in (key for _, keys in QUESTIONS["groups"] for key in keys):
+        question, answer, words = one(lang, key)
+        if lang != "en":  # Many know the English names of things.
+            words = " ".join([words, one("en", key)[0], one("en", key)[2]])
+        found[key] = (question, answer, words)
+    return found
+
+
+def faq_page(lang, everyone, faq, texts):
+    """The topics on the side, every question under its topic, and what the search needs."""
+    words, own, names, every = everyone[lang], faq[lang], app_names(lang), asked(lang, everyone, faq)
+    titles = {"#downloads": words["nav"][2], "originals/": words["originals"]["title"], "account/": words["account"]["h1"], "privacy/": words["privacy"]["h1"], "authors/": words["authors"]["footer"],
+              "terms/": words["terms"]["h1"], "report/": own["ask"], "donate/": words["donate"]["h1"], "https://transight.rubiks.website": "Transight"}
+    def answer(text, mark):
+        text = re.sub(r"\{(\w+)\}", lambda name: mark(names[name[1]]), text)
+        return text.replace("→", "←") if lang == "ar" else text
+    def ask(key):
+        question, text, _ = every[key]
+        to = QUESTIONS["links"].get(key)
+        on = f'<p class="on"><a href="{to if to.startswith("https:") else home(lang) + to}">{safe(titles[to])}</a></p>' if to else ""
+        return f'        <details class="ask" id="{key}"><summary><h3>{safe(question)}</h3>{CUBE}</summary><p>{answer(safe(text), lambda name: f"<b>{safe(name)}</b>")}</p>{on}</details>'
+    groups = [(key, safe(own["groups"][key]), keys) for key, keys in QUESTIONS["groups"]]
+    search = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": code(lang), "mainEntity": [
+        {"@type": "Question", "name": question, "acceptedAnswer": {"@type": "Answer", "text": answer(text, str)}} for question, text, _ in every.values()]}
+    return {
+        "topics": "".join(f'<a href="#about-{key}">{title}</a>' for key, title, _ in groups),
+        "asks": "\n".join(f'      <section id="about-{key}"><h2>{title}</h2>\n' + "\n".join(map(ask, keys)) + "\n      </section>" for key, title, keys in groups),
+        "faq": escaped({key: own[key] for key in ("seek", "topics", "none_text", "ask")}),
+    }, {"k": {key: words for key, (_, _, words) in every.items()}, "found": own["found"], "none": own["none"]}, search
+
+
+def plain(name, lang, everyone, faq):
     """The privacy page, the terms, the pages for donations and for what authors publish, the account page, and the one that copies the code from an email."""
     words, at = everyone[lang], f"/{name}/"
+    words = words | {"faq": {key: faq[lang][key] for key in ("title", "h1", "intro")}}
     texts, own = escaped(words), words["account" if name == "code" else name]
     values = texts | around(at, lang, everyone, texts) | {
         "lang": code(lang), "home": home(lang), "dir": ' dir="rtl"' if lang == "ar" else "",
@@ -150,6 +201,11 @@ def plain(name, lang, everyone):
         said = own | {key: words["works"][key] for key in ("genres", "language", "status", "ongoing", "complete", "paused", "direction", "rtl", "ltr", "strip", "ai", "adult", "chapters", "retry")} | {"error": words["account"]["error"], "get": words["js"]["download"]}
         values |= {"title": "Runiyomi Originals", "intro": texts[name]["intro"], "script": "originals", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
                    "page_words": values["page_words"] | said, "content": fill("originals.html", values).rstrip()}
+    elif name == "faq":
+        shown, said, search = faq_page(lang, everyone, faq, texts)
+        values |= shown | {"intro": texts[name]["intro"], "script": "faq", "page_words": values["page_words"] | said,
+                           "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}\n<script type="application/ld+json">{data(search)}</script>'}
+        values["content"] = fill("faq.html", values).rstrip()
     elif name in PLAIN:
         links = {"account": link(f"{home(lang)}account/", safe(terms["account"])), "contact": link(CONTACT, safe(own["contact"])), "privacy": link(f"{home(lang)}privacy/", texts["terms"]["privacy"]),
                  "rubiks": link("https://rubiks.website", "rubiks.website"), "site": link(f"{SITE}/", "runiyomi.rubiks.website")}
@@ -218,7 +274,7 @@ def beta(lang):
     return f' <span class="beta" role="img" aria-label="Beta"><span>{"".join(f"<i>{word}</i>" for word in ("BETA", "ベータ", "베타", last))}</span></span>'
 
 
-def page(lang, words, android, files, everyone):
+def page(lang, words, android, files, everyone, faq):
     version, texts = android["version"], escaped(words)
     works = {key: f"<cite>{safe(name)}</cite>" for key, name in (WORKS | WORKS_IN.get(lang, {})).items()}
     credits = works | {"revoy": link("https://www.peppercarrot.com", "David Revoy"),
@@ -252,7 +308,7 @@ def page(lang, words, android, files, everyone):
         "lost_words": data(words["lost"]),
         "current": texts["js"]["version"].replace("{v}", version), "newest": texts["js"]["latest"].replace("{v}", version), "new": texts["new"].replace("{v}", version), "news": lines((news or android["notes"])[:SHORT], marked), "old_news": folded((news or android["notes"])[SHORT:]),
         "transight_link": next(app["url"] for app in RUBIKS["apps"] if app["id"] == "transight"),
-        "features": articles(words["features"]), "questions": questions(words["questions"]), "planned": lines(words["planned"]),
+        "features": articles(words["features"]), "questions": questions([words["questions"][QUESTIONS["home"].index(key)] for key in QUESTIONS["first"]]), "all_questions": safe(faq["all"]), "planned": lines(words["planned"]),
         "shots": "\n".join(f'    <figure><a class="shot {shot.replace("-", " ")}" href="{shown(lang, shot)}"><img src="{shown(lang, shot)}" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
                            for shot, alt, name in zip(SHOTS, texts["layouts_alt"], captions)),
         "credits": safe(words["credits"]).format(**credits), "source": safe(words["source"]).format(github=link(CODE, "GitHub")),
@@ -267,6 +323,10 @@ def shape(value):
 def main():
     android = json.loads((WEB / "updates.json").read_text(encoding="utf-8"))["android"]
     words = {lang: json.loads((HERE / "words" / f"{lang}.json").read_text(encoding="utf-8")) for lang in LANGUAGES}
+    faq = {lang: json.loads((HERE / "faq" / f"{lang}.json").read_text(encoding="utf-8")) for lang in LANGUAGES}
+    for lang in LANGUAGES:
+        if shape(faq[lang]) != shape(faq["en"]):
+            sys.exit(f"faq/{lang}.json doesn't have the same texts as faq/en.json.")
     if len(words["en"]["features"]) != len(ACTS):
         sys.exit(f"{len(words['en']['features'])} features have {len(ACTS)} drawings, see ACTS.")
     for lang in LANGUAGES:
@@ -280,11 +340,11 @@ def main():
 
     files = releases(android)
     for lang in LANGUAGES:
-        values, folder = page(lang, words[lang], android, files, words), WEB if lang == "en" else WEB / lang
+        values, folder = page(lang, words[lang], android, files, words, faq[lang]), WEB if lang == "en" else WEB / lang
         write(folder / "index.html", fill("page.html", values))
         write(folder / "404.html", fill("lost.html", values))
         for name in (*PLAIN, "account", "authors", "code"):
-            write(folder / name / "index.html", plain(name, lang, words))
+            write(folder / name / "index.html", plain(name, lang, words, faq))
         for place in (WEB / "more", ASSETS / "more"):
             write(place / f"{lang}.json", more(lang, words))
     for app in RUBIKS["apps"]:
@@ -295,7 +355,7 @@ def main():
     pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
     others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
     entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
-                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/donate/", PAGES_CHANGED), ("/report/", PAGES_CHANGED), ("/originals/", PAGES_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/donate/", PAGES_CHANGED), ("/report/", PAGES_CHANGED), ("/originals/", PAGES_CHANGED), ("/faq/", PAGES_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
 

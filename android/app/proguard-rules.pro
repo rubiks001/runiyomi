@@ -91,3 +91,6 @@
     public <init>();
     public void destroy();
 }
+
+# So that the logs of a crash say in which line it was
+-keepattributes SourceFile, LineNumberTable

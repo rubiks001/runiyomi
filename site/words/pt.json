@@ -254,7 +254,7 @@
     "parts": [
       [
         "Sem conta",
-        "Sua biblioteca, seu histórico e suas configurações ficam no seu celular. Nada sobre o que você lê é enviado para mim. A exceção é o Runiyomi Originals, como explicado abaixo."
+        "Sua biblioteca, seu histórico e suas configurações ficam no seu celular. Nada sobre o que você lê é enviado para mim. As exceções são o Runiyomi Originals e os registros que você decide enviar, como explicado abaixo."
       ],
       [
         "O que uma conta salva",
@@ -295,6 +295,10 @@
       [
         "Se você relatar um problema",
         "O app me envia o que você escreve, o assunto, as versões do app e do Android, o modelo do celular, o idioma do app e o seu layout, com números aleatórios, para que o app possa mostrar minha resposta e ninguém me encha de relatos. Se você incluir um e-mail, uso só para perguntar sobre o problema. O registro de erros do app só vai junto se você marcar: ele pode conter nomes e endereços do que você abriu. Só eu posso ler tudo isso. É apagado 180 dias depois que o problema é corrigido, e spam depois de 30 dias. Se o próprio serviço cometer um erro, anoto o que falhou, sem nada sobre você."
+      ],
+      [
+        "Se o app fechar sozinho ou travar",
+        "O app pergunta se você quer me enviar o registro. Nada é enviado sem o seu sim, a não ser que você tenha escolhido enviar sempre. Antes disso, você pode ver tudo. Ele contém o que deu errado, as versões do app e do Android, o modelo do celular, a memória e o espaço livres, o idioma do app e o seu layout, quais páginas do app estavam abertas antes, em que ponto de um capítulo você estava e um número aleatório que diferencia um celular do outro. Também pode conter nomes e endereços do que você abriu, junto com o que você escrever. Só eu posso ler, e é apagado depois de 180 dias. No app, mude isso em Mais → Configurações → Mensagens e perguntas."
       ],
       [
         "Se você publica mangá",
@@ -400,13 +404,13 @@
     "old": "Os termos acabaram de mudar. Recarregue a página, por favor."
   },
   "donate": {
-    "title": "Apoie o Runiyomi",
-    "h1": "Apoie o Runiyomi",
-    "intro": "O Runiyomi é grátis, não tem anúncios e vai continuar assim. Se você gosta dele, pode ajudar a pagar o que ele custa.",
+    "title": "Apoie quem cria o Runiyomi",
+    "h1": "Apoie quem cria o Runiyomi",
+    "intro": "O Runiyomi é grátis, não tem anúncios e vai continuar assim. Só eu trabalho nele. Se você gosta dele, pode me apoiar e ajudar com o que ele custa.",
     "parts": [
       [
         "Para que serve",
-        "Espaço para as bibliotecas e para os mangás dos autores. Também os e-mails, o site e tempo para criar o que vem depois."
+        "Meu trabalho no Runiyomi, para eu poder continuar e criar novas funções. Também o espaço para as bibliotecas e os mangás dos autores, os e-mails e o site."
       ],
       [
         "Bom saber",

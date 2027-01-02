@@ -54,7 +54,7 @@ export async function donations({ again }) {
   const note = make("textarea", { rows: 3, maxLength: 300, value: all.note, dir: "auto" }), message = make("form", { className: "stack", noValidate: true, onsubmit: (event) => { event.preventDefault(); save({ note: note.value }, "The message is saved."); } },
     field("Message above the buttons", note, "Say something nice or funny, or leave it empty. Everyone sees it as you write it, in every language."), make("p", { className: "actions" }, make("button", { className: "button plainly", text: "Save message" })));
   return [
-    make("p", { className: "hint" }, "People find this under “Support Runiyomi”, in the app and ", make("a", { href: "/donate/", text: "on the website", target: "_blank" }), ". A change is there at once. They pay on the website of the service, and the money goes straight to your account there."),
+    make("p", { className: "hint" }, "People find this under “Support the developer”, in the app and ", make("a", { href: "/donate/", text: "on the website", target: "_blank" }), ". A change is there at once. They pay on the website of the service, and the money goes straight to your account there."),
     make("div", { className: "stack" }, ...(ways.length ? ways.map(card) : [make("p", { className: "hint", text: "There is no way to donate yet. The page is there already, and says so." })])),
     make("div", { className: "exports" }, add), writing, make("h3", { text: "Your message" }), message,
   ];

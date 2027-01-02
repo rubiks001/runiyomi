@@ -89,7 +89,7 @@ export async function messages({ again }) {
   const close = () => { writing.replaceChildren(); fresh.hidden = false; };
   const fresh = button("New message", () => { fresh.hidden = true; writing.replaceChildren(form(today, close, again)); writing.scrollIntoView({ block: "start" }); writing.querySelector("select").focus({ preventScroll: true }); }, "");
   return [
-    make("p", { className: "hint", text: "Everyone sees a message once: within 15 minutes, or the next time they open the app." }),
+    make("p", { className: "hint", text: "Everyone sees a message once. Each phone looks for new ones every 15 minutes while the app is open." }),
     make("div", { className: "exports" }, fresh), writing,
     make("div", { className: "stack" }, ...(all.length ? all.map((one) => card(one, today, again)) : [make("p", { className: "hint", text: "There are no messages yet." })])),
   ];

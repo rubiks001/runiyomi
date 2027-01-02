@@ -133,7 +133,7 @@ class ReportProblemScreen : Screen() {
                     Text(stringResource(MR.strings.problem_intro), style = MaterialTheme.typography.bodyLarge)
                     Head(MR.strings.problem_about)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ProblemKind.entries.filter { it != ProblemKind.CRASH }.forEach { one ->
+                        ProblemKind.entries.forEach { one ->
                             FilterChip(selected = kind == one, onClick = { kind = one }, label = { Text(stringResource(one.title)) })
                         }
                     }

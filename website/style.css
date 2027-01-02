@@ -338,6 +338,35 @@ html:has(.viewer[open]) { overflow: hidden; }
 .ask p { padding-bottom: 1.5rem; color: var(--quiet); }
 .ask::details-content { height: 0; overflow: clip; transition: height .3s, content-visibility .3s allow-discrete; }
 .ask[open]::details-content { height: auto; }
+.ask .on { padding-bottom: 1.5rem; font-weight: 700; }
+.ask p:has(+ .on) { padding-bottom: .6rem; }
+.ask b { color: var(--text); font-weight: 700; }
+#questions .further { margin-top: 1.5rem; }
+/* The page with all of them: what to look for stays at the side, and on a phone at the top. */
+.faq { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 2rem 4rem; align-items: start; }
+.faq > * { min-width: 0; }
+.aside { position: sticky; top: 1.5rem; display: grid; gap: 1.25rem; }
+.seek { position: relative; }
+.seek svg { position: absolute; inset-block: 0; inset-inline-start: .95rem; margin-block: auto; width: 1.35rem; fill: none; stroke: var(--quiet); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.seek input { width: 100%; padding: .8rem 1rem; padding-inline-start: 2.9rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--page); color: var(--text); font: inherit; text-overflow: ellipsis; }
+.seek input:focus { outline: none; border-color: var(--link); }
+.seek ::placeholder { color: var(--quiet); opacity: 1; }
+.faq section { padding-block: 0; border: 0; }
+.topics { display: grid; gap: 0; margin: 0; }
+.topics a { padding: .45rem .95rem; font-weight: 600; border-inline-start: 3px solid var(--line); color: var(--text); text-decoration: none; }
+.topics a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.topics a[data-here] { border-color: var(--link); color: var(--link); font-weight: 700; }
+.faq #groups section { padding-bottom: 2.5rem; scroll-margin-top: 1.5rem; }
+.faq h2 { margin-bottom: .5rem; }
+.faq .ask { scroll-margin-top: 1.5rem; }
+.faq #found { margin-bottom: 1rem; }
+@media (max-width: 52rem) {
+  .faq { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .aside { top: 0; z-index: 2; gap: .6rem; margin-inline: -1.25rem; padding: .75rem 1.25rem .6rem; background: var(--page); }
+  .topics { display: flex; gap: .5rem; margin: 0 -1.25rem; padding-inline: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .topics a { flex: none; padding: .35rem .9rem; border: 2px solid var(--line); border-radius: 99px; }
+  .faq #groups section, .faq .ask { scroll-margin-top: 8.5rem; }
+}
 .half { flex: none; width: 2rem; overflow: visible; }
 .half g { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .ask summary:hover g { transform: translateY(-3px); }
@@ -719,10 +748,16 @@ a.tile:hover { box-shadow: inset 0 0 0 2px var(--link); }
 .author h3, .author .actions, .author blockquote { margin: 0; }
 .author .about { white-space: pre-wrap; }
 .author .said { margin: 0; white-space: pre-wrap; }
+.slim { grid-template-columns: minmax(0, 1fr); }
 .account .slim .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
 .account .slim .actions .button, .account .author.slim .actions .button:first-child:not(:last-child) { flex: none; width: auto; white-space: nowrap; margin: 0; padding: .55rem 1.1rem; font-size: 1rem; }
 .slim details > * + * { margin-top: 1rem !important; }
 /* The error log that came with a report. */
+.author .said.trace { font: 600 .95rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.facts { display: grid; gap: .3rem 1.25rem; margin: 0; font-size: .9rem; }
+.facts div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: .75rem; }
+.facts dt { color: var(--quiet); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
 .log { max-height: 18rem; margin: 0; padding: .9rem 1rem; border-radius: calc(var(--radius) - .2rem); background: var(--raised); font-size: .8rem; line-height: 1.5; overflow: auto; white-space: pre; }
 .open { text-align: center; }
 .message { margin-bottom: 1.25rem; padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--raised); }
