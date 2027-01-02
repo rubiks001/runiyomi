@@ -3,24 +3,26 @@ import { calm } from "./cube.js";
 
 const between = (low, n, high) => Math.min(high, Math.max(low, n));
 
-/** Calls step() every few seconds while the area is on the screen, and waits while it's pointed at or used. Returns a way to end it. */
-function byItself(area, seconds, step) {
-  if (calm.matches) return () => {};
+/**
+ * Calls step() every few seconds while the area is on the screen, and waits while it's used with the keyboard or the mouse is on "resting".
+ * passed hears how much of the time is over, from 0 to 1. Returns a way to end it, which can also start the time again: stop.again(extra seconds).
+ */
+function byItself(area, seconds, step, { resting = area, passed = () => {} } = {}) {
+  if (calm.matches) return Object.assign(() => {}, { again() {} });
   let seen = false, held = false, waited = 0;
   const watch = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: 0.4 });
   watch.observe(area);
-  area.addEventListener("pointerenter", (event) => { held = event.pointerType === "mouse"; });
-  area.addEventListener("pointerleave", () => { held = false; });
+  resting.addEventListener("pointerenter", (event) => { held = event.pointerType === "mouse"; });
+  resting.addEventListener("pointerleave", () => { held = false; });
   area.addEventListener("focusin", () => { held = area.querySelector(":focus-visible") !== null; });
   area.addEventListener("focusout", () => { held = false; });
   const clock = setInterval(() => {
     if (!seen || held || document.hidden || document.querySelector("dialog[open]")) return;
     waited += 0.25;
-    if (waited < seconds) return;
-    waited = 0;
-    step();
+    if (waited >= seconds) { waited = 0; step(); }
+    passed(Math.max(0, waited / seconds));
   }, 250);
-  return () => { clearInterval(clock); watch.disconnect(); };
+  return Object.assign(() => { clearInterval(clock); watch.disconnect(); }, { again(extra = 0) { waited = -extra; passed(0); } });
 }
 
 /** Lets the thing act once. */
@@ -61,7 +63,7 @@ export function setUpFeatures() {
     title.querySelector(".beta")?.remove();
     name.textContent = title.textContent.trim();
     return [item.querySelector("svg").cloneNode(true), name];
-  }), (index) => { stop(); show(index); });
+  }), (index) => { show(index); time.again(3); });
   [...list.children].forEach((button, i) => { button.className = items[i].className; button.title = button.textContent; });
   const scene = document.createElement("div");
   scene.className = "scene";
@@ -69,7 +71,8 @@ export function setUpFeatures() {
   area.replaceChildren(scene, list);
   area.classList.replace("grid", "staged");
   show(0);
-  const stop = byItself(area, 6, () => show((current + 1) % items.length));
+  // Whoever picks one gets a little longer for it, and then it goes on from there.
+  const time = byItself(area, 5, () => show((current + 1) % items.length), { resting: scene, passed: (part) => list.style.setProperty("--passed", part) });
 }
 
 /** A box with a layout on each side. It turns by itself, by dragging, or to the name that's chosen. */

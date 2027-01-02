@@ -176,7 +176,7 @@ nav a::before, nav a::after { content: attr(data-text); content: attr(data-text)
 .staged .choices svg { flex: none; width: 1.75rem; margin: 0; }
 .staged .choices button:hover { background: var(--raised); }
 .choices button[aria-pressed="true"] { background: var(--raised); }
-.staged .choices button[aria-pressed="true"]::before { content: ""; position: absolute; inset-block: .6rem; inset-inline-start: 0; width: 4px; border-radius: 2px; background: #7c3aed; }
+.staged .choices button[aria-pressed="true"]::before { content: ""; position: absolute; inset-block: .6rem; inset-inline-start: 0; width: 4px; border-radius: 2px; background: linear-gradient(#7c3aed, #7c3aed) top / 100% calc(var(--passed, 1) * 100%) no-repeat #7c3aed47; transition: background-size .25s linear; }
 @media (max-width: 52rem) {
   .staged { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 1.75rem; }
   .scene { order: 0; }
@@ -184,7 +184,8 @@ nav a::before, nav a::after { content: attr(data-text); content: attr(data-text)
   .staged .choices button { justify-content: center; min-height: 2.75rem; padding: .35rem 0; }
   .staged .choices svg { width: 1.65rem; }
   .staged .choices span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .staged .choices button[aria-pressed="true"]::before { inset: auto 22% 0; width: auto; height: 3px; }
+  .staged .choices button[aria-pressed="true"]::before { inset: auto 22% 0; width: auto; height: 3px; background-position: left; background-size: calc(var(--passed, 1) * 100%) 100%; }
+  [dir="rtl"] .staged .choices button[aria-pressed="true"]::before { background-position: right; }
 }
 
 /* A side of the cube that rolls through four scripts */
