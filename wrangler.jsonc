@@ -12,12 +12,14 @@
     { "binding": "COUNTS", "database_name": "runiyomi-counts", "database_id": "685315da-743b-416f-b071-77d7056dc180" },
     { "binding": "ACCOUNTS", "database_name": "runiyomi-accounts", "database_id": "6c18d4ed-f43c-4b8b-b33b-fa9cc82aff2d" }
   ],
+  // The pages that authors publish: `npx wrangler r2 bucket create runiyomi-pages`. It stays private, and only the worker reads it. The limits are in site/works.js.
+  "r2_buckets": [{ "binding": "PAGES", "bucket_name": "runiyomi-pages" }],
   // Accounts need `npx wrangler secret put` for ACCOUNTS_KEY (any long random text, never to be changed), GOOGLE_ID and GOOGLE_SECRET
   // (the same as in Google Cloud), and MAIL_KEY (from resend.com). Until then the app and the website don't offer that way to sign in.
   // ADMIN_EMAILS are the super admins, who can add other admins on /admin/: addresses with a comma in between. Setting it again replaces the whole list.
   "triggers": { "crons": ["17 3 * * *"] },
-  // Keeps one address from adding thousands of downloads, or from guessing the password.
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1301", "simple": { "limit": 10, "period": 60 } }],
+  // Keeps one address from adding thousands of downloads, or from guessing the password. FAST is for the pages of a chapter.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1301", "simple": { "limit": 10, "period": 60 } }, { "name": "FAST", "namespace_id": "1302", "simple": { "limit": 300, "period": 60 } }],
   "workers_dev": false,
   "preview_urls": false
 }

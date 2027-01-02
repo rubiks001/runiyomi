@@ -1,13 +1,16 @@
 {
   "android": {
-    "version": "0.18.1",
-    "news": "Runiyomi no longer comes with an extension store. You add the ones you want.",
+    "version": "0.19.0",
+    "news": "Read manga that authors publish on Runiyomi, and publish your own from the app.",
     "notes": [
-      "Runiyomi no longer comes with an extension store. You add the stores you want by their link in the settings. If you already have one, it stays"
+      "Runiyomi Originals: manga that authors publish here themselves. You find it under Browse, with nothing to install",
+      "Are you an author on Runiyomi? Add your manga and chapters right in the app, under More → Publish your manga. Sending goes on while you do something else",
+      "Is something wrong with one of them? Choose “Report this manga” in its menu. Nobody sees who sent it",
+      "Android now also asks you before each extension update, just like when you install an extension. If you chose another installer in the settings, it stays as it is"
     ],
     "files": {
-      "arm64-v8a": "/downloads/runiyomi-0.18.1-arm64.apk",
-      "armeabi-v7a": "/downloads/runiyomi-0.18.1-arm32.apk"
+      "arm64-v8a": "/downloads/runiyomi-0.19.0-arm64.apk",
+      "armeabi-v7a": "/downloads/runiyomi-0.19.0-arm32.apk"
     }
   }
 }

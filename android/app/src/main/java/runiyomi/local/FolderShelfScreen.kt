@@ -111,7 +111,10 @@ class FolderShelfScreen : Screen() {
             val loaded = state
             when {
                 loaded == null -> LoadingScreen()
-                loaded.shelves.isEmpty() && loaded.hidden.isEmpty() -> EmptyScreen(MR.strings.folder_shelf_empty)
+                loaded.shelves.isEmpty() && loaded.hidden.isEmpty() -> Column(Modifier.padding(contentPadding)) {
+                    HiddenFilesNotice()
+                    EmptyScreen(MR.strings.folder_shelf_empty)
+                }
                 else -> Shelves(loaded, contentPadding, viewModel, onOpen = { navigator.push(MangaScreen(it, true)) })
             }
         }
@@ -145,6 +148,7 @@ class FolderShelfScreen : Screen() {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "hidden files", span = { GridItemSpan(maxLineSpan) }) { HiddenFilesNotice() }
             state.shelves.forEach { shelf ->
                 item(key = "shelf ${shelf.id}", span = { GridItemSpan(maxLineSpan) }) {
                     Title(

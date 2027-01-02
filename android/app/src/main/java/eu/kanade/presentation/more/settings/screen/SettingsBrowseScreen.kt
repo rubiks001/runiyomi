@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -14,10 +17,12 @@ import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import mihon.app.di.appGraph
 import mihon.domain.extension.model.ContentWarning
+import runiyomi.account.Confirm
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 object SettingsBrowseScreen : SearchableSettings {
 
@@ -33,12 +38,21 @@ object SettingsBrowseScreen : SearchableSettings {
         val sourcePreferences = remember { context.appGraph.sourcePreferences }
         val getExtensionStoreCountAsFlow = remember { context.appGraph.getExtensionStoreCountAsFlow }
 
+        val originals = remember { context.appGraph.originalsPreferences }
+        val hasAdultOriginals by originals.hasAdult.collectAsState()
+        var isAskingAge by rememberSaveable { mutableStateOf(false) }
+        if (isAskingAge) {
+            Confirm(stringResource(MR.strings.originals_adult_sure), MR.strings.originals_adult_text, MR.strings.originals_adult_yes, { isAskingAge = false }) {
+                originals.showsAdult.set(true)
+            }
+        }
+
         val reposCount by getExtensionStoreCountAsFlow().collectAsState(0)
 
         return listOf(
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.label_sources),
-                preferenceItems = listOf(
+                preferenceItems = listOfNotNull(
                     Preference.PreferenceItem.SwitchPreference(
                         preference = sourcePreferences.hideInLibraryItems,
                         title = stringResource(MR.strings.pref_hide_in_library_items),
@@ -50,6 +64,15 @@ object SettingsBrowseScreen : SearchableSettings {
                             navigator.push(ExtensionStoresScreen())
                         },
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = originals.showsAdult,
+                        title = stringResource(MR.strings.originals_adult),
+                        subtitle = stringResource(MR.strings.originals_adult_text),
+                        onValueChanged = { wanted ->
+                            isAskingAge = wanted
+                            !wanted
+                        },
+                    ).takeIf { hasAdultOriginals },
                 ),
             ),
             Preference.PreferenceGroup(

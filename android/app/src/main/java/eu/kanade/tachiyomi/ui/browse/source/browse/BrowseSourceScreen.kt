@@ -70,6 +70,7 @@ import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.local.FolderShelfScreen
+import runiyomi.local.HiddenFilesNotice
 import runiyomi.local.LocalFoldersScreen
 import runiyomi.local.LocalReaderProgress
 import tachiyomi.core.common.Constants
@@ -273,6 +274,7 @@ data class BrowseSourceScreen(
                     }
 
                     if (source is LocalSource) {
+                        HiddenFilesNotice()
                         val filteredBy = (state.listing as? Listing.Search)?.filters?.let(LocalFilters::describe).orEmpty()
                         if (filteredBy.isNotEmpty()) {
                             InputChip(

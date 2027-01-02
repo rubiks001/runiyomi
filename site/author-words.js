@@ -1,6 +1,6 @@
 // The words of the emails to authors, in every language of the app. What isn't here is the same as for readers, see mail-words.js.
 // Every list is an email: subject, title, text. in, up, have and none as in mail-words.js. confirm: for someone who signed in with Google.
-// yes, more, no and out: what an admin decided.
+// yes, more, no and out: what an admin decided about an author. work_: about a chapter (yes, no) or a series (out, back).
 import { MAIL_WORDS } from "./mail-words.js";
 
 const WORDS = {
@@ -16,6 +16,10 @@ const WORDS = {
     more: ["A question about your request to Runiyomi", "We have a question", "Before we can confirm you as an author, we would like to know something. Answer on the author page by sending your request again."],
     no: ["Your request to publish on Runiyomi", "We can’t accept your request", "We can’t confirm you as an author this time. The reason is below. You can ask again in 30 days."],
     out: ["Your Runiyomi author account was closed", "Your author account was closed", "You can’t publish on Runiyomi any more. The reason is below. If you think this is a mistake, write to us with “Report a problem”."],
+    work_yes: ["{title}: chapter {number} is out", "Your chapter is out", "Readers can now see chapter {number} of “{title}”."],
+    work_no: ["{title}: chapter {number} can’t be shown", "Your chapter can’t be shown", "Readers can’t see chapter {number} of “{title}”. The reason is below. It is deleted after 30 days, and you can send it again once it’s changed."],
+    work_out: ["{title} was removed", "Your manga was removed", "Readers can’t see “{title}” any more. The reason is below. If you think this is a mistake, write to us with “Report a problem” within 30 days. After that it is deleted."],
+    work_back: ["{title} is back", "Your manga is back", "Readers can see “{title}” again."],
     account: "Open the author page", note: "Our message", not_text: "Then someone else can read your emails. Change the password of your mailbox first, and tell us with “Report a problem”.",
   },
   es: {
@@ -30,6 +34,10 @@ const WORDS = {
     more: ["Una pregunta sobre tu solicitud a Runiyomi", "Tenemos una pregunta", "Antes de confirmarte como autor, nos gustaría saber algo. Responde en la página de autores enviando de nuevo tu solicitud."],
     no: ["Tu solicitud para publicar en Runiyomi", "No podemos aceptar tu solicitud", "Esta vez no podemos confirmarte como autor. Abajo está el motivo. Puedes volver a pedirlo dentro de 30 días."],
     out: ["Se ha cerrado tu cuenta de autor de Runiyomi", "Se ha cerrado tu cuenta de autor", "Ya no puedes publicar en Runiyomi. Abajo está el motivo. Si crees que es un error, escríbenos desde «Informar de un problema»."],
+    work_yes: ["{title}: el capítulo {number} ya está publicado", "Tu capítulo ya está publicado", "Los lectores ya pueden ver el capítulo {number} de «{title}»."],
+    work_no: ["{title}: el capítulo {number} no se puede mostrar", "Tu capítulo no se puede mostrar", "Los lectores no pueden ver el capítulo {number} de «{title}». Abajo te explicamos el motivo. Se borrará dentro de 30 días, y puedes volver a enviarlo cuando lo hayas cambiado."],
+    work_out: ["Hemos retirado {title}", "Hemos retirado tu manga", "Los lectores ya no pueden ver «{title}». Abajo te explicamos el motivo. Si crees que es un error, escríbenos con «Informar de un problema» en un plazo de 30 días. Después se borrará."],
+    work_back: ["{title} vuelve a estar disponible", "Tu manga vuelve a estar disponible", "Los lectores pueden ver «{title}» de nuevo."],
     account: "Abrir la página de autores", note: "Nuestro mensaje", not_text: "Entonces alguien más puede leer tu correo. Cambia primero la contraseña de tu correo y avísanos desde «Informar de un problema».",
   },
   pt: {
@@ -44,6 +52,10 @@ const WORDS = {
     more: ["Uma pergunta sobre o seu pedido ao Runiyomi", "Temos uma pergunta", "Antes de confirmar você como autor, gostaríamos de saber uma coisa. Responda na página de autores enviando seu pedido de novo."],
     no: ["Seu pedido para publicar no Runiyomi", "Não podemos aceitar o seu pedido", "Desta vez não podemos confirmar você como autor. O motivo está abaixo. Você pode pedir de novo em 30 dias."],
     out: ["Sua conta de autor do Runiyomi foi encerrada", "Sua conta de autor foi encerrada", "Você não pode mais publicar no Runiyomi. O motivo está abaixo. Se acha que é um engano, escreva para nós em “Relatar um problema”."],
+    work_yes: ["{title}: o capítulo {number} foi publicado", "Seu capítulo foi publicado", "Os leitores já podem ver o capítulo {number} de “{title}”."],
+    work_no: ["{title}: o capítulo {number} não pode ser exibido", "Seu capítulo não pode ser exibido", "Os leitores não podem ver o capítulo {number} de “{title}”. O motivo está abaixo. Ele será apagado em 30 dias, e você pode enviá-lo de novo depois de mudar o que for preciso."],
+    work_out: ["{title} foi removido", "Seu mangá foi removido", "Os leitores não podem mais ver “{title}”. O motivo está abaixo. Se você acha que é um engano, escreva para nós em “Relatar um problema” em até 30 dias. Depois disso, ele será apagado."],
+    work_back: ["{title} está de volta", "Seu mangá está de volta", "Os leitores podem ver “{title}” de novo."],
     account: "Abrir a página de autores", note: "Nossa mensagem", not_text: "Então outra pessoa consegue ler seus e-mails. Troque primeiro a senha do seu e-mail e nos avise em “Relatar um problema”.",
   },
   fr: {
@@ -58,6 +70,10 @@ const WORDS = {
     more: ["Une question sur votre demande à Runiyomi", "Nous avons une question", "Avant de vous confirmer comme auteur, nous aimerions savoir quelque chose. Répondez sur la page des auteurs en envoyant à nouveau votre demande."],
     no: ["Votre demande pour publier sur Runiyomi", "Nous ne pouvons pas accepter votre demande", "Nous ne pouvons pas vous confirmer comme auteur cette fois-ci. La raison est ci-dessous. Vous pourrez refaire une demande dans 30 jours."],
     out: ["Votre compte d’auteur Runiyomi a été fermé", "Votre compte d’auteur a été fermé", "Vous ne pouvez plus publier sur Runiyomi. La raison est ci-dessous. Si vous pensez que c’est une erreur, écrivez-nous avec « Signaler un problème »."],
+    work_yes: ["{title} : le chapitre {number} est en ligne", "Votre chapitre est en ligne", "Les lecteurs peuvent maintenant voir le chapitre {number} de « {title} »."],
+    work_no: ["{title} : le chapitre {number} ne peut pas être affiché", "Votre chapitre ne peut pas être affiché", "Les lecteurs ne peuvent pas voir le chapitre {number} de « {title} ». La raison est indiquée ci-dessous. Il sera supprimé dans 30 jours, et vous pouvez le renvoyer une fois corrigé."],
+    work_out: ["{title} a été retiré", "Votre manga a été retiré", "Les lecteurs ne peuvent plus voir « {title} ». La raison est indiquée ci-dessous. Si vous pensez que c’est une erreur, écrivez-nous avec « Signaler un problème » dans les 30 jours. Ensuite, il sera supprimé."],
+    work_back: ["{title} est de retour", "Votre manga est de retour", "Les lecteurs peuvent de nouveau voir « {title} »."],
     account: "Ouvrir la page des auteurs", note: "Notre message", not_text: "Alors quelqu’un d’autre peut lire vos e-mails. Changez d’abord le mot de passe de votre messagerie, puis prévenez-nous avec « Signaler un problème ».",
   },
   de: {
@@ -72,6 +88,10 @@ const WORDS = {
     more: ["Eine Frage zu deiner Anfrage bei Runiyomi", "Wir haben eine Frage", "Bevor wir dich als Autor bestätigen, möchten wir etwas wissen. Antworte auf der Autorenseite, indem du deine Anfrage noch einmal sendest."],
     no: ["Deine Anfrage, auf Runiyomi zu veröffentlichen", "Wir können deine Anfrage nicht annehmen", "Diesmal können wir dich nicht als Autor bestätigen. Der Grund steht unten. In 30 Tagen kannst du noch einmal fragen."],
     out: ["Dein Runiyomi-Autorenkonto wurde geschlossen", "Dein Autorenkonto wurde geschlossen", "Du kannst auf Runiyomi nichts mehr veröffentlichen. Der Grund steht unten. Wenn du das für einen Fehler hältst, schreib uns über „Problem melden“."],
+    work_yes: ["{title}: Kapitel {number} ist erschienen", "Dein Kapitel ist erschienen", "Leser können Kapitel {number} von „{title}“ jetzt sehen."],
+    work_no: ["{title}: Kapitel {number} kann nicht gezeigt werden", "Dein Kapitel kann nicht gezeigt werden", "Leser können Kapitel {number} von „{title}“ nicht sehen. Den Grund findest du unten. Nach 30 Tagen wird es gelöscht, und du kannst es geändert noch einmal schicken."],
+    work_out: ["{title} wurde entfernt", "Dein Manga wurde entfernt", "Leser können „{title}“ nicht mehr sehen. Den Grund findest du unten. Wenn du das für einen Fehler hältst, schreib uns innerhalb von 30 Tagen über „Problem melden“. Danach wird er gelöscht."],
+    work_back: ["{title} ist wieder da", "Dein Manga ist wieder da", "Leser können „{title}“ wieder sehen."],
     account: "Autorenseite öffnen", note: "Unsere Nachricht", not_text: "Dann kann jemand anderes deine E-Mails lesen. Ändere zuerst das Passwort deines Postfachs und sag uns über „Problem melden“ Bescheid.",
   },
   id: {
@@ -86,6 +106,10 @@ const WORDS = {
     more: ["Pertanyaan tentang permintaanmu ke Runiyomi", "Kami punya pertanyaan", "Sebelum mengonfirmasimu sebagai kreator, ada yang ingin kami ketahui. Jawab di halaman kreator dengan mengirim permintaanmu lagi."],
     no: ["Permintaanmu untuk menerbitkan di Runiyomi", "Kami tidak bisa menerima permintaanmu", "Kali ini kami tidak bisa mengonfirmasimu sebagai kreator. Alasannya ada di bawah. Kamu bisa meminta lagi dalam 30 hari."],
     out: ["Akun kreator Runiyomi kamu ditutup", "Akun kreatormu ditutup", "Kamu tidak bisa lagi menerbitkan di Runiyomi. Alasannya ada di bawah. Jika menurutmu ini keliru, tulis kepada kami lewat “Laporkan masalah”."],
+    work_yes: ["{title}: bab {number} sudah terbit", "Babmu sudah terbit", "Pembaca sekarang bisa melihat bab {number} dari “{title}”."],
+    work_no: ["{title}: bab {number} tidak bisa ditampilkan", "Babmu tidak bisa ditampilkan", "Pembaca tidak bisa melihat bab {number} dari “{title}”. Alasannya ada di bawah. Bab ini dihapus setelah 30 hari, dan kamu bisa mengirimnya lagi setelah diperbaiki."],
+    work_out: ["{title} dihapus dari Runiyomi", "Mangamu dihapus dari Runiyomi", "Pembaca tidak bisa lagi melihat “{title}”. Alasannya ada di bawah. Kalau menurutmu ini keliru, tulis kepada kami lewat “Laporkan masalah” dalam 30 hari. Setelah itu, manga ini dihapus sepenuhnya."],
+    work_back: ["{title} sudah kembali", "Mangamu sudah kembali", "Pembaca bisa melihat “{title}” lagi."],
     account: "Buka halaman kreator", note: "Pesan kami", not_text: "Berarti orang lain bisa membaca emailmu. Ubah dulu kata sandi kotak suratmu, lalu beri tahu kami lewat “Laporkan masalah”.",
   },
   ru: {
@@ -100,6 +124,10 @@ const WORDS = {
     more: ["Вопрос о вашей заявке в Runiyomi", "У нас есть вопрос", "Прежде чем подтвердить вас как автора, мы хотели бы кое-что узнать. Ответьте на странице для авторов, отправив заявку ещё раз."],
     no: ["Ваша заявка на публикацию в Runiyomi", "Мы не можем принять вашу заявку", "В этот раз мы не можем подтвердить вас как автора. Причина указана ниже. Подать заявку снова можно через 30 дней."],
     out: ["Ваш аккаунт автора Runiyomi закрыт", "Ваш аккаунт автора закрыт", "Вы больше не можете публиковаться в Runiyomi. Причина указана ниже. Если вы считаете, что это ошибка, напишите нам через «Сообщить о проблеме»."],
+    work_yes: ["{title}: глава {number} опубликована", "Ваша глава опубликована", "Читатели уже видят главу {number} манги «{title}»."],
+    work_no: ["{title}: главу {number} нельзя показать", "Вашу главу нельзя показать", "Читатели не видят главу {number} манги «{title}». Причина указана ниже. Через 30 дней глава будет удалена. Вы можете исправить её и отправить снова."],
+    work_out: ["{title}: манга убрана", "Ваша манга убрана", "Читатели больше не видят «{title}». Причина указана ниже. Если вы считаете, что это ошибка, напишите нам через «Сообщить о проблеме» в течение 30 дней. Потом манга будет удалена."],
+    work_back: ["{title} снова доступна", "Ваша манга снова доступна", "Читатели снова видят «{title}»."],
     account: "Открыть страницу для авторов", note: "Наше сообщение", not_text: "Значит, кто-то ещё читает вашу почту. Сначала смените пароль от почты, а затем напишите нам через «Сообщить о проблеме».",
   },
   ar: {
@@ -114,6 +142,10 @@ const WORDS = {
     more: ["سؤال حول طلبك إلى Runiyomi", "لدينا سؤال", "قبل أن نؤكدك كمؤلف، نود أن نعرف شيئًا. أجب في صفحة المؤلفين بإرسال طلبك مرة أخرى."],
     no: ["طلبك للنشر على Runiyomi", "لا يمكننا قبول طلبك", "لا يمكننا تأكيدك كمؤلف هذه المرة. السبب مذكور أدناه. يمكنك تقديم الطلب مجددًا بعد 30 يومًا."],
     out: ["أُغلق حساب المؤلف الخاص بك في Runiyomi", "أُغلق حساب المؤلف الخاص بك", "لم يعد بإمكانك النشر على Runiyomi. السبب مذكور أدناه. إذا كنت تعتقد أن هذا خطأ، فراسلنا عبر «الإبلاغ عن مشكلة»."],
+    work_yes: ["{title}: نُشر الفصل {number}", "نُشر فصلك", "يمكن للقرّاء الآن رؤية الفصل {number} من «{title}»."],
+    work_no: ["{title}: لا يمكن عرض الفصل {number}", "لا يمكن عرض فصلك", "لا يمكن للقرّاء رؤية الفصل {number} من «{title}». السبب مكتوب أدناه. سيُحذف بعد 30 يومًا، ويمكنك إرساله مرة أخرى بعد تعديله."],
+    work_out: ["أُزيلت {title}", "أُزيلت المانغا الخاصة بك", "لم يعد بإمكان القرّاء رؤية «{title}». السبب مكتوب أدناه. إذا كنت تظن أن هذا خطأ، فاكتب إلينا عبر «الإبلاغ عن مشكلة» خلال 30 يومًا. بعد ذلك ستُحذف."],
+    work_back: ["عادت {title}", "عادت المانغا الخاصة بك", "يمكن للقرّاء رؤية «{title}» من جديد."],
     account: "افتح صفحة المؤلفين", note: "رسالتنا", not_text: "إذن يستطيع شخص آخر قراءة بريدك. غيّر كلمة مرور بريدك أولًا، ثم أخبرنا عبر «الإبلاغ عن مشكلة».",
   },
   ja: {
@@ -128,6 +160,10 @@ const WORDS = {
     more: ["Runiyomiへの申請についての質問", "質問があります", "作者として確認する前に、教えていただきたいことがあります。作者ページから申請をもう一度送ってお答えください。"],
     no: ["Runiyomiでの公開の申請について", "申請をお受けできません", "今回は作者として確認できませんでした。理由は下のとおりです。30日後にもう一度申請できます。"],
     out: ["Runiyomiの作者アカウントが停止されました", "作者アカウントが停止されました", "Runiyomiで公開することはできなくなりました。理由は下のとおりです。間違いだと思われる場合は「問題を報告」からご連絡ください。"],
+    work_yes: ["「{title}」第{number}話が公開されました", "あなたの話が公開されました", "「{title}」の第{number}話を読者が読めるようになりました。"],
+    work_no: ["「{title}」第{number}話は公開できません", "この話は公開できません", "「{title}」の第{number}話は読者に表示されません。理由は下に書いてあります。30日後に削除されます。直したあとで、もう一度送ることができます。"],
+    work_out: ["「{title}」は公開を停止しました", "あなたのマンガは公開を停止しました", "読者は「{title}」を見られなくなりました。理由は下に書いてあります。間違いだと思う場合は、30日以内に「問題を報告」からご連絡ください。その後は削除されます。"],
+    work_back: ["「{title}」がまた公開されました", "あなたのマンガがまた公開されました", "読者はまた「{title}」を読めます。"],
     account: "作者ページを開く", note: "運営からのメッセージ", not_text: "その場合、ほかの人があなたのメールを読める状態です。まずメールのパスワードを変更し、「問題を報告」からお知らせください。",
   },
   ko: {
@@ -142,6 +178,10 @@ const WORDS = {
     more: ["Runiyomi 신청에 대한 질문", "질문이 있습니다", "작가로 확인하기 전에 알고 싶은 것이 있습니다. 작가 페이지에서 신청을 다시 보내 답해 주세요."],
     no: ["Runiyomi 작품 공개 신청", "신청을 받아들일 수 없습니다", "이번에는 작가로 확인해 드릴 수 없습니다. 이유는 아래에 있습니다. 30일 후에 다시 신청할 수 있습니다."],
     out: ["Runiyomi 작가 계정이 닫혔습니다", "작가 계정이 닫혔습니다", "더 이상 Runiyomi에 작품을 공개할 수 없습니다. 이유는 아래에 있습니다. 잘못되었다고 생각하시면 ‘문제 신고’로 알려 주세요."],
+    work_yes: ["{title}: {number}화가 공개되었습니다", "회차가 공개되었습니다", "이제 독자가 “{title}” {number}화를 볼 수 있습니다."],
+    work_no: ["{title}: {number}화를 공개할 수 없습니다", "회차를 공개할 수 없습니다", "독자가 “{title}” {number}화를 볼 수 없습니다. 이유는 아래에 있습니다. 30일 후에 삭제되며, 고친 뒤 다시 보낼 수 있습니다."],
+    work_out: ["{title}: 공개가 중단되었습니다", "만화 공개가 중단되었습니다", "독자가 더 이상 “{title}”을(를) 볼 수 없습니다. 이유는 아래에 있습니다. 잘못되었다고 생각하면 30일 안에 “문제 신고”로 알려 주세요. 그 후에는 삭제됩니다."],
+    work_back: ["{title}: 다시 공개되었습니다", "만화가 다시 공개되었습니다", "독자가 “{title}”을(를) 다시 볼 수 있습니다."],
     account: "작가 페이지 열기", note: "운영자 메시지", not_text: "그렇다면 다른 사람이 메일을 읽을 수 있습니다. 먼저 메일 비밀번호를 바꾸고 ‘문제 신고’로 알려 주세요.",
   },
   zh: {
@@ -156,6 +196,10 @@ const WORDS = {
     more: ["关于你向 Runiyomi 提交的申请", "我们有一个问题", "在确认你的作者身份之前，我们想了解一些情况。请在作者页面重新提交申请来回答。"],
     no: ["你在 Runiyomi 发布作品的申请", "我们无法接受你的申请", "这次我们无法确认你的作者身份，原因见下方。30 天后你可以再次申请。"],
     out: ["你的 Runiyomi 作者账号已被关闭", "你的作者账号已被关闭", "你不能再在 Runiyomi 上发布作品，原因见下方。如果你认为这是误会，请通过“报告问题”联系我们。"],
+    work_yes: ["《{title}》第 {number} 话已发布", "你的章节已发布", "读者现在可以看到《{title}》第 {number} 话了。"],
+    work_no: ["《{title}》第 {number} 话无法展示", "你的章节无法展示", "读者看不到《{title}》第 {number} 话。原因见下方。30 天后它会被删除，你可以修改后重新发送。"],
+    work_out: ["《{title}》已被移除", "你的漫画已被移除", "读者不能再看到《{title}》。原因见下方。如果你认为这是误判，请在 30 天内通过“报告问题”联系我们。之后它会被删除。"],
+    work_back: ["《{title}》已恢复", "你的漫画已恢复", "读者又可以看到《{title}》了。"],
     account: "打开作者页面", note: "我们的留言", not_text: "那么有其他人能看到你的邮件。请先更改邮箱密码，再通过“报告问题”告诉我们。",
   },
 };

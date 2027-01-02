@@ -82,10 +82,13 @@ fun OnboardingScreen(
         ),
         canAccept = steps[currentStep].isComplete,
         onAcceptClick = {
-            if (isLastStep) {
-                onComplete()
-            } else {
-                currentStep++
+            val step = currentStep
+            steps[step].onAccept {
+                when {
+                    isLastStep -> onComplete()
+                    // It may take a moment, and "Next" can be tapped twice
+                    currentStep == step -> currentStep++
+                }
             }
         },
         rejectText = stringResource(MR.strings.onboarding_action_skip).takeIf { steps[currentStep] is LayoutStep },

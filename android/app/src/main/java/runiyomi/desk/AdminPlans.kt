@@ -95,5 +95,15 @@ class AdminSettingsScreen : Screen() {
             work.run(if (it) "New authors can’t ask to publish for now." else "New authors can ask to publish again.") { website.setPaused(it) }
         }
         Hint("New authors then see that requests are paused. Authors you asked something can still answer, and everyone can still sign in.")
+
+        Title("Manga of authors")
+        Tick("Authors can upload", shared.uploads, enabled = !work.isBusy) {
+            work.run(if (it) "Authors can upload now." else "Nobody can upload for now.") { website.setUploads(it) }
+        }
+        Hint("While this is off, nobody can send or change anything. Readers still see what is published.")
+        Tick("18+ manga is allowed", shared.adult, enabled = !work.isBusy) {
+            work.run(if (it) "18+ manga is allowed now." else "Readers see no 18+ manga any more.") { website.setAdult(it) }
+        }
+        Hint("Before you switch this on, check what Cloudflare and the payment provider allow. While it’s off, readers see no 18+ manga at all.")
     }
 }

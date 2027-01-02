@@ -39,6 +39,21 @@ function d1(sqlite) {
   };
 }
 
+/** What R2 does, as far as the worker uses it. */
+function r2() {
+  const files = new Map();
+  return {
+    files,
+    async put(key, data, { httpMetadata } = {}) { files.set(key, { data: new Uint8Array(data), httpMetadata }); },
+    async get(key) {
+      const file = files.get(key);
+      return file ? { body: file.data, size: file.data.length, httpMetadata: file.httpMetadata } : null;
+    },
+    async list({ prefix }) { return { objects: [...files].filter(([key]) => key.startsWith(prefix)).map(([key, file]) => ({ key, size: file.data.length })), truncated: false }; },
+    async delete(keys) { for (const key of [keys].flat()) files.delete(key); },
+  };
+}
+
 export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: more = {}, agreed = true } = {}) {
   mock.timers.reset();
   mock.timers.enable({ apis: ["Date"], now: time });
@@ -49,6 +64,7 @@ export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: 
   const mails = [], asked = new Map(), server = { sqlite, mails, mailWorks: true, limit, people: {} };
   const env = {
     ACCOUNTS: d1(sqlite), COUNTS: d1(sqlite), ACCOUNTS_KEY: "k".repeat(64), GOOGLE_ID: "test-app", GOOGLE_SECRET: "test-secret", MAIL_KEY: "mail-key",
+    PAGES: r2(), FAST: { limit: async () => ({ success: true }) },
     ASSETS: { fetch: async () => new Response("a file") },
     LIMIT: { limit: async ({ key }) => { asked.set(key, (asked.get(key) ?? 0) + 1); return { success: asked.get(key) <= server.limit }; } },
     ...more,

@@ -349,7 +349,7 @@ internal fun Tick(text: String, value: Boolean, modifier: Modifier = Modifier, e
 
 /** Asks once more before something that can't be undone. */
 @Composable
-internal fun Sure(title: String, text: String, action: String, onClose: () -> Unit, onYes: () -> Unit) {
+internal fun Sure(title: String, text: String, action: String, onClose: () -> Unit, cancel: String = "Cancel", onYes: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(title) },
@@ -362,7 +362,7 @@ internal fun Sure(title: String, text: String, action: String, onClose: () -> Un
                 },
             ) { Text(action, color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onClose) { Text(cancel) } },
     )
 }
 

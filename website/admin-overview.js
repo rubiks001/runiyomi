@@ -6,12 +6,17 @@ import { compare, inside, span, total } from "./report.js";
 
 export async function overview({ me, badge }) {
   const can = (right) => me.rights.includes(right);
-  const [asked, seen, log, questions] = await Promise.all([can("authors") && call("GET", "/api/admin/authors"), can("analytics") && call("GET", "/api/admin/analytics"), can("activity") && read({}), can("surveys") && call("GET", "/api/admin/surveys")]);
+  const [asked, seen, log, questions, manga] = await Promise.all([can("authors") && call("GET", "/api/admin/authors"), can("analytics") && call("GET", "/api/admin/analytics"), can("activity") && read({}), can("surveys") && call("GET", "/api/admin/surveys"), can("works") && call("GET", "/api/admin/works")]);
   const tiles = [], parts = [];
   if (asked) {
     const n = asked.authors.filter(({ state }) => state === "asked").length, all = asked.authors.filter(({ state }) => state === "yes").length;
     badge("authors", n);
-    tiles.push(tile(n, "Waiting for you", n ? "Open the requests" : "Nobody is waiting", "#authors"), tile(all, "Authors", "Accepted", "#authors"));
+    tiles.push(tile(n, "Authors waiting", n ? "Open the requests" : "Nobody is waiting", "#authors"), tile(all, "Authors", "Accepted", "#authors"));
+  }
+  if (manga) {
+    const n = manga.waiting.length, told = manga.reports.length;
+    badge("works", n + told);
+    tiles.push(tile(n, n === 1 ? "Chapter to look at" : "Chapters to look at", n ? "Open the chapters" : "Nothing waits", "#works"), tile(told, "Reported manga", told ? "Please look soon" : "Nothing reported", "#works"));
   }
   if (seen) {
     const week = span("7", seen.today), now = total(inside(seen.downloads, week)), full = Math.max(seen.use.bytes / seen.use.room, seen.use.emailsThisMonth / seen.use.emailsAMonth);

@@ -22,7 +22,7 @@ class RubiksPageTest {
             page.checked() shouldBe page
             page.tools.shouldNotBeEmpty()
             page.games.shouldNotBeEmpty()
-            page.parts.size shouldBe 2
+            page.parts.size shouldBe 3
             page.apps.filterNot { File(assets, "${it.id}.webp").exists() }.shouldBeEmpty()
         }
     }

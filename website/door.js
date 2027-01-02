@@ -23,10 +23,11 @@ export function kept(name) {
 
 export class Refused extends Error {}
 
+/** Sends a file as it is, and everything else as JSON. A picture comes back as a file. */
 export async function call(method, path, body) {
-  const token = kept(way.name), headers = { ...(body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) };
-  const res = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
-  if (res.ok) return res.status === 204 ? null : res.json();
+  const token = kept(way.name), file = body instanceof Blob, headers = { ...(body && !file && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) };
+  const res = await fetch(path, { method, headers, body: body && (file ? body : JSON.stringify(body)) });
+  if (res.ok) return res.status === 204 ? null : res.headers.get("Content-Type")?.startsWith("image/") ? res.blob() : res.json();
   throw new Refused((await res.json().catch(() => ({}))).error ?? "broken");
 }
 

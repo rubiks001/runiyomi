@@ -8,8 +8,10 @@ import { googleOn } from "./google.js";
 import { codeMail, signedInMail } from "./mail.js";
 import { MESSAGE_ROUTES } from "./messages.js";
 import { PLAN_ROUTES } from "./plans.js";
+import { ORIGINALS_ROUTES } from "./originals.js";
 import { SURVEY_ROUTES } from "./surveys.js";
 import { agree, agreed, TERMS } from "./terms.js";
+import { cleanWorks, WORK_ROUTES } from "./works.js";
 
 const SECOND = 1000, MINUTE = 60 * SECOND, DAY = 86400 * SECOND;
 /** The largest library: more than 5,000 manga. */
@@ -27,8 +29,8 @@ export const ADMIN_LIMITS = { writes: 90_000, aDay: 95, aMonth: 2950, perDoor: 2
 /** From here on only codes are sent, as nobody gets in without them. */
 export const NOTICES = { aDay: 60, aMonth: 2000 };
 const CODE_LIFE = 10 * MINUTE, CODE_TRIES = 5, CODE_PAUSE = MINUTE, CODES_A_DAY = 5;
-/** What one place, such as a home, can do in a day. */
-const PLACE = { code: 10, account: 20, login: 60, admin: 10 };
+/** What one place, such as a home, can do in a day, and one author. */
+const PLACE = { code: 10, account: 20, login: 60, admin: 10, report: 10, chapter: 30 };
 const READER_LIMITS = { writes: WRITES_A_DAY, aDay: EMAILS_A_DAY, aMonth: EMAILS_A_MONTH, perDoor: CODES_A_DAY };
 const PHONES = 10, STAY = 180 * DAY, WEB_STAY = 60 * MINUTE, UNUSED = 2 * 365 * DAY;
 export const TOKEN = /^[\w-]{43}$/;
@@ -45,7 +47,7 @@ export async function scramble(env, text) {
   return hex(await crypto.subtle.sign("HMAC", key, bytes(text)));
 }
 export const emailOn = (env) => Boolean(env.ACCOUNTS_KEY && env.MAIL_KEY);
-const untilTomorrow = () => DAY - Date.now() % DAY;
+export const untilTomorrow = () => DAY - Date.now() % DAY;
 export const answer = (status, body, headers) => new Response(body === undefined ? null : JSON.stringify(body), {
   status, headers: { ...(body !== undefined && { "Content-Type": "application/json" }), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers },
 });
@@ -67,15 +69,19 @@ function network(address) {
   return all.slice(0, 4).join(":");
 }
 
-export async function once(request, env, what) {
-  const day = today(), place = await scramble(env, `place ${day} ${network(request.headers.get("CF-Connecting-IP") ?? "")}`);
+/** Where a request comes from, scrambled, and differently each day. */
+export const placeOf = (request, env) => scramble(env, `place ${today()} ${network(request.headers.get("CF-Connecting-IP") ?? "")}`);
+
+export async function once(request, env, what, { who, reason = "place" } = {}) {
+  const day = today(), place = who ? `${what} ${who}` : await placeOf(request, env);
   const { results } = await env.ACCOUNTS.prepare(`INSERT INTO visits VALUES (?1, ?2, ?3, 1)
     ON CONFLICT DO UPDATE SET n = n + 1 WHERE n < ?4 RETURNING n`).bind(place, day, what, PLACE[what]).all();
-  if (!results.length) throw new Refusal(429, "place", untilTomorrow());
+  if (!results.length) throw new Refusal(429, reason, untilTomorrow());
 }
 
-export async function quick(request, env, key) {
-  const { success } = await env.LIMIT.limit({ key: `account ${key ?? request.headers.get("CF-Connecting-IP")}` });
+/** env.FAST is for pages, which come many at a time. */
+export async function quick(request, env, key, limiter = env.LIMIT) {
+  const { success } = await limiter.limit({ key: `account ${key ?? request.headers.get("CF-Connecting-IP")}` });
   if (!success) throw new Refusal(429, "quick", MINUTE);
 }
 
@@ -309,7 +315,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env), terms: TERMS }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout, "POST /api/agree": accept,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...MESSAGE_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
 });
 
 export async function accounts(request, env, context) {
@@ -341,4 +347,5 @@ export async function clean(env) {
     db.prepare(`DELETE FROM accounts WHERE id IN ${unused}`),
     ...cleanAuthors(env), cleanActivity(env),
   ]);
+  await cleanWorks(env);
 }

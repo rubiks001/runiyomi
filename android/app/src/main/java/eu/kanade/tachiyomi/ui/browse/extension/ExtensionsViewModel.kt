@@ -45,6 +45,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import mihon.domain.extension.interactor.GetExtensionStoreCountAsFlow
 
 @Inject
 @ViewModelKey
@@ -55,6 +56,7 @@ class ExtensionsViewModel(
     private val extensionManager: ExtensionManager,
     private val getExtensions: GetExtensionsByType,
     removedStores: RemovedStores,
+    countStores: GetExtensionStoreCountAsFlow,
     private val context: Context,
 ) : ViewModel() {
 
@@ -141,6 +143,7 @@ class ExtensionsViewModel(
             searchQuery = searchQuery,
         )
     }
+        .combine(countStores()) { state, stores -> state.copy(hasStore = stores > 0) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
 
     init {
@@ -263,8 +266,17 @@ class ExtensionsViewModel(
         val updates: Int = 0,
         val installer: BasePreferences.ExtensionInstaller? = null,
         val searchQuery: String? = null,
+        val hasStore: Boolean = true,
     ) {
         val isEmpty = items.isEmpty()
+
+        /** Without a store there's nothing to list, and that is what the user can change. */
+        val emptyText
+            get() = when {
+                !searchQuery.isNullOrEmpty() -> MR.strings.no_results_found
+                !hasStore -> MR.strings.extensionStoresScreen_emptyLabel
+                else -> MR.strings.empty_screen
+            }
     }
 }
 

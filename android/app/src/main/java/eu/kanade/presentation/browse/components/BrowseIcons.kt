@@ -23,6 +23,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.Dangerous
 import mihon.icons.materialsymbols.roundedfilled.Warning
 import runiyomi.brand.halvesApart
+import runiyomi.originals.OriginalsSource
 import tachiyomi.domain.source.model.Source
 import tachiyomi.source.local.isLocal
 
@@ -47,6 +48,13 @@ fun SourceIcon(
         source.isLocal() -> {
             Image(
                 painter = painterResource(R.mipmap.ic_local_source),
+                contentDescription = null,
+                modifier = modifier.then(defaultModifier),
+            )
+        }
+        source.id == OriginalsSource.ID -> {
+            Image(
+                painter = painterResource(R.drawable.ic_originals_source),
                 contentDescription = null,
                 modifier = modifier.then(defaultModifier),
             )

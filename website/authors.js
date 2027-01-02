@@ -1,6 +1,7 @@
 // The page of an author: asking to publish, and what came of it. Signing in is in door.js.
 import { begin, busy, call, kept, lang, say, signedIn, tell } from "./door.js";
 import { cube, date, words } from "./plain.js";
+import { works } from "./works.js";
 
 const [state, stateTitle, stateText, note, noteText, request, confirm, confirmSend, confirmCode, send] =
   ["state", "state-title", "state-text", "note", "note-text", "request", "confirm", "confirm-send", "confirm-code", "request-send"].map((id) => document.getElementById(id));
@@ -17,11 +18,13 @@ const STATES = {
   out: () => [words.out_title, words.out_text, false],
 };
 
-function open(at) {
+async function open(at) {
+  // Whoever has been confirmed sees their manga. Until uploading is open there is only a word about it.
+  const shelf = at.state === "yes" && await works();
   // It asks for the manga next, which nobody can send while requests are paused.
   if (at.paused) words.made = null;
   const [title, text, form] = STATES[at.state](at);
-  state.hidden = !title;
+  state.hidden = !title || shelf;
   stateTitle.textContent = title ?? "";
   stateText.textContent = text ?? "";
   stateText.hidden = !text;

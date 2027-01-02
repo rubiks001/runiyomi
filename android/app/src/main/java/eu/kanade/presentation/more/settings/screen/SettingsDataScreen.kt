@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.settings.screen
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -159,28 +160,36 @@ object SettingsDataScreen : SearchableSettings {
         return rememberLauncherForActivityResult(
             contract = ActivityResultContracts.OpenDocumentTree(),
         ) { uri ->
-            if (uri != null) {
-                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-
-                // For some reason InkBook devices do not implement the SAF properly. Persistable URI grants do not
-                // work. However, simply retrieving the URI and using it works fine for these devices. Access is not
-                // revoked after the app is closed or the device is restarted.
-                // This also holds for some Samsung devices. Thus, we simply execute inside of a try-catch block and
-                // ignore the exception if it is thrown.
-                try {
-                    context.contentResolver.takePersistableUriPermission(uri, flags)
-                } catch (e: SecurityException) {
-                    logcat(LogPriority.ERROR, e)
-                    context.toast(MR.strings.file_picker_uri_permission_unsupported)
-                }
-
-                UniFile.fromUri(context, uri)?.let {
-                    storageDirPref.set(it.uri.toString())
-                }
-            }
+            if (uri != null) useStorageLocation(context, storageDirPref, uri)
         }
     }
+
+    fun useStorageLocation(
+        context: Context,
+        storageDirPref: tachiyomi.core.common.preference.Preference<String>,
+        uri: Uri,
+    ) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+
+        // For some reason InkBook devices do not implement the SAF properly. Persistable URI grants do not
+        // work. However, simply retrieving the URI and using it works fine for these devices. Access is not
+        // revoked after the app is closed or the device is restarted.
+        // This also holds for some Samsung devices. Thus, we simply execute inside of a try-catch block and
+        // ignore the exception if it is thrown.
+        try {
+            context.contentResolver.takePersistableUriPermission(uri, flags)
+        } catch (e: SecurityException) {
+            logcat(LogPriority.ERROR, e)
+            context.toast(MR.strings.file_picker_uri_permission_unsupported)
+        }
+
+        UniFile.fromUri(context, uri)?.let {
+            storageDirPref.set(it.uri.toString())
+        }
+    }
+
+    fun folderPath(context: Context, uri: String): String? = UniFile.fromUri(context, uri.toUri())?.displayablePath
 
     @Composable
     fun storageLocationText(
@@ -189,13 +198,13 @@ object SettingsDataScreen : SearchableSettings {
         val context = LocalContext.current
         val storageDir by storageDirPref.collectAsState()
 
-        if (storageDir == storageDirPref.defaultValue()) {
+        // The app's own folder is the default, and is only used once it's there
+        if (storageDir == storageDirPref.defaultValue() && !storageDirPref.isSet()) {
             return stringResource(MR.strings.no_location_set)
         }
 
         return remember(storageDir) {
-            val file = UniFile.fromUri(context, storageDir.toUri())
-            file?.displayablePath
+            folderPath(context, storageDir)
         } ?: stringResource(MR.strings.invalid_location, storageDir)
     }
 

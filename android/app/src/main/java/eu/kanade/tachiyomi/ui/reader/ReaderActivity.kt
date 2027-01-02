@@ -106,6 +106,7 @@ import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
 import runiyomi.brand.CubeScene
 import runiyomi.moment.CubeMoments
+import runiyomi.originals.OriginalsSource
 import runiyomi.player.PlayerActivity
 import runiyomi.trash.UndoMessages
 import runiyomi.video.PageVideo
@@ -540,7 +541,8 @@ class ReaderActivity : BaseActivity() {
 
     @Composable
     fun AppBars(state: ReaderViewModel.State) {
-        val isHttpSource = state.source is HttpSource
+        // Manga by our own authors has no page on the website to open or share
+        val isHttpSource = state.source is HttpSource && state.source !is OriginalsSource
 
         val cropBorderPaged by readerPreferences.cropBorders.collectAsState()
         val cropBorderWebtoon by readerPreferences.cropBordersWebtoon.collectAsState()

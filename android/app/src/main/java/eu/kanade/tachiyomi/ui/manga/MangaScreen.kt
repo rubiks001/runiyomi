@@ -67,6 +67,8 @@ import runiyomi.local.MergeChaptersDialog
 import runiyomi.local.RearrangeChaptersScreen
 import runiyomi.local.RenameLocalChapterDialog
 import runiyomi.local.WritingChaptersDialog
+import runiyomi.originals.OriginalsSource
+import runiyomi.originals.ReportDialog
 import runiyomi.pages.RearrangePagesScreen
 import runiyomi.player.chapterIntent
 import tachiyomi.core.common.util.system.logcat
@@ -113,7 +115,7 @@ class MangaScreen(
         }
 
         val successState = state as MangaViewModel.State.Success
-        val isHttpSource = remember(successState.sources) { successState.source is HttpSource }
+        val isHttpSource = remember(successState.sources) { successState.source.let { it is HttpSource && it !is OriginalsSource } }
         val isLocal = successState.manga.isLocal()
         val isOnline = successState.sources.values.any { !it.isLocalOrStub() }
         // Only the files of one manga can be changed together
@@ -132,6 +134,8 @@ class MangaScreen(
                 }
             }
         }
+
+        var isReporting by rememberSaveable { mutableStateOf(false) }
 
         MangaScreen(
             state = successState,
@@ -190,6 +194,7 @@ class MangaScreen(
             }.takeIf { successState.manga.favorite },
             onEditNotesClicked = { navigator.push(MangaNotesScreen(manga = successState.manga)) },
             onEditLocalClicked = viewModel::showEditLocalDialog.takeIf { isLocal },
+            onReportClicked = { isReporting = true }.takeIf { successState.source is OriginalsSource },
             onDeleteLocalClicked = viewModel::showDeleteLocalDialog.takeIf {
                 // The folder of loose files is the user's own, only the files can be deleted
                 isLocal && !LocalMangaUrl.isLooseFiles(successState.manga.url)
@@ -213,6 +218,8 @@ class MangaScreen(
             onAllChapterSelected = viewModel::toggleAllSelection,
             onInvertSelection = viewModel::invertSelection,
         )
+
+        if (isReporting) ReportDialog(successState.manga.url, onDismissRequest = { isReporting = false })
 
         var showScanlatorsDialog by remember { mutableStateOf(false) }
 

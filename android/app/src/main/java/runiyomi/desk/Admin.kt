@@ -39,6 +39,7 @@ enum class Right(val title: String) {
     SCHEDULE("Schedule"),
     SETTINGS("Settings"),
     ACTIVITY("Activity"),
+    WORKS("Manga"),
     ;
 
     val id = name.lowercase()
@@ -205,9 +206,13 @@ data class YearlyEvent(
     val ends: String = "",
 )
 
-/** @param layout the one that new users start with: an id, empty for the app's own choice, or [BEST]. */
+/**
+ * @param layout the one that new users start with: an id, empty for the app's own choice, or [BEST].
+ * @param uploads whether authors can send and change anything.
+ * @param adult whether there can be 18+ manga.
+ */
 @Serializable
-data class SharedSettings(val layout: String = "", val paused: Boolean = false, val best: String? = null, val layouts: List<Layout> = emptyList()) {
+data class SharedSettings(val layout: String = "", val paused: Boolean = false, val uploads: Boolean = false, val adult: Boolean = false, val best: String? = null, val layouts: List<Layout> = emptyList()) {
     @Serializable
     data class Layout(val id: String, val name: String)
 
@@ -274,7 +279,18 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
 
     suspend fun settings(): SharedSettings = get("/api/admin/settings")
     suspend fun setLayout(layout: String) = post("setting", LayoutSetting("layout", layout))
-    suspend fun setPaused(paused: Boolean) = post("setting", PausedSetting("paused", paused))
+    suspend fun setPaused(paused: Boolean) = post("setting", SwitchSetting("paused", paused))
+    suspend fun setUploads(open: Boolean) = post("setting", SwitchSetting("uploads", open))
+    suspend fun setAdult(allowed: Boolean) = post("setting", SwitchSetting("adult", allowed))
+
+    suspend fun works(): WorksDesk = get("/api/admin/works")
+    suspend fun work(series: Int): DeskWork = get("/api/admin/work?series=$series")
+    suspend fun workCover(series: Int): ByteArray = website.call("GET", "/api/admin/cover?series=$series", preferences.token.get()) { it.body.bytes() }
+    suspend fun page(chapter: Int, n: Int): ByteArray = website.call("GET", "/api/admin/page?chapter=$chapter&n=$n", preferences.token.get()) { it.body.bytes() }
+    suspend fun decideChapter(chapter: Int, state: String, note: String) = post("works/decide", ChapterDecision(chapter, state, note))
+    suspend fun decideWork(series: Int, state: String, note: String) = post("works/series", WorkDecision(series, state, note))
+    suspend fun labelWork(series: Int, adult: Boolean) = post("works/adult", WorkLabel(series, adult))
+    suspend fun closeReports(series: Int) = post("works/reports", mapOf("series" to series))
 
     /** @param before only what is older than this entry. */
     suspend fun log(wanted: Wanted = Wanted(), before: Int? = null): Log {
@@ -317,7 +333,16 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     private class LayoutSetting(val name: String, val value: String)
 
     @Serializable
-    private class PausedSetting(val name: String, val value: Boolean)
+    private class SwitchSetting(val name: String, val value: Boolean)
+
+    @Serializable
+    private class ChapterDecision(val chapter: Int, val state: String, val note: String)
+
+    @Serializable
+    private class WorkDecision(val series: Int, val state: String, val note: String)
+
+    @Serializable
+    private class WorkLabel(val series: Int, val adult: Boolean)
 
     @Serializable
     private class Rights(val id: Int, val rights: List<String>)

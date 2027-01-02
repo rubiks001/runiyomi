@@ -27,6 +27,11 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
   through the media library, where images from before a reinstall need the user's permission; before
   that they are plain files. Saving in one folder per manga is on by default.
 - Saving a page on Android 8 and 9 asks for the storage permission first, as it always failed without it.
+- Storage location (`AppFolder`): the app makes Documents/Runiyomi itself during the setup, by its plain path and without a
+ permission. Android 11 and newer hide files in it that others put there, or that are from before a reinstall, until the
+ folder is opened in the picker once (`FolderAccess.kt`). Up to Android 10 the storage permission is asked for instead.
+- Extension updates always need the user's OK: `PackageInstallerInstaller` asks for it and the permission to update without it is
+ gone from the manifest. Keep it that way when merging (`InstallsAskTest`).
 - Extension stores: any form of a repo's link is accepted (`ExtensionStoreLinks`), and a store that
   moved to the newer index is followed if the same key signs it.
 - Local source: folders are listed through `LocalFile` with one request instead of several per file, results come
@@ -105,5 +110,5 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
 0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
-0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54, 0.16.0 is 55, 0.17.0 is 56, 0.18.0 is 57 and 0.18.1 is 58. When merging a newer Mihon, check
+0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54, 0.16.0 is 55, 0.17.0 is 56, 0.18.0 is 57, 0.18.1 is 58 and 0.19.0 is 60 (59 was never published). When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

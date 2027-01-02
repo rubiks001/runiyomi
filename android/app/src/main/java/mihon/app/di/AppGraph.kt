@@ -54,6 +54,8 @@ import runiyomi.extension.RemovedStores
 import runiyomi.layout.KeepReadingFinder
 import runiyomi.layout.LayoutRatings
 import runiyomi.notify.LongJobs
+import runiyomi.originals.OriginalsPreferences
+import runiyomi.originals.OriginalsSource
 import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
 import runiyomi.rubiks.RubiksPages
@@ -63,6 +65,9 @@ import runiyomi.today.Today
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
 import runiyomi.update.AppUpdateTimes
+import runiyomi.works.PrivatePictures
+import runiyomi.works.WorksWebsite
+import tachiyomi.core.common.storage.FolderProvider
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.ResetCategoryFlags
@@ -71,6 +76,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.interactor.ResetViewerFlags
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.storage.service.AppFolder
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.domain.track.interactor.UpsertTrack
 
@@ -104,9 +110,16 @@ interface AppGraph : ViewModelGraph {
     val networkPreferences: NetworkPreferences
     val libraryPreferences: LibraryPreferences
     val sourcePreferences: SourcePreferences
+
+    val originalsPreferences: OriginalsPreferences
+    val originalsSource: OriginalsSource
+    val privatePictures: PrivatePictures
+    val worksWebsite: WorksWebsite
     val trackPreferences: TrackPreferences
     val backupPreferences: BackupPreferences
     val storagePreferences: StoragePreferences
+    val appFolder: AppFolder
+    val folderProvider: FolderProvider
     val privacyPreferences: PrivacyPreferences
     val securityPreferences: SecurityPreferences
     val downloadPreferences: DownloadPreferences

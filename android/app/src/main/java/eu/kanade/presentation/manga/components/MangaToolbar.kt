@@ -42,6 +42,7 @@ fun MangaToolbar(
     onClickMigrate: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
     onClickEditLocal: (() -> Unit)?,
+    onClickReport: (() -> Unit)?,
     onClickDeleteLocal: (() -> Unit)?,
     onClickRenameChapter: (() -> Unit)?,
     onClickRearrangePages: (() -> Unit)?,
@@ -217,6 +218,14 @@ fun MangaToolbar(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.local_edit_details),
                                 onClick = onClickEditLocal,
+                            ),
+                        )
+                    }
+                    if (onClickReport != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.originals_report),
+                                onClick = onClickReport,
                             ),
                         )
                     }

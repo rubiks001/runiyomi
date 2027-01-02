@@ -128,6 +128,7 @@ fun MangaScreen(
     onMigrateClicked: (() -> Unit)?,
     onEditNotesClicked: () -> Unit,
     onEditLocalClicked: (() -> Unit)?,
+    onReportClicked: (() -> Unit)?,
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
     onRearrangePagesClicked: ((Chapter) -> Unit)?,
@@ -187,6 +188,7 @@ fun MangaScreen(
                 onMigrateClicked = onMigrateClicked,
                 onEditNotesClicked = onEditNotesClicked,
                 onEditLocalClicked = onEditLocalClicked,
+                onReportClicked = onReportClicked,
                 onDeleteLocalClicked = onDeleteLocalClicked,
                 onRenameChapterClicked = onRenameChapterClicked,
                 onRearrangePagesClicked = onRearrangePagesClicked,
@@ -234,6 +236,7 @@ fun MangaScreen(
             onMigrateClicked = onMigrateClicked,
             onEditNotesClicked = onEditNotesClicked,
             onEditLocalClicked = onEditLocalClicked,
+            onReportClicked = onReportClicked,
             onDeleteLocalClicked = onDeleteLocalClicked,
             onRenameChapterClicked = onRenameChapterClicked,
             onRearrangePagesClicked = onRearrangePagesClicked,
@@ -289,6 +292,7 @@ private fun MangaScreenSmallImpl(
     onMigrateClicked: (() -> Unit)?,
     onEditNotesClicked: () -> Unit,
     onEditLocalClicked: (() -> Unit)?,
+    onReportClicked: (() -> Unit)?,
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
     onRearrangePagesClicked: ((Chapter) -> Unit)?,
@@ -357,6 +361,7 @@ private fun MangaScreenSmallImpl(
                 onClickMigrate = onMigrateClicked,
                 onClickEditNotes = onEditNotesClicked,
                 onClickEditLocal = onEditLocalClicked,
+                onClickReport = onReportClicked,
                 onClickDeleteLocal = onDeleteLocalClicked,
                 onClickRenameChapter = state.selectedChapters.singleOrNull()?.let { selected ->
                     onRenameChapterClicked?.let { rename -> { rename(selected.chapter) } }
@@ -571,6 +576,7 @@ fun MangaScreenLargeImpl(
     onMigrateClicked: (() -> Unit)?,
     onEditNotesClicked: () -> Unit,
     onEditLocalClicked: (() -> Unit)?,
+    onReportClicked: (() -> Unit)?,
     onDeleteLocalClicked: (() -> Unit)?,
     onRenameChapterClicked: ((Chapter) -> Unit)?,
     onRearrangePagesClicked: ((Chapter) -> Unit)?,
@@ -629,6 +635,7 @@ fun MangaScreenLargeImpl(
                 onClickMigrate = onMigrateClicked,
                 onClickEditNotes = onEditNotesClicked,
                 onClickEditLocal = onEditLocalClicked,
+                onClickReport = onReportClicked,
                 onClickDeleteLocal = onDeleteLocalClicked,
                 onClickRenameChapter = state.selectedChapters.singleOrNull()?.let { selected ->
                     onRenameChapterClicked?.let { rename -> { rename(selected.chapter) } }

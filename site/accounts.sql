@@ -24,10 +24,27 @@ CREATE TABLE IF NOT EXISTS authors (
   email TEXT, pen TEXT, link TEXT, about TEXT, asked INTEGER, note TEXT, decided INTEGER, by TEXT -- the admin who decided
 );
 CREATE INDEX IF NOT EXISTS authors_state ON authors (state);
+-- What authors publish. genres: ",drama,mystery,". adult and ai are labels for readers. cover: when it was sent, as its address changes with it.
+-- state: ok, out (an admin removed it, note says why), gone (being deleted). find: what searching looks at.
+CREATE TABLE IF NOT EXISTS series (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, author INTEGER NOT NULL, title TEXT NOT NULL, about TEXT NOT NULL, lang TEXT NOT NULL, genres TEXT NOT NULL, status TEXT NOT NULL, direction TEXT NOT NULL,
+  adult INTEGER NOT NULL, ai INTEGER NOT NULL, find TEXT NOT NULL, cover INTEGER, state TEXT NOT NULL DEFAULT 'ok', note TEXT, since INTEGER NOT NULL, made INTEGER NOT NULL, updated INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS series_author ON series (author);
+-- state: up (its pages are being sent), waiting (for an admin), open (readers see it), no (an admin said no or took it away), gone (being deleted). since: when it got there.
+-- sizes: how many bytes each page has, said before the first one is sent: [20000, 31000]. size: all of them. The pages are in the bucket, as chapter/<id>/<page>.
+CREATE TABLE IF NOT EXISTS chapters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, series INTEGER NOT NULL, number REAL NOT NULL, name TEXT NOT NULL, sizes TEXT NOT NULL, size INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'up',
+  note TEXT, made INTEGER NOT NULL, since INTEGER NOT NULL, opened INTEGER, reads INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS chapters_series ON chapters (series);
+-- What readers say is wrong. Nobody knows who wrote it. closed: when an admin dealt with it.
+CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, series INTEGER NOT NULL, chapter INTEGER, reason TEXT NOT NULL, note TEXT NOT NULL, made INTEGER NOT NULL, closed INTEGER);
+CREATE INDEX IF NOT EXISTS reports_series ON reports (series);
 CREATE TABLE IF NOT EXISTS author_sessions (token TEXT PRIMARY KEY, author INTEGER NOT NULL, expires INTEGER NOT NULL) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS author_sessions_author ON author_sessions (author);
 -- What each admin did, for the super admins. Written together with what it is about, never changed, and gone after a year.
--- what: in (signed in), add, remove (an admin), rights (what an admin may do), survey-add, survey-change, survey-end, survey-remove, message-add, message-end, message-remove, event, setting, terms (accepted them), yes, more, no, out (an author). was: what the author was before, google for who signed in with it, or what an admin could do before.
+-- what: in (signed in), add, remove (an admin), rights (what an admin may do), survey-add, survey-change, survey-end, survey-remove, message-add, message-end, message-remove, event, setting, terms (accepted them), yes, more, no, out (an author), work-yes, work-no (a chapter), work-out, work-back, work-adult, work-reports (a series). was: what the author was before, google for who signed in with it, or what an admin could do before.
 CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, about TEXT, was TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS activity_who ON activity (who, id);
 -- Questions that the app asks once. words: {"en": {"question", "answers"}, ...}. Days are in UTC, and both count. stopped: when an admin ended it early.

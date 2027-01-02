@@ -1,7 +1,14 @@
 # Online publishing: design
 
-Status: author accounts, requests and the admin page are built (site/authors.js, site/admin.js). Uploading isn't yet.
-Where this page differs from them, they are right.
+Status: built, in the app and on the website (site/authors.js, site/admin.js, site/works.js, site/originals.js). This page is the
+plan from before that. Where it differs from the code, the code is right. As built:
+
+- An admin looks at the first chapter of a new author, and at every 18+ manga. Later chapters are out at once.
+- 200 pages and 30 MB for a chapter, 5 MB for a page, 500 MB and 20 manga for an author, 30 chapters a day.
+- Everyone together stops at 9 GB, and at a number of writes and opened pages a day, so that the free plan is never left.
+- Phones and browsers make pages smaller before they send them. The bucket is private, and only the server can read it.
+- Readers report without an account. Admins take a chapter or a whole manga away at once, and can give it back for 30 days.
+- Uploading and 18+ manga have a switch each, under Settings on the admin page. Both are off until they're turned on.
 
 Creators can publish their own manga through Runiyomi. An admin reviews every upload before
 readers can see it. Reading never needs an account, and the local app works without any of this.

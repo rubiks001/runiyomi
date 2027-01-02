@@ -3,6 +3,7 @@
 import { adminList, needs } from "./admin.js";
 import { address, answer, byCode, byTicket, countEmail, doorOf, emailOn, newCode, NOTICES, once, quick, random, read, Refusal, scramble, sha, spend, TOKEN } from "./accounts.js";
 import { paused } from "./plans.js";
+import { emptyBin } from "./works.js";
 import { agree } from "./terms.js";
 import { codeMail, decisionMail, known, requestMail, signedInMail } from "./mail.js";
 
@@ -61,17 +62,17 @@ async function login(request, env, context) {
 }
 
 /** An email that nothing waits for, and that leaves enough for the codes. */
-async function notice(env, send) {
+export async function notice(env, send) {
   try {
     if (emailOn(env) && await countEmail(env, NOTICES.aDay, NOTICES.aMonth)) await send();
   } catch (error) { console.error("An email about an author:", error); }
 }
 
-async function who(request, env) {
+export async function who(request, env, limiter) {
   const token = /^Bearer (.*)$/.exec(request.headers.get("Authorization") ?? "")?.[1];
   if (!TOKEN.test(token)) throw new Refusal(401, "signed-out");
   const hash = await sha(token);
-  await quick(request, env, hash);
+  await quick(request, env, hash, limiter);
   const found = await env.ACCOUNTS.prepare("SELECT authors.* FROM author_sessions JOIN authors ON id = author WHERE token = ? AND expires > ?").bind(hash, Date.now()).first();
   if (!found) throw new Refusal(401, "signed-out");
   return { author: found, hash };
@@ -92,7 +93,7 @@ async function look(request, env) {
 }
 
 /** Takes everything away. Who was refused or shut out is still recognised, or deleting would be a way around that. */
-async function remove(request, env) {
+async function remove(request, env, context) {
   const { author } = await who(request, env), db = env.ACCOUNTS, stays = ["no", "out"].includes(author.state);
   const codes = [author.door, ...(author.email ? [await mailDoor(env, author.email), await confirmDoor(env, author.id, author.email)] : [])];
   await db.batch([
@@ -100,8 +101,10 @@ async function remove(request, env) {
     db.prepare("DELETE FROM tickets WHERE door = ?").bind(author.door),
     db.prepare("DELETE FROM agreed WHERE door = ?").bind(author.door),
     db.prepare("DELETE FROM author_sessions WHERE author = ?").bind(author.id),
+    db.prepare("UPDATE series SET state = 'gone' WHERE author = ?").bind(author.id),
     db.prepare(stays ? "UPDATE authors SET email = NULL, pen = NULL, link = NULL, about = NULL, note = NULL WHERE id = ?" : "DELETE FROM authors WHERE id = ?").bind(author.id),
   ]);
+  context.waitUntil(emptyBin(env));
   return answer(204);
 }
 
@@ -116,7 +119,7 @@ async function confirm(request, env) {
   return answer(204);
 }
 
-const long = (text, least, most) => {
+export const long = (text, least, most) => {
   const clean = typeof text === "string" ? text.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, (sign) => (sign === "\n" || sign === "\u200d" || sign === "\u200c" ? sign : "")).trim() : "";
   if (clean.length < least || clean.length > most) throw new Refusal(400, "wrong");
   return clean;

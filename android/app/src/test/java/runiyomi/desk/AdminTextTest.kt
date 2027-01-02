@@ -88,4 +88,27 @@ class AdminTextTest {
         json.decodeFromString<Admin>("""{"email":"a@b.c","super":true,"rights":["authors"],"agreed":true,"terms":"2027-01-01","new":1}""") shouldBe
             Admin("a@b.c", isSuper = true, rights = listOf("authors"), agreed = true, terms = "2027-01-01")
     }
+
+    @Test
+    fun `The activity knows what was decided about manga`() {
+        Entry(who = "a", what = "work-no", was = "open", note = "Copied").let {
+            it.did shouldBe "took away"
+            it.said shouldBe "“Copied”"
+        }
+        Entry(who = "a", what = "work-no", was = "waiting").did shouldBe "declined"
+        Entry(who = "a", what = "work-adult", was = "no", note = "yes").let {
+            it.did shouldBe "marked as 18+"
+            it.said shouldBe null
+        }
+        Right.names("authors, works") shouldBe "Authors, Manga"
+    }
+
+    @Test
+    fun `Manga are found by title or author, in the order that is wanted`() {
+        val all = listOf(WorksDesk.Listed(1, "beta", "Ada", updated = 1, reads = 9), WorksDesk.Listed(2, "Alpha", "Kim", updated = 2, size = 5))
+        all.fitting("", "updated").map { it.id } shouldBe listOf(2, 1)
+        all.fitting("", "reads").map { it.id } shouldBe listOf(1, 2)
+        all.fitting("", "title").map { it.id } shouldBe listOf(2, 1)
+        all.fitting(" ADA ", "size").map { it.id } shouldBe listOf(1)
+    }
 }

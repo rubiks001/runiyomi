@@ -63,6 +63,9 @@ import runiyomi.account.SignInForm
 import runiyomi.account.TermsLinks
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
+import runiyomi.works.MyManga
+import runiyomi.works.WorksViewModel
+import runiyomi.works.text
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -90,6 +93,8 @@ class AuthorScreen(private val googleResult: String? = null) : Screen() {
             if (googleResult != null && !wasAnswered) viewModel.googleAnswered(googleResult)
             wasAnswered = true
         }
+        // One of the screens about their manga found out that nobody is signed in any more
+        LaunchedEffect(token) { if (token.isEmpty() && viewModel.author.value != null) viewModel.signedOut() }
         if (state.hadOne) {
             LaunchedEffect(Unit) {
                 context.toast(MR.strings.author_had_one)
@@ -178,7 +183,7 @@ private fun ColumnScope.SignedIn(viewModel: AuthorViewModel, state: DeskViewMode
     val now = System.currentTimeMillis()
 
     Column(widest, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        StateCard(author, viewModel.knownEmail, now)
+        if (author.state == "yes") Published { StateCard(author, viewModel.knownEmail, now) } else StateCard(author, viewModel.knownEmail, now)
         if (author.canAsk(now)) RequestForm(viewModel, state, author) else ErrorText(state.error)
     }
     HorizontalDivider(Modifier.padding(vertical = 16.dp))
@@ -206,6 +211,27 @@ private fun ColumnScope.SignedIn(viewModel: AuthorViewModel, state: DeskViewMode
         Asking.EVERYWHERE -> Confirm(stringResource(MR.strings.author_sign_out_everywhere), null, MR.strings.account_sign_out, close, viewModel::signOutEverywhere)
         Asking.DELETE -> Confirm(stringResource(MR.strings.account_delete), MR.strings.author_delete_text, MR.strings.action_delete, close, viewModel::delete)
         null -> Unit
+    }
+}
+
+/** What an author has published, or [notYet] while there is nothing and uploading isn't open. */
+@Composable
+private fun ColumnScope.Published(notYet: @Composable () -> Unit) {
+    val navigator = LocalNavigator.currentOrThrow
+    val viewModel = metroViewModel<WorksViewModel>()
+    val works by viewModel.all.collectAsState()
+    val state by viewModel.state.collectAsState()
+    // Also when someone comes back, as an admin may have decided something
+    LaunchedEffect(Unit) { viewModel.load() }
+    val known = works
+    when {
+        known == null && (state.isBusy || state.said == null) -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+        known == null -> {
+            state.said?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
+            OutlinedButton(onClick = viewModel::load, modifier = Modifier.fillMaxWidth()) { Text(stringResource(MR.strings.action_retry)) }
+        }
+        known.open || known.series.isNotEmpty() -> MyManga(known, viewModel, navigator)
+        else -> notYet()
     }
 }
 

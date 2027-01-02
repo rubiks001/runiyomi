@@ -140,6 +140,22 @@ Added in 0.15.0:
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
+Added in 0.19.0:
+
+- Runiyomi Originals, a source that's part of the app: manga that authors publish on Runiyomi, with search, languages, genres
+  and sorting. Like any other source it can be added to the library, downloaded, pinned or hidden
+- It opens in the direction that its author chose, and the reader can change that as always
+- "Report this manga" in the menu of such a manga. It needs no account, and nobody sees who sent it
+- Authors add manga and chapters in the app: pictures, or a CBZ, ZIP, CBR or 7Z file. Pages are made smaller on the phone. Sending goes
+  on while the app is minimized, and after a bad connection it continues where it stopped
+- Admins look at new chapters and reports in the app, and can take manga away or give them back
+- 18+ manga stays hidden until someone turns it on in the settings and says that they are old enough. There is none until it's allowed
+- The setup has a default folder for downloads, backups and local manga, which Runiyomi makes itself: Documents/Runiyomi. Any other
+  folder can be chosen instead. After a reinstall the folder from before can be opened again
+- "Show files I copied here" under Local manga folders, for files that the user put in that folder. Android hides them until then
+- With the normal installer, Android asks before every extension update too, like when an extension is installed. The other
+  installers under Settings, Advanced work as before
+
 Changed in 0.18.1:
 
 - No extension store comes with the app any more. Whoever has one keeps it
@@ -171,10 +187,6 @@ Added in 0.17.0:
 - Short questions now and then, asked once each. They can be skipped, or turned off under Settings, Appearance
 - New users start with the layout that is set for them on the admin page
 - More from Rubiks, under More: the other free tools and games
-
-Being built:
-
-- [ ] Uploading chapters, reading them in the app, an 18+ switch and reports
 
 Added in 0.16.0:
 
@@ -298,8 +310,8 @@ Added in 0.12.0:
 Design: [PUBLISHING.md](PUBLISHING.md)
 
 - [ ] Optional publisher accounts; reading never needs an account, and the app works fully offline
-- [ ] Creators upload their own manga; an admin approves it before anyone else can see it
-- [ ] Rejections with reasons, appeals, reader reports and takedowns
+- [x] Creators upload their own manga; an admin looks at their first chapter before anyone else can see it
+- [x] Rejections with reasons, reader reports and takedowns
 
 ## Platforms
 

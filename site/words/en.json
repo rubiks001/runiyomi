@@ -70,6 +70,10 @@
     [
       "Updates in the app",
       "Runiyomi looks for new versions by itself, shows what changed, and downloads them for you to install."
+    ],
+    [
+      "Runiyomi Originals",
+      "Manga that authors publish here themselves. It’s built in, so there’s nothing to install. Do you draw? Ask to become an author."
     ]
   ],
   "layouts_title": "Pick your layout",
@@ -94,7 +98,6 @@
   "credits": "In the pictures: {bj} by Shuho Sato, {pc} by {revoy} ({cc4}, cropped), {cam} by the Blender Foundation ({cc3}, cropped), and the classics {nemo}, {hok} and {tago}. None of them come with the app.",
   "planned_title": "What’s coming next",
   "planned": [
-    "Uploads for creators: share your own work, and an admin approves it before it goes public",
     "Runiyomi on computers and iPhone, once the Android app has everything it needs"
   ],
   "downloads_title": "Downloads",
@@ -139,7 +142,7 @@
     "Something not working?",
     "Report a problem"
   ],
-  "disclaimer": "Runiyomi does not host any manga or extensions. No extension store is included, and those that people add are run by others. Runiyomi is based on {mihon} and is not run by the Mihon team.",
+  "disclaimer": "Runiyomi Originals are published by their authors. Runiyomi does not host any other manga, or extensions. No extension store is included, and those that people add are run by others. Runiyomi is based on {mihon} and is not run by the Mihon team.",
   "js": {
     "version": "Version {v}, an early test version.",
     "latest": "Latest version: {v}, an early test version.",
@@ -225,7 +228,7 @@
     "parts": [
       [
         "Without an account",
-        "Your library, history and settings stay on your phone. Nothing about what you read is sent to us."
+        "Your library, history and settings stay on your phone. Nothing about what you read is sent to us, except for Runiyomi Originals, as described below."
       ],
       [
         "What an account saves",
@@ -256,8 +259,12 @@
         "We count downloads of the app, with the country they come from, and, if you rate a layout, its rating. No names or addresses are kept. The app asks this website for updates and for messages to everyone. Sources and extension stores are contacted by your phone directly and have their own rules. If you answer a question in the app, we keep your answer with the language and version of the app, without anything about you."
       ],
       [
+        "If you read Runiyomi Originals",
+        "When you open a chapter there, we count one more reader for it. So that nobody counts twice, we keep a scrambled form of your internet address until the day after. The author only sees the number. If you report a manga, we keep the reason and what you write for up to 30 days after an admin has dealt with it, but not who sent it."
+      ],
+      [
         "If you publish manga",
-        "An author account is separate from the one for reading. When you ask to publish, we keep your pen name, your link, what you write about your manga, your language, and your email address so that we can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, all of that is gone at once. Two things stay: for a year, the admins’ record of their decisions, with your pen name and our messages to you, and, if we declined or shut you out, a scrambled form of your sign-in, so that we recognise you."
+        "An author account is separate from the one for reading. When you ask to publish, we keep your pen name, your link, what you write about your manga, your language, and your email address so that we can answer. Only Runiyomi’s admins see this. Readers will see your pen name once you publish. Author accounts that were never accepted are removed when they haven’t been used for 90 days. If you delete yours, all of that is gone at once. Two things stay: for a year, the admins’ record of their decisions, with your pen name and our messages to you, and, if we declined or shut you out, a scrambled form of your sign-in, so that we recognise you. Your covers and pages are stored at Cloudflare until you delete them."
       ],
       [
         "See it or delete it",
@@ -291,7 +298,7 @@
       ],
       [
         "Sources and extensions",
-        "The app shows what you add to it: files on your phone, and sources you choose. Sources, extensions and their stores are run by others. We don’t host, check or control what they show. You’re responsible for having the right to read or download what you open, by the law where you live."
+        "The app shows what you add to it: files on your phone, and sources you choose. Sources, extensions and their stores are run by others. We don’t host, check or control what they show. You’re responsible for having the right to read or download what you open, by the law where you live. Only Runiyomi Originals come from us: authors publish their own manga there, and the parts for authors below apply."
       ],
       [
         "Your account",
@@ -319,7 +326,7 @@
       ],
       [
         "Report something",
-        "Does something that is published on Runiyomi use your work without permission, or break these terms? Tell us through the {contact}: what it is, where you saw it, and why. We’ll look at it and remove it if you’re right. What comes from other sources we can’t remove, so please write to that source."
+        "Does something that is published on Runiyomi use your work without permission, or break these terms? Tell us through the {contact}: what it is, where you saw it, and why. We’ll look at it and remove it if you’re right. What comes from other sources we can’t remove, so please write to that source. In the app you can also use “Report this manga”."
       ],
       [
         "For admins",
@@ -366,6 +373,10 @@
       [
         "Good to know",
         "A donation is a gift. Everyone gets the same app, whether they give something or not. You pay on the website of the service you choose, and we never see your card details. If something went wrong, write to us through the {contact}."
+      ],
+      [
+        "Refunds",
+        "Gave by mistake, or too much? Write to us through the {contact} within 14 days, and we’ll send it back."
       ]
     ],
     "contact": "contact form",
@@ -470,5 +481,78 @@
     "error_waiting": "Many authors are waiting right now. Try again in a few days.",
     "error_later": "You can’t ask again yet.",
     "footer": "Publish your manga"
+  },
+  "works": {
+    "title": "Your manga",
+    "new": "New manga",
+    "none": "You haven’t added a manga yet. It starts with a title and a cover.",
+    "used": "{used} of {most} used",
+    "closed": "Uploading is closed at the moment. What you have published stays as it is.",
+    "first": "An admin looks at your first chapter before readers can see it. After that, your chapters appear at once.",
+    "back": "All your manga",
+    "name": "Title",
+    "about": "Description",
+    "language": "Language",
+    "genres": "Genres",
+    "genres_hint": "Up to six.",
+    "direction": "Reading direction",
+    "rtl": "Right to left, like Japanese manga",
+    "ltr": "Left to right",
+    "strip": "Top to bottom, as one long strip",
+    "status": "Status",
+    "ongoing": "Ongoing",
+    "complete": "Complete",
+    "paused": "On a break",
+    "adult": "This manga is only for adults (18+)",
+    "adult_hint": "An admin looks at every 18+ manga first. You can’t take this label off later.",
+    "ai": "AI made some of the art",
+    "cover": "Cover",
+    "cover_hint": "A picture in portrait format. It’s made smaller automatically.",
+    "cover_change": "Change cover",
+    "create": "Create manga",
+    "save": "Save",
+    "saved": "Saved.",
+    "edit": "Edit details",
+    "chapters": "Chapters",
+    "no_chapters": "No chapters yet.",
+    "add": "Add chapter",
+    "number": "Chapter number",
+    "chapter_name": "Chapter title (optional)",
+    "files": "Pages",
+    "files_hint": "Choose all pictures at once, or one CBZ or ZIP file. They’re sorted by name and made smaller automatically.",
+    "choose": "Choose files",
+    "preparing": "Preparing page {n} of {all}…",
+    "send": "Publish chapter",
+    "sending": "Sending page {n} of {all}…",
+    "keep_open": "Keep this open until it’s finished.",
+    "cancel": "Cancel",
+    "state_up": "Not finished",
+    "state_waiting": "An admin is looking at it",
+    "state_open": "Readers can see it",
+    "state_no": "Not shown to readers",
+    "pages": "Pages: {n}",
+    "readers": "Readers: {n}",
+    "change": "Change",
+    "view": "View pages",
+    "delete": "Delete",
+    "sure_chapter": "Delete chapter {number}? This can’t be undone.",
+    "sure_series": "Delete “{title}” with all its chapters? This can’t be undone.",
+    "sent_open": "Chapter {number} is out. Readers can see it now.",
+    "sent_waiting": "Chapter {number} is sent. An admin looks at it, and you get an email.",
+    "deleted": "Deleted.",
+    "out": "We removed this manga, so readers can’t see it.",
+    "retry": "Try again",
+    "e_picture": "“{name}” isn’t a picture that can be opened.",
+    "e_large": "This chapter is larger than 30 MB, even after making it smaller. Split it into two.",
+    "e_pages": "A chapter can have at most 200 pages.",
+    "e_room": "Your 500 MB are used up. Delete something first.",
+    "e_full": "There is no room for new chapters right now. Try again later.",
+    "e_there": "There is already a chapter with this number.",
+    "e_cover": "Add a cover first.",
+    "e_most": "You can have at most 20 manga.",
+    "e_chapters": "You can send 30 chapters a day. Try again tomorrow.",
+    "e_wrong": "Please fill in everything.",
+    "e_zip": "This file can’t be opened. Choose a CBZ, a ZIP, or pictures.",
+    "e_stopped": "Sending stopped. Check your internet connection and try again."
   }
 }

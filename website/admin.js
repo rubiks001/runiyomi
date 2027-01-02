@@ -9,11 +9,12 @@ import { schedule } from "./admin-schedule.js";
 import { settings } from "./admin-settings.js";
 import { surveys } from "./admin-surveys.js";
 import { team } from "./admin-team.js";
+import { works } from "./admin-works.js";
 import { cube, words } from "./plain.js";
 
 const [ask, enter, agree, leave, other, inside, who, out, menu, part, google, or] = ["ask", "enter", "agree", "leave", "other", "inside", "who", "out", "menu", "part", "google", "or"].map((id) => document.getElementById(id));
 /** Each has an address of its own, and is only loaded when it's opened. */
-const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], messages: ["Messages", messages], schedule: ["Schedule", schedule], settings: ["Settings", settings], activity: ["Activity", activity], team: ["Admins", team] };
+const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], works: ["Manga", works], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], messages: ["Messages", messages], schedule: ["Schedule", schedule], settings: ["Settings", settings], activity: ["Activity", activity], team: ["Admins", team] };
 
 function show(step) {
   for (const one of [ask, enter, agree, inside]) one.hidden = one !== step;
@@ -62,6 +63,7 @@ async function load() {
   show(inside);
   await open(true);
   if (can("authors") && !["", "#overview", "#authors"].includes(location.hash)) badge("authors", (await call("GET", "/api/admin/authors")).authors.filter(({ state }) => state === "asked").length);
+  if (can("works") && !["#overview", "#works"].includes(location.hash || "#overview")) { const { waiting, reports } = await call("GET", "/api/admin/works"); badge("works", waiting.length + reports.length); }
 }
 on.signedOut = () => { part.replaceChildren(); return door(); };
 on.changed = load;

@@ -64,6 +64,7 @@ object Notifications {
     const val ID_LOCAL_READING = -601
     const val ID_LOCAL_WRITING = -602
     const val ID_SYNCED_LOADING = -603
+    const val ID_CHAPTER_SENDING = -604
 
     /**
      * Notification channel used for Incognito Mode

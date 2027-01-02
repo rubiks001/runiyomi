@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -62,6 +63,7 @@ class LocalFoldersScreen : Screen() {
         val navigator = LocalNavigator.currentOrThrow
         val preferences = remember { context.appGraph.storagePreferences }
         val folders by preferences.localFolders.collectAsState()
+        val allowAccess = rememberFolderAccess()
         var folderToRemove by rememberSaveable { mutableStateOf<String?>(null) }
 
         val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -109,6 +111,15 @@ class LocalFoldersScreen : Screen() {
                         headlineContent = { Text(stringResource(MR.strings.local_folders_main)) },
                         supportingContent = { Text(stringResource(MR.strings.local_folders_main_summary)) },
                     )
+                }
+                allowAccess?.let { allow ->
+                    item {
+                        ListItem(
+                            headlineContent = { Text(stringResource(MR.strings.local_folders_allow)) },
+                            supportingContent = { Text(stringResource(MR.strings.local_folders_allow_summary)) },
+                            modifier = Modifier.clickable(onClick = allow),
+                        )
+                    }
                 }
                 item { PhoneVideosSetting(preferences.showPhoneVideos) }
                 items(folders.sorted(), key = { it }) { folder ->

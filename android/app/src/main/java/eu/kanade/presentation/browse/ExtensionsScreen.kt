@@ -104,13 +104,8 @@ fun ExtensionScreen(
         when {
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
             state.isEmpty -> {
-                val msg = if (!searchQuery.isNullOrEmpty()) {
-                    MR.strings.no_results_found
-                } else {
-                    MR.strings.empty_screen
-                }
                 EmptyScreen(
-                    stringRes = msg,
+                    stringRes = state.emptyText,
                     modifier = Modifier.padding(contentPadding),
                     scene = CubeScene.LOST.takeIf { !searchQuery.isNullOrEmpty() },
                     actions = listOf(

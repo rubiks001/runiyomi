@@ -129,6 +129,23 @@ export function decisionMail(env, to, lang, state, note) {
   return send(env, to, subject, `${title}\n\n${text}\n${note && `\n${words.note}:\n${note}\n`}\n${home}${foot(words)}`, letter(lang, words, { title, first: text, body: paragraph(text) + said + button(home, words.account) }));
 }
 
+/** What an admin decided about a chapter or a series: work_yes, work_no, work_out or work_back, see author-words.js. */
+export function workMail(env, to, lang, kind, { title: name, number, note }) {
+  const words = wordsFor(lang, "author"), home = `${SITE}${lang === "en" ? "" : `/${lang}`}/authors/`;
+  const [subject, title, text] = words[kind].map((one) => one.replace("{title}", () => name).replace("{number}", () => new Intl.NumberFormat(lang === "ar" ? "ar-u-nu-latn" : lang, { useGrouping: false }).format(number ?? 0)));
+  const said = note ? box(quiet(words.note, "margin-bottom:6px;font-size:13px") + paragraph(lines(note), "margin-bottom:0"), "padding:16px 20px") : "";
+  return send(env, to, subject, `${title}\n\n${text}\n${note ? `\n${words.note}:\n${note}\n` : ""}\n${home}${foot(words)}`, letter(lang, words, { title: safe(title), first: safe(text), body: paragraph(safe(text)) + said + button(home, words.account) }));
+}
+
+/** To the first admin on the list, in English. */
+function adminMail(env, to, subject, title, text, more = "") {
+  const words = ADMIN_WORDS, home = `${SITE}/admin/`;
+  const body = paragraph(safe(text)) + (more && box(paragraph(lines(more), "margin-bottom:0"), "padding:16px 20px")) + button(home, words.account);
+  return send(env, to, subject, `${title}\n\n${text}\n${more && `\n${more}\n`}\n${home}${foot(words)}`, letter("en", words, { title, first: safe(text), body }));
+}
+export const waitingMail = (env, to, { title, pen, number }) => adminMail(env, to, `${title}: a chapter is waiting`, "A chapter is waiting", `${pen} sent chapter ${number} of “${title}”. Readers can’t see it before an admin has accepted it.`);
+export const reportMail = (env, to, { title, pen, reason, note }) => adminMail(env, to, `${title} was reported`, "A reader reported a manga", `“${title}” by ${pen} was reported: ${reason}.`, note);
+
 /** Tells the first admin on the list that an author is waiting. */
 export function requestMail(env, to, { pen, link, about }) {
   const words = ADMIN_WORDS, home = `${SITE}/admin/`, title = "An author asks to publish", text = `${pen} would like to publish on Runiyomi.`;

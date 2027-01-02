@@ -25,7 +25,8 @@ so it feels familiar from the start while adding more control.
 - Keep every page you save in a gallery sorted by manga, and crop, rotate or share it
 - Sort and filter local manga
 - Keep the same library on all your phones, if you sign in. Everything works without an account too
-- Ask to become an author, in the app or on the website. Uploading opens later
+- Read Runiyomi Originals, manga that authors publish here themselves, with nothing to install
+- Publish your own manga, in the app or on the website, once an admin has confirmed you as an author
 - Get told when a new version is out, and install it from the app
 
 [docs/FEATURES.md](docs/FEATURES.md) lists what each version added and what is planned.

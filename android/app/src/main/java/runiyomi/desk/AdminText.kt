@@ -80,6 +80,12 @@ internal val Entry.did: String
         "add" -> "added the admin"
         "remove" -> "removed the admin"
         "rights" -> "changed the privileges of"
+        "work-yes" -> if (was == "no") "gave back" else "accepted"
+        "work-no" -> if (was == "open") "took away" else "declined"
+        "work-out" -> "removed the manga"
+        "work-back" -> "gave back the manga"
+        "work-adult" -> if (note == "yes") "marked as 18+" else "took the 18+ label off"
+        "work-reports" -> "closed the reports about"
         "more" -> "asked a question to"
         "no" -> "declined"
         "out" -> "shut out"
@@ -97,8 +103,8 @@ private val DAY = Regex("""\d{4}-\d\d-\d\d""")
 internal val Entry.said: String?
     get() = when {
         what == "rights" -> "${Right.names(was)} → ${Right.names(note)}"
-        note.isNullOrEmpty() -> null
-        what in setOf("yes", "more", "no", "out") -> "“$note”"
+        note.isNullOrEmpty() || what == "work-adult" -> null
+        what in setOf("yes", "more", "no", "out", "work-no", "work-out") -> "“$note”"
         what in setOf("event", "setting", "survey-change") && was != null -> "$was → $note"
         else -> note
     }?.replace(DAY) { date(it.value) }
@@ -106,8 +112,34 @@ internal val Entry.said: String?
 internal val ACTIONS = listOf(
     "" to "Everything", "in" to "Signing in", "terms" to "Accepted terms", "yes" to "Accepted authors", "more" to "Questions to authors",
     "no" to "Declined authors", "out" to "Authors shut out", "add" to "Added admins", "remove" to "Removed admins", "rights" to "Changed privileges",
-    "survey-add,survey-change,survey-end,survey-remove" to "Surveys", "message-add,message-end,message-remove" to "Messages", "event" to "Yearly event", "setting" to "Settings",
+    "survey-add,survey-change,survey-end,survey-remove" to "Surveys", "message-add,message-end,message-remove" to "Messages",
+    "work-yes,work-no" to "Chapters", "work-out,work-back" to "Manga removed or given back", "work-adult,work-reports" to "18+ labels and reports", "event" to "Yearly event", "setting" to "Settings",
 )
+
+// ---- Manga ----
+
+internal val WORK_STATES = mapOf("open" to "Readers see it", "waiting" to "Waiting for you", "no" to "Not shown")
+internal val WORK_ORDERS = listOf("updated" to "Last updated", "reads" to "Most read", "size" to "Largest", "title" to "Title")
+
+internal fun reportReason(reason: String) = when (reason) {
+    "copied" -> "Copied from someone else"
+    "minors" -> "Minors shown sexually"
+    "people" -> "Shows a real person"
+    "label" -> "Should have an 18+ label"
+    "hate" -> "Hate or threats"
+    "other" -> "Something else"
+    else -> reason
+}
+
+internal fun List<WorksDesk.Listed>.fitting(sought: String, order: String): List<WorksDesk.Listed> =
+    filter { "${it.title} ${it.pen}".contains(sought.trim(), ignoreCase = true) }.sortedWith(
+        when (order) {
+            "reads" -> compareByDescending { it.reads }
+            "size" -> compareByDescending { it.size }
+            "title" -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }
+            else -> compareByDescending { it.updated ?: 0 }
+        },
+    )
 
 // ---- Schedule ----
 

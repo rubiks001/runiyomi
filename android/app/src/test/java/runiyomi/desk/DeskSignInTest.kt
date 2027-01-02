@@ -6,6 +6,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -18,6 +19,8 @@ import runiyomi.account.AccountDoors
 import runiyomi.account.AccountRefusal
 import runiyomi.account.Proof
 import runiyomi.account.SignedIn
+import runiyomi.works.ChapterSender
+import runiyomi.works.MyWorks
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
 import tachiyomi.i18n.MR
 
@@ -30,9 +33,11 @@ class DeskSignInTest {
     private val theirs = AdminPreferences(store)
     private val authors = mockk<AuthorWebsite>(relaxed = true)
     private val admins = mockk<AdminWebsite>(relaxed = true)
+    private val works = mockk<MyWorks>(relaxed = true)
+    private val sender = mockk<ChapterSender>(relaxed = true)
     private val ticket = "t".repeat(43)
 
-    private val author by lazy { AuthorViewModel(authors, mine) }
+    private val author by lazy { AuthorViewModel(authors, mine, works, sender) }
     private val admin by lazy { AdminViewModel(admins, theirs) }
 
     @BeforeEach
@@ -167,5 +172,13 @@ class DeskSignInTest {
         admin.signOut()
         theirs.token.get() shouldBe ""
         admin.me.value shouldBe null
+    }
+
+    @Test
+    fun `Who signs out leaves nothing of their manga on the phone`() {
+        signInAsAuthor()
+        author.signOut()
+        verify(exactly = 1) { works.forget() }
+        verify(exactly = 1) { sender.forgetAll() }
     }
 }

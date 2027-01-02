@@ -60,6 +60,7 @@ ACTS = {
     "tracking": '<circle class="w" cx="24" cy="24" r="18"/><circle class="s b" cx="24" cy="24" r="18" pathLength="1"/><path class="s a" d="M15 25L22 32L34 17" pathLength="1"/>',
     "night": '<path class="s b" d="M24 3V8M24 40V45M3 24H8M40 24H45M9.200 9.200L12.700 12.700M35.300 35.300L38.800 38.800M9.200 38.800L12.700 35.300M35.300 12.700L38.800 9.200"/><circle class="p d" cx="24" cy="24" r="11"/><circle class="a" cx="24" cy="24" r="11"/>',
     "updates": '<rect class="w" x="12" y="4" width="24" height="40" rx="4"/><path class="s a" d="M24 11V27M17.500 21L24 27.500L30.500 21"/><path class="s b" d="M17 36H31"/>',
+    "originals": '<rect class="w" x="6" y="5" width="28" height="38" rx="2"/><path class="s rest" d="M12 13H28M12 20H28"/><path class="s b" d="M12 34H28" pathLength="1"/><path class="p a" d="M12 34L14 27L33 8L38 13L19 32Z"/>',
 }
 
 safe = lambda text: html.escape(text, quote=False)
@@ -156,7 +157,7 @@ def plain(name, lang, everyone):
         shared = {key: words["account"][key] for key in ("sent", "off", "everywhere_done") + tuple(key for key in words["account"] if key.startswith("error"))}
         said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer", "mine") and not key.startswith(("rule", "pen", "link", "about"))}
         values |= {"intro": texts[name]["text"], "script": "authors", "find": f'<link rel="canonical" href="{SITE}{home(lang)}authors/">\n{alternates(at)}',
-                   "page_words": values["page_words"] | shared | said | asked, "content": fill("authors.html", values).rstrip()}
+                   "page_words": values["page_words"] | shared | said | asked | {"works": words["works"], "close": words["close"]}, "content": fill("authors.html", values).rstrip()}
     else:
         said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
         values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said | asked | {"agree_title": terms["agree_title"]},
@@ -247,6 +248,8 @@ def shape(value):
 def main():
     android = json.loads((WEB / "updates.json").read_text(encoding="utf-8"))["android"]
     words = {lang: json.loads((HERE / "words" / f"{lang}.json").read_text(encoding="utf-8")) for lang in LANGUAGES}
+    if len(words["en"]["features"]) != len(ACTS):
+        sys.exit(f"{len(words['en']['features'])} features have {len(ACTS)} drawings, see ACTS.")
     for lang in LANGUAGES:
         if shape({key: item for key, item in words[lang].items() if key not in ("news", "news_version")}) != shape(words["en"]):
             sys.exit(f"words/{lang}.json doesn't have the same texts as words/en.json.")

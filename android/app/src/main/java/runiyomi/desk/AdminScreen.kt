@@ -42,6 +42,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.AccountCircle
+import mihon.icons.materialsymbols.rounded.Book
 import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Group
 import mihon.icons.materialsymbols.rounded.Mail
@@ -144,13 +145,18 @@ private fun Opening(viewModel: AdminViewModel, me: Admin?) {
 }
 
 /** What an admin sees first. Parts they may not use are null. */
-internal class Overview(val me: Admin, val requests: Requests?, val analytics: Analytics?, val surveys: Surveys?, val log: Log?) {
+internal class Overview(val me: Admin, val requests: Requests?, val analytics: Analytics?, val surveys: Surveys?, val log: Log?, val works: WorksDesk? = null) {
 
     val tiles: List<Pair<Right, TileText>>
         get() = buildList {
             requests?.let { all ->
-                add(Right.AUTHORS to TileText(number(all.waiting), "Waiting for you", if (all.waiting > 0) "Open the requests" else "Nobody is waiting"))
+                add(Right.AUTHORS to TileText(number(all.waiting), "Authors waiting", if (all.waiting > 0) "Open the requests" else "Nobody is waiting"))
                 add(Right.AUTHORS to TileText(number(all.authors.count { it.state == "yes" }), "Authors", "Accepted"))
+            }
+            works?.let { desk ->
+                val waiting = desk.waiting.size
+                add(Right.WORKS to TileText(number(waiting), if (waiting == 1) "Chapter to look at" else "Chapters to look at", if (waiting > 0) "Open the chapters" else "Nothing waits"))
+                add(Right.WORKS to TileText(number(desk.reports.size), "Reported manga", if (desk.reports.isNotEmpty()) "Please look soon" else "Nothing reported"))
             }
             analytics?.let { seen ->
                 val week = span(Period.WEEK, LocalDate.parse(seen.today))
@@ -174,7 +180,8 @@ internal class Overview(val me: Admin, val requests: Requests?, val analytics: A
             val analytics = async { if (me.can(Right.ANALYTICS)) website.analytics() else null }
             val surveys = async { if (me.can(Right.SURVEYS)) website.surveys() else null }
             val log = async { if (me.can(Right.ACTIVITY)) website.log() else null }
-            Overview(me, requests.await(), analytics.await(), surveys.await(), log.await())
+            val works = async { if (me.can(Right.WORKS)) website.works() else null }
+            Overview(me, requests.await(), analytics.await(), surveys.await(), log.await(), works.await())
         }
     }
 }
@@ -187,6 +194,7 @@ private fun screenOf(right: Right) = when (right) {
     Right.SCHEDULE -> AdminScheduleScreen()
     Right.SETTINGS -> AdminSettingsScreen()
     Right.ACTIVITY -> AdminActivityScreen()
+    Right.WORKS -> AdminWorksScreen()
 }
 
 private fun about(right: Right): Pair<ImageVector, String> = when (right) {
@@ -197,6 +205,7 @@ private fun about(right: Right): Pair<ImageVector, String> = when (right) {
     Right.SCHEDULE -> MaterialSymbols.Rounded.Schedule to "The yearly event, and what is coming"
     Right.SETTINGS -> MaterialSymbols.Rounded.Settings to "What is the same for everyone"
     Right.ACTIVITY -> MaterialSymbols.Rounded.VerifiedUser to "What every admin did"
+    Right.WORKS -> MaterialSymbols.Rounded.Book to "Chapters that wait, reports, and everything authors publish"
 }
 
 @Composable
@@ -208,7 +217,11 @@ private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit
     Column {
         Right.entries.filter(me::can).forEach { right ->
             val (icon, text) = about(right)
-            val waiting = overview.requests?.waiting.takeIf { right == Right.AUTHORS } ?: 0
+            val waiting = when (right) {
+                Right.AUTHORS -> overview.requests?.waiting
+                Right.WORKS -> overview.works?.let { it.waiting.size + it.reports.size }
+                else -> null
+            } ?: 0
             TextPreferenceWidget(
                 title = right.title,
                 subtitle = text,

@@ -32,7 +32,7 @@ class Website(
     private val network: NetworkHelper,
     val json: Json,
 ) {
-    private val address by lazy { websiteAddress(context) }
+    val address by lazy { websiteAddress(context) }
 
     /** @param read what to take from the answer. It may still be on its way, so reading it is for the background too. */
     suspend fun <T> call(method: String, path: String, token: String, body: RequestBody? = null, read: (Response) -> T): T = withContext(Dispatchers.IO) {

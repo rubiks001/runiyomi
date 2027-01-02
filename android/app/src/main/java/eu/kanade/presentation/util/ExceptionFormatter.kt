@@ -3,6 +3,7 @@ package eu.kanade.presentation.util
 import android.content.Context
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.util.system.isOnline
+import runiyomi.originals.OriginalsProblem
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.data.source.NoResultsException
 import tachiyomi.domain.source.model.SourceNotInstalledException
@@ -24,6 +25,7 @@ val Throwable.formattedMessage: String
                 context.stringResource(MR.strings.exception_unknown_host, host)
             }
         }
+        if (this is OriginalsProblem) return message.orEmpty()
         return when (val className = this::class.simpleName) {
             "Exception", "IOException" -> message ?: className
             else -> "$className: $message"

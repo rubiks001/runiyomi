@@ -1,5 +1,8 @@
-// What every section of the admin page uses. What someone wrote only ever becomes text, never a part of the page.
+// What every section of the admin page uses.
+import { make } from "./make.js";
 import { cube } from "./plain.js";
+
+export { make };
 
 const holder = document.getElementById("admin"), message = document.getElementById("message");
 const REASONS = {
@@ -13,7 +16,7 @@ const REASONS = {
   link: "This link doesn’t work. It has to start with https://",
   none: "This Google account isn’t on the admin list. Choose another one, or use a code by email.", failed: "Signing in with Google didn’t work. Try again.", later: "Too many tries. Try again later.",
 };
-export const RIGHTS = { authors: "Authors", analytics: "Analytics", surveys: "Surveys", messages: "Messages", schedule: "Schedule", settings: "Settings", activity: "Activity" };
+export const RIGHTS = { authors: "Authors", analytics: "Analytics", surveys: "Surveys", messages: "Messages", schedule: "Schedule", settings: "Settings", activity: "Activity", works: "Manga" };
 /** What admin.js does when someone is signed out, and when what is shown is old. */
 export const on = { signedOut: async () => {}, changed: async () => {} };
 
@@ -42,12 +45,6 @@ export async function busy(work) {
   } finally { holder.ariaBusy = "false"; }
 }
 
-export function make(tag, { text, ...more } = {}, ...inner) {
-  const one = Object.assign(document.createElement(tag), more);
-  if (text !== undefined) one.textContent = text;
-  one.append(...inner);
-  return one;
-}
 export function draw(tag, attributes = {}, ...inner) {
   const one = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [name, value] of Object.entries(attributes)) one.setAttribute(name, value);

@@ -1,5 +1,5 @@
 {
-  "version": "0.18.1",
+  "version": "0.19.0",
   "platforms": [
     {
       "id": "android",
@@ -7,14 +7,14 @@
       "files": [
         {
           "arch": "arm64",
-          "url": "/downloads/runiyomi-0.18.1-arm64.apk",
-          "mb": "21.8",
+          "url": "/downloads/runiyomi-0.19.0-arm64.apk",
+          "mb": "22.0",
           "usual": true
         },
         {
           "arch": "arm32",
-          "url": "/downloads/runiyomi-0.18.1-arm32.apk",
-          "mb": "21.4"
+          "url": "/downloads/runiyomi-0.19.0-arm32.apk",
+          "mb": "21.6"
         }
       ]
     },

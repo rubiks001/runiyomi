@@ -70,6 +70,10 @@
     [
       "Mises à jour dans l’application",
       "Runiyomi cherche les nouvelles versions tout seul, montre ce qui a changé et les télécharge pour vous."
+    ],
+    [
+      "Runiyomi Originals",
+      "Des mangas que les auteurs publient ici eux-mêmes. C’est intégré, il n’y a rien à installer. Vous dessinez ? Demandez à devenir auteur."
     ]
   ],
   "layouts_title": "Choisissez votre présentation",
@@ -94,7 +98,6 @@
   "credits": "Sur les images : {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recadré), {cam} de la Blender Foundation ({cc3}, recadré), et les classiques {nemo}, {hok} et {tago}. Aucun n’est fourni avec l’application.",
   "planned_title": "Prochainement",
   "planned": [
-    "Un espace pour les auteurs : partagez votre œuvre, un administrateur la valide avant sa publication",
     "Runiyomi sur ordinateur et iPhone, quand l’application Android aura tout ce qu’il lui faut"
   ],
   "downloads_title": "Téléchargements",
@@ -139,7 +142,7 @@
     "Quelque chose ne marche pas ?",
     "Signaler un problème"
   ],
-  "disclaimer": "Runiyomi n’héberge ni manga ni extension. Aucun magasin d’extensions n’est inclus, et ceux que l’on ajoute sont gérés par d’autres. Runiyomi est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
+  "disclaimer": "Les Runiyomi Originals sont publiés par leurs auteurs. Runiyomi n’héberge aucun autre manga ni aucune extension. Aucun magasin d’extensions n’est inclus, et ceux que l’on ajoute sont gérés par d’autres. Runiyomi est basé sur {mihon} et n’est pas géré par l’équipe de Mihon.",
   "js": {
     "version": "Version {v}, une première version de test.",
     "latest": "Dernière version : {v}, une première version de test.",
@@ -225,7 +228,7 @@
     "parts": [
       [
         "Sans compte",
-        "Votre bibliothèque, votre historique et vos réglages restent sur votre téléphone. Rien de ce que vous lisez ne nous est envoyé."
+        "Votre bibliothèque, votre historique et vos réglages restent sur votre téléphone. Rien de ce que vous lisez ne nous est envoyé. Les Runiyomi Originals font exception, comme expliqué plus bas."
       ],
       [
         "Ce qu’un compte enregistre",
@@ -256,8 +259,12 @@
         "Nous comptons les téléchargements de l’application, avec le pays d’où ils viennent, et, si vous notez une disposition, sa note, sans noms ni adresses. L’application demande à ce site s’il y a des mises à jour ou des messages pour tous. Votre téléphone contacte directement les sources et les boutiques d’extensions, qui ont leurs propres règles. Si vous répondez à une question dans l’application, nous gardons votre réponse avec la langue et la version de l’application, sans rien sur vous."
       ],
       [
+        "Si vous lisez des Runiyomi Originals",
+        "Quand vous y ouvrez un chapitre, nous comptons un lecteur de plus. Pour que personne ne compte deux fois, nous gardons jusqu’au lendemain une forme brouillée de votre adresse internet. L’auteur ne voit que le nombre. Si vous signalez un manga, nous gardons le motif et ce que vous écrivez jusqu’à 30 jours après qu’un administrateur s’en est occupé, mais pas qui l’a envoyé."
+      ],
+      [
         "Si vous publiez des mangas",
-        "Un compte d’auteur est distinct de celui pour lire. Lorsque vous demandez à publier, nous conservons votre nom d’artiste, votre lien, ce que vous écrivez sur votre manga, votre langue et votre adresse e-mail, afin de pouvoir vous répondre. Seuls les administrateurs de Runiyomi le voient. Les lecteurs verront votre nom d’artiste lorsque vous publierez. Les comptes d’auteur qui n’ont jamais été acceptés sont supprimés après 90 jours sans utilisation. Si vous supprimez le vôtre, tout cela disparaît aussitôt. Deux choses restent : pendant un an, le registre des décisions des administrateurs, avec votre nom d’artiste et nos messages, et, si nous avons refusé votre demande ou vous avons exclu, une forme brouillée de votre connexion, afin de vous reconnaître."
+        "Un compte d’auteur est distinct de celui pour lire. Lorsque vous demandez à publier, nous conservons votre nom d’artiste, votre lien, ce que vous écrivez sur votre manga, votre langue et votre adresse e-mail, afin de pouvoir vous répondre. Seuls les administrateurs de Runiyomi le voient. Les lecteurs verront votre nom d’artiste lorsque vous publierez. Les comptes d’auteur qui n’ont jamais été acceptés sont supprimés après 90 jours sans utilisation. Si vous supprimez le vôtre, tout cela disparaît aussitôt. Deux choses restent : pendant un an, le registre des décisions des administrateurs, avec votre nom d’artiste et nos messages, et, si nous avons refusé votre demande ou vous avons exclu, une forme brouillée de votre connexion, afin de vous reconnaître. Vos couvertures et vos pages sont conservées chez Cloudflare jusqu’à ce que vous les supprimiez."
       ],
       [
         "Voir ou supprimer",
@@ -291,7 +298,7 @@
       ],
       [
         "Sources et extensions",
-        "L’application affiche ce que vous y ajoutez : des fichiers de votre téléphone et des sources que vous choisissez. Les sources, les extensions et leurs boutiques sont gérées par d’autres. Nous n’hébergeons, ne vérifions et ne contrôlons pas ce qu’elles montrent. C’est à vous de vous assurer que vous avez le droit de lire ou de télécharger ce que vous ouvrez, selon la loi de votre lieu de résidence."
+        "L’application affiche ce que vous y ajoutez : des fichiers de votre téléphone et des sources que vous choisissez. Les sources, les extensions et leurs boutiques sont gérées par d’autres. Nous n’hébergeons, ne vérifions et ne contrôlons pas ce qu’elles montrent. C’est à vous de vous assurer que vous avez le droit de lire ou de télécharger ce que vous ouvrez, selon la loi de votre lieu de résidence. Seuls les Runiyomi Originals viennent de nous : des auteurs y publient leurs propres mangas, et les parties pour les auteurs ci-dessous s’appliquent."
       ],
       [
         "Votre compte",
@@ -319,7 +326,7 @@
       ],
       [
         "Signaler quelque chose",
-        "Quelque chose qui est publié sur Runiyomi utilise votre œuvre sans autorisation ou enfreint ces conditions ? Dites-le-nous par le {contact} : ce que c’est, où vous l’avez vu et pourquoi. Nous l’examinerons et le retirerons si vous avez raison. Nous ne pouvons pas retirer ce qui vient d’autres sources : écrivez à la source concernée."
+        "Quelque chose qui est publié sur Runiyomi utilise votre œuvre sans autorisation ou enfreint ces conditions ? Dites-le-nous par le {contact} : ce que c’est, où vous l’avez vu et pourquoi. Nous l’examinerons et le retirerons si vous avez raison. Nous ne pouvons pas retirer ce qui vient d’autres sources : écrivez à la source concernée. Dans l’application, vous pouvez aussi utiliser « Signaler ce manga »."
       ],
       [
         "Pour les administrateurs",
@@ -366,6 +373,10 @@
       [
         "Bon à savoir",
         "Un don est un cadeau. Tout le monde a la même application, avec ou sans don. Vous payez sur le site du service que vous choisissez, et nous ne voyons jamais les données de votre carte. Un problème ? Écrivez-nous par le {contact}."
+      ],
+      [
+        "Remboursements",
+        "Un don fait par erreur, ou trop élevé ? Écrivez-nous par le {contact} dans les 14 jours et nous vous le rendrons."
       ]
     ],
     "contact": "formulaire de contact",
@@ -425,9 +436,12 @@
     "code_missing": "Il n’y a pas de code ici. Ouvrez encore une fois le lien de l’e-mail.",
     "code_title": "Votre code | Runiyomi"
   },
-  "news_version": "0.18.1",
+  "news_version": "0.19.0",
   "news": [
-    "Runiyomi n’inclut plus de magasin d’extensions. Ajoutez ceux que vous voulez avec leur lien dans les paramètres. Si vous en avez déjà un, il reste"
+    "Runiyomi Originals : des mangas que les auteurs publient ici eux-mêmes. Ils sont dans Explorer, sans rien à installer",
+    "Vous êtes auteur sur Runiyomi ? Ajoutez vos mangas et vos chapitres directement dans l’application, dans Plus → Publiez votre manga. L’envoi continue pendant que vous faites autre chose",
+    "Un problème avec l’un d’eux ? Choisissez « Signaler ce manga » dans son menu. Personne ne voit qui l’a envoyé",
+    "Android vous demande désormais aussi votre accord avant chaque mise à jour d’extension, comme lors de l’installation. Si vous avez choisi un autre installateur dans les paramètres, il reste tel quel"
   ],
   "authors": {
     "title": "Publiez votre manga | Runiyomi",
@@ -474,5 +488,78 @@
     "error_waiting": "Beaucoup d’auteurs attendent en ce moment. Réessayez dans quelques jours.",
     "error_later": "Vous ne pouvez pas encore refaire une demande.",
     "footer": "Publiez votre manga"
+  },
+  "works": {
+    "title": "Vos mangas",
+    "new": "Nouveau manga",
+    "none": "Vous n’avez pas encore ajouté de manga. Commencez par un titre et une couverture.",
+    "used": "{used} sur {most} utilisés",
+    "closed": "L’envoi est fermé pour le moment. Ce que vous avez publié reste en place.",
+    "first": "Un administrateur regarde votre premier chapitre avant que les lecteurs le voient. Ensuite, vos chapitres paraissent tout de suite.",
+    "back": "Tous vos mangas",
+    "name": "Titre",
+    "about": "Description",
+    "language": "Langue",
+    "genres": "Genres",
+    "genres_hint": "Six au maximum.",
+    "direction": "Sens de lecture",
+    "rtl": "De droite à gauche, comme un manga japonais",
+    "ltr": "De gauche à droite",
+    "strip": "De haut en bas, en une longue bande",
+    "status": "Statut",
+    "ongoing": "En cours",
+    "complete": "Terminé",
+    "paused": "En pause",
+    "adult": "Ce manga est réservé aux adultes (18+)",
+    "adult_hint": "Un administrateur regarde d’abord chaque manga 18+. Vous ne pourrez plus retirer cette mention.",
+    "ai": "Une partie des dessins est faite par IA",
+    "cover": "Couverture",
+    "cover_hint": "Une image au format portrait. Elle est réduite automatiquement.",
+    "cover_change": "Changer la couverture",
+    "create": "Créer le manga",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "edit": "Modifier les détails",
+    "chapters": "Chapitres",
+    "no_chapters": "Aucun chapitre pour l’instant.",
+    "add": "Ajouter un chapitre",
+    "number": "Numéro du chapitre",
+    "chapter_name": "Titre du chapitre (facultatif)",
+    "files": "Pages",
+    "files_hint": "Choisissez toutes les images à la fois, ou un fichier CBZ ou ZIP. Elles sont triées par nom et réduites automatiquement.",
+    "choose": "Choisir des fichiers",
+    "preparing": "Préparation de la page {n} sur {all}…",
+    "send": "Publier le chapitre",
+    "sending": "Envoi de la page {n} sur {all}…",
+    "keep_open": "Ne fermez pas avant la fin.",
+    "cancel": "Annuler",
+    "state_up": "Pas terminé",
+    "state_waiting": "Un administrateur le regarde",
+    "state_open": "Visible par les lecteurs",
+    "state_no": "Invisible pour les lecteurs",
+    "pages": "Pages : {n}",
+    "readers": "Lecteurs : {n}",
+    "change": "Modifier",
+    "view": "Voir les pages",
+    "delete": "Supprimer",
+    "sure_chapter": "Supprimer le chapitre {number} ? C’est irréversible.",
+    "sure_series": "Supprimer « {title} » et tous ses chapitres ? C’est irréversible.",
+    "sent_open": "Le chapitre {number} est en ligne. Les lecteurs peuvent le voir.",
+    "sent_waiting": "Le chapitre {number} est envoyé. Un administrateur va le regarder, et vous recevrez un e-mail.",
+    "deleted": "Supprimé.",
+    "out": "Nous avons retiré ce manga. Les lecteurs ne peuvent pas le voir.",
+    "retry": "Réessayer",
+    "e_picture": "« {name} » n’est pas une image lisible.",
+    "e_large": "Ce chapitre dépasse 30 Mo, même réduit. Partagez-le en deux.",
+    "e_pages": "Un chapitre peut avoir 200 pages au maximum.",
+    "e_room": "Vos 500 Mo sont utilisés. Supprimez d’abord quelque chose.",
+    "e_full": "Il n’y a plus de place pour de nouveaux chapitres en ce moment. Réessayez plus tard.",
+    "e_there": "Il y a déjà un chapitre avec ce numéro.",
+    "e_cover": "Ajoutez d’abord une couverture.",
+    "e_most": "Vous pouvez avoir 20 mangas au maximum.",
+    "e_chapters": "Vous pouvez envoyer 30 chapitres par jour. Réessayez demain.",
+    "e_wrong": "Merci de tout remplir.",
+    "e_zip": "Ce fichier ne peut pas être ouvert. Choisissez un CBZ, un ZIP ou des images.",
+    "e_stopped": "L’envoi s’est arrêté. Vérifiez votre connexion internet et réessayez."
   }
 }

@@ -49,6 +49,9 @@ class LongJobs(
 
         /** Getting the covers and chapters of manga that came from another phone. */
         SYNCED(Notifications.ID_SYNCED_LOADING, MR.strings.notification_loading_synced),
+
+        /** Sending a chapter that an author publishes. */
+        SENDING(Notifications.ID_CHAPTER_SENDING, MR.strings.notification_sending_chapter),
     }
 
     /**

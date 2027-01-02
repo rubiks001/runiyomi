@@ -84,6 +84,7 @@ import mihon.core.metro.AppCoroutineScope
 import runiyomi.combine.CombinedEntries
 import runiyomi.combine.MangaEntry
 import runiyomi.local.ManageLocalManga
+import runiyomi.originals.authorsReadingMode
 import runiyomi.pages.JoinLayout
 import runiyomi.pages.PageOrders
 import runiyomi.pages.PagePair
@@ -863,7 +864,7 @@ class ReaderViewModel(
         val default = readerPreferences.defaultReadingMode.get()
         val readingMode = ReadingMode.fromPreference(manga?.readingMode?.toInt())
         return when {
-            resolveDefault && readingMode == ReadingMode.DEFAULT -> default
+            resolveDefault && readingMode == ReadingMode.DEFAULT -> manga?.authorsReadingMode(default) ?: default
             else -> manga?.readingMode?.toInt() ?: default
         }
     }

@@ -56,15 +56,20 @@ async function plan(request, env) {
 const SETTINGS = {
   layout: { start: "", fits: (value) => value === "" || value === "BEST" || Object.hasOwn(LAYOUTS, value), about: "Layout for new users", say: (value) => (value === "BEST" ? "The highest rated" : LAYOUTS[value] ?? "As in the app") },
   paused: { start: false, fits: (value) => typeof value === "boolean", about: "Requests of authors", say: (value) => (value ? "Paused" : "Open") },
+  uploads: { start: false, fits: (value) => typeof value === "boolean", about: "Uploading manga", say: (value) => (value ? "Open" : "Closed") },
+  adult: { start: false, fits: (value) => typeof value === "boolean", about: "18+ manga", say: (value) => (value ? "Allowed" : "Not allowed") },
 };
 /** Whether new authors can ask to publish, see authors.js. */
 export const paused = (env) => stored(env, "paused", SETTINGS.paused.start);
+/** Whether authors can send chapters, and whether there can be 18+ ones, see works.js. */
+export const uploadsOpen = (env) => stored(env, "uploads", SETTINGS.uploads.start);
+export const adultOpen = (env) => stored(env, "adult", SETTINGS.adult.start);
 const highest = async (env) => best(rank(await sums(env.COUNTS, false)));
 
 async function settings(request, env) {
   await needs(request, env, "settings");
-  const [layout, closed, leader] = await Promise.all([stored(env, "layout", SETTINGS.layout.start), paused(env), highest(env)]);
-  return answer(200, { layout, paused: closed, best: leader, layouts: Object.entries(LAYOUTS).map(([id, name]) => ({ id, name })) });
+  const [layout, closed, uploads, adult, leader] = await Promise.all([stored(env, "layout", SETTINGS.layout.start), paused(env), uploadsOpen(env), adultOpen(env), highest(env)]);
+  return answer(200, { layout, paused: closed, uploads, adult, best: leader, layouts: Object.entries(LAYOUTS).map(([id, name]) => ({ id, name })) });
 }
 
 async function set(request, env) {

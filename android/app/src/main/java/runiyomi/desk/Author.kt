@@ -15,6 +15,8 @@ import kotlinx.serialization.Serializable
 import runiyomi.account.AccountRefusal
 import runiyomi.account.Website
 import runiyomi.account.websiteLanguage
+import runiyomi.works.ChapterSender
+import runiyomi.works.MyWorks
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.i18n.MR
 
@@ -87,6 +89,8 @@ class AuthorWebsite(website: Website, preferences: AuthorPreferences) : DeskWebs
 class AuthorViewModel(
     private val website: AuthorWebsite,
     preferences: AuthorPreferences,
+    private val works: MyWorks,
+    private val sender: ChapterSender,
 ) : DeskViewModel(website, preferences) {
 
     private val mutableAuthor = MutableStateFlow<Author?>(null)
@@ -114,6 +118,8 @@ class AuthorViewModel(
     override fun forget() {
         mutableAuthor.value = null
         mutableConfirmSentTo.value = null
+        works.forget()
+        sender.forgetAll()
     }
 
     fun confirm(email: String) = work {
