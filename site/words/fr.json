@@ -400,7 +400,7 @@
     "email": "Continuer avec un e-mail",
     "email_label": "Adresse e-mail",
     "send": "Envoyer le code",
-    "sent": "Un code a été envoyé à {email}. Il est valable dix minutes.",
+    "sent": "Un code a été envoyé à {email}. Il est valable dix minutes. Rien reçu ? Regardez dans vos spams.",
     "code_label": "Code à six chiffres",
     "sign_in": "Se connecter",
     "other": "Utiliser une autre adresse",

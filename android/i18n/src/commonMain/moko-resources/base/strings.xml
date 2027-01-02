@@ -1494,7 +1494,7 @@
     <string name="account_email">Continue with email</string>
     <string name="account_email_label">Email address</string>
     <string name="account_send_code">Send code</string>
-    <string name="account_code_sent">We sent a code to %s. It works for ten minutes.</string>
+    <string name="account_code_sent">We sent a code to %s. It works for ten minutes. Not there? Check your spam folder.</string>
     <string name="account_code_label">Six-digit code</string>
     <string name="account_sign_in">Sign in</string>
     <string name="account_create">Create account</string>

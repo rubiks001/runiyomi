@@ -400,7 +400,7 @@
     "email": "Lanjutkan dengan email",
     "email_label": "Alamat email",
     "send": "Kirim kode",
-    "sent": "Kami mengirim kode ke {email}. Kode berlaku selama sepuluh menit.",
+    "sent": "Kami mengirim kode ke {email}. Kode berlaku selama sepuluh menit. Belum masuk? Cek folder spam.",
     "code_label": "Kode enam angka",
     "sign_in": "Masuk",
     "other": "Pakai alamat lain",

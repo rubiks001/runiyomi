@@ -1273,7 +1273,7 @@
     <string name="account_email">Continuar com e-mail</string>
     <string name="account_email_label">Endereço de e-mail</string>
     <string name="account_send_code">Enviar código</string>
-    <string name="account_code_sent">Enviamos um código para %s. Ele vale por dez minutos.</string>
+    <string name="account_code_sent">Enviamos um código para %s. Ele vale por dez minutos. Não chegou? Veja a pasta de spam.</string>
     <string name="account_code_label">Código de seis dígitos</string>
     <string name="account_sign_in">Entrar</string>
     <string name="account_create">Criar conta</string>

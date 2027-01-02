@@ -1325,7 +1325,7 @@
     <string name="account_email">メールで続ける</string>
     <string name="account_email_label">メールアドレス</string>
     <string name="account_send_code">コードを送信</string>
-    <string name="account_code_sent">%s にコードを送信しました。10分間有効です。</string>
+    <string name="account_code_sent">%s にコードを送信しました。10分間有効です。届かない場合は、迷惑メールフォルダを確認してください。</string>
     <string name="account_code_label">6桁のコード</string>
     <string name="account_sign_in">ログイン</string>
     <string name="account_create">アカウントを作成</string>

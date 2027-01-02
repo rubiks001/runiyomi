@@ -1356,7 +1356,7 @@
     <string name="account_email">Weiter mit E-Mail</string>
     <string name="account_email_label">E-Mail-Adresse</string>
     <string name="account_send_code">Code senden</string>
-    <string name="account_code_sent">Wir haben einen Code an %s gesendet. Er gilt zehn Minuten.</string>
+    <string name="account_code_sent">Wir haben einen Code an %s gesendet. Er gilt zehn Minuten. Nichts da? Schau im Spam-Ordner nach.</string>
     <string name="account_code_label">Sechsstelliger Code</string>
     <string name="account_sign_in">Anmelden</string>
     <string name="account_create">Konto erstellen</string>

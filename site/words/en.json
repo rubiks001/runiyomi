@@ -400,7 +400,7 @@
     "email": "Continue with email",
     "email_label": "Email address",
     "send": "Send code",
-    "sent": "We sent a code to {email}. It works for ten minutes.",
+    "sent": "We sent a code to {email}. It works for ten minutes. Not there? Check your spam folder.",
     "code_label": "Six-digit code",
     "sign_in": "Sign in",
     "other": "Use another address",

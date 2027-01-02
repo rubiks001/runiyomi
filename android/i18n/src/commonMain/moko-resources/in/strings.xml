@@ -1354,7 +1354,7 @@
     <string name="account_email">Lanjutkan dengan email</string>
     <string name="account_email_label">Alamat email</string>
     <string name="account_send_code">Kirim kode</string>
-    <string name="account_code_sent">Kami mengirim kode ke %s. Kode berlaku selama sepuluh menit.</string>
+    <string name="account_code_sent">Kami mengirim kode ke %s. Kode berlaku selama sepuluh menit. Belum masuk? Cek folder spam.</string>
     <string name="account_code_label">Kode enam angka</string>
     <string name="account_sign_in">Masuk</string>
     <string name="account_create">Buat akun</string>

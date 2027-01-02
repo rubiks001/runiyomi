@@ -1284,7 +1284,7 @@
     <string name="account_email">Continuar con correo electrónico</string>
     <string name="account_email_label">Correo electrónico</string>
     <string name="account_send_code">Enviar código</string>
-    <string name="account_code_sent">Enviamos un código a %s. Vale durante diez minutos.</string>
+    <string name="account_code_sent">Enviamos un código a %s. Vale durante diez minutos. ¿No lo ves? Mira en la carpeta de spam.</string>
     <string name="account_code_label">Código de seis cifras</string>
     <string name="account_sign_in">Iniciar sesión</string>
     <string name="account_create">Crear cuenta</string>

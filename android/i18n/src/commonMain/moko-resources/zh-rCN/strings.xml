@@ -1351,7 +1351,7 @@
     <string name="account_email">使用邮箱继续</string>
     <string name="account_email_label">邮箱地址</string>
     <string name="account_send_code">发送验证码</string>
-    <string name="account_code_sent">验证码已发送到 %s，十分钟内有效。</string>
+    <string name="account_code_sent">验证码已发送到 %s，十分钟内有效。没收到？请查看垃圾邮件文件夹。</string>
     <string name="account_code_label">六位验证码</string>
     <string name="account_sign_in">登录</string>
     <string name="account_create">创建账号</string>

@@ -1359,7 +1359,7 @@
     <string name="account_email">Продолжить с эл. почтой</string>
     <string name="account_email_label">Адрес эл. почты</string>
     <string name="account_send_code">Отправить код</string>
-    <string name="account_code_sent">Мы отправили код на %s. Он действует десять минут.</string>
+    <string name="account_code_sent">Мы отправили код на %s. Он действует десять минут. Не пришёл? Проверьте папку «Спам».</string>
     <string name="account_code_label">Код из шести цифр</string>
     <string name="account_sign_in">Войти</string>
     <string name="account_create">Создать аккаунт</string>
