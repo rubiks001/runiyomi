@@ -63,7 +63,7 @@ export function setUpFeatures() {
     title.querySelector(".beta")?.remove();
     name.textContent = title.textContent.trim();
     return [item.querySelector("svg").cloneNode(true), name];
-  }), (index) => { show(index); time.again(3); });
+  }), (index) => { show(index); clock.again(3); });
   [...list.children].forEach((button, i) => { button.className = items[i].className; button.title = button.textContent; });
   const scene = document.createElement("div");
   scene.className = "scene";
@@ -72,7 +72,7 @@ export function setUpFeatures() {
   area.classList.replace("grid", "staged");
   show(0);
   // Whoever picks one gets a little longer for it, and then it goes on from there.
-  const time = byItself(area, 5, () => show((current + 1) % items.length), { resting: scene, passed: (part) => list.style.setProperty("--passed", part) });
+  const clock = byItself(area, 5, () => show((current + 1) % items.length), { resting: scene, passed: (part) => list.style.setProperty("--passed", part) });
 }
 
 /** A box with a layout on each side. It turns by itself, by dragging, or to the name that's chosen. */
@@ -107,14 +107,14 @@ export function setUpLayouts() {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = figure.querySelector("figcaption").textContent;
-        button.addEventListener("click", () => { stop(); shot(figure).click(); });
+        button.addEventListener("click", () => { clock.again(3); shot(figure).click(); });
         row.append(button);
       }
       text.append(row);
     }
     texts.append(text);
   });
-  const { list, mark } = choices(names, (index) => { stop(); turn(near(index)); });
+  const { list, mark } = choices(names, (index) => { clock.again(3); turn(near(index)); });
   about.append(texts, list);
   area.replaceChildren(view, about, store);
   area.classList.add("turning-shots");
@@ -163,7 +163,7 @@ export function setUpLayouts() {
     if (!held) return;
     const far = event.clientX - held.x;
     if (!moved && Math.abs(far) < 7) return;
-    if (!moved) { moved = true; stop(); cancelAnimationFrame(frame); view.setPointerCapture(event.pointerId); }
+    if (!moved) { moved = true; clock.again(3); cancelAnimationFrame(frame); view.setPointerCapture(event.pointerId); }
     const time = Math.max(1, event.timeStamp - held.when);
     held.speed = (event.clientX - held.last) / time;
     held.last = event.clientX; held.when = event.timeStamp;
@@ -174,6 +174,7 @@ export function setUpLayouts() {
     if (!held) return;
     const { at: from, speed } = held;
     held = null;
+    clock.again(3);
     if (moved) turn(between(Math.floor(from) - 2, Math.round(at - way * speed * 0.45), Math.ceil(from) + 2));
   };
   view.addEventListener("pointerup", release);
@@ -184,20 +185,21 @@ export function setUpLayouts() {
     if (!moved && (!side || side === sides[current])) return;
     event.preventDefault();
     event.stopPropagation();
-    if (!moved) { stop(); turn(near(sides.indexOf(side))); }
+    if (!moved) { clock.again(3); turn(near(sides.indexOf(side))); }
     moved = false;
   }, true);
   view.addEventListener("keydown", (event) => {
     const step = { ArrowRight: way, ArrowLeft: -way }[event.key];
     if (!step) return;
     event.preventDefault();
-    stop();
+    clock.again(3);
     turn(to + step);
     shot(sides[((to % count) + count) % count]).focus({ preventScroll: true });
   });
   // The picture that was open last in the viewer is the one in front afterwards.
-  area.addEventListener("seen", (event) => { stop(); at = to = near(home(event.target.closest("figure"))); draw(); shot(sides[current]).focus({ preventScroll: true }); });
+  area.addEventListener("seen", (event) => { clock.again(3); at = to = near(home(event.target.closest("figure"))); draw(); shot(sides[current]).focus({ preventScroll: true }); });
 
-  const stop = byItself(area, 4.5, () => turn(to + 1));
+  // Whoever turns it gets a little longer for that side, and then it goes on from there.
+  const clock = byItself(area, 4.5, () => { if (!held) turn(to + 1); }, { resting: view });
   draw();
 }
