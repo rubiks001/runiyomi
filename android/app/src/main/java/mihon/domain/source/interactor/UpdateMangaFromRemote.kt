@@ -100,7 +100,8 @@ class UpdateMangaFromRemote(
         // if the manga isn't a favorite (or 'update titles' preference is enabled), set its title from source and update in db
         val title =
             if (remoteTitle.isNotEmpty() && (!localManga.favorite || libraryPreferences.updateMangaTitles.get())) {
-                remoteTitle
+                // Its downloads are found by the title, so it stays when they can't be renamed
+                remoteTitle.takeIf { it == localManga.title || downloadManager.renameManga(localManga, it) }
             } else {
                 null
             }
@@ -138,8 +139,8 @@ class UpdateMangaFromRemote(
                 memo = remoteManga.memo,
             ),
         )
-        if (success && title != null) {
-            downloadManager.renameManga(localManga, title)
+        if (!success && title != null && title != localManga.title) {
+            downloadManager.renameManga(localManga.copy(title = title), localManga.title)
         }
         return success
     }

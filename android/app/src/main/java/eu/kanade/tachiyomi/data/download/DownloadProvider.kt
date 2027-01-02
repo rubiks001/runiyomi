@@ -155,6 +155,13 @@ class DownloadProvider(
         findChapterDirs(chapters, mangaDir).keys
     }
 
+    /** The name each chapter is downloaded under, by its id, for those that are. */
+    suspend fun findChapterDirNames(chapters: List<Chapter>, manga: Manga, source: Source): Map<Long, String> =
+        withContext(Dispatchers.IO) {
+            val mangaDir = findMangaDir(manga.title, source) ?: return@withContext emptyMap()
+            findChapterDirs(chapters, mangaDir).mapValues { it.value.name.orEmpty() }
+        }
+
     /**
      * Returns the download directory of each chapter that has one, keyed by chapter id.
      *

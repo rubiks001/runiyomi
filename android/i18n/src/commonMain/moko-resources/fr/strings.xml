@@ -178,7 +178,7 @@
     <string name="information_empty_library">Votre bibliothèque est vide</string>
     <string name="download_notifier_downloader_title">Téléchargement</string>
     <string name="download_notifier_title_error">Erreur</string>
-    <string name="download_notifier_text_only_wifi">Aucune connexion disponible</string>
+    <string name="download_notifier_text_only_wifi">Aucune connexion Wi-Fi disponible</string>
     <string name="download_notifier_no_network">Aucune connexion disponible</string>
     <string name="confirm_delete_chapters">Supprimer les chapitres sélectionnés ?</string>
     <string name="download_notifier_unknown_error">Impossible de télécharger le chapitre en raison d\'une erreur inattendue</string>
@@ -350,7 +350,7 @@
     <string name="last_used_source">Dernière utilisée</string>
     <string name="check_for_updates">Rechercher des mises à jour</string>
     <string name="restore_duration">%1$02d min, %2$02d s</string>
-    <string name="information_webview_required">WebView est requis pour le fonctionnement l\'application</string>
+    <string name="information_webview_required">Il faut « Android System WebView » pour cela. Installez-le ou mettez-le à jour dans Google Play</string>
     <string name="local_source_help_guide">Guide des sources locales</string>
     <string name="downloaded_only_summary">Filtrer toutes les séries dans la bibliothèque</string>
     <string name="gray_background">Gris</string>
@@ -412,7 +412,9 @@
     <string name="pref_incognito_mode_summary">Suspend l\'historique de lecture</string>
     <string name="clear_history_confirmation">Êtes-vous sûr(e) ? Tout l\'historique sera effacé.</string>
     <string name="updates_clear">Effacer les mises à jour</string>
-    <string name="updates_clear_confirmation">La liste sera vidée. Les chapitres et ce que vous avez lu restent tels quels.</string>
+    <string name="updates_clear_confirmation">Seule cette liste est vidée. Vos chapitres, vos téléchargements et ce que vous avez lu restent tels quels.</string>
+    <string name="downloads_wait_wifi">En attente du Wi-Fi</string>
+    <string name="downloads_wait_wifi_hint">En attente du Wi-Fi. Vous pouvez changer cela sous Paramètres → Téléchargements</string>
     <string name="updates_cleared">Mises à jour effacées</string>
     <string name="pref_incognito_mode">Mode navigation privée</string>
     <string name="pref_clear_history">Effacer l\'historique</string>

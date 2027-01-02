@@ -16,6 +16,8 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import runiyomi.account.ChapterKeys
 import runiyomi.account.SyncedFile
+import runiyomi.download.listedAgain
+import runiyomi.download.withKept
 import runiyomi.combine.key
 import tachiyomi.data.chapter.ChapterSanitizer
 import tachiyomi.domain.chapter.interactor.ShouldUpdateDbChapter
@@ -102,10 +104,43 @@ class SyncChaptersWithSource(
         }
 
         // Recognize chapter numbers, from the whole list since names alone don't always tell.
-        val recognizedChapters = preparedChapters
+        val listedChapters = preparedChapters
             .zip(ChapterRecognition.parseChapterNumbers(manga.title, preparedChapters)) { chapter, numbering ->
                 chapter.copy(chapterNumber = numbering.chapter?.let(ChapterRecognition::toDouble) ?: -1.0)
             }
+
+        // What the source no longer lists
+        val listedUrls = listedChapters.mapTo(mutableSetOf()) { it.url }
+        val goneChapters = dbChapters.filterNot { it.url in listedUrls }
+
+        // Looked up on the disk, as just after the app opens the cache doesn't know them yet
+        val downloadNames = if (goneChapters.isEmpty() || source.isLocal()) {
+            emptyMap()
+        } else {
+            downloadProvider.findChapterDirNames(goneChapters, manga, source)
+        }
+
+        // The same chapter at another address takes its download along
+        val movedChapters = listedAgain(
+            gone = goneChapters.filter { it.id in downloadNames },
+            new = listedChapters.filter { it.url !in dbChaptersByUrl }.distinctBy { it.url },
+        ).filter { (old, new) -> downloadManager.renameChapter(source, manga, old, new) }
+        val movedFrom = movedChapters.entries.associate { (old, new) -> new.url to old }
+
+        // Any other that was downloaded stays until the user removes the download, unless one that's listed shows it
+        val shownNames by lazy(LazyThreadSafetyMode.NONE) {
+            listedChapters
+                .flatMapTo(mutableSetOf()) { downloadProvider.getValidChapterDirNames(it.name, it.scanlator, it.url) }
+        }
+        val keptChapters = goneChapters
+            .filter { it.id in downloadNames && it !in movedChapters && downloadNames[it.id] !in shownNames }
+        val removedChapters = goneChapters - keptChapters.toSet()
+        val recognizedChapters = withKept(
+            listed = listedChapters,
+            kept = keptChapters,
+            before = dbChapters,
+            moved = movedChapters.entries.associate { (old, new) -> old.url to new.url },
+        )
 
         for (chapter in recognizedChapters) {
             if (!sourceUrls.add(chapter.url)) continue
@@ -150,10 +185,13 @@ class SyncChaptersWithSource(
             }
         }
 
-        val removedChapters = dbChapters.filterNot { it.url in sourceUrls }
+        // Downloads that were lost this way before
+        if (!source.isLocal() && (manualFetch || newChapters.isNotEmpty())) {
+            downloadManager.findLostDownloads(source, manga, recognizedChapters)
+        }
 
         // The source no longer lists these, so their queued downloads could only fail
-        removedChapters.mapNotNull { downloadManager.getQueuedDownloadOrNull(it.id) }
+        goneChapters.mapNotNull { downloadManager.getQueuedDownloadOrNull(it.id) }
             .takeIf { it.isNotEmpty() }
             ?.let { downloadManager.cancelQueuedDownloads(it) }
 
@@ -184,13 +222,13 @@ class SyncChaptersWithSource(
             .map { it.chapterNumber }
             .toSet()
 
-        removedChapters.forEach { chapter ->
+        goneChapters.forEach { chapter ->
             if (chapter.read) deletedReadChapterNumbers.add(chapter.chapterNumber)
             if (chapter.bookmark) deletedBookmarkedChapterNumbers.add(chapter.chapterNumber)
             deletedChapterNumbers.add(chapter.chapterNumber)
         }
 
-        val deletedChapterNumberDateFetchMap = removedChapters.sortedByDescending { it.dateFetch }
+        val deletedChapterNumberDateFetchMap = goneChapters.sortedByDescending { it.dateFetch }
             .associate { it.chapterNumber to it.dateFetch }
 
         val markDuplicateAsRead = libraryPreferences.markDuplicateReadChapterAsRead.get()
@@ -204,6 +242,16 @@ class SyncChaptersWithSource(
         val chapterKeys = readElsewhere?.let { ChapterKeys(dbChapters.filter { it.url in sourceUrls } + newChapters) }
         val toAdd = newChapters.map { toAddItem ->
             var chapter = toAddItem.copy(dateFetch = nowInstant + (itemCount--).milliseconds)
+
+            movedFrom[chapter.url]?.let { old ->
+                changedOrDuplicateReadUrls.add(chapter.url)
+                return@map chapter.copy(
+                    read = old.read,
+                    bookmark = old.bookmark,
+                    lastPageRead = old.lastPageRead,
+                    dateFetch = old.dateFetch,
+                )
+            }
 
             if (chapterKeys != null && chapterKeys.isRead(chapter, readElsewhere)) {
                 changedOrDuplicateReadUrls.add(chapter.url)
@@ -244,6 +292,7 @@ class SyncChaptersWithSource(
         val foundRelease = dbChapters.isNotEmpty() &&
             toAdd.any { chapter ->
                 chapter.scanlator !in excludedScanlators &&
+                    chapter.url !in movedFrom &&
                     !(chapter.isRecognizedNumber && chapter.chapterNumber in deletedChapterNumbers)
             }
 

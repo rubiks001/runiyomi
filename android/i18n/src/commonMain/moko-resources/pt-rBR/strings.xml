@@ -338,7 +338,7 @@
     <string name="in_library">Na Biblioteca</string>
     <string name="manga_info_collapse">Menos</string>
     <string name="manga_info_expand">Mais</string>
-    <string name="information_webview_required">A WebView é necessária para o funcionamento do app</string>
+    <string name="information_webview_required">Isto precisa do “Android System WebView”. Instale ou atualize no Google Play</string>
     <string name="licenses">Licenças de código aberto</string>
     <string name="website">Site</string>
     <string name="label_downloaded_only">Somente disponíveis offline</string>

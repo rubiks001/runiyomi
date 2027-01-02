@@ -151,7 +151,7 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                 SmallExtendedFloatingActionButton(
                     text = { Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText)) },
                     icon = {
-                        Icon(imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = null)
+                        Icon(imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = stringResource(MR.strings.migrationConfigScreen_continueButtonText))
                     },
                     onClick = {
                         viewModel.saveSources()

@@ -335,7 +335,7 @@
     <string name="action_pin">Закрепить</string>
     <string name="add_tracking">Добавить отслеживание</string>
     <string name="label_downloaded_only">Только загруженные главы</string>
-    <string name="information_webview_required">Для работы приложения необходимо WebView</string>
+    <string name="information_webview_required">Для этого нужен «Android System WebView». Установите или обновите его в Google Play</string>
     <string name="manga_info_collapse">Меньше</string>
     <string name="manga_info_expand">Больше</string>
     <string name="in_library">Добавлено</string>
@@ -415,7 +415,9 @@
     <string name="pref_clear_history">Очистить историю</string>
     <string name="clear_history_confirmation">Вы уверены? Вся история будет удалена.</string>
     <string name="updates_clear">Очистить обновления</string>
-    <string name="updates_clear_confirmation">Список будет очищен. Главы и прочитанное останутся как есть.</string>
+    <string name="updates_clear_confirmation">Очищается только этот список. Главы, загрузки и прочитанное остаются как были.</string>
+    <string name="downloads_wait_wifi">Ожидание Wi-Fi</string>
+    <string name="downloads_wait_wifi_hint">Ожидание Wi-Fi. Это можно изменить: Настройки → Загрузки</string>
     <string name="updates_cleared">Обновления очищены</string>
     <string name="clear_history_completed">История удалена</string>
     <string name="spen_next_page">Следующая страница</string>

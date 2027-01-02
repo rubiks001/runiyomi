@@ -86,7 +86,7 @@ class LocalFoldersScreen : Screen() {
             floatingActionButton = {
                 ExtendedFloatingActionButton(
                     text = { Text(stringResource(MR.strings.local_folders_add)) },
-                    icon = { Icon(MaterialSymbols.Rounded.Add, contentDescription = null) },
+                    icon = { Icon(MaterialSymbols.Rounded.Add, contentDescription = stringResource(MR.strings.local_folders_add)) },
                     onClick = {
                         try {
                             pickFolder.launch(null)

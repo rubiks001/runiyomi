@@ -338,7 +338,7 @@
     <string name="manga_info_expand">Mehr</string>
     <string name="in_library">In der Bibliothek</string>
     <string name="add_to_library">Zur Bibliothek hinzufügen</string>
-    <string name="information_webview_required">WebView ist für das Funktionieren der App erforderlich</string>
+    <string name="information_webview_required">Dafür wird „Android System WebView“ gebraucht. Installiere oder aktualisiere es in Google Play</string>
     <string name="licenses">Open-Source-Lizenzen</string>
     <string name="website">Webseite</string>
     <string name="label_downloaded_only">Nur Heruntergeladenes</string>
@@ -415,7 +415,9 @@
     <string name="pref_clear_history">Verlauf löschen</string>
     <string name="clear_history_confirmation">Bist du sicher? Der gesamte Verlauf wird gelöscht.</string>
     <string name="updates_clear">Neues leeren</string>
-    <string name="updates_clear_confirmation">Die Liste wird geleert. Die Kapitel und dein Lesestand bleiben, wie sie sind.</string>
+    <string name="updates_clear_confirmation">Nur diese Liste wird geleert. Deine Kapitel, deine Downloads und dein Lesestand bleiben, wie sie sind.</string>
+    <string name="downloads_wait_wifi">Wartet auf WLAN</string>
+    <string name="downloads_wait_wifi_hint">Wartet auf WLAN. Das kannst du unter Einstellungen → Downloads ändern</string>
     <string name="updates_cleared">Liste geleert</string>
     <string name="clear_history_completed">Verlauf gelöscht</string>
     <string name="spen_next_page">Nächste Seite</string>

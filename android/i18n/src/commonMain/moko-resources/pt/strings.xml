@@ -340,7 +340,7 @@
     <string name="creating_backup_error">Cópia de segurança falhou</string>
     <string name="backup_in_progress">Cópia de segurança já em progresso</string>
     <string name="label_downloaded_only">Apenas transferidos</string>
-    <string name="information_webview_required">WebView é necessária para Runiyomi</string>
+    <string name="information_webview_required">Isto precisa do “Android System WebView”. Instale ou atualize no Google Play</string>
     <string name="recent_manga_time">Cap. %1$s - %2$s</string>
     <string name="add_tracking">Adicionar à monitorização</string>
     <string name="manga_info_collapse">Menos</string>
@@ -415,7 +415,9 @@
     <string name="pref_clear_history">Eliminar histórico</string>
     <string name="clear_history_confirmation">Tem a certeza? Todo o histórico será perdido.</string>
     <string name="updates_clear">Limpar atualizações</string>
-    <string name="updates_clear_confirmation">A lista será esvaziada. Os capítulos e o que você já leu ficam como estão.</string>
+    <string name="updates_clear_confirmation">Só esta lista é esvaziada. Seus capítulos, seus downloads e o que você já leu ficam como estão.</string>
+    <string name="downloads_wait_wifi">Aguardando Wi-Fi</string>
+    <string name="downloads_wait_wifi_hint">Aguardando Wi-Fi. Você pode mudar isso em Configurações → Downloads</string>
     <string name="updates_cleared">Atualizações limpas</string>
     <string name="clear_history_completed">Histórico eliminado</string>
     <string name="spen_next_page">Página seguinte</string>

@@ -283,6 +283,21 @@ class DownloadCache(
         notifyChanges()
     }
 
+    /** The names of everything that is downloaded of a manga. */
+    fun getChapterDirNames(manga: Manga): Set<String> {
+        renewCache()
+        return rootDownloadsDir.sourceDirs[manga.source]?.mangaDirs?.get(provider.getMangaDirName(manga.title))?.chapterDirs.orEmpty()
+    }
+
+    suspend fun replaceChapterDir(manga: Manga, old: String, new: String) {
+        rootDownloadsDirMutex.withLock {
+            val mangaDir = rootDownloadsDir.sourceDirs[manga.source]?.mangaDirs?.get(provider.getMangaDirName(manga.title)) ?: return
+            mangaDir.chapterDirs = mangaDir.chapterDirs - old + new
+        }
+
+        notifyChanges()
+    }
+
     /**
      * Removes a list of chapters that have been deleted from this cache.
      *

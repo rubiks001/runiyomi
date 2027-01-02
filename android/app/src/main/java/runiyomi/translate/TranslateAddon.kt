@@ -24,6 +24,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +42,7 @@ import runiyomi.account.websiteAddress
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Whose AI it is. [link] is where its keys are made, and [first] the model that suits most people. */
 data class AiMaker(val id: String, val name: String, val company: String, val link: String, val first: String)
@@ -111,6 +113,11 @@ class TranslateAddon(
 
     /** The language that's on its way, or [COMICS]. */
     val downloading: StateFlow<String?> = mutableDownloading.asStateFlow()
+
+    private val mutableShare = MutableStateFlow<Float?>(null)
+
+    /** How much of it is here, from 0 to 1, or null when that can't be known. */
+    val share: StateFlow<Float?> = mutableShare.asStateFlow()
 
     private val mutableTrouble = MutableStateFlow<TranslateProblem?>(null)
 
@@ -217,13 +224,20 @@ class TranslateAddon(
         downloads = scope.launch {
             try {
                 for (language in languages) {
+                    mutableShare.value = null
                     mutableDownloading.value = language
-                    ask("download", language)
+                    if (language == COMICS) {
+                        watched(ask = { ask("progress").getFloat("progress") }, tell = { mutableShare.value = it }) { ask("download", language) }
+                    } else {
+                        // Google's part of Android fetches these, and doesn't say how far it is
+                        ask("download", language)
+                    }
                 }
             } catch (e: TranslateProblem) {
                 mutableTrouble.value = e
             } finally {
                 mutableDownloading.value = null
+                mutableShare.value = null
             }
             refresh()
         }
@@ -286,6 +300,29 @@ class TranslateAddon(
 
         /** Transight's signing certificate. */
         private const val KEY = "44fe0b843de3f9275a75c2132e943d11dd2b259b08f6fad07e9a07550c27817c"
+    }
+}
+
+internal val WATCH_EVERY = 500.milliseconds
+
+/** Does [work], and meanwhile passes on how far it is. Not knowing that isn't a failure. */
+internal suspend fun <T> watched(ask: () -> Float, tell: (Float?) -> Unit, work: suspend () -> T): T = coroutineScope {
+    val watch = launch {
+        while (true) {
+            delay(WATCH_EVERY)
+            tell(
+                try {
+                    ask()
+                } catch (_: TranslateProblem) {
+                    null
+                },
+            )
+        }
+    }
+    try {
+        work()
+    } finally {
+        watch.cancel()
     }
 }
 

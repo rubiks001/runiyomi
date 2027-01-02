@@ -337,7 +337,7 @@
     <string name="add_tracking">Añadir seguimiento</string>
     <string name="in_library">En biblioteca</string>
     <string name="add_to_library">Añadir a la biblioteca</string>
-    <string name="information_webview_required">Primero instala WebView para poder ver contenido de la aplicación</string>
+    <string name="information_webview_required">Para esto hace falta «Android System WebView». Instálalo o actualízalo en Google Play</string>
     <string name="manga_info_collapse">Menos</string>
     <string name="manga_info_expand">Más</string>
     <string name="licenses">Licencias de código abierto</string>
@@ -415,7 +415,9 @@
     <string name="pref_clear_history">Borrar historial</string>
     <string name="clear_history_confirmation">¿Estás seguro? Perderás todo el historial.</string>
     <string name="updates_clear">Vaciar las actualizaciones</string>
-    <string name="updates_clear_confirmation">La lista se vaciará. Los capítulos y lo que has leído se quedan como están.</string>
+    <string name="updates_clear_confirmation">Solo se vacía esta lista. Tus capítulos, tus descargas y lo que has leído se quedan como están.</string>
+    <string name="downloads_wait_wifi">Esperando Wi-Fi</string>
+    <string name="downloads_wait_wifi_hint">Esperando Wi-Fi. Puedes cambiarlo en Ajustes → Descargas</string>
     <string name="updates_cleared">Actualizaciones vaciadas</string>
     <string name="clear_history_completed">Historial eliminado</string>
     <string name="spen_next_page">Siguiente página</string>

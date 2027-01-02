@@ -45,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +66,8 @@ import runiyomi.desk.Tick
 import runiyomi.rubiks.TransightCredit
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import java.math.RoundingMode
+import java.text.NumberFormat
 import java.util.Locale
 
 /** A language in the app's own language, with its script where there are two: "Chinese (Simplified Han)". */
@@ -135,7 +139,13 @@ fun TranslateNotice(translation: ReaderTranslation, onOpen: () -> Unit, modifier
                 val missing = (trouble as? TranslateProblem.Pack)?.languages
                 if (trouble == null || (missing != null && downloading != null)) {
                     CircularProgressIndicator(Modifier.size(16.dp), color = MaterialTheme.colorScheme.inversePrimary, strokeWidth = 2.dp)
-                    Text(if (trouble == null) stringResource(MR.strings.translate_working) else downloadName(downloading), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp))
+                    if (trouble == null) {
+                        Text(stringResource(MR.strings.translate_working), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp))
+                    } else {
+                        // Or a screen reader would say every percent
+                        val name = downloadName(downloading)
+                        Text(downloadName(addon), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp).clearAndSetSemantics { contentDescription = name })
+                    }
                 } else {
                     val text = when {
                         // The download stopped
@@ -260,8 +270,8 @@ private fun Start(translation: ReaderTranslation, addon: TranslateAddon, state: 
     }
     trouble?.takeIf { !isBusy }?.let { Text(stringResource(it.text), color = MaterialTheme.colorScheme.error) }
     if (isBusy) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-        Hint(downloadName(downloading))
+        DownloadBar(addon)
+        Hint(downloadName(addon))
     } else {
         if (needed.isNotEmpty()) Hint(stringResource(MR.strings.translate_needs, downloadSize(needed)))
         Button(
@@ -288,11 +298,33 @@ private fun Start(translation: ReaderTranslation, addon: TranslateAddon, state: 
     }
 }
 
+/** What is being downloaded now, and how far that is if it's known. */
 @Composable
-fun downloadName(what: String?): String = when (what) {
+fun downloadName(addon: TranslateAddon): String {
+    val what by addon.downloading.collectAsState()
+    val share by addon.share.collectAsState()
+    return withShare(downloadName(what), share)
+}
+
+@Composable
+private fun downloadName(what: String?): String = when (what) {
     null -> ""
     TranslateAddon.COMICS -> stringResource(MR.strings.translate_getting_comics)
     else -> stringResource(MR.strings.translate_getting, translateLanguage(what))
+}
+
+@Composable
+private fun DownloadBar(addon: TranslateAddon) {
+    val share by addon.share.collectAsState()
+    val now = share ?: 0f
+    if (now > 0f) LinearProgressIndicator(progress = { now }, modifier = Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
+}
+
+internal fun withShare(text: String, share: Float?, locale: Locale = Locale.getDefault()): String {
+    if (share == null || share <= 0f) return text
+    // Rounded down, as 100% that still goes on looks stuck
+    val percent = NumberFormat.getPercentInstance(locale).apply { roundingMode = RoundingMode.DOWN }
+    return "$text ${percent.format(share)}"
 }
 
 private fun names(languages: List<String>) = languages.map { it to translateLanguage(it) }.sortedBy { it.second }
@@ -332,8 +364,8 @@ fun PageTextSheet(read: suspend () -> List<Word>, onDismissRequest: () -> Unit) 
                     val state by addon.state.collectAsState()
                     LaunchedEffect(state) { if (state?.ready.orEmpty().containsAll(problem.languages)) attempt++ }
                     Text(stringResource(MR.strings.translate_error_pack, problem.languages.joinToString(transform = ::translateLanguage)))
-                    Hint(if (downloading == null) stringResource(MR.strings.translate_needs, downloadSize(problem.languages)) else downloadName(downloading))
-                    if (downloading == null) Button(onClick = { addon.download(problem.languages) }) { Text(stringResource(MR.strings.action_download)) } else LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Hint(if (downloading == null) stringResource(MR.strings.translate_needs, downloadSize(problem.languages)) else downloadName(addon))
+                    if (downloading == null) Button(onClick = { addon.download(problem.languages) }) { Text(stringResource(MR.strings.action_download)) } else DownloadBar(addon)
                 }
                 problem != null -> Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(problem.text))

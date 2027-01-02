@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -23,7 +24,9 @@ import okio.Buffer
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.CountDownLatch
+import kotlin.time.times
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TranslateTest {
@@ -40,6 +43,38 @@ class TranslateTest {
         betaWords("ベータ") shouldBe listOf("BETA", "베타", "БЕТА", "ベータ")
         betaWords("测试版").last() shouldBe "测试版"
         betaWords("BETA").count { it == "BETA" } shouldBe 1
+    }
+
+    @Test
+    fun `a download says how far it is, and goes on when nobody can say`() = runTest {
+        val told = mutableListOf<Float?>()
+        val answers = ArrayDeque(listOf<Float?>(0.1f, null, 0.8f))
+        val result = watched(ask = { answers.removeFirst() ?: throw TranslateProblem.Other("") }, tell = { told += it }) {
+            delay(3.5 * WATCH_EVERY)
+            "here"
+        }
+        result shouldBe "here"
+        told shouldContainExactly listOf(0.1f, null, 0.8f)
+    }
+
+    @Test
+    fun `a download that fails isn't watched any longer`() = runTest {
+        var asked = 0
+        shouldThrow<TranslateProblem.Other> {
+            watched(ask = { asked++; 0f }, tell = {}) {
+                delay(1.5 * WATCH_EVERY)
+                throw TranslateProblem.Other("")
+            }
+        }
+        delay(10 * WATCH_EVERY)
+        asked shouldBe 1
+    }
+
+    @Test
+    fun `how far it is stands behind what it is, once there's something to say`() {
+        withShare("Downloading…", null, Locale.US) shouldBe "Downloading…"
+        withShare("Downloading…", 0f, Locale.US) shouldBe "Downloading…"
+        withShare("Downloading…", 0.426f, Locale.US) shouldBe "Downloading… 42%"
     }
 
     @Test

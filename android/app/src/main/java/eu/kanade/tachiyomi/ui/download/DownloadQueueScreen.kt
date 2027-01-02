@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.download
 
+import android.widget.Toast
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,8 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Sort
 import mihon.icons.materialsymbols.roundedfilled.Pause
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import eu.kanade.tachiyomi.util.system.toast
+import runiyomi.download.waitsForWifi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -61,6 +65,8 @@ object DownloadQueueScreen : Screen() {
 
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
         var fabExpanded by remember { mutableStateOf(true) }
+        val context = LocalContext.current
+        val waits = waitsForWifi()
         val nestedScrollConnection = remember {
             // All this lines just for fab state :/
             object : NestedScrollConnection {
@@ -202,12 +208,13 @@ object DownloadQueueScreen : Screen() {
                         } else {
                             MaterialSymbols.RoundedFilled.PlayArrow
                         }
-                        Icon(imageVector = icon, contentDescription = null)
+                        Icon(imageVector = icon, contentDescription = stringResource(if (isRunning) MR.strings.action_pause else MR.strings.action_resume))
                     },
                     onClick = {
                         if (isRunning) {
                             viewModel.pauseDownloads()
                         } else {
+                            if (waits) context.toast(MR.strings.downloads_wait_wifi_hint, Toast.LENGTH_LONG)
                             viewModel.startDownloads()
                         }
                     },

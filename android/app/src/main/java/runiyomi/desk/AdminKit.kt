@@ -86,6 +86,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.toast
 import java.io.IOException
 import java.time.Instant
@@ -509,6 +510,10 @@ svg{width:100%}text{font-size:10px;fill:#555;text-anchor:end}text.s{text-anchor:
 
 /** Android's own window opens, where someone can choose a printer or "Save as PDF". */
 internal fun print(context: Context, name: String, html: String) {
+    if (!WebViewUtil.supportsWebView(context)) {
+        context.toast("This phone can’t make a PDF, as its WebView is missing.")
+        return
+    }
     val page = WebView(context)
     printing = page
     page.webViewClient = object : WebViewClient() {

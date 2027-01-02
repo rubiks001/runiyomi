@@ -205,7 +205,7 @@ object SettingsTranslateScreen : SearchableSettings {
                         Preference.PreferenceItem.TextPreference(
                             title = comics,
                             subtitle = when {
-                                downloading == TranslateAddon.COMICS -> stringResource(MR.strings.translate_getting_comics)
+                                downloading == TranslateAddon.COMICS -> downloadName(addon)
                                 state.readsComics -> stringResource(MR.strings.translate_tap_remove)
                                 else -> stringResource(MR.strings.translate_comics)
                             },

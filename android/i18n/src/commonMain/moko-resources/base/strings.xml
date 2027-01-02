@@ -1002,7 +1002,9 @@
     <string name="clear_history_completed">History deleted</string>
     <string name="clear_history_confirmation">Are you sure? All history will be lost.</string>
     <string name="updates_clear">Clear updates</string>
-    <string name="updates_clear_confirmation">This empties the list. The chapters and what you have read stay as they are.</string>
+    <string name="updates_clear_confirmation">Only this list is emptied. Your chapters, your downloads and what you’ve read stay as they are.</string>
+    <string name="downloads_wait_wifi">Waiting for Wi-Fi</string>
+    <string name="downloads_wait_wifi_hint">Waiting for Wi-Fi. You can change this under Settings → Downloads</string>
     <string name="updates_cleared">Updates cleared</string>
 
     <!-- Source Screen -->
@@ -1100,7 +1102,7 @@
     <string name="information_cloudflare_help">Tap here for help with Cloudflare</string>
     <string name="information_required_plain">*required</string>
     <!-- Do not translate "WebView" -->
-    <string name="information_webview_required">WebView is required for the app to function</string>
+    <string name="information_webview_required">This needs “Android System WebView”. Install or update it in Google Play</string>
     <!-- Do not translate "WebView" -->
     <string name="information_webview_outdated">Please update the WebView app for better compatibility</string>
     <!-- Do not translate "WebView" -->

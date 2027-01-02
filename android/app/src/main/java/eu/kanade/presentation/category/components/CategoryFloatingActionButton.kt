@@ -20,7 +20,7 @@ fun CategoryFloatingActionButton(
 ) {
     SmallExtendedFloatingActionButton(
         text = { Text(text = stringResource(MR.strings.action_add)) },
-        icon = { Icon(imageVector = MaterialSymbols.Rounded.Add, contentDescription = null) },
+        icon = { Icon(imageVector = MaterialSymbols.Rounded.Add, contentDescription = stringResource(MR.strings.action_add)) },
         onClick = onCreate,
         expanded = lazyListState.shouldExpandFAB(),
         modifier = modifier,

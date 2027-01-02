@@ -27,6 +27,7 @@ import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
 import mihon.icons.materialsymbols.rounded.VerifiedUser
 import runiyomi.rubiks.questionsAddress
+import runiyomi.download.waitsForWifi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -102,10 +103,11 @@ fun MoreScreen(
                         DownloadQueueState.Stopped -> null
                         is DownloadQueueState.Paused -> {
                             val pending = downloadQueueState.pending
+                            val why = stringResource(if (waitsForWifi()) MR.strings.downloads_wait_wifi else MR.strings.paused)
                             if (pending == 0) {
-                                stringResource(MR.strings.paused)
+                                why
                             } else {
-                                "${stringResource(MR.strings.paused)} • ${
+                                "$why • ${
                                     pluralStringResource(
                                         MR.plurals.download_queue_summary,
                                         count = pending,

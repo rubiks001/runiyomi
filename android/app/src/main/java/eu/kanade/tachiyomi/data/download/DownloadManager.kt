@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import runiyomi.download.lostDownloads
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.system.ImageUtil
@@ -362,13 +363,14 @@ class DownloadManager(
      *
      * @param manga the manga
      * @param newTitle the new manga title.
+     * @return false if its downloads couldn't follow, and so wouldn't be found under the new title.
      */
-    suspend fun renameManga(manga: Manga, newTitle: String) = withContext(Dispatchers.IO) {
+    suspend fun renameManga(manga: Manga, newTitle: String): Boolean = withContext(Dispatchers.IO) {
         val source = sourceManager.getOrStub(manga.source)
-        val oldFolder = provider.findMangaDir(manga.title, source) ?: return@withContext
+        val oldFolder = provider.findMangaDir(manga.title, source) ?: return@withContext true
         val newName = provider.getMangaDirName(newTitle)
 
-        if (oldFolder.name == newName) return@withContext
+        if (oldFolder.name == newName) return@withContext true
 
         // just to be safe, don't allow downloads for this manga while renaming it
         downloader.removeFromQueue(manga)
@@ -378,14 +380,16 @@ class DownloadManager(
             val tempName = newName + Downloader.TMP_DIR_SUFFIX
             if (!oldFolder.renameTo(tempName)) {
                 logcat(LogPriority.ERROR) { "Failed to rename manga download folder: ${oldFolder.name}" }
-                return@withContext
+                return@withContext false
             }
         }
 
         if (oldFolder.renameTo(newName)) {
             cache.renameManga(manga, oldFolder, newTitle)
+            true
         } else {
             logcat(LogPriority.ERROR) { "Failed to rename manga download folder: ${oldFolder.name}" }
+            false
         }
     }
 
@@ -397,35 +401,60 @@ class DownloadManager(
      * @param oldChapter the existing chapter with the old name.
      * @param newChapter the target chapter with the new name.
      */
-    suspend fun renameChapter(source: Source, manga: Manga, oldChapter: Chapter, newChapter: Chapter) =
+    suspend fun renameChapter(source: Source, manga: Manga, oldChapter: Chapter, newChapter: Chapter): Boolean =
         withContext(Dispatchers.IO) {
             val oldNames = provider.getValidChapterDirNames(oldChapter.name, oldChapter.scanlator, oldChapter.url)
             val mangaDir = provider.getMangaDir(manga.title, source).getOrElse { e ->
                 logcat(LogPriority.ERROR, e) {
                     "Manga download folder doesn't exist. Skipping renaming after source sync"
                 }
-                return@withContext
+                return@withContext false
             }
 
             // Assume there's only 1 version of the chapter name formats present
             val oldDownload = oldNames.asSequence()
                 .mapNotNull { mangaDir.findFile(it) }
-                .firstOrNull() ?: return@withContext
+                .firstOrNull() ?: return@withContext false
 
             var newName = provider.getChapterDirName(newChapter.name, newChapter.scanlator, newChapter.url)
             if (oldDownload.isFile && oldDownload.extension == "cbz") {
                 newName += ".cbz"
             }
 
-            if (oldDownload.name == newName) return@withContext
+            if (oldDownload.name == newName) return@withContext true
 
             if (oldDownload.renameTo(newName)) {
                 cache.removeChapter(oldChapter, manga)
                 cache.addChapter(newName, mangaDir, manga)
+                true
             } else {
                 logcat(LogPriority.ERROR) { "Could not rename downloaded chapter: ${oldNames.joinToString()}" }
+                false
             }
         }
+
+    /**
+     * Gives downloads that no chapter claims back to the one they belong to, after a source changed its address.
+     */
+    suspend fun findLostDownloads(source: Source, manga: Manga, chapters: List<Chapter>) = withContext(Dispatchers.IO) {
+        val names = cache.getChapterDirNames(manga)
+        if (names.isEmpty()) return@withContext
+        val lost = lostDownloads(
+            names = names,
+            chapters = chapters,
+            valid = { provider.getValidChapterDirNames(it.name, it.scanlator, it.url) },
+            plain = { provider.getChapterDirName(it.name, it.scanlator, it.url, enableChapterNameHash = false) },
+        )
+        if (lost.isEmpty()) return@withContext
+        val mangaDir = provider.findMangaDir(manga.title, source) ?: return@withContext
+        for ((name, chapter) in lost) {
+            val newName = provider.getChapterDirName(chapter.name, chapter.scanlator, chapter.url) +
+                if (name.endsWith(".cbz")) ".cbz" else ""
+            if (mangaDir.findFile(newName) == null && mangaDir.findFile(name)?.renameTo(newName) == true) {
+                cache.replaceChapterDir(manga, name, newName)
+            }
+        }
+    }
 
     private suspend fun getChaptersToDelete(chapters: List<Chapter>, manga: Manga): List<Chapter> {
         // Retrieve the categories that are set to exclude from being deleted on read

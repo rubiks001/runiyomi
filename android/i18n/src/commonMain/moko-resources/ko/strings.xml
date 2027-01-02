@@ -429,7 +429,9 @@
     <string name="share_page_info">%1$s: %2$s, %3$d페이지</string>
     <string name="clear_history_confirmation">계속하시겠습니까? 모든 기록이 삭제됩니다.</string>
     <string name="updates_clear">업데이트 비우기</string>
-    <string name="updates_clear_confirmation">목록을 비웁니다. 회차와 읽은 기록은 그대로 남습니다.</string>
+    <string name="updates_clear_confirmation">이 목록만 비워집니다. 회차와 다운로드, 읽은 기록은 그대로 남습니다.</string>
+    <string name="downloads_wait_wifi">Wi-Fi 기다리는 중</string>
+    <string name="downloads_wait_wifi_hint">Wi-Fi를 기다리는 중이에요. 설정 → 다운로드에서 바꿀 수 있어요</string>
     <string name="updates_cleared">업데이트를 비웠습니다</string>
     <string name="disabled_nav">비활성화</string>
     <string name="backup_restore_missing_sources">없어진 소스:</string>
@@ -465,7 +467,7 @@
     <string name="skipped_reason_not_started">읽지 않은 만화를 건너 뛰었습니다</string>
     <string name="update_check_eol">이 안드로이드 버전은 더이상 지원되지 않습니다</string>
     <string name="information_cloudflare_bypass_failure">Cloudflare를 통과하지 못했습니다</string>
-    <string name="information_webview_required">Runiyomi 앱의 기능을 사용하려면 WebView가 필요합니다</string>
+    <string name="information_webview_required">이 기능에는 ‘Android System WebView’가 필요해요. Google Play에서 설치하거나 업데이트하세요</string>
     <string name="information_webview_outdated">호환성을 위해 WebView 어플리케이션을 업데이트 해 주세요</string>
     <string name="pref_navigate_pan">넓은 이미지 이동</string>
     <string name="obsolete_extension_message">이 확장 프로그램은 어떤 스토어와도 연결되어 있지 않습니다. 업데이트되지 않으며, 제대로 작동하지 않을 수 있고, 앱에 문제가 발생할 수 있습니다. 제거하는 것을 권장합니다.</string>
