@@ -22,6 +22,8 @@ const BRANDS = {
   liberapay: { name: "Liberapay", hosts: ["liberapay.com"], example: "https://liberapay.com/runiyomi" },
   other: { name: "Another website", example: "https://example.com/donate" },
 };
+/** In bytes, for all of them together. The longest links and words of twelve ways fit in. */
+const LARGEST = 20_000;
 const MOST = 12, EMPTY = { note: "", ways: [] };
 
 function link(brand, text) {
@@ -56,7 +58,7 @@ async function list(request, env) {
 
 /** All of them at once. seen is what the list was before, so that nobody writes over what someone else has just changed. */
 async function save(request, env) {
-  const me = await superAdmin(request, env), { ways, note, seen } = await read(request), old = await now(env), clean = line(note, 300);
+  const me = await superAdmin(request, env), { ways, note, seen } = await read(request, LARGEST), old = await now(env), clean = line(note, 300);
   if (!Array.isArray(ways) || ways.length > MOST) throw new Refusal(400, "wrong");
   if (!clean && note !== "") throw new Refusal(400, "donation-note");
   const value = { note: clean, ways: ways.map(way) };

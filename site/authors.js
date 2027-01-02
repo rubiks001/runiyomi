@@ -56,7 +56,8 @@ async function login(request, env, context) {
     db.prepare("INSERT INTO author_sessions VALUES (?, ?, ?)").bind(await sha(token), author.id, now + (sent.app === true ? APP_STAY : STAY)),
     db.prepare(`DELETE FROM author_sessions WHERE author = ?1 AND token NOT IN (SELECT token FROM author_sessions WHERE author = ?1 ORDER BY expires DESC LIMIT ${TABS})`).bind(author.id),
     db.prepare("UPDATE authors SET seen = ?, lang = ? WHERE id = ?").bind(now, lang, author.id),
-    ...(back ? [comeBack(env, proof.door)] : []),
+    // Also when it was deleted only just now: nobody can be signed in to an account that goes away.
+    comeBack(env, proof.door),
   ]);
   if (sent.code && !sent.ticket && emailOn(env)) {
     context.waitUntil(notice(env, () => signedInMail(env, address(sent.email), lang, { made, device: sent.device, request, who: "author" })));
@@ -203,13 +204,15 @@ async function decide(request, env, context) {
 async function destroy(request, env, context) {
   const me = await superAdmin(request, env), { id } = await read(request), db = env.ACCOUNTS;
   if (!Number.isInteger(id)) throw new Refusal(400, "wrong");
-  const author = await db.prepare(`SELECT door, pen, state FROM authors WHERE id = ? AND door IN ${LEFT}`).bind(id).first();
+  const author = await db.prepare(`SELECT door FROM authors WHERE id = ? AND door IN ${LEFT}`).bind(id).first();
   if (!author) throw new Refusal(409, "changed");
-  await db.batch([
-    db.prepare("INSERT INTO activity (at, who, what, about, was) VALUES (?, ?, 'destroy', ?, ?)").bind(Date.now(), me.email, author.pen, author.state),
-    db.prepare("DELETE FROM bin WHERE (kind = 'series' AND id IN (SELECT id FROM series WHERE author = ?1)) OR (kind = 'chapter' AND id IN (SELECT id FROM chapters WHERE series IN (SELECT id FROM series WHERE author = ?1)))").bind(id),
+  // Each of them asks again whether it's still deleted, as its owner may be coming back right now.
+  const [{ results: [done] }] = await db.batch([
+    db.prepare(`INSERT INTO activity (at, who, what, about, was) SELECT ?, ?, 'destroy', pen, state FROM authors WHERE id = ? AND door IN ${LEFT} RETURNING id`).bind(Date.now(), me.email, id),
+    db.prepare("DELETE FROM bin WHERE EXISTS (SELECT 1 FROM leaving WHERE door = ?2) AND ((kind = 'series' AND id IN (SELECT id FROM series WHERE author = ?1)) OR (kind = 'chapter' AND id IN (SELECT id FROM chapters WHERE series IN (SELECT id FROM series WHERE author = ?1))))").bind(id, author.door),
     ...forGood(env, `door = '${author.door}'`),
   ]);
+  if (!done) throw new Refusal(409, "changed");
   context.waitUntil(emptyBin(env));
   return answer(204);
 }

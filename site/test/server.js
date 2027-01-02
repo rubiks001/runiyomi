@@ -93,6 +93,11 @@ export function start({ time = Date.UTC(2027, 0, 10, 8), limit = Infinity, env: 
     count: (table) => sqlite.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n,
     day: () => sqlite.prepare("SELECT * FROM days ORDER BY day DESC LIMIT 1").get(),
     clean: () => worker.scheduled({}, env, {}),
+    /** Does this right before the next statements that belong together, as if it happened at the same moment. */
+    before(what) {
+      const db = env.ACCOUNTS;
+      env.ACCOUNTS = { ...db, batch: async (all) => { env.ACCOUNTS = db; await what(); return db.batch(all); } };
+    },
     async call(path, { method = "GET", body, token, ip = "1.1.1.1", headers = {}, cf } = {}) {
       const raw = body instanceof Uint8Array || typeof body === "string", sent = raw || body === undefined ? body : JSON.stringify(body);
       const length = sent === undefined ? {} : { "Content-Length": String(Buffer.byteLength(sent)) };

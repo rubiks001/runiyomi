@@ -207,6 +207,25 @@ describe("ticking off", () => {
   });
 });
 
+describe("very many", () => {
+  const fill = (s, state) => { for (let n = 0; n < 1000; n++) s.sqlite.exec(`INSERT INTO problems (mark, sender, kind, text, about, log, mail, state, made, since) VALUES ('m${n}', 's${n}', 'other', 'text', '{}', '', '', '${state}', 1, ${Date.now()})`); };
+
+  test("a pile of spam keeps nobody from telling about a real problem", async () => {
+    const { s, tell, see } = await open();
+    fill(s, "spam");
+    assert.equal((await tell(1)).status, 204);
+    assert.equal((await see()).problems.filter(({ state }) => state === "open").length, 1);
+    // More spam has no room, and whoever sends it isn't told so.
+    assert.equal((await tell(2, { text: "aaaaaaaaaaaaaaaaaaaaaaaa", sender: OTHER })).status, 204);
+    assert.equal(s.count("problems"), 1001);
+  });
+  test("there is an end to the open ones too", async () => {
+    const { s, tell } = await open();
+    fill(s, "open");
+    assert.deepEqual(await reason(await tell(1)), [429, "everyone"]);
+  });
+});
+
 describe("the website's own mistakes", () => {
   test("write themselves down, once for each kind, without anything about who was there", async () => {
     const { s, see } = await open();

@@ -11,7 +11,7 @@ const DAY = 86400_000, LONGEST = 2000, LOG = 12_000, LARGEST = 60_000;
 /** Crashes have a page of their own, see crashes.js. */
 export const KINDS = ["reading", "library", "sources", "downloads", "video", "translate", "account", "looks", "idea", "other"];
 const ABOUT = ["version", "android", "phone", "lang", "layout"];
-/** Room for this many open ones. The page shows the newest of each kind. */
+/** Room for this many open ones, and as much spam, so that spam never takes the place of a real one. The page shows the newest of each kind. */
 const MOST_OPEN = 1000, SHOWN = 300, MOST_SERVER = 50;
 /** How many one phone can send in a day. The super admins choose. With 0 nobody can. */
 const A_DAY = [0, 1, 2, 3, 5, 10], USUAL = 3, aDay = (env) => stored(env, "reports", USUAL);
@@ -54,9 +54,10 @@ async function tell(request, env) {
   const why = before.length && before.every(({ state }) => state === "spam") ? "sender"
     : before.some(({ text }) => plain(text) === plain(one.text)) ? "again" : smells(one.text);
   const { results } = await db.prepare(`INSERT INTO problems (mark, sender, kind, text, about, log, mail, state, why, made, since)
-    SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10 WHERE (SELECT COUNT(*) FROM problems WHERE state <> 'fixed') < ${MOST_OPEN} ON CONFLICT DO NOTHING RETURNING id`)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10 WHERE (SELECT COUNT(*) FROM problems WHERE state = ?8) < ${MOST_OPEN} ON CONFLICT DO NOTHING RETURNING id`)
     .bind(one.mark, who, one.kind, one.text, one.about, one.log, one.mail, why ? "spam" : "open", why, now).all();
-  if (!results.length) throw new Refusal(429, "everyone", untilTomorrow());
+  // Whoever sends spam isn't told that there is no room for it.
+  if (!results.length && !why) throw new Refusal(429, "everyone", untilTomorrow());
   return answer(204);
 }
 

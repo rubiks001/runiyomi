@@ -123,6 +123,13 @@ describe("donations", () => {
     }
   });
 
+  test("there is room for as many ways as the page offers, with the longest words and links", async () => {
+    const { give, save } = await open(), link = `https://paystack.com/pay/${"a".repeat(270)}`;
+    const ways = Array.from({ length: 12 }, () => ({ brand: "other", name: "\u0645".repeat(40), link, words: "own", own: "\u0634".repeat(40), on: true }));
+    assert.equal((await save(ways, "\u0634".repeat(300))).status, 204);
+    assert.equal((await give()).ways.length, 12);
+  });
+
   test("the example of a service is a link that fits it", async () => {
     const { boss, save } = await open();
     for (const { id, example } of (await boss.see("donations")).brands) assert.equal((await save([{ brand: id, name: "Mine", link: example, words: "coffee", on: true }])).status, 204, id);

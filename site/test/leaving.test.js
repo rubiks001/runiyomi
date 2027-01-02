@@ -35,6 +35,19 @@ describe("a reader who deletes their account", () => {
     assert.deepEqual(["accounts", "saves", "agreed", "leaving"].map(s.count), [1, 1, 1, 1]);
   });
 
+  test("but not if someone signs in at that very moment, as they would lose everything later", async () => {
+    for (const api of ["/api", "/api/author"]) {
+      const s = go(), { token } = await (await enter(s, { new: true }, api)).res.json();
+      if (api === "/api") await s.post("/api/agree", { terms: TERMS }, { token }); else s.sqlite.exec("UPDATE authors SET state = 'yes'");
+      s.wait(2 * MINUTE);
+      await s.post(`${api}/code`, { email: ME }, { ip: "3.3.3.3" });
+      s.before(() => s.call(api === "/api" ? "/api/account" : api, { method: "DELETE", token }));
+      const now = (await (await s.post(`${api}/login`, { email: ME, code: s.lastCode(), back: false }, { ip: "3.3.3.3" })).json()).token;
+      assert.equal((await s.call(api === "/api" ? "/api/account" : api, { token: now })).status, 200, api);
+      assert.equal(s.count("leaving"), 0, api);
+    }
+  });
+
   test("is asked before it comes back, with the same code, and then has everything again", async () => {
     const { s, leave } = await ready();
     await leave();

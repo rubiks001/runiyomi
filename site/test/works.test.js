@@ -562,6 +562,15 @@ describe("deleting for good", () => {
     assert.deepEqual(s.sqlite.prepare("SELECT about FROM activity WHERE what = 'destroy'").all().map(Object.values), [["ada"]]);
     assert.equal((await boss.post("author/destroy", { id: ada.id })).status, 409);
   });
+  test("nothing of an author who comes back at that very moment", async () => {
+    const { s, ada, boss, series } = await published();
+    await ada.call("DELETE", `series?id=${series}`);
+    await s.call("/api/author", { method: "DELETE", token: ada.token });
+    s.before(() => s.sqlite.exec("DELETE FROM leaving"));
+    assert.equal((await boss.post("author/destroy", { id: ada.id })).status, 409);
+    assert.deepEqual(["authors", "series", "bin"].map(s.count), [1, 1, 1]);
+    assert.equal(s.sqlite.prepare("SELECT COUNT(*) AS n FROM activity WHERE what = 'destroy'").get().n, 0);
+  });
 });
 
 describe("reading", () => {

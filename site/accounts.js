@@ -203,7 +203,8 @@ async function login(request, env, context) {
   await db.batch([
     db.prepare("INSERT INTO sessions VALUES (?, ?, ?, ?)").bind(await sha(token), account.id, now + (web ? WEB_STAY : STAY), web ? 1 : 0),
     db.prepare(`DELETE FROM sessions WHERE account = ?1 AND token NOT IN (SELECT token FROM sessions WHERE account = ?1 ORDER BY expires DESC LIMIT ${PHONES})`).bind(account.id),
-    ...(back ? [comeBack(env, proof.door)] : []),
+    // Also when it was deleted only just now: nobody can be signed in to an account that goes away.
+    comeBack(env, proof.door),
   ]);
   // Google doesn't tell us the address, so there is nowhere to send it then.
   if (sent.code && !sent.ticket && emailOn(env)) context.waitUntil(tellAbout(request, env, sent, made));
