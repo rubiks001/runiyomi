@@ -1,6 +1,6 @@
 // Without internet, a visit gets offline.html instead of the browser's error. Everything else always comes from the network,
 // so nobody sees an old version of the site. Only the files that page needs are kept.
-const NAME = "offline-4476bd7ed8";
+const NAME = "offline-d9e9572f38";
 const FILES = ["/offline", "/style.css", "/dark-room.js", "/cube.js", "/icon.svg", "/fonts/archivo.woff2"];
 
 self.addEventListener("install", (event) => {
