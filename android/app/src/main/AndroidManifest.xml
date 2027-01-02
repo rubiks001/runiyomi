@@ -99,6 +99,7 @@
                 <data android:host="account" />
                 <data android:host="author" />
                 <data android:host="admin" />
+                <data android:host="problem" />
             </intent-filter>
 
             <!-- Open backup files -->

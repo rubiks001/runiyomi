@@ -27,7 +27,7 @@ export async function schedule({ me, again }) {
     sent.preventDefault();
     busy(async () => { await call("POST", "/api/admin/event", { on: on.checked, name: name.value, from: from.read(), to: to.read() }); await again(); done("The yearly event is saved."); });
   } }, make("label", { className: "tick" }, on, "Show it in the app every year"), make("div", { className: "filters" }, from.box, to.box), make("label", {}, "Name", make("small", { text: "Shown as you type it, in every language. Leave it empty for the name that the app has in each language." }), name),
-  make("p", { className: "hint", text: "The app shows it from its first day to its last day. Days change at midnight UTC. This works from a version of the app that has the event." }), make("button", { className: "button", text: "Save" }));
+  make("p", { className: "hint", text: "Days change at midnight UTC." }), make("button", { className: "button", text: "Save" }));
   return [
     make("h3", { text: "Yearly event" }), make("p", { className: "message", text: now }), form,
     make("h3", { text: "Surveys that are open or coming" }),

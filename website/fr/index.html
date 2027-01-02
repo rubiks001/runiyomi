@@ -37,7 +37,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"Version {v}, une première version de test.","latest":"Dernière version : {v}, une première version de test.","download":"Télécharger","download_for":"Télécharger pour {p}","planned":"Prévu","planned_for":"Prévu pour {p}.","arm64":"Télécharger l’APK, 64 bits ({mb} Mo)","arm32":"Anciens téléphones 32 bits ({mb} Mo)","names":{"ios":"iPhone et iPad"},"notes":{"android":"Android 8 ou plus récent. La plupart des téléphones ont besoin du fichier 64 bits. Les mangas locaux que vous supprimez restent 30 jours dans la corbeille, puis les vrais fichiers disparaissent. Essayez d’abord avec une copie.","ios":"64 bits","mac":"Apple silicon et Intel","windows":"64 bits, Intel/AMD et ARM","linux":"64 bits, Intel/AMD et ARM"},"error":"La liste des téléchargements n’a pas pu être chargée. Actualisez la page pour réessayer.","dark":"Passer en mode sombre","light":"Passer en mode clair","signal":{"offline":"Vous êtes hors ligne. Cette page fonctionne toujours, mais les téléchargements devront attendre.","online":"De nouveau en ligne.","close":"Fermer"},"viewer":{"previous":"Image précédente","next":"Image suivante","close":"Fermer","title":"Choisissez votre présentation"},"get":{"title":"Obtenir Runiyomi {v}","text":"Gratuit, pour Android 8 ou plus récent. Choisissez le fichier adapté à votre téléphone.","arm64":["La plupart des téléphones","64 bits, {mb} Mo"],"arm32":["Téléphones anciens ou d’entrée de gamme","32 bits, {mb} Mo"],"no":"Pas maintenant","scan":"Sur un ordinateur ? Visez ce code avec votre téléphone pour y ouvrir cette page.","started":"Votre téléchargement commence","steps":["Ouvrez le fichier une fois téléchargé.","Si Android le demande, autorisez le navigateur à installer des applications.","Touchez Installer, puis Ouvrir."],"done":"Terminé","close":"Fermer","download":"Télécharger"}}</script>
+<script type="application/json" id="words">{"version":"Version {v}","latest":"Dernière version : {v}","download":"Télécharger","download_for":"Télécharger pour {p}","planned":"Prévu","planned_for":"Prévu pour {p}.","arm64":"Télécharger l’APK, 64 bits ({mb} Mo)","arm32":"Anciens téléphones 32 bits ({mb} Mo)","names":{"ios":"iPhone et iPad"},"notes":{"android":"Android 8 ou plus récent. La plupart des téléphones ont besoin du fichier 64 bits. Les mangas locaux que vous supprimez restent 30 jours dans la corbeille, puis les vrais fichiers disparaissent. Essayez d’abord avec une copie.","ios":"64 bits","mac":"Apple silicon et Intel","windows":"64 bits, Intel/AMD et ARM","linux":"64 bits, Intel/AMD et ARM"},"error":"La liste des téléchargements n’a pas pu être chargée. Actualisez la page pour réessayer.","dark":"Passer en mode sombre","light":"Passer en mode clair","signal":{"offline":"Vous êtes hors ligne. Cette page fonctionne toujours, mais les téléchargements devront attendre.","online":"De nouveau en ligne.","close":"Fermer"},"viewer":{"previous":"Image précédente","next":"Image suivante","close":"Fermer","title":"Choisissez votre présentation"},"get":{"title":"Obtenir Runiyomi {v}","text":"Gratuit, pour Android 8 ou plus récent. Choisissez le fichier adapté à votre téléphone.","arm64":["La plupart des téléphones","64 bits, {mb} Mo"],"arm32":["Téléphones anciens ou d’entrée de gamme","32 bits, {mb} Mo"],"no":"Pas maintenant","scan":"Sur un ordinateur ? Visez ce code avec votre téléphone pour y ouvrir cette page.","started":"Votre téléchargement commence","steps":["Ouvrez le fichier une fois téléchargé.","Si Android le demande, autorisez le navigateur à installer des applications.","Touchez Installer, puis Ouvrir."],"done":"Terminé","close":"Fermer","download":"Télécharger"}}</script>
 <link rel="modulepreload" href="/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="/arrive.js" fetchpriority="low">
 <link rel="modulepreload" href="/cube.js" fetchpriority="low">
@@ -45,6 +45,7 @@
 <link rel="modulepreload" href="/get.js" fetchpriority="low">
 <link rel="modulepreload" href="/hero.js" fetchpriority="low">
 <link rel="modulepreload" href="/signal.js" fetchpriority="low">
+<link rel="modulepreload" href="/stage.js" fetchpriority="low">
 <link rel="modulepreload" href="/viewer.js" fetchpriority="low">
 <script src="/app.js" type="module"></script>
 </head>
@@ -63,7 +64,7 @@
       <h1>Le lecteur de mangas que vous connaissez, en mieux</h1>
       <p>Un lecteur de mangas gratuit et open source pour Android 8 ou plus récent, basé sur Mihon et Tachiyomi.</p>
       <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>Télécharger</a></div>
-      <p class="note" id="early">Runiyomi est une première version de test.</p>
+      <p class="note" id="current">Version 0.19.0</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="Tourner le cube"></button>
   </main>
@@ -74,14 +75,17 @@
     <li>Runiyomi Originals : des mangas que les auteurs publient ici eux-mêmes. Ils sont dans Explorer, sans rien à installer</li>
     <li>Vous êtes auteur sur Runiyomi ? Ajoutez vos mangas et vos chapitres directement dans l’application, dans Plus → Publiez votre manga. L’envoi continue pendant que vous faites autre chose</li>
     <li>Un problème avec l’un d’eux ? Choisissez « Signaler ce manga » dans son menu. Personne ne voit qui l’a envoyé</li>
-    <li>Android vous demande désormais aussi votre accord avant chaque mise à jour d’extension, comme lors de l’installation. Si vous avez choisi un autre installateur dans les paramètres, il reste tel quel</li>
   </ul>
+  <details class="older"><summary>Voir toutes les nouveautés</summary>
+  <ul class="plain">
+    <li>Android vous demande désormais aussi votre accord avant chaque mise à jour d’extension, comme lors de l’installation. Si vous avez choisi un autre installateur dans les paramètres, il reste tel quel</li>
+  </ul></details>
 </section>
 <section class="wrap" id="features">
   <h2>Déjà dans l’application</h2>
-  <p class="lead">On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.</p>
+  <p class="lead">On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que j’ai ajouté ou changé.</p>
   <div class="grid acts">
-    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>Traduisez en lisant</h3><p>Un appui, et les mots de la page passent dans votre langue, à leur place. Gratuit sur votre téléphone avec un petit module, ou avec votre propre clé d’IA.</p></div></article>
+    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>Traduisez en lisant <span class="beta" role="img" aria-label="Beta"><span><i>BETA</i><i>ベータ</i><i>베타</i><i>БЕТА</i></span></span></h3><p>Un appui, et les mots de la page passent dans votre langue, à leur place. Gratuit sur votre téléphone avec un petit module, ou avec votre propre clé d’IA.</p></div></article>
     <article class="files"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/></svg><div><h3>Vos fichiers, sous contrôle</h3><p>Lisez depuis autant de dossiers que vous voulez, et des fichiers CBZ, ZIP, CBR, 7Z ou EPUB sans les décompresser. Renommez, convertissez, fusionnez et réorganisez les chapitres, ou supprimez une seule page.</p></div></article>
     <article class="trash"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g></svg><div><h3>Une corbeille qui rend tout</h3><p>Les mangas, chapitres et pages supprimés attendent 30 jours avant que les vrais fichiers disparaissent. Annulez tout de suite, ou restaurez-les plus tard avec votre progression.</p></div></article>
     <article class="video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/></svg><div><h3>Des vidéos en épisodes</h3><p>Regardez les vidéos de Téléchargements ou de tout dossier associé. Un lecteur intégré avec liste d’épisodes, sous-titres et gestes pour le volume et la luminosité.</p></div></article>
@@ -117,15 +121,25 @@
   </div>
   <p class="note credits">Sur les images : <cite>Give My Regards to Black Jack</cite> de Shuho Sato, <cite>Pepper&amp;Carrot</cite> de <a href="https://www.peppercarrot.com">David Revoy</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, recadré), <cite>Caminandes</cite> de la Blender Foundation (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, recadré), et les classiques <cite>Little Nemo</cite>, <cite>Hokusai Manga</cite> et <cite>Tagosaku to Mokube</cite>. Aucun n’est fourni avec l’application.</p>
 </section>
+<section class="wrap" id="transight">
+  <img src="/brand/rubiks/transight.webp" width="96" height="96" loading="lazy" alt="">
+  <div>
+    <h2>Traduction par Transight</h2>
+    <p class="lead">La traduction dans Runiyomi vient de Transight, une autre application que j’ai créée. Runiyomi n’en utilise que la partie qui lit les mangas. L’application complète traduit aussi des textes, des documents et la parole, sur votre téléphone et votre ordinateur.</p>
+    <p class="by">Rubiks</p>
+  </div>
+  <a class="button" href="https://transight.rubiks.website">Voir Transight</a>
+</section>
 <section class="wrap" id="planned">
   <h2>Prochainement</h2>
   <ul class="plain">
-    <li>Runiyomi sur ordinateur et iPhone, quand l’application Android aura tout ce qu’il lui faut</li>
+    <li>Runiyomi sur iPhone, iPad, Mac, Windows et Linux</li>
+    <li>Des corrections pour les problèmes que vous signalez, et des mises à jour de sécurité dès qu’il en faut</li>
   </ul>
 </section>
 <section class="wrap" id="downloads">
   <h2>Téléchargements</h2>
-  <p class="lead" id="version">Runiyomi est une première version de test.</p>
+  <p class="lead" id="version">Dernière version : 0.19.0</p>
   <ul id="platforms"></ul>
   <noscript><p><a href="/downloads/runiyomi-0.19.0-arm64.apk">Télécharger l’APK, 64 bits (22.0 Mo)</a></p><p><a href="/downloads/runiyomi-0.19.0-arm32.apk">Anciens téléphones 32 bits (21.6 Mo)</a></p></noscript>
 </section>
@@ -140,9 +154,9 @@
     <details class="ask" name="ask"><summary><h3>En quelles langues existe Runiyomi ?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Anglais, espagnol, portugais, français, allemand, indonésien, russe, arabe, japonais, coréen et chinois. Vous la choisissez à la première ouverture de l’application, celle du téléphone étant déjà cochée, et vous pouvez la changer ensuite dans Paramètres, Langue de l'application.</p></details>
     <details class="ask" name="ask"><summary><h3>Comment installer l’APK ?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Téléchargez-le sur votre téléphone, ouvrez-le et autorisez le navigateur à installer des applications quand Android le demande. Android peut afficher un avertissement, car l’application ne vient pas de Google Play. Les nouvelles versions sont proposées dans l’application.</p></details>
     <details class="ask" name="ask"><summary><h3>Combien ça coûte ?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Rien, et il n’y a pas de publicité. Le code est sur GitHub, lisible par tous.</p></details>
-    <details class="ask" name="ask"><summary><h3>Runiyomi sait-il ce que je lis ?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Pas sans compte : rien de ce que vous lisez ne nous est alors envoyé. Si vous vous connectez, votre bibliothèque est enregistrée pour que vos téléphones la partagent, et la page de confidentialité dit exactement quoi. Pour tout le monde, nous comptons les téléchargements de l’application : la version, le fichier, le pays, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, nous recevons aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé.</p></details>
+    <details class="ask" name="ask"><summary><h3>Runiyomi sait-il ce que je lis ?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Pas sans compte : rien de ce que vous lisez ne m’est alors envoyé. Si vous vous connectez, votre bibliothèque est enregistrée pour que vos téléphones la partagent, et la page de confidentialité dit exactement quoi. Pour tout le monde, je compte les téléchargements de l’application : la version, le fichier, le pays, et s’il s’agit d’un téléphone, d’une tablette ou d’un ordinateur. Chaque appareil compte une fois, grâce à un numéro aléatoire qui change à chaque version. Si vous notez une disposition, je reçois aussi la note, la version de l’application et un numéro aléatoire. Aucun nom ni aucune adresse IP n’est conservé.</p></details>
   </div>
-  <p class="lead report">Quelque chose ne marche pas ? <a href="https://rubiks.website/contact?app=runiyomi">Signaler un problème</a></p>
+  <p class="lead report">Quelque chose ne marche pas ? <a href="/fr/report/">Signaler un problème</a></p>
 </section>
 <section class="wrap" id="source">
   <h2>Code source</h2>
@@ -150,7 +164,7 @@
 </section>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/fr/privacy/">Confidentialité</a><a href="/fr/terms/">Conditions d’utilisation</a><a href="/fr/account/" data-in="Compte">Se connecter</a><a href="/fr/authors/">Publiez votre manga</a><a href="/fr/originals/">Runiyomi Originals</a><a href="/fr/donate/">Soutenir Runiyomi</a><a href="https://rubiks.website/contact?app=runiyomi">Signaler un problème</a><a href="https://github.com/rubiks001/runiyomi">Code source</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/fr/privacy/">Confidentialité</a><a href="/fr/terms/">Conditions d’utilisation</a><a href="/fr/account/" data-in="Compte">Se connecter</a><a href="/fr/authors/">Publiez votre manga</a><a href="/fr/originals/">Runiyomi Originals</a><a href="/fr/donate/">Soutenir Runiyomi</a><a href="/fr/report/">Signaler un problème</a><a href="https://github.com/rubiks001/runiyomi">Code source</a></div>
     <p>Les Runiyomi Originals sont publiés par leurs auteurs. Runiyomi n’héberge aucun autre manga ni aucune extension. Aucun magasin d’extensions n’est inclus, et ceux que l’on ajoute sont gérés par d’autres. Runiyomi est basé sur <a href="https://github.com/mihonapp/mihon">Mihon</a> et n’est pas géré par l’équipe de Mihon.</p>
     <p class="maker"><a href="https://rubiks.website"><span class="maker-logo"></span>MADE BY RUBIKS</a></p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

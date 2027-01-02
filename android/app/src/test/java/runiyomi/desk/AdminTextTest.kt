@@ -2,14 +2,16 @@ package runiyomi.desk
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import runiyomi.account.AccountRefusal
-import java.io.File
-import java.time.LocalDate
+import runiyomi.today.MessageLook
 
 /** What the admin pages say, and what they send. */
 class AdminTextTest {
@@ -129,24 +131,61 @@ class AdminTextTest {
     }
 
     @Test
+    fun `Every ready message can be sent, and its look is one the app can draw`() {
+        val (looks, ready) = json.decodeFromString<ReadyMessages>(File("src/main/assets/desk/messages.json").readText())
+        looks.map { it.id } shouldBe listOf(Messages.PLAIN) + MessageLook.entries.map { it.id }
+        ready.forEach { one ->
+            MessageLook.of(one.look) shouldNotBe null
+            one.words.keys shouldBe (SURVEY_LANGUAGES + "en").toSet()
+            messageProblem(one.words) shouldBe null
+        }
+    }
+
+    @Test
     fun `One part that is broken doesn't lock the others`() = runTest {
         val website = mockk<AdminWebsite>(relaxed = true)
         coEvery { website.me() } returns Admin("a@b.c", isSuper = true, rights = Right.entries.map { it.id }, agreed = true)
         coEvery { website.analytics() } throws AccountRefusal("broken", 503, null)
-        coEvery { website.surveys() } returns Surveys("2027-01-02")
+        coEvery { website.authors() } returns Requests(listOf(Request(1, state = "asked"), Request(2, state = "yes")))
+        coEvery { website.works() } returns WorksDesk()
 
         val seen = Overview.load(website)
 
         seen.analytics shouldBe null
-        seen.surveys shouldBe Surveys("2027-01-02")
+        seen.waiting shouldBe listOf(Triple(Right.AUTHORS, "1", "author wants to publish"))
+        seen.tiles shouldBe emptyList()
     }
 
     @Test
     fun `Someone who isn't signed in any more is told so`() = runTest {
         val website = mockk<AdminWebsite>(relaxed = true)
         coEvery { website.me() } returns Admin("a@b.c", isSuper = true, rights = Right.entries.map { it.id }, agreed = true)
-        coEvery { website.log() } throws AccountRefusal("token", 401, null)
+        coEvery { website.works() } throws AccountRefusal("token", 401, null)
 
         shouldThrow<AccountRefusal> { Overview.load(website) }.status shouldBe 401
+    }
+
+    @Test
+    fun `Problems are found by what was written and by the phone`() {
+        val all = listOf(
+            ProblemDesk.Problem(1, "reading", "The reader stays black", mapOf("version" to "1.0.0", "phone" to "Google Pixel 7", "lang" to "de")),
+            ProblemDesk.Problem(2, "crash", "IllegalStateException", mapOf("version" to "1.0.1"), state = ProblemDesk.FIXED),
+        )
+        all.sought("", "pixel black").map { it.id } shouldBe listOf(1)
+        all.sought("crash", "").map { it.id } shouldBe listOf(2)
+        all.sought("", "German").map { it.id } shouldBe listOf(1)
+        all.sought("crash", "pixel") shouldBe emptyList()
+        all.first().from() shouldBe "1.0.0 · Google Pixel 7 · German"
+        ProblemDesk(all).of(ProblemDesk.OPEN).map { it.id } shouldBe listOf(1)
+    }
+
+    @Test
+    fun `Only super admins are told about problems`() = runTest {
+        val website = mockk<AdminWebsite>(relaxed = true)
+        coEvery { website.problems() } returns ProblemDesk(listOf(ProblemDesk.Problem(1, "reading", "Black")))
+        coEvery { website.me() } returns Admin("a@b.c", isSuper = true, agreed = true)
+        Overview.load(website).waiting shouldBe listOf(Triple(null, "1", "problem to look at"))
+        coEvery { website.me() } returns Admin("a@b.c", agreed = true)
+        Overview.load(website).waiting shouldBe emptyList()
     }
 }

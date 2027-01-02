@@ -1,10 +1,11 @@
 import "./bar.js";
 import { arrive } from "./arrive.js";
-import { calm, Cube } from "./cube.js";
+import { Cube } from "./cube.js";
 import { setUpBox } from "./box.js";
 import { setUpGet } from "./get.js";
 import { setUpHero } from "./hero.js";
 import { setUpSignal } from "./signal.js";
+import { setUpFeatures, setUpLayouts } from "./stage.js";
 import { setUpViewer } from "./viewer.js";
 
 // The page's language, written into it by site/build.py, which also writes releases.json.
@@ -89,7 +90,7 @@ async function start() {
   const current = platforms.find((platform) => platform.id === id);
   if (version) {
     document.getElementById("version").textContent = say(words.latest, { v: version });
-    document.getElementById("early").textContent = say(words.version, { v: version });
+    document.getElementById("current").textContent = say(words.version, { v: version });
   }
   showAll(platforms, id);
   if (current) showPrimary(current, offered, await detectArch());
@@ -109,21 +110,10 @@ function setUpCube() {
 setUpCube();
 
 setUpSignal(words.signal);
+setUpFeatures();
 setUpViewer(words.viewer);
+setUpLayouts();
 setUpGet(words.get, say, () => android, /^(android|ios)$/.test(detectPlatform()));
-
-// Where nothing can be pointed at, what moves under a pointer moves once as it comes into view.
-if (!calm.matches && !matchMedia("(hover: hover)").matches) {
-  const passing = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      passing.unobserve(target);
-      setTimeout(() => target.classList.add("play"), 250);
-      setTimeout(() => target.classList.remove("play"), 1450);
-    }
-  }, { threshold: 0.95 });
-  document.querySelectorAll(".shot, .acts article").forEach((item) => passing.observe(item));
-}
 
 // Browsers that don't keep one question open at a time by themselves.
 if (!("name" in HTMLDetailsElement.prototype)) {

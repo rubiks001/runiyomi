@@ -2,7 +2,13 @@ package runiyomi.desk
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -12,8 +18,10 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -36,13 +46,15 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.Screen
+import java.time.LocalDate
+import kotlin.math.ceil
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.AccountCircle
+import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.rounded.Book
+import mihon.icons.materialsymbols.rounded.BugReport
 import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.Group
@@ -60,8 +72,6 @@ import runiyomi.account.TermsLinks
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.util.collectAsState
-import java.time.LocalDate
-import kotlin.math.ceil
 
 /**
  * For admins: signing in, and then what waits for them, with a way to each section.
@@ -146,49 +156,45 @@ private fun Opening(viewModel: AdminViewModel, me: Admin?) {
     }
 }
 
-/** What an admin sees first. Parts they may not use are null. */
-internal class Overview(val me: Admin, val requests: Requests?, val analytics: Analytics?, val surveys: Surveys?, val log: Log?, val works: WorksDesk? = null) {
+/** What an admin sees first: what waits for them, and two numbers. Parts they may not use are null. */
+internal class Overview(val me: Admin, val requests: Requests?, val analytics: Analytics?, val works: WorksDesk? = null, val problems: ProblemDesk? = null) {
 
-    val tiles: List<Pair<Right, TileText>>
+    /** How many, and of what. Nothing that is at zero. Problems have no right, as only super admins see them. */
+    val waiting: List<Triple<Right?, String, String>>
         get() = buildList {
-            requests?.let { all ->
-                add(Right.AUTHORS to TileText(number(all.waiting), "Authors waiting", if (all.waiting > 0) "Open the requests" else "Nobody is waiting"))
-                add(Right.AUTHORS to TileText(number(all.authors.count { it.state == "yes" }), "Authors", "Accepted"))
+            fun add(right: Right?, n: Int?, one: String, many: String) {
+                if (n != null && n > 0) add(Triple(right, number(n), if (n == 1) one else many))
             }
-            works?.let { desk ->
-                val waiting = desk.waiting.size
-                add(Right.WORKS to TileText(number(waiting), if (waiting == 1) "Chapter to look at" else "Chapters to look at", if (waiting > 0) "Open the chapters" else "Nothing waits"))
-                add(Right.WORKS to TileText(number(desk.reports.size), "Reported manga", if (desk.reports.isNotEmpty()) "Please look soon" else "Nothing reported"))
-            }
-            analytics?.let { seen ->
-                val week = span(Period.WEEK, LocalDate.parse(seen.today))
-                val now = total(seen.downloads.inside(week.days))
-                add(Right.ANALYTICS to TileText(number(now), "Downloads in 7 days", compare(now, total(seen.downloads.inside(week.before!!)), week)))
-                add(Right.ANALYTICS to TileText(number(total(seen.downloads)), "Downloads", "Since the start"))
-                add(Right.ANALYTICS to TileText(number(seen.accounts.all), "Accounts", "${number(seen.accounts.active)} active in the last 30 days"))
-                add(Right.ANALYTICS to TileText("${ceil(seen.use.fullest * 100).toInt()}%", "Of the free plan used", if (seen.use.fullest > 0.8) "Nearly full" else "Plenty left"))
-            }
-            surveys?.let { all ->
-                val open = all.surveys.filter { it.open }
-                val more = if (open.isEmpty()) "Ask the readers something" else "${counted(open.sumOf { it.results.n }, "answer", "answers")} so far"
-                add(Right.SURVEYS to TileText(number(open.size), if (open.size == 1) "Open survey" else "Open surveys", more))
-            }
+            add(Right.AUTHORS, requests?.waiting, "author wants to publish", "authors want to publish")
+            add(Right.WORKS, works?.waiting?.size, "chapter to look at", "chapters to look at")
+            add(Right.WORKS, works?.reports?.size, "reported manga", "reported manga")
+            add(null, problems?.of(ProblemDesk.OPEN)?.size, "problem to look at", "problems to look at")
+            analytics?.use?.fullest?.takeIf { it > 0.8 }?.let { add(Triple(Right.ANALYTICS, "${ceil(it * 100).toInt()}%", "of the free plan is used")) }
         }
+
+    val tiles: List<TileText>
+        get() = analytics?.let { seen ->
+            val week = span(Period.WEEK, LocalDate.parse(seen.today))
+            val now = total(seen.downloads.inside(week.days))
+            listOf(
+                TileText(number(now), "Downloads in 7 days", compare(now, total(seen.downloads.inside(week.before!!)), week)),
+                TileText(number(seen.accounts.all), "Accounts", "${number(seen.accounts.active)} active in 30 days"),
+            )
+        }.orEmpty()
 
     companion object {
         suspend fun load(website: AdminWebsite): Overview = coroutineScope {
             val me = website.me()
-            val requests = async { part(me, Right.AUTHORS) { website.authors() } }
-            val analytics = async { part(me, Right.ANALYTICS) { website.analytics() } }
-            val surveys = async { part(me, Right.SURVEYS) { website.surveys() } }
-            val log = async { part(me, Right.ACTIVITY) { website.log() } }
-            val works = async { part(me, Right.WORKS) { website.works() } }
-            Overview(me, requests.await(), analytics.await(), surveys.await(), log.await(), works.await())
+            val requests = async { part(me.can(Right.AUTHORS)) { website.authors() } }
+            val analytics = async { part(me.can(Right.ANALYTICS)) { website.analytics() } }
+            val works = async { part(me.can(Right.WORKS)) { website.works() } }
+            val problems = async { part(me.isSuper) { website.problems() } }
+            Overview(me, requests.await(), analytics.await(), works.await(), problems.await())
         }
 
         /** One that the website can't tell right now doesn't keep an admin from all the others. Its own page says what is wrong. */
-        private suspend fun <T> part(me: Admin, right: Right, load: suspend () -> T): T? = try {
-            if (me.can(right)) load() else null
+        private suspend fun <T> part(isAllowed: Boolean, load: suspend () -> T): T? = try {
+            if (isAllowed) load() else null
         } catch (e: AccountRefusal) {
             if (e.status < 500) throw e
             null
@@ -196,7 +202,8 @@ internal class Overview(val me: Admin, val requests: Requests?, val analytics: A
     }
 }
 
-private fun screenOf(right: Right) = when (right) {
+private fun screenOf(right: Right?) = when (right) {
+    null -> AdminProblemsScreen()
     Right.AUTHORS -> AdminAuthorsScreen()
     Right.ANALYTICS -> AdminAnalyticsScreen()
     Right.SURVEYS -> AdminSurveysScreen()
@@ -207,61 +214,89 @@ private fun screenOf(right: Right) = when (right) {
     Right.WORKS -> AdminWorksScreen()
 }
 
-private fun about(right: Right): Pair<ImageVector, String> = when (right) {
-    Right.AUTHORS -> MaterialSymbols.Rounded.Edit to "Who asked to publish, and what you decide"
-    Right.ANALYTICS -> MaterialSymbols.Rounded.QueryStats to "Downloads, accounts, ratings, and how full it is"
-    Right.SURVEYS -> MaterialSymbols.Rounded.Newspaper to "Questions the app asks, and the answers"
-    Right.MESSAGES -> MaterialSymbols.Rounded.Mail to "Tell everyone who uses the app something"
-    Right.SCHEDULE -> MaterialSymbols.Rounded.Schedule to "The yearly event, and what is coming"
-    Right.SETTINGS -> MaterialSymbols.Rounded.Settings to "What is the same for everyone"
-    Right.ACTIVITY -> MaterialSymbols.Rounded.VerifiedUser to "What every admin did"
-    Right.WORKS -> MaterialSymbols.Rounded.Book to "Chapters that wait, reports, and everything authors publish"
+/** One of the sections, on the first page. */
+private class Section(val title: String, val icon: ImageVector, val screen: () -> Screen, val waiting: Int = 0)
+
+private fun icon(right: Right): ImageVector = when (right) {
+    Right.AUTHORS -> MaterialSymbols.Rounded.Edit
+    Right.ANALYTICS -> MaterialSymbols.Rounded.QueryStats
+    Right.SURVEYS -> MaterialSymbols.Rounded.Newspaper
+    Right.MESSAGES -> MaterialSymbols.Rounded.Mail
+    Right.SCHEDULE -> MaterialSymbols.Rounded.Schedule
+    Right.SETTINGS -> MaterialSymbols.Rounded.Settings
+    Right.ACTIVITY -> MaterialSymbols.Rounded.VerifiedUser
+    Right.WORKS -> MaterialSymbols.Rounded.Book
+}
+
+/** What belongs together, as in the menu of the website. Groups without anything for this admin are left out. */
+private fun sections(overview: Overview): List<Pair<String, List<Section>>> {
+    val me = overview.me
+    fun of(right: Right, waiting: Int? = null) = Section(right.title, icon(right), { screenOf(right) }, waiting ?: 0).takeIf { me.can(right) }
+    return listOf(
+        "Publishing" to listOfNotNull(
+            of(Right.AUTHORS, overview.requests?.waiting),
+            of(Right.WORKS, overview.works?.let { it.waiting.size + it.reports.size }),
+        ),
+        "Readers" to listOfNotNull(of(Right.SURVEYS), of(Right.MESSAGES), of(Right.SCHEDULE)),
+        "Runiyomi" to listOfNotNull(
+            of(Right.ANALYTICS),
+            Section("Problems", MaterialSymbols.Rounded.BugReport, { AdminProblemsScreen() }, overview.problems?.of(ProblemDesk.OPEN)?.size ?: 0).takeIf { me.isSuper },
+            Section("Donations", MaterialSymbols.Rounded.Favorite, { AdminDonationsScreen() }).takeIf { me.isSuper },
+            of(Right.SETTINGS),
+        ),
+        "Team" to listOfNotNull(
+            Section("Admins", MaterialSymbols.Rounded.Group, { AdminTeamScreen(me.email) }).takeIf { me.isSuper },
+            of(Right.ACTIVITY),
+        ),
+    ).filter { it.second.isNotEmpty() }
 }
 
 @Composable
 private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit) {
     val me = overview.me
     var isLeaving by rememberSaveable { mutableStateOf(false) }
-    Hint("${me.email} · Admin")
-    Tiles(overview.tiles.map { (right, tile) -> tile.copy(onClick = { navigator.push(screenOf(right)) }) })
-    Column {
-        Right.entries.filter(me::can).forEach { right ->
-            val (icon, text) = about(right)
-            val waiting = when (right) {
-                Right.AUTHORS -> overview.requests?.waiting
-                Right.WORKS -> overview.works?.let { it.waiting.size + it.reports.size }
-                else -> null
-            } ?: 0
-            TextPreferenceWidget(
-                title = right.title,
-                subtitle = text,
-                icon = icon,
-                widget = if (waiting > 0) ({ Badge { Text("$waiting") } }) else null,
-                onPreferenceClick = { navigator.push(screenOf(right)) },
-            )
-        }
-        if (me.isSuper) {
-            TextPreferenceWidget(
-                title = "Donations",
-                subtitle = "How people can donate, and what the buttons say",
-                icon = MaterialSymbols.Rounded.Favorite,
-                onPreferenceClick = { navigator.push(AdminDonationsScreen()) },
-            )
-            TextPreferenceWidget(
-                title = "Admins",
-                subtitle = "Who is an admin, and what each of them may do",
-                icon = MaterialSymbols.Rounded.Group,
-                onPreferenceClick = { navigator.push(AdminTeamScreen(me.email)) },
-            )
+    val waiting = overview.waiting
+    waiting.forEach { (right, n, what) ->
+        Surface(onClick = { navigator.push(screenOf(right)) }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(n, style = MaterialTheme.typography.headlineMedium)
+                Text(what, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = null)
+            }
         }
     }
-    if (me.rights.isEmpty()) Hint("There is nothing for you here yet.")
-    overview.log?.entries?.take(6)?.takeIf { it.isNotEmpty() }?.let { entries ->
-        Title("Last activity")
-        entries.forEach { EntryRow(it) }
+    if (waiting.isEmpty()) {
+        Panel {
+            val isClear = overview.requests != null || overview.works != null || overview.problems != null
+            Text(if (isClear) "All done. Nothing is waiting for you." else if (me.rights.isEmpty()) "There is nothing for you here yet." else "Choose a section.", style = MaterialTheme.typography.titleMedium)
+        }
     }
-    TextPreferenceWidget(title = "Sign out", icon = MaterialSymbols.Rounded.AccountCircle, onPreferenceClick = { isLeaving = true })
+    if (overview.tiles.isNotEmpty()) Tiles(overview.tiles.map { it.copy(onClick = { navigator.push(AdminAnalyticsScreen()) }) })
+    sections(overview).forEach { (title, all) ->
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+            all.chunked(2).forEach { pair ->
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { SectionButton(it, Modifier.weight(1f).fillMaxHeight()) { navigator.push(it.screen()) } }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+    Hint(me.email, Modifier.padding(top = 8.dp))
+    OutlinedButton(onClick = { isLeaving = true }) { Text("Sign out") }
     if (isLeaving) Sure("Sign out", "You need a code or Google to come back in.", "Sign out", onClose = { isLeaving = false }, onYes = onSignOut)
+}
+
+@Composable
+private fun SectionButton(section: Section, modifier: Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) {
+        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(section.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(section.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            if (section.waiting > 0) Badge { Text("${section.waiting}") }
+        }
+    }
 }
 
 /** One thing that an admin did. */

@@ -37,7 +37,7 @@ export async function team({ me, ready, again }) {
     });
   } }, make("label", {}, "Add an admin", email), make("button", { className: "button", text: "Add and send an email" }));
   return [
-    make("p", { className: "hint", text: "Super admins can do everything. A new admin can only decide about authors, until you tick more. A change works at once." }), add,
+    make("p", { className: "hint", text: "A new admin can only decide about authors, until you tick more." }), add,
     make("ul", { className: "people" }, ...admins.map((one) => person(one, ready, again)), ...supers.map((one) => make("li", {}, make("div", {}, make("span", {}, one, make("small", { text: one === me.email ? "Super admin · you" : "Super admin" })))))),
   ];
 }

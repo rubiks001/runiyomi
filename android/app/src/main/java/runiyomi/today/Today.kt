@@ -51,9 +51,13 @@ data class Survey(
     val isKnown get() = isCubes || (kind == "choice" && answers.isNotEmpty())
 }
 
-/** Something an admin tells everyone who uses the app. */
+/**
+ * Something an admin tells everyone who uses the app.
+ *
+ * @param look the id of a [MessageLook], null for a plain one.
+ */
 @Serializable
-data class Message(val id: Int, val title: String, val text: String, val link: String? = null) {
+data class Message(val id: Int, val title: String, val text: String, val link: String? = null, val look: String? = null) {
     val safeLink get() = link?.takeIf { it.startsWith("https://") }
 }
 

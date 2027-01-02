@@ -12,6 +12,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.AccountCircle
+import mihon.icons.materialsymbols.rounded.BugReport
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Download
@@ -50,6 +51,7 @@ fun MoreScreen(
     onClickSettings: () -> Unit,
     onClickAbout: () -> Unit,
     onClickRubiks: () -> Unit,
+    onClickProblem: () -> Unit,
     onClickSupport: () -> Unit,
     onClickPublish: () -> Unit,
     onClickAdmin: (() -> Unit)?,
@@ -178,6 +180,14 @@ fun MoreScreen(
                     title = stringResource(MR.strings.label_help),
                     icon = MaterialSymbols.AutoMirroredRounded.Help,
                     onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.report_problem),
+                    subtitle = stringResource(MR.strings.report_problem_summary),
+                    icon = MaterialSymbols.Rounded.BugReport,
+                    onPreferenceClick = onClickProblem,
                 )
             }
 

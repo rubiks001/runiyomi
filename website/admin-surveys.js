@@ -68,11 +68,12 @@ function card(one, today, change, again) {
     one.open ? sure("End now", "Yes, end it now", act("end", "The survey has ended. Its answers stay here.")) : sure("Remove", n ? `Yes, remove it with ${number(n)} ${n === 1 ? "answer" : "answers"}` : "Yes, remove it", act("remove", "The survey is removed."))];
   row.append(...first);
   const last = one.stopped === null ? one.ends : new Date(one.stopped).toISOString().slice(0, 10), until = last < today ? last : today;
-  return make("article", { className: "author" }, make("h3", { text: question }),
-    make("p", { className: "hint", text: `${state(one, today)} · ${date(one.starts)} to ${date(one.ends)} · in ${Object.keys(one.words).length} of ${LANGUAGES.length + 1} languages · by ${one.by}` }),
+  const inner = [make("p", { className: "hint", text: `${state(one, today)} · ${date(one.starts)} to ${date(one.ends)} · in ${Object.keys(one.words).length} of ${LANGUAGES.length + 1} languages · by ${one.by}` }),
     ...(one.starts > today ? [] : [bars(`${number(n)} ${n === 1 ? "answer" : "answers"}${average === null ? "" : `, ${average.toFixed(1)} of 5 on average`}`, answers(one).map(([label, part]) => [label, n ? part / n : 0, `${number(part)}${share(part)}`]))]),
     ...(n ? [make("details", {}, make("summary", { text: "More about the answers" }), columns("Answers over time", steps(days, { from: one.starts, to: until, by: Date.parse(until) - Date.parse(one.starts) > 92 * 86400_000 ? "month" : "day" }), "answers"),
-      counts("Language of the app", spoken.map(({ lang, n: part }) => [lang, part]), (lang) => (lang ? languages.of(lang) : "Another one")))] : []), row);
+      counts("Language of the app", spoken.map(({ lang, n: part }) => [lang, part]), (lang) => (lang ? languages.of(lang) : "Another one")))] : []), row];
+  // What is over is one line, until someone wants to look at it again.
+  return one.open || one.starts > today ? make("article", { className: "author" }, make("h3", { text: question }), ...inner) : make("details", { className: "author" }, make("summary", { text: question }), ...inner);
 }
 
 export async function surveys({ again }) {
@@ -83,9 +84,10 @@ export async function surveys({ again }) {
   const table = () => csv([["Question", "First day", "Last day", "State", "Answer", "Number"], ...all.flatMap((one) => answers(one).map(([label, n]) => [one.words.en.question, one.starts, one.ends, state(one, today), label, n]))]);
   return [
     paper("Surveys", `${all.length} ${all.length === 1 ? "survey" : "surveys"}`),
-    make("p", { className: "hint", text: "The app asks each question once on each phone. People can skip it, and nobody can see who answered. This works from version 0.17.0 of the app." }),
-    make("div", { className: "exports" }, fresh, ...(all.length ? [button("Save as PDF", () => print(file)), button("Save as table (CSV)", () => save(`${file}.csv`, table()))] : [])),
+    make("p", { className: "hint", text: "The app asks each question once. Nobody can see who answered." }),
+    make("div", { className: "exports" }, fresh),
     writing,
     make("div", { className: "stack" }, ...(all.length ? all.map((one) => card(one, today, () => write(one), again)) : [make("p", { className: "hint", text: "There are no surveys yet. Start with a ready-made question, they are in all 11 languages." })])),
+    ...(all.length ? [make("details", { className: "keep" }, make("summary", { text: "Save the answers" }), make("div", { className: "exports" }, button("As PDF", () => print(file)), button("As table (CSV)", () => save(`${file}.csv`, table()))))] : []),
   ];
 }

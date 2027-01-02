@@ -18,10 +18,9 @@
   "h1": "El lector de manga que conoces, mejorado",
   "intro": "Un lector de manga gratuito y de código abierto para Android 8 o posterior, basado en Mihon y Tachiyomi.",
   "download": "Descargar",
-  "early": "Runiyomi es una versión de prueba temprana.",
   "new": "Novedades de la {v}",
   "features_title": "Ya en la aplicación",
-  "features_lead": "Se siente como Tachiyomi y Mihon desde el principio. Todo lo que hacen está aquí, y esto es lo que añadimos o cambiamos.",
+  "features_lead": "Se siente como Tachiyomi y Mihon desde el principio. Todo lo que hacen está aquí, y esto es lo que añadí o cambié.",
   "features": [
     [
       "Traduce mientras lees",
@@ -102,7 +101,8 @@
   "credits": "En las imágenes: {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, recortado), {cam} de la Blender Foundation ({cc3}, recortado) y los clásicos {nemo}, {hok} y {tago}. Ninguno viene con la aplicación.",
   "planned_title": "Lo próximo",
   "planned": [
-    "Runiyomi en ordenadores y iPhone, cuando la aplicación de Android tenga todo lo necesario"
+    "Runiyomi en iPhone, iPad, Mac, Windows y Linux",
+    "Soluciones para los problemas que comuniques, y actualizaciones de seguridad siempre que hagan falta"
   ],
   "downloads_title": "Descargas",
   "questions_title": "Preguntas",
@@ -141,19 +141,37 @@
     ],
     [
       "¿Sabe Runiyomi lo que leo?",
-      "Sin una cuenta, no: no se nos envía nada de lo que lees. Si inicias sesión, tu biblioteca se guarda para que tus teléfonos la compartan, y la página de privacidad dice exactamente qué. De todos contamos las descargas de la aplicación: la versión, el archivo, el país y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. Si valoras un diseño, también recibimos la valoración, la versión de la aplicación y un número aleatorio. No guardamos nombres ni direcciones IP."
+      "Sin una cuenta, no: no se me envía nada de lo que lees. Si inicias sesión, tu biblioteca se guarda para que tus teléfonos la compartan, y la página de privacidad dice exactamente qué. De todos cuento las descargas de la aplicación: la versión, el archivo, el país y si fue un teléfono, una tableta o un ordenador. Cada dispositivo cuenta una vez, con un número aleatorio que cambia en cada versión. Si valoras un diseño, también recibo la valoración, la versión de la aplicación y un número aleatorio. No guardo nombres ni direcciones IP."
     ]
   ],
   "source_title": "Código fuente",
   "source": "Léelo o cámbialo en {github}. Runiyomi usa la licencia Apache 2.0.",
-  "report": [
-    "¿Algo no funciona?",
-    "Informa de un problema"
-  ],
+  "report": {
+    "title": "Informar de un problema | Runiyomi",
+    "ask": "¿Algo no funciona?",
+    "h1": "Informa de un problema",
+    "intro": "Lo más rápido es hacerlo en la propia aplicación. Me llega directamente, y allí verás cuándo está arreglado.",
+    "contact": "formulario de contacto",
+    "open": "Informar en la aplicación",
+    "parts": [
+      [
+        "En la aplicación",
+        "Abre Más → Informar de un problema, elige de qué se trata y escribe qué pasó. No necesitas una cuenta."
+      ],
+      [
+        "Si no puedes instalar o abrir la aplicación",
+        "Entonces escríbeme con el {contact}. Dime qué teléfono tienes y qué te muestra."
+      ],
+      [
+        "Lo que me ayuda",
+        "Qué hiciste, qué esperabas y qué pasó en su lugar. Si pasa siempre, dilo también."
+      ]
+    ]
+  },
   "disclaimer": "Runiyomi Originals lo publican sus propios autores. Runiyomi no aloja ningún otro manga ni extensiones. No incluye ninguna tienda de extensiones, y las que se añaden las gestionan otras personas. Runiyomi se basa en {mihon} y no lo gestiona el equipo de Mihon.",
   "js": {
-    "version": "Versión {v}, una versión de prueba temprana.",
-    "latest": "Última versión: {v}, una versión de prueba temprana.",
+    "version": "Versión {v}",
+    "latest": "Última versión: {v}",
     "download": "Descargar",
     "download_for": "Descargar para {p}",
     "planned": "Previsto",
@@ -232,11 +250,11 @@
   "privacy": {
     "title": "Privacidad | Runiyomi",
     "h1": "Privacidad",
-    "intro": "Puedes usar Runiyomi sin contarnos nada. Iniciar sesión es solo para quienes quieren su biblioteca en más de un teléfono. Los autores tienen su propia cuenta.",
+    "intro": "Puedes usar Runiyomi sin contarme nada. Iniciar sesión es solo para quienes quieren su biblioteca en más de un teléfono. Los autores tienen su propia cuenta.",
     "parts": [
       [
         "Sin cuenta",
-        "Tu biblioteca, tu historial y tus ajustes se quedan en tu teléfono. No se nos envía nada sobre lo que lees. La excepción es Runiyomi Originals, como se explica más abajo."
+        "Tu biblioteca, tu historial y tus ajustes se quedan en tu teléfono. No se me envía nada sobre lo que lees. La excepción es Runiyomi Originals, como se explica más abajo."
       ],
       [
         "Qué guarda una cuenta",
@@ -248,7 +266,7 @@
       ],
       [
         "Cómo inicias sesión",
-        "Con Google solo recibimos tu número de cuenta, no tu nombre ni tu correo. Con correo electrónico usamos tu dirección solo para enviarte el código y, después de iniciar sesión, un mensaje con la hora, el dispositivo y el lugar aproximado, para que te des cuenta si no has sido tú. Los envía el servicio de correo Resend, que conserva durante un tiempo su propio registro de correos enviados. No guardamos ni el dispositivo ni el lugar, y de tu dirección solo una forma cifrada que basta para reconocerte. Con tu cuenta guardamos qué condiciones aceptaste y cuándo."
+        "Con Google solo recibo tu número de cuenta, no tu nombre ni tu correo. Con correo electrónico uso tu dirección solo para enviarte el código y, después de iniciar sesión, un mensaje con la hora, el dispositivo y el lugar aproximado, para que te des cuenta si no has sido tú. Los envía el servicio de correo Resend, que conserva durante un tiempo su propio registro de correos enviados. No guardo ni el dispositivo ni el lugar, y de tu dirección solo una forma cifrada que basta para reconocerte. Con tu cuenta guardo qué condiciones aceptaste y cuándo."
       ],
       [
         "Quién puede verlo",
@@ -260,27 +278,31 @@
       ],
       [
         "Protección contra abusos",
-        "Para que nadie sobrecargue el servicio, contamos los inicios de sesión por dirección de internet. La dirección se hace irreconocible y la cuenta desaparece al día siguiente."
+        "Para que nadie sobrecargue el servicio, cuento los inicios de sesión por dirección de internet. La dirección se hace irreconocible y la cuenta desaparece al día siguiente."
       ],
       [
         "Qué más se envía",
-        "Contamos las descargas de la aplicación, con el país del que vienen, y, si valoras un diseño, su valoración, sin nombres ni direcciones. La aplicación pregunta a este sitio si hay actualizaciones o mensajes para todos. Tu teléfono contacta directamente con las fuentes y las tiendas de extensiones, que tienen sus propias reglas. Si respondes a una pregunta en la aplicación, guardamos tu respuesta con el idioma y la versión de la aplicación, sin nada sobre ti."
+        "Cuento las descargas de la aplicación, con el país del que vienen, y, si valoras un diseño, su valoración, sin nombres ni direcciones. La aplicación pregunta a este sitio si hay actualizaciones o mensajes para todos. Tu teléfono contacta directamente con las fuentes y las tiendas de extensiones, que tienen sus propias reglas. Si respondes a una pregunta en la aplicación, guardo tu respuesta con el idioma y la versión de la aplicación, sin nada sobre ti."
       ],
       [
         "Si lees Runiyomi Originals",
-        "Cuando abres allí un capítulo, contamos un lector más. Para que nadie cuente dos veces, guardamos hasta el día siguiente una forma cifrada de tu dirección de internet. El autor solo ve el número. Si denuncias un manga, guardamos el motivo y lo que escribes hasta 30 días después de que un administrador lo haya atendido, pero no quién lo envió."
+        "Cuando abres allí un capítulo, cuento un lector más. Para que nadie cuente dos veces, guardo hasta el día siguiente una forma cifrada de tu dirección de internet. El autor solo ve el número. Si denuncias un manga, guardo el motivo y lo que escribes hasta 30 días después de que un administrador lo haya atendido, pero no quién lo envió."
       ],
       [
         "Si traduces páginas",
-        "El complemento para traducir funciona en tu teléfono y tus páginas no se envían a ningún sitio. Los idiomas se descargan de Google y el lector de cómics, de un sitio web de Rubiks. La parte de Google puede informarle de lo bien que funciona y en qué tipo de teléfono, pero no de lo que lees. Si eliges IA, tu teléfono envía las páginas con tu propia clave directamente a la empresa que elegiste, y se aplican sus normas. Nosotros no vemos ni las páginas ni la clave."
+        "El complemento para traducir funciona en tu teléfono y tus páginas no se envían a ningún sitio. Los idiomas se descargan de Google y el lector de cómics, de un sitio web de Rubiks. La parte de Google puede informarle de lo bien que funciona y en qué tipo de teléfono, pero no de lo que lees. Si eliges IA, tu teléfono envía las páginas con tu propia clave directamente a la empresa que elegiste, y se aplican sus normas. Yo no veo ni las páginas ni la clave."
+      ],
+      [
+        "Si informas de un problema",
+        "La aplicación me envía lo que escribes, de qué se trata, las versiones de la aplicación y de Android, el modelo de tu teléfono, el idioma de la aplicación y tu diseño, junto con números aleatorios, para que la aplicación pueda mostrarte mi respuesta y nadie me inunde de avisos. Si añades un correo, lo uso solo para preguntarte por el problema. El registro de errores de la aplicación solo se envía si lo marcas: puede contener nombres y direcciones de lo que abriste. Solo yo puedo leer todo esto. Se borra 180 días después de que el problema esté arreglado, y el spam a los 30 días. Si el propio servicio comete un error, anoto qué falló, sin nada sobre ti."
       ],
       [
         "Si publicas manga",
-        "Una cuenta de autor es distinta de la de lectura. Cuando pides publicar, guardamos tu nombre artístico, tu enlace, lo que escribes sobre tu manga, tu idioma y tu correo, para poder responderte. Solo lo ven los administradores de Runiyomi. Los lectores verán tu nombre artístico cuando publiques. Las cuentas de autor que nunca se aceptaron se eliminan si no se usan durante 90 días. Si eliminas la tuya, todo eso desaparece al momento. Quedan dos cosas: durante un año, el registro de las decisiones de los administradores, con tu nombre artístico y nuestros mensajes para ti, y, si te rechazamos o te excluimos, una forma cifrada de tu acceso, para poder reconocerte. Tus portadas y páginas se guardan en Cloudflare hasta que las borres."
+        "Una cuenta de autor es distinta de la de lectura. Cuando pides publicar, guardo tu nombre artístico, tu enlace, lo que escribes sobre tu manga, tu idioma y tu correo, para poder responderte. Solo lo ven los administradores de Runiyomi. Los lectores verán tu nombre artístico cuando publiques. Las cuentas de autor que nunca se aceptaron se eliminan si no se usan durante 90 días. Si eliminas la tuya, todo eso desaparece al momento. Quedan dos cosas: durante un año, el registro de las decisiones de los administradores, con tu nombre artístico y mis mensajes para ti, y, si te rechacé o te excluí, una forma cifrada de tu acceso, para poder reconocerte. Tus portadas y páginas se guardan en Cloudflare hasta que las borres."
       ],
       [
         "Si donas",
-        "Pagas en el sitio web del servicio que elijas, y se aplican sus normas. Nunca vemos los datos de tu tarjeta. El servicio nos dice cuánto diste y, según el servicio, tu nombre o tu correo. Solo lo usamos para resolver dudas sobre tu donación."
+        "Pagas en el sitio web del servicio que elijas, y se aplican sus normas. Nunca veo los datos de tu tarjeta. El servicio me dice cuánto diste y, según el servicio, tu nombre o tu correo. Solo lo uso para resolver dudas sobre tu donación."
       ],
       [
         "Verlo o eliminarlo",
@@ -297,12 +319,12 @@
     "intro": "Las reglas para usar Runiyomi. En resumen: es gratis, úsalo de forma justa, y tú eres responsable de lo que abres y publicas con él.",
     "parts": [
       [
-        "Quiénes somos",
-        "Runiyomi es una aplicación gratuita y este sitio web, hechos por Rubiks. «Nosotros» significa Rubiks. Puedes escribirnos con el {contact}."
+        "Quién soy",
+        "Runiyomi es una aplicación gratuita y este sitio web, hechos por Rubiks. «Yo» significa Rubiks. Puedes escribirme con el {contact}."
       ],
       [
         "Cuándo valen estas condiciones",
-        "Aceptas estas condiciones cuando usas Runiyomi o creas una cuenta. Si no estás de acuerdo, no lo uses, por favor. Lo que guardamos está en la {privacy}."
+        "Aceptas estas condiciones cuando usas Runiyomi o creas una cuenta. Si no estás de acuerdo, no lo uses, por favor. Lo que guardo está en la {privacy}."
       ],
       [
         "La aplicación",
@@ -310,11 +332,11 @@
       ],
       [
         "Donaciones",
-        "Las donaciones son regalos. Ayudan a pagar Runiyomi, no dan derechos adicionales ni desbloquean nada. Si algo salió mal con una, dínoslo con el {contact}."
+        "Las donaciones son regalos. Ayudan a pagar Runiyomi, no dan derechos adicionales ni desbloquean nada. Si algo salió mal con una, dímelo con el {contact}."
       ],
       [
         "Fuentes y extensiones",
-        "La aplicación muestra lo que tú le añades: archivos de tu teléfono y fuentes que eliges. Las fuentes, las extensiones y sus tiendas las gestionan otras personas. No alojamos, revisamos ni controlamos lo que muestran. Tú eres responsable de tener derecho a leer o descargar lo que abres, según la ley del lugar donde vives. Solo Runiyomi Originals viene de nosotros: allí los autores publican sus propios mangas, y valen los apartados para autores de más abajo."
+        "La aplicación muestra lo que tú le añades: archivos de tu teléfono y fuentes que eliges. Las fuentes, las extensiones y sus tiendas las gestionan otras personas. No alojo, reviso ni controlo lo que muestran. Tú eres responsable de tener derecho a leer o descargar lo que abres, según la ley del lugar donde vives. Solo Runiyomi Originals viene de mí: allí los autores publican sus propios mangas, y valen los apartados para autores de más abajo."
       ],
       [
         "Tu cuenta",
@@ -330,19 +352,19 @@
       ],
       [
         "Para autores: tu obra",
-        "Debes tener al menos 18 años para publicar. Publica solo lo que has hecho tú o tienes permiso para publicar. Todo sigue siendo tuyo. Nos permites guardar tu obra, adaptar su tamaño y formato, y mostrarla a lectores de cualquier lugar en Runiyomi, sin pago y mientras esté publicada aquí. Cuando la retires, eso termina. Las copias que los lectores guardaron antes en su teléfono pueden quedarse ahí."
+        "Debes tener al menos 18 años para publicar. Publica solo lo que has hecho tú o tienes permiso para publicar. Todo sigue siendo tuyo. Me permites guardar tu obra, adaptar su tamaño y formato, y mostrarla a lectores de cualquier lugar en Runiyomi, sin pago y mientras esté publicada aquí. Cuando la retires, eso termina. Las copias que los lectores guardaron antes en su teléfono pueden quedarse ahí."
       ],
       [
         "Para autores: lo que no se permite",
         "Nada sexual con menores, ni con personas reales sin su consentimiento. Nada ilegal, sin odio, sin amenazas y sin datos privados de otros. Marca las obras para adultos como 18+ y di si una IA hizo parte del dibujo."
       ],
       [
-        "Para autores: cómo decidimos",
-        "Confirmamos a cada autor y podemos revisar las obras antes y después de publicarse. Podemos rechazar, ocultar o retirar una obra, o cerrar una cuenta de autor, si incumple estas condiciones o la ley. Te decimos por qué, salvo que la ley lo prohíba, y puedes responder con el {contact}."
+        "Para autores: cómo decido",
+        "Confirmo a cada autor y puedo revisar las obras antes y después de publicarse. Puedo rechazar, ocultar o retirar una obra, o cerrar una cuenta de autor, si incumple estas condiciones o la ley. Te digo por qué, salvo que la ley lo prohíba, y puedes responder con el {contact}."
       ],
       [
         "Denunciar algo",
-        "¿Algo publicado en Runiyomi usa tu obra sin permiso o incumple estas condiciones? Dínoslo con el {contact}: qué es, dónde lo viste y por qué. Lo miraremos y lo retiraremos si tienes razón. Lo que viene de otras fuentes no podemos retirarlo, así que escribe a esa fuente. En la aplicación también puedes usar «Denunciar este manga»."
+        "¿Algo publicado en Runiyomi usa tu obra sin permiso o incumple estas condiciones? Dímelo con el {contact}: qué es, dónde lo viste y por qué. Lo miraré y lo retiraré si tienes razón. Lo que viene de otras fuentes no puedo retirarlo, así que escribe a esa fuente. En la aplicación también puedes usar «Denunciar este manga»."
       ],
       [
         "Para administradores",
@@ -350,15 +372,15 @@
       ],
       [
         "Cuando termina una cuenta",
-        "Puedes dejarlo cuando quieras. Podemos limitar o cerrar una cuenta que incumpla estas condiciones. Quizás un día también tengamos que cerrar las cuentas o Runiyomi entero. Entonces te avisaremos antes si podemos, para que conserves una copia de seguridad."
+        "Puedes dejarlo cuando quieras. Puedo limitar o cerrar una cuenta que incumpla estas condiciones. Quizás un día también tenga que cerrar las cuentas o Runiyomi entero. Entonces te avisaré antes si puedo, para que conserves una copia de seguridad."
       ],
       [
         "Sin garantías",
-        "Runiyomi es gratis y lo recibes tal como es. No podemos prometer que funcione siempre, que no tenga errores o que nunca pierda nada, así que haz copias de seguridad. Hasta donde lo permite la ley, no respondemos por daños causados por su uso. Los derechos que la ley te da y que nadie puede quitarte siguen igual."
+        "Runiyomi es gratis y lo recibes tal como es. No puedo prometer que funcione siempre, que no tenga errores o que nunca pierda nada, así que haz copias de seguridad. Hasta donde lo permite la ley, no respondo por daños causados por su uso. Los derechos que la ley te da y que nadie puede quitarte siguen igual."
       ],
       [
         "Cambios",
-        "Podemos cambiar estas condiciones. Si un cambio es importante, pedimos a todos los que tienen cuenta que las acepten de nuevo. La fecha del último cambio está abajo."
+        "Puedo cambiar estas condiciones. Si un cambio es importante, pido a todos los que tienen cuenta que las acepten de nuevo. La fecha del último cambio está abajo."
       ],
       [
         "Ley e idioma",
@@ -372,7 +394,7 @@
     "link": "condiciones",
     "agree_title": "Una cosa más",
     "agree": "Tengo al menos 16 años y acepto las {terms}.",
-    "agree_text": "Lo que guardamos está en la {privacy}.",
+    "agree_text": "Lo que guardo está en la {privacy}.",
     "go": "Continuar",
     "first": "Marca primero la casilla.",
     "old": "Las condiciones acaban de cambiar. Vuelve a cargar la página, por favor."
@@ -388,11 +410,11 @@
       ],
       [
         "Bueno saberlo",
-        "Una donación es un regalo. Todos reciben la misma aplicación, den algo o no. Pagas en el sitio web del servicio que elijas y nunca vemos los datos de tu tarjeta. Si algo salió mal, escríbenos con el {contact}."
+        "Una donación es un regalo. Todos reciben la misma aplicación, den algo o no. Pagas en el sitio web del servicio que elijas y nunca veo los datos de tu tarjeta. Si algo salió mal, escríbeme con el {contact}."
       ],
       [
         "Reembolsos",
-        "¿Donaste por error o de más? Escríbenos con el {contact} en un plazo de 14 días y te lo devolvemos."
+        "¿Donaste por error o de más? Escríbeme con el {contact} en un plazo de 14 días y te lo devuelvo."
       ]
     ],
     "contact": "formulario de contacto",
@@ -414,7 +436,7 @@
     "email": "Continuar con correo electrónico",
     "email_label": "Correo electrónico",
     "send": "Enviar código",
-    "sent": "Enviamos un código a {email}. Vale durante diez minutos. ¿No lo ves? Mira en la carpeta de spam.",
+    "sent": "Tu código va de camino a {email}. Vale durante diez minutos. ¿No lo ves? Mira en la carpeta de spam.",
     "code_label": "Código de seis cifras",
     "sign_in": "Iniciar sesión",
     "other": "Usar otra dirección",
@@ -435,7 +457,7 @@
     "h1_in": "Tu cuenta",
     "nav_in": "Cuenta",
     "create": "Crear cuenta",
-    "hint": "Sin contraseña: te enviamos un código por correo.",
+    "hint": "Sin contraseña: recibes un código por correo.",
     "make": "Crearla ahora",
     "none": "Todavía no hay ninguna cuenta con {email}.",
     "none_google": "Todavía no hay ninguna cuenta con esta cuenta de Google.",
@@ -462,8 +484,8 @@
     "h1": "Acceso para autores",
     "h1_in": "Tu cuenta de autor",
     "create": "Crear cuenta de autor",
-    "text": "Publica tu propio manga en Runiyomi. Primero confirmamos a cada autor. Esta cuenta es distinta de la de lectura.",
-    "made": "Tu cuenta de autor está lista. Ahora háblanos de tu manga.",
+    "text": "Publica tu propio manga en Runiyomi. Primero confirmo a cada autor. Esta cuenta es distinta de la de lectura.",
+    "made": "Tu cuenta de autor está lista. Ahora háblame de tu manga.",
     "had": "Ya tenías una cuenta de autor, así que has iniciado sesión.",
     "none": "Todavía no hay ninguna cuenta de autor con {email}.",
     "none_google": "Todavía no hay ninguna cuenta de autor con esta cuenta de Google.",
@@ -481,22 +503,22 @@
     "rule_ai": "Indica si alguna ilustración está hecha con IA.",
     "rule_rights": "Tu obra sigue siendo tuya y puedes retirarla cuando quieras.",
     "mine": "Tengo al menos 18 años, es mi obra o tengo permiso para publicarla, y acepto las {terms}.",
-    "confirm_hint": "Te escribiremos a esta dirección sobre tu solicitud.",
+    "confirm_hint": "Te escribiré a esta dirección sobre tu solicitud.",
     "confirm_send": "Enviar código",
     "send": "Enviar solicitud",
     "again_send": "Enviar de nuevo",
-    "asked_title": "Estamos revisando tu solicitud",
-    "asked": "La enviaste el {date}. Escribiremos a {email} en cuanto lo hayamos decidido.",
+    "asked_title": "Estoy revisando tu solicitud",
+    "asked": "La enviaste el {date}. Escribiré a {email} en cuanto lo haya decidido.",
     "yes_title": "Eres autor en Runiyomi",
-    "yes": "Todavía no se pueden subir obras. Te escribiremos cuando se pueda.",
-    "more_title": "Tenemos una pregunta",
-    "no_title": "No hemos podido aceptar tu solicitud",
+    "yes": "Todavía no se pueden subir obras. Te escribiré cuando se pueda.",
+    "more_title": "Tengo una pregunta",
+    "no_title": "No he podido aceptar tu solicitud",
     "again": "Puedes volver a pedirlo a partir del {date}.",
     "out_title": "Esta cuenta de autor se ha cerrado",
     "out_text": "Ya no puedes publicar en Runiyomi.",
     "paused_title": "Las solicitudes están en pausa",
-    "paused": "Ahora mismo no aceptamos nuevos autores. Inténtalo más adelante. Tu cuenta se queda como está.",
-    "note": "Nuestro mensaje",
+    "paused": "Ahora mismo no acepto nuevos autores. Inténtalo más adelante. Tu cuenta se queda como está.",
+    "note": "Mi mensaje",
     "error_link": "Este enlace no funciona. Debería ser como example.com/tu",
     "error_wrong": "Rellena todos los campos. El texto sobre tu manga necesita al menos diez letras.",
     "error_waiting": "Ahora mismo hay muchos autores esperando. Inténtalo de nuevo en unos días.",
@@ -564,7 +586,7 @@
     "sent_open": "El capítulo {number} ya está publicado. Los lectores ya pueden verlo.",
     "sent_waiting": "El capítulo {number} se ha enviado. Un administrador lo mirará y recibirás un correo.",
     "deleted": "Eliminado.",
-    "out": "Hemos retirado este manga y los lectores no pueden verlo.",
+    "out": "He retirado este manga y los lectores no pueden verlo.",
     "retry": "Reintentar",
     "e_picture": "«{name}» no es una imagen que se pueda abrir.",
     "e_large": "Este capítulo ocupa más de 30 MB, incluso reducido. Divídelo en dos.",
@@ -599,5 +621,11 @@
     "read_text": "En Runiyomi, abre «Explorar» y luego «Runiyomi Originals».",
     "sort": "Ordenar por",
     "chapter": "Capítulo {number}"
+  },
+  "all_news": "Ver todas las novedades",
+  "transight": {
+    "title": "Traducción de Transight",
+    "text": "La traducción de Runiyomi viene de Transight, otra aplicación que hice. Runiyomi solo usa la parte que lee manga. La aplicación completa también traduce textos, documentos y voz, en tu teléfono y en tu ordenador.",
+    "link": "Ver Transight"
   }
 }

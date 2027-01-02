@@ -37,7 +37,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"Версия {v}, ранняя тестовая.","latest":"Последняя версия: {v}, ранняя тестовая.","download":"Скачать","download_for":"Скачать для {p}","planned":"В планах","planned_for":"Версия для {p} в планах.","arm64":"Скачать APK, 64-бит ({mb} МБ)","arm32":"Старые 32-битные телефоны ({mb} МБ)","names":{"ios":"iPhone и iPad"},"notes":{"android":"Android 8 или новее. Большинству телефонов нужен 64-битный файл. Удалённая локальная манга 30 дней лежит в корзине, потом настоящие файлы исчезают. Сначала попробуйте на копии.","ios":"64-бит","mac":"Процессоры Apple и Intel","windows":"64-бит, Intel/AMD и ARM","linux":"64-бит, Intel/AMD и ARM"},"error":"Не удалось загрузить список файлов. Обновите страницу, чтобы попробовать ещё раз.","dark":"Включить тёмный режим","light":"Включить светлый режим","signal":{"offline":"Нет подключения. Эта страница работает, но загрузкам придётся подождать.","online":"Подключение восстановлено.","close":"Закрыть"},"viewer":{"previous":"Предыдущая картинка","next":"Следующая картинка","close":"Закрыть","title":"Выберите макет"},"get":{"title":"Скачать Runiyomi {v}","text":"Бесплатно, для Android 8 и новее. Выберите файл для своего телефона.","arm64":["Большинство телефонов","64-бит, {mb} МБ"],"arm32":["Старые или простые телефоны","32-бит, {mb} МБ"],"no":"Не сейчас","scan":"Вы за компьютером? Наведите сюда камеру телефона, чтобы открыть эту страницу на нём.","started":"Загрузка начинается","steps":["Откройте файл, когда он загрузится.","Если Android спросит, разрешите браузеру устанавливать приложения.","Нажмите «Установить», затем «Открыть»."],"done":"Готово","close":"Закрыть","download":"Скачать"}}</script>
+<script type="application/json" id="words">{"version":"Версия {v}","latest":"Последняя версия: {v}","download":"Скачать","download_for":"Скачать для {p}","planned":"В планах","planned_for":"Версия для {p} в планах.","arm64":"Скачать APK, 64-бит ({mb} МБ)","arm32":"Старые 32-битные телефоны ({mb} МБ)","names":{"ios":"iPhone и iPad"},"notes":{"android":"Android 8 или новее. Большинству телефонов нужен 64-битный файл. Удалённая локальная манга 30 дней лежит в корзине, потом настоящие файлы исчезают. Сначала попробуйте на копии.","ios":"64-бит","mac":"Процессоры Apple и Intel","windows":"64-бит, Intel/AMD и ARM","linux":"64-бит, Intel/AMD и ARM"},"error":"Не удалось загрузить список файлов. Обновите страницу, чтобы попробовать ещё раз.","dark":"Включить тёмный режим","light":"Включить светлый режим","signal":{"offline":"Нет подключения. Эта страница работает, но загрузкам придётся подождать.","online":"Подключение восстановлено.","close":"Закрыть"},"viewer":{"previous":"Предыдущая картинка","next":"Следующая картинка","close":"Закрыть","title":"Выберите макет"},"get":{"title":"Скачать Runiyomi {v}","text":"Бесплатно, для Android 8 и новее. Выберите файл для своего телефона.","arm64":["Большинство телефонов","64-бит, {mb} МБ"],"arm32":["Старые или простые телефоны","32-бит, {mb} МБ"],"no":"Не сейчас","scan":"Вы за компьютером? Наведите сюда камеру телефона, чтобы открыть эту страницу на нём.","started":"Загрузка начинается","steps":["Откройте файл, когда он загрузится.","Если Android спросит, разрешите браузеру устанавливать приложения.","Нажмите «Установить», затем «Открыть»."],"done":"Готово","close":"Закрыть","download":"Скачать"}}</script>
 <link rel="modulepreload" href="/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="/arrive.js" fetchpriority="low">
 <link rel="modulepreload" href="/cube.js" fetchpriority="low">
@@ -45,6 +45,7 @@
 <link rel="modulepreload" href="/get.js" fetchpriority="low">
 <link rel="modulepreload" href="/hero.js" fetchpriority="low">
 <link rel="modulepreload" href="/signal.js" fetchpriority="low">
+<link rel="modulepreload" href="/stage.js" fetchpriority="low">
 <link rel="modulepreload" href="/viewer.js" fetchpriority="low">
 <script src="/app.js" type="module"></script>
 </head>
@@ -63,7 +64,7 @@
       <h1>Знакомая читалка манги, только лучше</h1>
       <p>Бесплатная читалка манги с открытым кодом для Android 8 и новее, на основе Mihon и Tachiyomi.</p>
       <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>Скачать</a></div>
-      <p class="note" id="early">Runiyomi пока в ранней тестовой версии.</p>
+      <p class="note" id="current">Версия 0.19.0</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="Повернуть куб"></button>
   </main>
@@ -74,14 +75,17 @@
     <li>Runiyomi Originals: манга, которую авторы публикуют здесь сами. Она в разделе «Поисковик», устанавливать ничего не нужно</li>
     <li>Вы автор на Runiyomi? Добавляйте мангу и главы прямо в приложении: «Больше» → «Опубликуйте свою мангу». Отправка продолжается, пока вы заняты другим</li>
     <li>С чем-то из неё что-то не так? Выберите в меню «Пожаловаться на мангу». Никто не увидит, кто отправил жалобу</li>
-    <li>Теперь Android спрашивает вас и перед каждым обновлением расширения, как и при его установке. Если в настройках вы выбрали другой установщик, он останется</li>
   </ul>
+  <details class="older"><summary>Показать всё новое</summary>
+  <ul class="plain">
+    <li>Теперь Android спрашивает вас и перед каждым обновлением расширения, как и при его установке. Если в настройках вы выбрали другой установщик, он останется</li>
+  </ul></details>
 </section>
 <section class="wrap" id="features">
   <h2>Уже в приложении</h2>
-  <p class="lead">С первой минуты всё как в Tachiyomi и Mihon. Всё, что умеют они, здесь есть, а вот что мы добавили или изменили.</p>
+  <p class="lead">С первой минуты всё как в Tachiyomi и Mihon. Всё, что умеют они, здесь есть, а вот что здесь добавлено или изменено.</p>
   <div class="grid acts">
-    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>Перевод прямо при чтении</h3><p>Одно касание — и слова на странице становятся на вашем языке, на тех же местах. Бесплатно на телефоне с небольшим дополнением или с вашим ключом ИИ.</p></div></article>
+    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>Перевод прямо при чтении <span class="beta" role="img" aria-label="Beta"><span><i>BETA</i><i>ベータ</i><i>베타</i><i>БЕТА</i></span></span></h3><p>Одно касание — и слова на странице становятся на вашем языке, на тех же местах. Бесплатно на телефоне с небольшим дополнением или с вашим ключом ИИ.</p></div></article>
     <article class="files"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/></svg><div><h3>Ваши файлы под контролем</h3><p>Читайте из любого числа папок, а CBZ, ZIP, CBR, 7Z и EPUB — без распаковки. Переименовывайте, преобразуйте, объединяйте и переставляйте главы, удаляйте отдельные страницы.</p></div></article>
     <article class="trash"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g></svg><div><h3>Корзина, которая возвращает</h3><p>Удалённые манга, главы и страницы ждут 30 дней, прежде чем исчезнут настоящие файлы. Отмените сразу или восстановите позже вместе с прогрессом.</p></div></article>
     <article class="video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/></svg><div><h3>Видео как серии</h3><p>Смотрите видео из «Загрузок» или любой подключённой папки. Собственный плеер со списком серий, субтитрами и жестами для громкости и яркости.</p></div></article>
@@ -117,15 +121,25 @@
   </div>
   <p class="note credits">На картинках: <cite>Give My Regards to Black Jack</cite>, автор Сюхо Сато; <cite>Pepper&amp;Carrot</cite>, автор <a href="https://www.peppercarrot.com">David Revoy</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, обрезано); <cite>Caminandes</cite>, Blender Foundation (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, обрезано); и классика: <cite>«Малыш Немо»</cite>, <cite>«Манга Хокусая»</cite> и <cite>«Тагосаку и Мокубэ»</cite>. В приложение они не входят.</p>
 </section>
+<section class="wrap" id="transight">
+  <img src="/brand/rubiks/transight.webp" width="96" height="96" loading="lazy" alt="">
+  <div>
+    <h2>Перевод от Transight</h2>
+    <p class="lead">Перевод в Runiyomi работает на Transight — это ещё одно моё приложение. Runiyomi берёт из него только ту часть, которая читает мангу. Полная версия переводит ещё и тексты, документы и речь, на телефоне и на компьютере.</p>
+    <p class="by">Rubiks</p>
+  </div>
+  <a class="button" href="https://transight.rubiks.website">Посмотреть Transight</a>
+</section>
 <section class="wrap" id="planned">
   <h2>Что дальше</h2>
   <ul class="plain">
-    <li>Runiyomi на компьютерах и iPhone, когда в приложении для Android будет всё нужное</li>
+    <li>Runiyomi для iPhone, iPad, Mac, Windows и Linux</li>
+    <li>Исправления проблем, о которых вы сообщаете, и обновления безопасности, когда они нужны</li>
   </ul>
 </section>
 <section class="wrap" id="downloads">
   <h2>Загрузки</h2>
-  <p class="lead" id="version">Runiyomi пока в ранней тестовой версии.</p>
+  <p class="lead" id="version">Последняя версия: 0.19.0</p>
   <ul id="platforms"></ul>
   <noscript><p><a href="/downloads/runiyomi-0.19.0-arm64.apk">Скачать APK, 64-бит (22.0 МБ)</a></p><p><a href="/downloads/runiyomi-0.19.0-arm32.apk">Старые 32-битные телефоны (21.6 МБ)</a></p></noscript>
 </section>
@@ -140,9 +154,9 @@
     <details class="ask" name="ask"><summary><h3>На каких языках работает Runiyomi?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Английский, испанский, португальский, французский, немецкий, индонезийский, русский, арабский, японский, корейский и китайский. Язык выбирают при первом запуске, и язык телефона уже отмечен. Позже его можно сменить так: Настройки, Язык приложения.</p></details>
     <details class="ask" name="ask"><summary><h3>Как установить APK?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Скачайте файл на телефон, откройте его и разрешите браузеру устанавливать приложения, когда Android спросит. Android может предупредить вас, потому что приложение не из Google Play. Новые версии предлагаются в самом приложении.</p></details>
     <details class="ask" name="ask"><summary><h3>Сколько это стоит?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Нисколько, и рекламы нет. Код открыт на GitHub, его может прочитать каждый.</p></details>
-    <details class="ask" name="ask"><summary><h3>Знает ли Runiyomi, что я читаю?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Без аккаунта нет: нам ничего не отправляется о том, что вы читаете. Если вы войдёте, библиотека сохранится, чтобы быть общей на ваших телефонах. Что именно сохраняется, написано на странице о конфиденциальности. Для всех мы считаем загрузки приложения: версию, файл, страну и то, был ли это телефон, планшет или компьютер. Каждое устройство считается один раз, по случайному числу, новому для каждой версии. Если вы оцените макет, мы также получим оценку, версию приложения и случайное число. Имена и IP-адреса не сохраняются.</p></details>
+    <details class="ask" name="ask"><summary><h3>Знает ли Runiyomi, что я читаю?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Без аккаунта нет: мне ничего не отправляется о том, что вы читаете. Если вы войдёте, библиотека сохранится, чтобы быть общей на ваших телефонах. Что именно сохраняется, написано на странице о конфиденциальности. Для всех я считаю загрузки приложения: версию, файл, страну и то, был ли это телефон, планшет или компьютер. Каждое устройство считается один раз, по случайному числу, новому для каждой версии. Если вы оцените макет, я также получу оценку, версию приложения и случайное число. Имена и IP-адреса не сохраняются.</p></details>
   </div>
-  <p class="lead report">Что-то не работает? <a href="https://rubiks.website/contact?app=runiyomi">Сообщить о проблеме</a></p>
+  <p class="lead report">Что-то не работает? <a href="/ru/report/">Сообщить о проблеме</a></p>
 </section>
 <section class="wrap" id="source">
   <h2>Исходный код</h2>
@@ -150,7 +164,7 @@
 </section>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ru/privacy/">Конфиденциальность</a><a href="/ru/terms/">Условия использования</a><a href="/ru/account/" data-in="Аккаунт">Войти</a><a href="/ru/authors/">Опубликуйте свою мангу</a><a href="/ru/originals/">Runiyomi Originals</a><a href="/ru/donate/">Поддержать Runiyomi</a><a href="https://rubiks.website/contact?app=runiyomi">Сообщить о проблеме</a><a href="https://github.com/rubiks001/runiyomi">Исходный код</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ru/privacy/">Конфиденциальность</a><a href="/ru/terms/">Условия использования</a><a href="/ru/account/" data-in="Аккаунт">Войти</a><a href="/ru/authors/">Опубликуйте свою мангу</a><a href="/ru/originals/">Runiyomi Originals</a><a href="/ru/donate/">Поддержать Runiyomi</a><a href="/ru/report/">Сообщить о проблеме</a><a href="https://github.com/rubiks001/runiyomi">Исходный код</a></div>
     <p>Runiyomi Originals публикуют сами авторы. Другую мангу и расширения Runiyomi не размещает. Магазина расширений в комплекте нет, а те, что добавляют пользователи, ведут другие люди. Runiyomi основан на <a href="https://github.com/mihonapp/mihon">Mihon</a>, но команда Mihon к нему не причастна.</p>
     <p class="maker"><a href="https://rubiks.website"><span class="maker-logo"></span>MADE BY RUBIKS</a></p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

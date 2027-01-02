@@ -49,8 +49,7 @@ export function setUpViewer(words) {
       go(current + step);
     });
     dialog.addEventListener("close", () => {
-      shots[current].scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
-      shots[current].focus({ preventScroll: true });
+      shots[current].dispatchEvent(new Event("seen", { bubbles: true }));
     });
     const seen = new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.isIntersecting) show(slides.indexOf(entry.target));
@@ -80,7 +79,7 @@ export function setUpViewer(words) {
     if (calm.matches) return;
     // It grows out of the small one
     const picture = slides[index].firstChild, to = picture.getBoundingClientRect();
-    if (!to.width) return;
+    if (!to.width || !from.width) return;
     const x = from.left + from.width / 2 - to.left - to.width / 2, y = from.top + from.height / 2 - to.top - to.height / 2;
     picture.animate([{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: "none" }],
       { duration: 380, easing: "cubic-bezier(.2, 1.1, .4, 1)" });

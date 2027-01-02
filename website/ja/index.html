@@ -37,7 +37,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"バージョン{v}（初期テスト版）","latest":"最新バージョン：{v}（初期テスト版）","download":"ダウンロード","download_for":"{p}版をダウンロード","planned":"予定","planned_for":"{p}版は予定しています。","arm64":"APKをダウンロード、64ビット（{mb} MB）","arm32":"古い32ビットのスマートフォン用（{mb} MB）","names":{"ios":"iPhoneとiPad"},"notes":{"android":"Android 8以降。ほとんどのスマートフォンでは64ビットのファイルを使います。削除したローカルの漫画は30日間ゴミ箱に入り、その後は実際のファイルが消えます。まずはコピーで試してください。","ios":"64ビット","mac":"AppleシリコンとIntel","windows":"64ビット、Intel/AMDとARM","linux":"64ビット、Intel/AMDとARM"},"error":"ダウンロードの一覧を読み込めませんでした。ページを再読み込みしてください。","dark":"ダークモードに切り替え","light":"ライトモードに切り替え","signal":{"offline":"オフラインです。このページは引き続き使えますが、ダウンロードはお待ちください。","online":"オンラインに戻りました。","close":"閉じる"},"viewer":{"previous":"前の画像","next":"次の画像","close":"閉じる","title":"レイアウトを選ぶ"},"get":{"title":"Runiyomi {v}を入手","text":"無料。Android 8以降に対応。お使いのスマートフォンに合うファイルを選んでください。","arm64":["ほとんどの機種","64ビット、{mb} MB"],"arm32":["古い機種や低価格の機種","32ビット、{mb} MB"],"no":"今はしない","scan":"パソコンで見ていますか？スマートフォンのカメラをここに向けると、このページが開きます。","started":"ダウンロードを開始します","steps":["完了したらファイルを開きます。","Androidにたずねられたら、ブラウザーからのインストールを許可します。","「インストール」、続けて「開く」をタップします。"],"done":"完了","close":"閉じる","download":"ダウンロード"}}</script>
+<script type="application/json" id="words">{"version":"バージョン{v}","latest":"最新バージョン：{v}","download":"ダウンロード","download_for":"{p}版をダウンロード","planned":"予定","planned_for":"{p}版は予定しています。","arm64":"APKをダウンロード、64ビット（{mb} MB）","arm32":"古い32ビットのスマートフォン用（{mb} MB）","names":{"ios":"iPhoneとiPad"},"notes":{"android":"Android 8以降。ほとんどのスマートフォンでは64ビットのファイルを使います。削除したローカルの漫画は30日間ゴミ箱に入り、その後は実際のファイルが消えます。まずはコピーで試してください。","ios":"64ビット","mac":"AppleシリコンとIntel","windows":"64ビット、Intel/AMDとARM","linux":"64ビット、Intel/AMDとARM"},"error":"ダウンロードの一覧を読み込めませんでした。ページを再読み込みしてください。","dark":"ダークモードに切り替え","light":"ライトモードに切り替え","signal":{"offline":"オフラインです。このページは引き続き使えますが、ダウンロードはお待ちください。","online":"オンラインに戻りました。","close":"閉じる"},"viewer":{"previous":"前の画像","next":"次の画像","close":"閉じる","title":"レイアウトを選ぶ"},"get":{"title":"Runiyomi {v}を入手","text":"無料。Android 8以降に対応。お使いのスマートフォンに合うファイルを選んでください。","arm64":["ほとんどの機種","64ビット、{mb} MB"],"arm32":["古い機種や低価格の機種","32ビット、{mb} MB"],"no":"今はしない","scan":"パソコンで見ていますか？スマートフォンのカメラをここに向けると、このページが開きます。","started":"ダウンロードを開始します","steps":["完了したらファイルを開きます。","Androidにたずねられたら、ブラウザーからのインストールを許可します。","「インストール」、続けて「開く」をタップします。"],"done":"完了","close":"閉じる","download":"ダウンロード"}}</script>
 <link rel="modulepreload" href="/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="/arrive.js" fetchpriority="low">
 <link rel="modulepreload" href="/cube.js" fetchpriority="low">
@@ -45,6 +45,7 @@
 <link rel="modulepreload" href="/get.js" fetchpriority="low">
 <link rel="modulepreload" href="/hero.js" fetchpriority="low">
 <link rel="modulepreload" href="/signal.js" fetchpriority="low">
+<link rel="modulepreload" href="/stage.js" fetchpriority="low">
 <link rel="modulepreload" href="/viewer.js" fetchpriority="low">
 <script src="/app.js" type="module"></script>
 </head>
@@ -63,7 +64,7 @@
       <h1>使い慣れた漫画リーダーが、さらに便利に</h1>
       <p>MihonとTachiyomiをベースにした、Android 8以降向けの無料でオープンソースの漫画リーダーです。</p>
       <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>ダウンロード</a></div>
-      <p class="note" id="early">Runiyomiは初期テスト版です。</p>
+      <p class="note" id="current">バージョン0.19.0</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="キューブを回す"></button>
   </main>
@@ -74,14 +75,17 @@
     <li>Runiyomi Originals：作者自身がここで公開している漫画です。「ブラウズ」にあり、インストールは不要です</li>
     <li>Runiyomiの作者の方は、「その他」→「あなたの漫画を公開」から、アプリで漫画や章を追加できます。ほかのことをしている間も送信は続きます</li>
     <li>問題のある漫画を見つけたら、メニューの「この漫画を報告」を選んでください。誰が送ったかは誰にも見えません</li>
-    <li>拡張機能を更新するときも、インストール時と同じようにAndroidが毎回確認するようになりました。設定で別のインストーラーを選んでいる場合は、そのまま変わりません</li>
   </ul>
+  <details class="older"><summary>新しい点をすべて見る</summary>
+  <ul class="plain">
+    <li>拡張機能を更新するときも、インストール時と同じようにAndroidが毎回確認するようになりました。設定で別のインストーラーを選んでいる場合は、そのまま変わりません</li>
+  </ul></details>
 </section>
 <section class="wrap" id="features">
   <h2>今すぐ使える機能</h2>
   <p class="lead">最初からTachiyomiやMihonと同じ感覚で使えます。どちらの機能もすべてそろっていて、ここで紹介するのは追加や変更をした部分です。</p>
   <div class="grid acts">
-    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>読みながら翻訳</h3><p>一度タップするだけで、ページの言葉がその場であなたの言語に変わります。小さなアドオンを入れればスマートフォンだけで無料。ご自身のAIキーも使えます。</p></div></article>
+    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>読みながら翻訳 <span class="beta" role="img" aria-label="Beta"><span><i>BETA</i><i>ベータ</i><i>베타</i><i>БЕТА</i></span></span></h3><p>一度タップするだけで、ページの言葉がその場であなたの言語に変わります。小さなアドオンを入れればスマートフォンだけで無料。ご自身のAIキーも使えます。</p></div></article>
     <article class="files"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/></svg><div><h3>自分のファイルを自由に</h3><p>フォルダーはいくつでも追加でき、CBZ、ZIP、CBR、7Z、EPUBは展開せずに読めます。話の名前変更、変換、結合、並べ替えや、1ページだけの削除もできます。</p></div></article>
     <article class="trash"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g></svg><div><h3>元に戻せるゴミ箱</h3><p>削除した漫画、話、ページは、実際のファイルが消えるまで30日間残ります。すぐに取り消すことも、あとで読書の進み具合ごと復元することもできます。</p></div></article>
     <article class="video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/></svg><div><h3>動画はエピソードとして</h3><p>「ダウンロード」や追加したフォルダーの動画を再生できます。エピソード一覧、字幕、スワイプでの音量と明るさ調整を備えた専用プレーヤーです。</p></div></article>
@@ -117,15 +121,25 @@
   </div>
   <p class="note credits">画像の作品：佐藤秀峰 <cite>『ブラックジャックによろしく』</cite>、<a href="https://www.peppercarrot.com">David Revoy</a> <cite>『ペッパー＆キャロット』</cite>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、切り抜き）、Blender Foundation <cite>『Caminandes』</cite>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>、切り抜き）、そして古典の <cite>『リトル・ニモ』</cite>、<cite>『北斎漫画』</cite>、<cite>『田吾作と杢兵衛の東京見物』</cite>。いずれもアプリには含まれていません。</p>
 </section>
+<section class="wrap" id="transight">
+  <img src="/brand/rubiks/transight.webp" width="96" height="96" loading="lazy" alt="">
+  <div>
+    <h2>翻訳はTransight</h2>
+    <p class="lead">Runiyomiの翻訳には、同じく私が作ったアプリTransightを使っています。Runiyomiで使うのは漫画を読み取る部分だけです。本体のアプリでは、文章、書類、話し声も、スマートフォンとパソコンで翻訳できます。</p>
+    <p class="by">Rubiks</p>
+  </div>
+  <a class="button" href="https://transight.rubiks.website">Transightを見る</a>
+</section>
 <section class="wrap" id="planned">
   <h2>これからの予定</h2>
   <ul class="plain">
-    <li>パソコン版とiPhone版。Android版に必要な機能がそろってから</li>
+    <li>iPhone、iPad、Mac、Windows、Linux版のRuniyomi</li>
+    <li>ご報告いただいた不具合の修正と、必要に応じたセキュリティ更新</li>
   </ul>
 </section>
 <section class="wrap" id="downloads">
   <h2>ダウンロード</h2>
-  <p class="lead" id="version">Runiyomiは初期テスト版です。</p>
+  <p class="lead" id="version">最新バージョン：0.19.0</p>
   <ul id="platforms"></ul>
   <noscript><p><a href="/downloads/runiyomi-0.19.0-arm64.apk">APKをダウンロード、64ビット（22.0 MB）</a></p><p><a href="/downloads/runiyomi-0.19.0-arm32.apk">古い32ビットのスマートフォン用（21.6 MB）</a></p></noscript>
 </section>
@@ -140,9 +154,9 @@
     <details class="ask" name="ask"><summary><h3>Runiyomiはどの言語に対応していますか？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>英語、スペイン語、ポルトガル語、フランス語、ドイツ語、インドネシア語、ロシア語、アラビア語、日本語、韓国語、中国語に対応しています。アプリを初めて開いたときに選びます。スマートフォンの言語が最初から選ばれていて、あとから「設定」にある「アプリ言語」で変更できます。</p></details>
     <details class="ask" name="ask"><summary><h3>APKのインストール方法は？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>スマートフォンでダウンロードして開き、Androidにたずねられたら、ブラウザーからのアプリのインストールを許可してください。Google Playのアプリではないため、警告が出ることがあります。新しいバージョンはアプリ内でお知らせします。</p></details>
     <details class="ask" name="ask"><summary><h3>料金はかかりますか？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>無料で、広告もありません。コードはGitHubで誰でも読めます。</p></details>
-    <details class="ask" name="ask"><summary><h3>Runiyomiは私が何を読んでいるか知っていますか？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>アカウントがなければ、読んだものが私たちに送られることはありません。ログインすると、複数のスマートフォンで共有できるようにライブラリが保存されます。保存される内容はプライバシーのページに書いてあります。すべての方について数えているのはアプリのダウンロードで、バージョン、ファイル、国、スマートフォン・タブレット・パソコンの別です。バージョンごとに変わるランダムな番号を使い、1台につき1回だけ数えます。レイアウトを評価した場合は、その評価、アプリのバージョン、ランダムな番号も送られます。名前やIPアドレスは保存しません。</p></details>
+    <details class="ask" name="ask"><summary><h3>Runiyomiは私が何を読んでいるか知っていますか？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>アカウントがなければ、読んだものが私に送られることはありません。ログインすると、複数のスマートフォンで共有できるようにライブラリが保存されます。保存される内容はプライバシーのページに書いてあります。すべての方について数えているのはアプリのダウンロードで、バージョン、ファイル、国、スマートフォン・タブレット・パソコンの別です。バージョンごとに変わるランダムな番号を使い、1台につき1回だけ数えます。レイアウトを評価した場合は、その評価、アプリのバージョン、ランダムな番号も送られます。名前やIPアドレスは保存しません。</p></details>
   </div>
-  <p class="lead report">うまく動かないときは <a href="https://rubiks.website/contact?app=runiyomi">問題を報告</a></p>
+  <p class="lead report">うまく動かないときは <a href="/ja/report/">問題を報告</a></p>
 </section>
 <section class="wrap" id="source">
   <h2>ソースコード</h2>
@@ -150,7 +164,7 @@
 </section>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ja/privacy/">プライバシー</a><a href="/ja/terms/">利用規約</a><a href="/ja/account/" data-in="アカウント">ログイン</a><a href="/ja/authors/">あなたの漫画を公開</a><a href="/ja/originals/">Runiyomi Originals</a><a href="/ja/donate/">Runiyomiを支援する</a><a href="https://rubiks.website/contact?app=runiyomi">問題を報告</a><a href="https://github.com/rubiks001/runiyomi">ソースコード</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/ja/privacy/">プライバシー</a><a href="/ja/terms/">利用規約</a><a href="/ja/account/" data-in="アカウント">ログイン</a><a href="/ja/authors/">あなたの漫画を公開</a><a href="/ja/originals/">Runiyomi Originals</a><a href="/ja/donate/">Runiyomiを支援する</a><a href="/ja/report/">問題を報告</a><a href="https://github.com/rubiks001/runiyomi">ソースコード</a></div>
     <p>Runiyomi Originalsは作者自身が公開している作品です。それ以外の漫画や拡張機能は、Runiyomiではホストしていません。拡張機能ストアは含まれておらず、追加するストアはほかの人が運営しています。<a href="https://github.com/mihonapp/mihon">Mihon</a>をベースにしていますが、Mihonのチームが運営しているものではありません。</p>
     <p class="maker"><a href="https://rubiks.website"><span class="maker-logo"></span>MADE BY RUBIKS</a></p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

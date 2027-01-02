@@ -5,19 +5,32 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import java.io.IOException
+import java.util.UUID
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.BugReport
+import runiyomi.account.AccountRefusal
+import runiyomi.account.ErrorText
+import runiyomi.problem.ProblemKind
+import runiyomi.problem.Problems
+import runiyomi.problem.problemError
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -31,20 +44,45 @@ fun CrashScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
+    val mark = rememberSaveable { UUID.randomUUID().toString() }
+    var isSent by rememberSaveable { mutableStateOf(false) }
+    var isBusy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<StringResource?>(null) }
+
+    fun send() {
+        val log = exception?.message ?: exception.toString()
+        isBusy = true
+        error = null
+        scope.launch {
+            try {
+                context.appGraph.problems.tell(mark, ProblemKind.CRASH, log.lineSequence().first().take(500).padEnd(Problems.SHORTEST, '.'), log = log.take(Problems.LOG))
+                isSent = true
+            } catch (e: AccountRefusal) {
+                error = problemError(e.reason)
+            } catch (_: IOException) {
+                error = problemError("offline")
+            } finally {
+                isBusy = false
+            }
+        }
+    }
 
     InfoScreen(
         icon = MaterialSymbols.Rounded.BugReport,
         headingText = stringResource(MR.strings.crash_screen_title),
         subtitleText = stringResource(MR.strings.crash_screen_description, stringResource(MR.strings.app_name)),
-        acceptText = stringResource(MR.strings.pref_dump_crash_logs),
-        onAcceptClick = {
-            scope.launch {
-                crashLogUtil.dumpLogs(exception)
-            }
-        },
+        acceptText = stringResource(if (isSent) MR.strings.problem_sent else MR.strings.problem_send_crash),
+        canAccept = !isSent && !isBusy,
+        onAcceptClick = ::send,
         rejectText = stringResource(MR.strings.crash_screen_restart_application),
         onRejectClick = onRestartClick,
+        rejectAction = {
+            OutlinedButton(onClick = { scope.launch { crashLogUtil.dumpLogs(exception) } }, modifier = Modifier.weight(1f)) {
+                Text(stringResource(MR.strings.pref_dump_crash_logs))
+            }
+        },
     ) {
+        ErrorText(error)
         Box(
             modifier = Modifier
                 .padding(vertical = MaterialTheme.padding.small)

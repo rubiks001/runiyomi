@@ -1,6 +1,9 @@
 // Messages from admins to everyone who uses the app.
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { LOOKS, READY } from "../../website/message-words.js";
+import { LANGUAGES } from "../worker.js";
 import { DAY, HOUR, start } from "./server.js";
 
 const BOSS = "boss@example.com", SITE = { Origin: "https://runiyomi.rubiks.website" };
@@ -66,6 +69,23 @@ describe("a message", () => {
     assert.equal(s.count("messages"), 0);
   });
 
+  test("can have a look of its own, which older versions of the app just don't know", async () => {
+    const { s, send, see, shown } = await open();
+    await send("message", { ...HELLO, look: "newyear" });
+    assert.deepEqual(await shown("de"), [{ id: 1, title: "Hallo", text: "Wir waren kurz weg.", link: null, look: "newyear" }]);
+    const [one] = (await see("messages")).messages;
+    assert.equal(one.look, "newyear");
+    assert.deepEqual(one.words, HELLO.words);
+    for (const look of ["nonsense", 5, null, {}]) assert.deepEqual(await reason(await send("message", { ...HELLO, look })), [400, "look"], String(look));
+    assert.equal(s.count("messages"), 1);
+  });
+
+  test("is plain when nobody chose a look", async () => {
+    const { send, see } = await open();
+    await send("message", { ...HELLO, look: "plain" });
+    assert.equal((await see("messages")).messages[0].look, "plain");
+  });
+
   test("isn't one of many at the same time", async () => {
     const { send, shown } = await open();
     for (let i = 0; i < 5; i++) assert.equal((await send("message", HELLO)).status, 204);
@@ -89,4 +109,21 @@ test("an admin needs the right for it, which a new one doesn't have", async () =
 test("the app is told when to ask again, so that the website is never asked too often", async () => {
   const { s } = await open(), { again } = await (await s.call("/api/today")).json();
   assert.ok(again >= 600 && again <= 3600);
+});
+
+describe("the ready messages", () => {
+  test("can all be sent as they are, in every language", async () => {
+    const { s, send } = await open();
+    for (const { name, look, words } of READY) {
+      assert.deepEqual(Object.keys(words).sort(), [...LANGUAGES].sort(), name);
+      assert.ok(LOOKS.some(([id]) => id === look), name);
+      assert.equal((await send("message", { ...HELLO, words, look })).status, 204, name);
+    }
+    assert.equal(s.count("messages"), READY.length);
+  });
+
+  test("are the same in the app", () => {
+    const app = JSON.parse(readFileSync(new URL("../../android/app/src/main/assets/desk/messages.json", import.meta.url), "utf8"));
+    assert.deepEqual(app, { looks: LOOKS.map(([id, name]) => ({ id, name })), ready: READY });
+  });
 });

@@ -18,10 +18,9 @@
   "h1": "O leitor de mangá que você conhece, melhorado",
   "intro": "Um leitor de mangá gratuito e de código aberto para Android 8 ou superior, baseado no Mihon e no Tachiyomi.",
   "download": "Baixar",
-  "early": "O Runiyomi é uma versão de teste inicial.",
   "new": "Novidades da {v}",
   "features_title": "Já no aplicativo",
-  "features_lead": "Parece o Tachiyomi e o Mihon desde o começo. Tudo o que eles fazem está aqui, e estas são as partes que adicionamos ou mudamos.",
+  "features_lead": "Parece o Tachiyomi e o Mihon desde o começo. Tudo o que eles fazem está aqui, e estas são as partes que adicionei ou mudei.",
   "features": [
     [
       "Traduza enquanto lê",
@@ -102,7 +101,8 @@
   "credits": "Nas imagens: {bj} de Shuho Sato, {pc} de {revoy} ({cc4}, cortado), {cam} da Blender Foundation ({cc3}, cortado) e os clássicos {nemo}, {hok} e {tago}. Nenhum deles vem com o aplicativo.",
   "planned_title": "O que vem a seguir",
   "planned": [
-    "Runiyomi em computadores e iPhone, quando o aplicativo para Android tiver tudo o que precisa"
+    "Runiyomi no iPhone, iPad, Mac, Windows e Linux",
+    "Correções para os problemas que você relata, e atualizações de segurança sempre que for preciso"
   ],
   "downloads_title": "Downloads",
   "questions_title": "Perguntas",
@@ -141,19 +141,37 @@
     ],
     [
       "O Runiyomi sabe o que eu leio?",
-      "Sem uma conta, não: nada do que você lê é enviado para nós. Se você entrar, sua biblioteca é salva para que seus celulares a compartilhem, e a página de privacidade diz exatamente o quê. De todos, contamos os downloads do app: a versão, o arquivo, o país e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebemos a avaliação, a versão do app e um número aleatório. Não guardamos nomes nem endereços IP."
+      "Sem uma conta, não: nada do que você lê é enviado para mim. Se você entrar, sua biblioteca é salva para que seus celulares a compartilhem, e a página de privacidade diz exatamente o quê. De todos, conto os downloads do app: a versão, o arquivo, o país e se foi um celular, tablet ou computador. Cada aparelho conta uma vez, com um número aleatório que muda a cada versão. Se você avaliar um layout, também recebo a avaliação, a versão do app e um número aleatório. Não guardo nomes nem endereços IP."
     ]
   ],
   "source_title": "Código-fonte",
   "source": "Leia ou modifique no {github}. O Runiyomi usa a licença Apache 2.0.",
-  "report": [
-    "Algo não funciona?",
-    "Relate um problema"
-  ],
+  "report": {
+    "title": "Relatar um problema | Runiyomi",
+    "ask": "Algo não funciona?",
+    "h1": "Relate um problema",
+    "intro": "O jeito mais rápido é no próprio app. Chega direto a mim, e você verá lá quando estiver corrigido.",
+    "contact": "formulário de contato",
+    "open": "Relatar no app",
+    "parts": [
+      [
+        "No app",
+        "Abra Mais → Relatar um problema, escolha o assunto e escreva o que aconteceu. Não precisa de conta."
+      ],
+      [
+        "Se você não consegue instalar ou abrir o app",
+        "Então escreva para mim pelo {contact}. Diga qual celular você tem e o que ele mostra."
+      ],
+      [
+        "O que me ajuda",
+        "O que você fez, o que esperava e o que aconteceu no lugar. Se acontece toda vez, diga também."
+      ]
+    ]
+  },
   "disclaimer": "Os Runiyomi Originals são publicados pelos próprios autores. O Runiyomi não hospeda nenhum outro mangá nem extensões. Nenhuma loja de extensões vem incluída, e as que são adicionadas são mantidas por outras pessoas. O Runiyomi é baseado no {mihon} e não é mantido pela equipe do Mihon.",
   "js": {
-    "version": "Versão {v}, uma versão de teste inicial.",
-    "latest": "Versão mais recente: {v}, uma versão de teste inicial.",
+    "version": "Versão {v}",
+    "latest": "Versão mais recente: {v}",
     "download": "Baixar",
     "download_for": "Baixar para {p}",
     "planned": "Planejado",
@@ -232,11 +250,11 @@
   "privacy": {
     "title": "Privacidade | Runiyomi",
     "h1": "Privacidade",
-    "intro": "Você pode usar o Runiyomi sem nos contar nada. Entrar é só para quem quer a biblioteca em mais de um celular. Autores têm uma conta própria.",
+    "intro": "Você pode usar o Runiyomi sem me contar nada. Entrar é só para quem quer a biblioteca em mais de um celular. Autores têm uma conta própria.",
     "parts": [
       [
         "Sem conta",
-        "Sua biblioteca, seu histórico e suas configurações ficam no seu celular. Nada sobre o que você lê é enviado para nós. A exceção é o Runiyomi Originals, como explicado abaixo."
+        "Sua biblioteca, seu histórico e suas configurações ficam no seu celular. Nada sobre o que você lê é enviado para mim. A exceção é o Runiyomi Originals, como explicado abaixo."
       ],
       [
         "O que uma conta salva",
@@ -248,7 +266,7 @@
       ],
       [
         "Como você entra",
-        "Com o Google recebemos apenas o número da sua conta, não seu nome nem seu e-mail. Com e-mail, usamos seu endereço só para enviar o código e, depois de entrar, uma mensagem com a hora, o dispositivo e o local aproximado, para você perceber se não foi você. Quem envia é o serviço de e-mail Resend, que mantém por um tempo seu próprio registro dos e-mails enviados. Não guardamos o dispositivo nem o local, e do seu endereço só uma forma embaralhada, suficiente para reconhecer você. Com sua conta, guardamos quais termos você aceitou e quando."
+        "Com o Google recebo apenas o número da sua conta, não seu nome nem seu e-mail. Com e-mail, uso seu endereço só para enviar o código e, depois de entrar, uma mensagem com a hora, o dispositivo e o local aproximado, para você perceber se não foi você. Quem envia é o serviço de e-mail Resend, que mantém por um tempo seu próprio registro dos e-mails enviados. Não guardo o dispositivo nem o local, e do seu endereço só uma forma embaralhada, suficiente para reconhecer você. Com sua conta, guardo quais termos você aceitou e quando."
       ],
       [
         "Quem pode ver",
@@ -260,27 +278,31 @@
       ],
       [
         "Proteção contra abuso",
-        "Para que ninguém sobrecarregue o serviço, contamos as entradas por endereço de internet. O endereço é embaralhado, e a contagem some no dia seguinte."
+        "Para que ninguém sobrecarregue o serviço, conto as entradas por endereço de internet. O endereço é embaralhado, e a contagem some no dia seguinte."
       ],
       [
         "O que mais é enviado",
-        "Contamos os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações ou mensagens para todos. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias. Se você responder a uma pergunta no app, guardamos a resposta com o idioma e a versão do app, sem nada sobre você."
+        "Conto os downloads do app, com o país de onde vêm, e, se você avaliar um layout, a avaliação, sem nomes nem endereços. O app pergunta a este site se há atualizações ou mensagens para todos. Seu celular fala diretamente com as fontes e as lojas de extensões, que têm regras próprias. Se você responder a uma pergunta no app, guardo a resposta com o idioma e a versão do app, sem nada sobre você."
       ],
       [
         "Se você lê Runiyomi Originals",
-        "Quando você abre um capítulo ali, contamos mais um leitor. Para ninguém contar duas vezes, guardamos até o dia seguinte uma forma embaralhada do seu endereço de internet. O autor vê só o número. Se você denuncia um mangá, guardamos o motivo e o que você escreve por até 30 dias depois que um administrador cuidar do caso, mas não quem enviou."
+        "Quando você abre um capítulo ali, conto mais um leitor. Para ninguém contar duas vezes, guardo até o dia seguinte uma forma embaralhada do seu endereço de internet. O autor vê só o número. Se você denuncia um mangá, guardo o motivo e o que você escreve por até 30 dias depois que um administrador cuidar do caso, mas não quem enviou."
       ],
       [
         "Se você traduz páginas",
-        "O complemento de tradução funciona no seu celular, e suas páginas não são enviadas a lugar nenhum. Os idiomas são baixados do Google, e o leitor de quadrinhos, de um site da Rubiks. A parte do Google pode informar ao Google como ela funciona e em que tipo de celular, mas não o que você lê. Se você escolher IA, seu celular envia as páginas com a sua própria chave direto para a empresa escolhida, e valem as regras dela. Nós não vemos nem as páginas nem a chave."
+        "O complemento de tradução funciona no seu celular, e suas páginas não são enviadas a lugar nenhum. Os idiomas são baixados do Google, e o leitor de quadrinhos, de um site da Rubiks. A parte do Google pode informar ao Google como ela funciona e em que tipo de celular, mas não o que você lê. Se você escolher IA, seu celular envia as páginas com a sua própria chave direto para a empresa escolhida, e valem as regras dela. Eu não vejo nem as páginas nem a chave."
+      ],
+      [
+        "Se você relatar um problema",
+        "O app me envia o que você escreve, o assunto, as versões do app e do Android, o modelo do celular, o idioma do app e o seu layout, com números aleatórios, para que o app possa mostrar minha resposta e ninguém me encha de relatos. Se você incluir um e-mail, uso só para perguntar sobre o problema. O registro de erros do app só vai junto se você marcar: ele pode conter nomes e endereços do que você abriu. Só eu posso ler tudo isso. É apagado 180 dias depois que o problema é corrigido, e spam depois de 30 dias. Se o próprio serviço cometer um erro, anoto o que falhou, sem nada sobre você."
       ],
       [
         "Se você publica mangá",
-        "A conta de autor é separada da conta de leitura. Quando você pede para publicar, guardamos seu nome artístico, seu link, o que você escreve sobre o seu mangá, seu idioma e seu e-mail, para podermos responder. Só os administradores do Runiyomi veem isso. Os leitores verão seu nome artístico quando você publicar. Contas de autor que nunca foram aceitas são removidas depois de 90 dias sem uso. Se você excluir a sua, tudo isso some na hora. Duas coisas ficam: por um ano, o registro das decisões dos administradores, com seu nome artístico e nossas mensagens para você, e, se recusamos seu pedido ou excluímos você, uma forma embaralhada do seu acesso, para reconhecermos você. Suas capas e páginas ficam guardadas na Cloudflare até você apagá-las."
+        "A conta de autor é separada da conta de leitura. Quando você pede para publicar, guardo seu nome artístico, seu link, o que você escreve sobre o seu mangá, seu idioma e seu e-mail, para que eu possa responder. Só os administradores do Runiyomi veem isso. Os leitores verão seu nome artístico quando você publicar. Contas de autor que nunca foram aceitas são removidas depois de 90 dias sem uso. Se você excluir a sua, tudo isso some na hora. Duas coisas ficam: por um ano, o registro das decisões dos administradores, com seu nome artístico e minhas mensagens para você, e, se recusei seu pedido ou excluí você, uma forma embaralhada do seu acesso, para eu reconhecer você. Suas capas e páginas ficam guardadas na Cloudflare até você apagá-las."
       ],
       [
         "Se você doa",
-        "Você paga no site do serviço que escolher, e valem as regras dele. Nunca vemos os dados do seu cartão. O serviço nos informa quanto você deu e, dependendo dele, seu nome ou e-mail. Só usamos isso para resolver dúvidas sobre a sua doação."
+        "Você paga no site do serviço que escolher, e valem as regras dele. Nunca vejo os dados do seu cartão. O serviço me informa quanto você deu e, dependendo dele, seu nome ou e-mail. Só uso isso para resolver dúvidas sobre a sua doação."
       ],
       [
         "Ver ou excluir",
@@ -297,12 +319,12 @@
     "intro": "As regras para usar o Runiyomi. Em resumo: é grátis, use de forma justa, e você é responsável pelo que abre e publica com ele.",
     "parts": [
       [
-        "Quem somos",
-        "O Runiyomi é um app gratuito e este site, feitos pela Rubiks. “Nós” significa Rubiks. Você pode falar com a gente pelo {contact}."
+        "Quem sou",
+        "O Runiyomi é um app gratuito e este site, feitos pela Rubiks. “Eu” significa Rubiks. Você pode falar comigo pelo {contact}."
       ],
       [
         "Quando estes termos valem",
-        "Você aceita estes termos quando usa o Runiyomi ou cria uma conta. Se não concordar, por favor não use. O que guardamos está na {privacy}."
+        "Você aceita estes termos quando usa o Runiyomi ou cria uma conta. Se não concordar, por favor não use. O que guardo está na {privacy}."
       ],
       [
         "O app",
@@ -314,7 +336,7 @@
       ],
       [
         "Fontes e extensões",
-        "O app mostra o que você adiciona: arquivos do seu celular e fontes que você escolhe. Fontes, extensões e suas lojas são mantidas por outras pessoas. Não hospedamos, verificamos nem controlamos o que elas mostram. Você é responsável por ter o direito de ler ou baixar o que abre, conforme a lei de onde mora. Só os Runiyomi Originals vêm de nós: ali os autores publicam seus próprios mangás, e valem as partes para autores mais abaixo."
+        "O app mostra o que você adiciona: arquivos do seu celular e fontes que você escolhe. Fontes, extensões e suas lojas são mantidas por outras pessoas. Não hospedo, verifico nem controlo o que elas mostram. Você é responsável por ter o direito de ler ou baixar o que abre, conforme a lei de onde mora. Só os Runiyomi Originals vêm de mim: ali os autores publicam seus próprios mangás, e valem as partes para autores mais abaixo."
       ],
       [
         "Sua conta",
@@ -330,19 +352,19 @@
       ],
       [
         "Para autores: sua obra",
-        "Você precisa ter pelo menos 18 anos para publicar. Publique só o que você mesmo fez ou tem permissão para publicar. Tudo continua sendo seu. Você nos permite guardar sua obra, adaptar o tamanho e o formato, e mostrá-la a leitores de qualquer lugar no Runiyomi, sem pagamento e enquanto estiver publicada aqui. Quando você a retira, isso termina. Cópias que leitores já salvaram no celular podem continuar lá."
+        "Você precisa ter pelo menos 18 anos para publicar. Publique só o que você mesmo fez ou tem permissão para publicar. Tudo continua sendo seu. Você me permite guardar sua obra, adaptar o tamanho e o formato, e mostrá-la a leitores de qualquer lugar no Runiyomi, sem pagamento e enquanto estiver publicada aqui. Quando você a retira, isso termina. Cópias que leitores já salvaram no celular podem continuar lá."
       ],
       [
         "Para autores: o que não é permitido",
         "Nada sexual com menores, nem com pessoas reais sem o consentimento delas. Nada ilegal, sem ódio, sem ameaças e sem dados privados de outras pessoas. Marque obras para adultos como 18+ e diga se IA fez parte da arte."
       ],
       [
-        "Para autores: como decidimos",
-        "Confirmamos cada autor e podemos olhar as obras antes e depois da publicação. Podemos recusar, ocultar ou remover uma obra, ou encerrar uma conta de autor, se ela violar estes termos ou a lei. Dizemos o motivo, a menos que a lei proíba, e você pode responder pelo {contact}."
+        "Para autores: como decido",
+        "Confirmo cada autor e posso olhar as obras antes e depois da publicação. Posso recusar, ocultar ou remover uma obra, ou encerrar uma conta de autor, se ela violar estes termos ou a lei. Digo o motivo, a menos que a lei proíba, e você pode responder pelo {contact}."
       ],
       [
         "Denunciar algo",
-        "Algo publicado no Runiyomi usa sua obra sem permissão ou viola estes termos? Conte pelo {contact}: o que é, onde você viu e por quê. Vamos olhar e remover se você tiver razão. O que vem de outras fontes não podemos remover, então escreva para essa fonte. No app você também pode usar “Denunciar este mangá”."
+        "Algo publicado no Runiyomi usa sua obra sem permissão ou viola estes termos? Conte pelo {contact}: o que é, onde você viu e por quê. Vou olhar e remover se você tiver razão. O que vem de outras fontes não posso remover, então escreva para essa fonte. No app você também pode usar “Denunciar este mangá”."
       ],
       [
         "Para administradores",
@@ -350,15 +372,15 @@
       ],
       [
         "Quando uma conta termina",
-        "Você pode parar quando quiser. Podemos limitar ou encerrar uma conta que viole estes termos. Talvez um dia também precisemos encerrar as contas ou o Runiyomi inteiro. Nesse caso, avisamos antes se pudermos, para você guardar um backup."
+        "Você pode parar quando quiser. Posso limitar ou encerrar uma conta que viole estes termos. Talvez um dia eu também precise encerrar as contas ou o Runiyomi inteiro. Nesse caso, aviso antes se puder, para você guardar um backup."
       ],
       [
         "Sem garantias",
-        "O Runiyomi é grátis e você o recebe como ele é. Não podemos prometer que ele sempre funcione, não tenha erros ou nunca perca nada, então faça backups. Até onde a lei permite, não respondemos por danos causados pelo uso. Os direitos que a lei lhe dá e que ninguém pode tirar continuam valendo."
+        "O Runiyomi é grátis e você o recebe como ele é. Não posso prometer que ele sempre funcione, não tenha erros ou nunca perca nada, então faça backups. Até onde a lei permite, não respondo por danos causados pelo uso. Os direitos que a lei lhe dá e que ninguém pode tirar continuam valendo."
       ],
       [
         "Mudanças",
-        "Podemos mudar estes termos. Se uma mudança for importante, pedimos a todos que têm conta que aceitem de novo. A data da última mudança está abaixo."
+        "Posso mudar estes termos. Se uma mudança for importante, peço a todos que têm conta que aceitem de novo. A data da última mudança está abaixo."
       ],
       [
         "Lei e idioma",
@@ -372,7 +394,7 @@
     "link": "termos",
     "agree_title": "Só mais uma coisa",
     "agree": "Tenho pelo menos 16 anos e aceito os {terms}.",
-    "agree_text": "O que guardamos está na {privacy}.",
+    "agree_text": "O que guardo está na {privacy}.",
     "go": "Continuar",
     "first": "Marque a caixa primeiro.",
     "old": "Os termos acabaram de mudar. Recarregue a página, por favor."
@@ -388,11 +410,11 @@
       ],
       [
         "Bom saber",
-        "Uma doação é um presente. Todos recebem o mesmo app, doando ou não. Você paga no site do serviço que escolher, e nunca vemos os dados do seu cartão. Se algo deu errado, escreva pelo {contact}."
+        "Uma doação é um presente. Todos recebem o mesmo app, doando ou não. Você paga no site do serviço que escolher, e nunca vejo os dados do seu cartão. Se algo deu errado, escreva pelo {contact}."
       ],
       [
         "Reembolsos",
-        "Doou por engano ou a mais? Escreva pelo {contact} em até 14 dias e devolvemos o valor."
+        "Doou por engano ou a mais? Escreva pelo {contact} em até 14 dias e devolvo o valor."
       ]
     ],
     "contact": "formulário de contato",
@@ -414,7 +436,7 @@
     "email": "Continuar com e-mail",
     "email_label": "Endereço de e-mail",
     "send": "Enviar código",
-    "sent": "Enviamos um código para {email}. Ele vale por dez minutos. Não chegou? Veja a pasta de spam.",
+    "sent": "Seu código está a caminho de {email}. Ele vale por dez minutos. Não chegou? Veja a pasta de spam.",
     "code_label": "Código de seis dígitos",
     "sign_in": "Entrar",
     "other": "Usar outro endereço",
@@ -435,7 +457,7 @@
     "h1_in": "Sua conta",
     "nav_in": "Conta",
     "create": "Criar conta",
-    "hint": "Sem senha: enviamos um código por e-mail.",
+    "hint": "Sem senha: você recebe um código por e-mail.",
     "make": "Criar agora",
     "none": "Ainda não há uma conta com {email}.",
     "none_google": "Ainda não há uma conta com esta conta do Google.",
@@ -462,8 +484,8 @@
     "h1": "Entrada para autores",
     "h1_in": "Sua conta de autor",
     "create": "Criar conta de autor",
-    "text": "Publique seu próprio mangá no Runiyomi. Confirmamos cada autor antes. Esta conta é separada da conta de leitura.",
-    "made": "Sua conta de autor está pronta. Agora nos conte sobre o seu mangá.",
+    "text": "Publique seu próprio mangá no Runiyomi. Confirmo cada autor antes. Esta conta é separada da conta de leitura.",
+    "made": "Sua conta de autor está pronta. Agora me conte sobre o seu mangá.",
     "had": "Você já tinha uma conta de autor, então já entrou.",
     "none": "Ainda não há conta de autor com {email}.",
     "none_google": "Ainda não há conta de autor com esta conta do Google.",
@@ -481,22 +503,22 @@
     "rule_ai": "Avise se alguma arte foi feita com IA.",
     "rule_rights": "Sua obra continua sendo sua, e você pode retirá-la quando quiser.",
     "mine": "Tenho pelo menos 18 anos, esta obra é minha ou tenho permissão para publicá-la, e aceito os {terms}.",
-    "confirm_hint": "Escrevemos para este endereço sobre o seu pedido.",
+    "confirm_hint": "Escrevo para este endereço sobre o seu pedido.",
     "confirm_send": "Enviar código",
     "send": "Enviar pedido",
     "again_send": "Enviar de novo",
-    "asked_title": "Estamos analisando seu pedido",
-    "asked": "Você o enviou em {date}. Vamos escrever para {email} assim que decidirmos.",
+    "asked_title": "Estou analisando seu pedido",
+    "asked": "Você o enviou em {date}. Vou escrever para {email} assim que decidir.",
     "yes_title": "Você é autor no Runiyomi",
-    "yes": "O envio de obras ainda não está aberto. Vamos escrever para você quando estiver.",
-    "more_title": "Temos uma pergunta",
-    "no_title": "Não pudemos aceitar seu pedido",
+    "yes": "O envio de obras ainda não está aberto. Vou escrever para você quando estiver.",
+    "more_title": "Tenho uma pergunta",
+    "no_title": "Não pude aceitar seu pedido",
     "again": "Você pode pedir de novo a partir de {date}.",
     "out_title": "Esta conta de autor foi encerrada",
     "out_text": "Você não pode mais publicar no Runiyomi.",
     "paused_title": "Os pedidos estão pausados",
-    "paused": "No momento não estamos aceitando novos autores. Tente de novo mais tarde. Sua conta continua como está.",
-    "note": "Nossa mensagem",
+    "paused": "No momento não estou aceitando novos autores. Tente de novo mais tarde. Sua conta continua como está.",
+    "note": "Minha mensagem",
     "error_link": "Este link não funciona. Ele deve ser como example.com/voce",
     "error_wrong": "Preencha tudo. O texto sobre o seu mangá precisa de pelo menos dez letras.",
     "error_waiting": "Há muitos autores esperando agora. Tente de novo em alguns dias.",
@@ -564,7 +586,7 @@
     "sent_open": "O capítulo {number} foi publicado. Os leitores já podem ver.",
     "sent_waiting": "O capítulo {number} foi enviado. Um administrador vai olhar, e você receberá um e-mail.",
     "deleted": "Excluído.",
-    "out": "Removemos este mangá, e os leitores não podem vê-lo.",
+    "out": "Removi este mangá, e os leitores não podem vê-lo.",
     "retry": "Tentar de novo",
     "e_picture": "“{name}” não é uma imagem que possa ser aberta.",
     "e_large": "Este capítulo tem mais de 30 MB, mesmo reduzido. Divida-o em dois.",
@@ -599,5 +621,11 @@
     "read_text": "No Runiyomi, abra “Navegar” e depois “Runiyomi Originals”.",
     "sort": "Ordenar por",
     "chapter": "Capítulo {number}"
+  },
+  "all_news": "Ver todas as novidades",
+  "transight": {
+    "title": "Tradução do Transight",
+    "text": "A tradução do Runiyomi vem do Transight, outro aplicativo que eu fiz. O Runiyomi só usa a parte que lê mangá. O aplicativo completo também traduz textos, documentos e fala, no celular e no computador.",
+    "link": "Ver o Transight"
   }
 }

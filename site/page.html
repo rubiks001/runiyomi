@@ -37,7 +37,7 @@
       <h1>{{h1}}</h1>
       <p>{{intro}}</p>
       <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>{{download}}</a></div>
-      <p class="note" id="early">{{early}}</p>
+      <p class="note" id="current">{{current}}</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="{{turn_cube}}"></button>
   </main>
@@ -47,7 +47,7 @@
   <ul class="plain" id="news">
 {{news}}
   </ul>
-</section>
+{{old_news}}</section>
 <section class="wrap" id="features">
   <h2>{{features_title}}</h2>
   <p class="lead">{{features_lead}}</p>
@@ -63,6 +63,15 @@
   </div>
   <p class="note credits">{{credits}}</p>
 </section>
+<section class="wrap" id="transight">
+  <img src="/brand/rubiks/transight.webp" width="96" height="96" loading="lazy" alt="">
+  <div>
+    <h2>{{transight.title}}</h2>
+    <p class="lead">{{transight.text}}</p>
+    <p class="by">Rubiks</p>
+  </div>
+  <a class="button" href="{{transight_link}}">{{transight.link}}</a>
+</section>
 <section class="wrap" id="planned">
   <h2>{{planned_title}}</h2>
   <ul class="plain">
@@ -71,7 +80,7 @@
 </section>
 <section class="wrap" id="downloads">
   <h2>{{downloads_title}}</h2>
-  <p class="lead" id="version">{{early}}</p>
+  <p class="lead" id="version">{{newest}}</p>
   <ul id="platforms"></ul>
   <noscript>{{plain_downloads}}</noscript>
 </section>
@@ -80,7 +89,7 @@
   <div class="asks">
 {{questions}}
   </div>
-  <p class="lead report">{{report.0}} <a href="{{report_link}}">{{report.1}}</a></p>
+  <p class="lead report">{{report.ask}} <a href="{{report_link}}">{{report.h1}}</a></p>
 </section>
 <section class="wrap" id="source">
   <h2>{{source_title}}</h2>

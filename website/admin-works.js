@@ -71,8 +71,9 @@ export async function works({ badge, again }) {
   fill();
   return [
     ...(all.open ? [] : [make("p", { className: "hint", text: "Uploading is closed. You can open it under Settings." })]),
-    make("h3", { text: `Waiting for you (${all.waiting.length})` }), ...(all.waiting.length ? all.waiting.map((one) => waiting(one, again)) : [make("p", { className: "hint", text: "Nothing waits. You get an email when a new author sends a first chapter." })]),
-    make("h3", { text: `Reports (${all.reports.length})` }), ...(all.reports.length ? all.reports.map((one) => report(one, again, open)) : [make("p", { className: "hint", text: "No reader has reported anything." })]),
+    ...(all.waiting.length ? [make("h3", { text: `Waiting for you (${all.waiting.length})` }), ...all.waiting.map((one) => waiting(one, again))] : []),
+    ...(all.reports.length ? [make("h3", { text: `Reported by readers (${all.reports.length})` }), ...all.reports.map((one) => report(one, again, open))] : []),
+    ...(all.waiting.length || all.reports.length ? [] : [make("p", { className: "calm", text: "No chapters are waiting, and nothing is reported." })]),
     make("h3", { text: `All manga (${all.series.length})` }), make("div", { className: "filters" }, make("label", {}, "Search", search), choice("Order", Object.entries(ORDERS).map(([id, [name]]) => [id, name]), order, (value) => { order = value; fill(); })), list,
     make("p", { className: "hint", text: `${size(all.used)} of ${size(all.most)} used by all authors together.` }),
   ];

@@ -52,6 +52,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
+import runiyomi.problem.ReportProblemScreen
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -84,7 +85,7 @@ class SupportScreen : Screen() {
 
     @Composable
     override fun Content() {
-        val context = LocalContext.current
+        val navigator = LocalNavigator.currentOrThrow
         Page(MR.strings.support_runiyomi) { page ->
             CubeAnimation(CubeScene.SAVED, Modifier.height(112.dp).align(Alignment.CenterHorizontally), runs = 2)
             Text(
@@ -99,7 +100,7 @@ class SupportScreen : Screen() {
                 Text(it.text, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (page.contact.isNotEmpty()) {
-                TextButton(onClick = { context.openInBrowser(page.contact) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton(onClick = { navigator.push(ReportProblemScreen()) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(stringResource(MR.strings.report_problem))
                 }
             }
@@ -191,6 +192,20 @@ private fun Page(title: StringResource, content: @Composable ColumnScope.(Rubiks
 @Composable
 private fun Title(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+}
+
+/** Where the translation comes from, and the way to the whole app. */
+@Composable
+fun TransightCredit() {
+    val context = LocalContext.current
+    val pages = remember { context.appGraph.rubiksPages }
+    val page by pages.page.collectAsState()
+    LaunchedEffect(Unit) { pages.load() }
+    val transight = page.apps.find { it.id == "transight" } ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(MR.strings.translate_credit), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LinkCard(transight.copy(text = transight.url.substringAfter("://")))
+    }
 }
 
 @Composable

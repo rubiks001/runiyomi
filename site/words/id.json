@@ -18,10 +18,9 @@
   "h1": "Pembaca manga yang kamu kenal, kini lebih baik",
   "intro": "Pembaca manga gratis dan sumber terbuka untuk Android 8 ke atas, berbasis Mihon dan Tachiyomi.",
   "download": "Unduh",
-  "early": "Runiyomi masih versi uji awal.",
   "new": "Baru di {v}",
   "features_title": "Sudah ada di aplikasi",
-  "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",
+  "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang saya tambah atau ubah.",
   "features": [
     [
       "Terjemahkan sambil membaca",
@@ -102,7 +101,8 @@
   "credits": "Di gambar: {bj} karya Shuho Sato, {pc} karya {revoy} ({cc4}, dipotong), {cam} karya Blender Foundation ({cc3}, dipotong), serta karya klasik {nemo}, {hok}, dan {tago}. Tidak ada yang disertakan dalam aplikasi.",
   "planned_title": "Yang akan datang",
   "planned": [
-    "Runiyomi di komputer dan iPhone, setelah aplikasi Android punya semua yang dibutuhkan"
+    "Runiyomi di iPhone, iPad, Mac, Windows, dan Linux",
+    "Perbaikan untuk masalah yang Anda laporkan, dan pembaruan keamanan setiap kali diperlukan"
   ],
   "downloads_title": "Unduhan",
   "questions_title": "Pertanyaan",
@@ -141,19 +141,37 @@
     ],
     [
       "Apakah Runiyomi tahu apa yang saya baca?",
-      "Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada kami. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, kami menghitung unduhan aplikasi: versinya, berkasnya, negaranya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
+      "Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada saya. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, saya menghitung unduhan aplikasi: versinya, berkasnya, negaranya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, saya juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan."
     ]
   ],
   "source_title": "Kode sumber",
   "source": "Baca atau ubah di {github}. Runiyomi memakai Lisensi Apache 2.0.",
-  "report": [
-    "Ada yang tidak berfungsi?",
-    "Laporkan masalah"
-  ],
+  "report": {
+    "title": "Laporkan masalah | Runiyomi",
+    "ask": "Ada yang tidak berfungsi?",
+    "h1": "Laporkan masalah",
+    "intro": "Cara tercepat adalah lewat aplikasinya. Laporan langsung sampai ke saya, dan Anda bisa melihat di sana saat sudah diperbaiki.",
+    "contact": "formulir kontak",
+    "open": "Laporkan di aplikasi",
+    "parts": [
+      [
+        "Di aplikasi",
+        "Buka Lainnya → Laporkan masalah, pilih tentang apa, lalu tulis apa yang terjadi. Tidak perlu akun."
+      ],
+      [
+        "Jika aplikasi tidak bisa dipasang atau dibuka",
+        "Tulis kepada saya lewat {contact}. Sebutkan ponsel Anda dan apa yang ditampilkannya."
+      ],
+      [
+        "Yang membantu saya",
+        "Apa yang Anda lakukan, apa yang Anda harapkan, dan apa yang malah terjadi. Jika selalu terjadi, tulis juga."
+      ]
+    ]
+  },
   "disclaimer": "Runiyomi Originals diterbitkan oleh penulisnya sendiri. Selain itu, Runiyomi tidak menyimpan manga maupun ekstensi. Tidak ada toko ekstensi bawaan, dan toko yang ditambahkan dikelola pihak lain. Runiyomi berbasis {mihon} dan tidak dikelola oleh tim Mihon.",
   "js": {
-    "version": "Versi {v}, masih versi uji awal.",
-    "latest": "Versi terbaru: {v}, masih versi uji awal.",
+    "version": "Versi {v}",
+    "latest": "Versi terbaru: {v}",
     "download": "Unduh",
     "download_for": "Unduh untuk {p}",
     "planned": "Direncanakan",
@@ -232,11 +250,11 @@
   "privacy": {
     "title": "Privasi | Runiyomi",
     "h1": "Privasi",
-    "intro": "Anda bisa memakai Runiyomi tanpa memberi tahu kami apa pun. Masuk hanya untuk yang ingin perpustakaannya ada di lebih dari satu ponsel. Kreator punya akun sendiri.",
+    "intro": "Anda bisa memakai Runiyomi tanpa memberi tahu saya apa pun. Masuk hanya untuk yang ingin perpustakaannya ada di lebih dari satu ponsel. Kreator punya akun sendiri.",
     "parts": [
       [
         "Tanpa akun",
-        "Perpustakaan, riwayat, dan setelan Anda tetap di ponsel Anda. Tidak ada informasi tentang bacaan Anda yang dikirim kepada kami. Pengecualiannya adalah Runiyomi Originals, seperti dijelaskan di bawah."
+        "Perpustakaan, riwayat, dan setelan Anda tetap di ponsel Anda. Tidak ada informasi tentang bacaan Anda yang dikirim kepada saya. Pengecualiannya adalah Runiyomi Originals, seperti dijelaskan di bawah."
       ],
       [
         "Yang disimpan akun",
@@ -248,7 +266,7 @@
       ],
       [
         "Cara Anda masuk",
-        "Dengan Google kami hanya menerima nomor akun, bukan nama atau alamat email Anda. Dengan email, alamat Anda hanya dipakai untuk mengirim kode dan, setelah masuk, pesan berisi waktu, perangkat, dan perkiraan tempat, agar Anda tahu jika itu bukan Anda. Layanan email Resend mengirimkannya dan untuk sementara menyimpan catatan email terkirim. Kami tidak menyimpan perangkat maupun tempatnya, dan dari alamat Anda hanya bentuk teracak yang cukup untuk mengenali Anda lagi. Bersama akun Anda, kami menyimpan ketentuan mana yang Anda terima dan kapan."
+        "Dengan Google saya hanya menerima nomor akun, bukan nama atau alamat email Anda. Dengan email, alamat Anda hanya dipakai untuk mengirim kode dan, setelah masuk, pesan berisi waktu, perangkat, dan perkiraan tempat, agar Anda tahu jika itu bukan Anda. Layanan email Resend mengirimkannya dan untuk sementara menyimpan catatan email terkirim. Saya tidak menyimpan perangkat maupun tempatnya, dan dari alamat Anda hanya bentuk teracak yang cukup untuk mengenali Anda lagi. Bersama akun Anda, saya menyimpan ketentuan mana yang Anda terima dan kapan."
       ],
       [
         "Siapa yang bisa melihatnya",
@@ -260,27 +278,31 @@
       ],
       [
         "Perlindungan dari penyalahgunaan",
-        "Agar tidak ada yang membebani layanan ini, kami menghitung jumlah masuk untuk setiap alamat internet. Alamatnya diacak, dan hitungannya hilang keesokan harinya."
+        "Agar tidak ada yang membebani layanan ini, saya menghitung jumlah masuk untuk setiap alamat internet. Alamatnya diacak, dan hitungannya hilang keesokan harinya."
       ],
       [
         "Apa lagi yang dikirim",
-        "Kami menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan dan pesan untuk semua orang ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri. Jika Anda menjawab pertanyaan di aplikasi, kami menyimpan jawabannya dengan bahasa dan versi aplikasi, tanpa apa pun tentang Anda."
+        "Saya menghitung unduhan aplikasi beserta negara asalnya dan, jika Anda menilai tata letak, nilainya, tanpa nama atau alamat. Aplikasi menanyakan pembaruan dan pesan untuk semua orang ke situs ini. Sumber dan toko ekstensi dihubungi langsung oleh ponsel Anda dan punya aturan sendiri. Jika Anda menjawab pertanyaan di aplikasi, saya menyimpan jawabannya dengan bahasa dan versi aplikasi, tanpa apa pun tentang Anda."
       ],
       [
         "Jika Anda membaca Runiyomi Originals",
-        "Saat Anda membuka bab di sana, kami menghitung satu pembaca lagi. Agar tidak ada yang terhitung dua kali, kami menyimpan bentuk acak dari alamat internet Anda sampai hari berikutnya. Penulis hanya melihat jumlahnya. Jika Anda melaporkan manga, kami menyimpan alasan dan tulisan Anda hingga 30 hari setelah admin menanganinya, tetapi bukan siapa pengirimnya."
+        "Saat Anda membuka bab di sana, saya menghitung satu pembaca lagi. Agar tidak ada yang terhitung dua kali, saya menyimpan bentuk acak dari alamat internet Anda sampai hari berikutnya. Penulis hanya melihat jumlahnya. Jika Anda melaporkan manga, saya menyimpan alasan dan tulisan Anda hingga 30 hari setelah admin menanganinya, tetapi bukan siapa pengirimnya."
       ],
       [
         "Jika Anda menerjemahkan halaman",
-        "Add-on untuk menerjemahkan bekerja di ponsel Anda, dan halaman Anda tidak dikirim ke mana pun. Bahasa diunduh dari Google dan pembaca komik dari situs web Rubiks. Bagian dari Google bisa memberi tahu Google seberapa baik kerjanya dan di jenis ponsel apa, tetapi bukan apa yang Anda baca. Jika Anda memilih AI, ponsel Anda mengirim halaman dengan kunci Anda sendiri langsung ke perusahaan yang Anda pilih, dan aturannya yang berlaku. Kami tidak melihat halaman maupun kuncinya."
+        "Add-on untuk menerjemahkan bekerja di ponsel Anda, dan halaman Anda tidak dikirim ke mana pun. Bahasa diunduh dari Google dan pembaca komik dari situs web Rubiks. Bagian dari Google bisa memberi tahu Google seberapa baik kerjanya dan di jenis ponsel apa, tetapi bukan apa yang Anda baca. Jika Anda memilih AI, ponsel Anda mengirim halaman dengan kunci Anda sendiri langsung ke perusahaan yang Anda pilih, dan aturannya yang berlaku. Saya tidak melihat halaman maupun kuncinya."
+      ],
+      [
+        "Jika Anda melaporkan masalah",
+        "Aplikasi mengirimkan kepada saya apa yang Anda tulis, tentang apa masalahnya, versi aplikasi dan Android, model ponsel, bahasa aplikasi, dan tata letak Anda, beserta angka acak agar aplikasi bisa menampilkan jawaban saya dan tidak ada yang membanjiri saya dengan laporan. Jika Anda menambahkan alamat email, saya memakainya hanya untuk bertanya tentang masalah itu. Log kesalahan aplikasi hanya ikut dikirim jika Anda mencentangnya: isinya bisa memuat nama dan alamat dari yang Anda buka. Hanya saya yang bisa membaca semua ini. Semuanya dihapus 180 hari setelah masalah diperbaiki, dan spam setelah 30 hari. Jika layanan ini sendiri mengalami kesalahan, saya mencatat apa yang gagal, tanpa apa pun tentang Anda."
       ],
       [
         "Jika Anda menerbitkan manga",
-        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, kami menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar kami bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, semua itu langsung hilang. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan kami kepada Anda, dan, jika kami menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar kami bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya."
+        "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, saya menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar saya bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, semua itu langsung hilang. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan saya kepada Anda, dan, jika saya menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar saya bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya."
       ],
       [
         "Jika Anda berdonasi",
-        "Anda membayar di situs web layanan yang Anda pilih, dan aturannya yang berlaku. Kami tidak pernah melihat data kartu Anda. Layanan itu memberi tahu kami jumlahnya dan, tergantung layanannya, nama atau alamat email Anda. Kami hanya memakainya untuk menjawab pertanyaan tentang donasi Anda."
+        "Anda membayar di situs web layanan yang Anda pilih, dan aturannya yang berlaku. Saya tidak pernah melihat data kartu Anda. Layanan itu memberi tahu saya jumlahnya dan, tergantung layanannya, nama atau alamat email Anda. Saya hanya memakainya untuk menjawab pertanyaan tentang donasi Anda."
       ],
       [
         "Lihat atau hapus",
@@ -297,12 +319,12 @@
     "intro": "Aturan untuk memakai Runiyomi. Singkatnya: gratis, pakailah dengan wajar, dan Anda bertanggung jawab atas apa yang Anda buka dan terbitkan.",
     "parts": [
       [
-        "Siapa kami",
-        "Runiyomi adalah aplikasi gratis dan situs web ini, dibuat oleh Rubiks. “Kami” berarti Rubiks. Anda bisa menghubungi kami lewat {contact}."
+        "Siapa saya",
+        "Runiyomi adalah aplikasi gratis dan situs web ini, dibuat oleh Rubiks. “Saya” berarti Rubiks. Anda bisa menghubungi saya lewat {contact}."
       ],
       [
         "Kapan ketentuan ini berlaku",
-        "Anda menerima ketentuan ini saat memakai Runiyomi atau membuat akun. Jika tidak setuju, mohon jangan memakainya. Apa yang kami simpan ada di {privacy}."
+        "Anda menerima ketentuan ini saat memakai Runiyomi atau membuat akun. Jika tidak setuju, mohon jangan memakainya. Apa yang saya simpan ada di {privacy}."
       ],
       [
         "Aplikasinya",
@@ -310,11 +332,11 @@
       ],
       [
         "Donasi",
-        "Donasi adalah hadiah. Donasi membantu membiayai Runiyomi, tidak memberi hak tambahan, dan tidak membuka apa pun. Jika ada masalah dengan donasi, beri tahu kami lewat {contact}."
+        "Donasi adalah hadiah. Donasi membantu membiayai Runiyomi, tidak memberi hak tambahan, dan tidak membuka apa pun. Jika ada masalah dengan donasi, beri tahu saya lewat {contact}."
       ],
       [
         "Sumber dan ekstensi",
-        "Aplikasi menampilkan apa yang Anda tambahkan: berkas di ponsel dan sumber yang Anda pilih. Sumber, ekstensi, dan tokonya dikelola oleh pihak lain. Kami tidak menyimpan, memeriksa, atau mengendalikan isinya. Anda bertanggung jawab untuk memiliki hak membaca atau mengunduh apa yang Anda buka, menurut hukum di tempat Anda tinggal. Hanya Runiyomi Originals yang berasal dari kami: di sana penulis menerbitkan manga mereka sendiri, dan bagian untuk penulis di bawah berlaku."
+        "Aplikasi menampilkan apa yang Anda tambahkan: berkas di ponsel dan sumber yang Anda pilih. Sumber, ekstensi, dan tokonya dikelola oleh pihak lain. Saya tidak menyimpan, memeriksa, atau mengendalikan isinya. Anda bertanggung jawab untuk memiliki hak membaca atau mengunduh apa yang Anda buka, menurut hukum di tempat Anda tinggal. Hanya Runiyomi Originals yang berasal dari saya: di sana penulis menerbitkan manga mereka sendiri, dan bagian untuk penulis di bawah berlaku."
       ],
       [
         "Akun Anda",
@@ -330,19 +352,19 @@
       ],
       [
         "Untuk kreator: karya Anda",
-        "Anda harus berusia minimal 18 tahun untuk menerbitkan. Terbitkan hanya karya Anda sendiri atau yang Anda punya izinnya. Semuanya tetap milik Anda. Anda mengizinkan kami menyimpan karya Anda, menyesuaikan ukuran dan formatnya, dan menampilkannya kepada pembaca di mana saja di Runiyomi, tanpa bayaran, selama karya itu terbit di sini. Saat Anda menariknya, izin itu berakhir. Salinan yang sudah disimpan pembaca di ponselnya bisa tetap ada."
+        "Anda harus berusia minimal 18 tahun untuk menerbitkan. Terbitkan hanya karya Anda sendiri atau yang Anda punya izinnya. Semuanya tetap milik Anda. Anda mengizinkan saya menyimpan karya Anda, menyesuaikan ukuran dan formatnya, dan menampilkannya kepada pembaca di mana saja di Runiyomi, tanpa bayaran, selama karya itu terbit di sini. Saat Anda menariknya, izin itu berakhir. Salinan yang sudah disimpan pembaca di ponselnya bisa tetap ada."
       ],
       [
         "Untuk kreator: yang tidak boleh",
         "Tidak ada hal seksual dengan anak di bawah umur, atau dengan orang sungguhan tanpa persetujuan mereka. Tidak ada yang melanggar hukum, kebencian, ancaman, atau data pribadi orang lain. Tandai karya dewasa dengan 18+, dan sebutkan jika AI membuat sebagian gambarnya."
       ],
       [
-        "Untuk kreator: cara kami memutuskan",
-        "Kami mengonfirmasi setiap kreator dan bisa memeriksa karya sebelum dan sesudah terbit. Kami bisa menolak, menyembunyikan, atau menghapus karya, atau menutup akun kreator, jika melanggar ketentuan ini atau hukum. Kami memberi tahu alasannya, kecuali dilarang hukum, dan Anda bisa menjawab lewat {contact}."
+        "Untuk kreator: cara saya memutuskan",
+        "Saya mengonfirmasi setiap kreator dan bisa memeriksa karya sebelum dan sesudah terbit. Saya bisa menolak, menyembunyikan, atau menghapus karya, atau menutup akun kreator, jika melanggar ketentuan ini atau hukum. Saya memberi tahu alasannya, kecuali dilarang hukum, dan Anda bisa menjawab lewat {contact}."
       ],
       [
         "Melaporkan sesuatu",
-        "Apakah sesuatu yang terbit di Runiyomi memakai karya Anda tanpa izin atau melanggar ketentuan ini? Beri tahu kami lewat {contact}: apa itu, di mana Anda melihatnya, dan alasannya. Kami akan memeriksanya dan menghapusnya jika Anda benar. Yang berasal dari sumber lain tidak bisa kami hapus, jadi silakan hubungi sumber itu. Di aplikasi Anda juga bisa memakai “Laporkan manga ini”."
+        "Apakah sesuatu yang terbit di Runiyomi memakai karya Anda tanpa izin atau melanggar ketentuan ini? Beri tahu saya lewat {contact}: apa itu, di mana Anda melihatnya, dan alasannya. Saya akan memeriksanya dan menghapusnya jika Anda benar. Yang berasal dari sumber lain tidak bisa saya hapus, jadi silakan hubungi sumber itu. Di aplikasi Anda juga bisa memakai “Laporkan manga ini”."
       ],
       [
         "Untuk admin",
@@ -350,15 +372,15 @@
       ],
       [
         "Saat akun berakhir",
-        "Anda bisa berhenti kapan saja. Kami bisa membatasi atau menutup akun yang melanggar ketentuan ini. Suatu hari kami mungkin juga harus mengakhiri akun atau seluruh Runiyomi. Jika bisa, kami akan memberi tahu sebelumnya agar Anda bisa menyimpan cadangan."
+        "Anda bisa berhenti kapan saja. Saya bisa membatasi atau menutup akun yang melanggar ketentuan ini. Suatu hari saya mungkin juga harus mengakhiri akun atau seluruh Runiyomi. Jika bisa, saya akan memberi tahu sebelumnya agar Anda bisa menyimpan cadangan."
       ],
       [
         "Tanpa jaminan",
-        "Runiyomi gratis, dan Anda menerimanya apa adanya. Kami tidak bisa menjanjikan bahwa aplikasi ini selalu berfungsi, tanpa kesalahan, atau tidak pernah kehilangan sesuatu, jadi buatlah cadangan. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian karena pemakaiannya. Hak dari hukum yang tidak bisa dihapus siapa pun tetap berlaku."
+        "Runiyomi gratis, dan Anda menerimanya apa adanya. Saya tidak bisa menjanjikan bahwa aplikasi ini selalu berfungsi, tanpa kesalahan, atau tidak pernah kehilangan sesuatu, jadi buatlah cadangan. Sejauh diizinkan hukum, saya tidak bertanggung jawab atas kerugian karena pemakaiannya. Hak dari hukum yang tidak bisa dihapus siapa pun tetap berlaku."
       ],
       [
         "Perubahan",
-        "Kami bisa mengubah ketentuan ini. Jika perubahannya penting, kami meminta semua pemilik akun untuk menerimanya lagi. Tanggal perubahan terakhir ada di bawah."
+        "Saya bisa mengubah ketentuan ini. Jika perubahannya penting, saya meminta semua pemilik akun untuk menerimanya lagi. Tanggal perubahan terakhir ada di bawah."
       ],
       [
         "Hukum dan bahasa",
@@ -372,7 +394,7 @@
     "link": "ketentuan",
     "agree_title": "Satu hal lagi",
     "agree": "Saya berusia minimal 16 tahun dan menerima {terms}.",
-    "agree_text": "Apa yang kami simpan ada di {privacy}.",
+    "agree_text": "Apa yang saya simpan ada di {privacy}.",
     "go": "Lanjutkan",
     "first": "Centang kotaknya dulu.",
     "old": "Ketentuannya baru saja berubah. Silakan muat ulang halaman ini."
@@ -388,11 +410,11 @@
       ],
       [
         "Perlu diketahui",
-        "Donasi adalah hadiah. Semua orang mendapat aplikasi yang sama, memberi atau tidak. Anda membayar di situs layanan yang Anda pilih, dan kami tidak pernah melihat data kartu Anda. Jika ada masalah, tulis kepada kami lewat {contact}."
+        "Donasi adalah hadiah. Semua orang mendapat aplikasi yang sama, memberi atau tidak. Anda membayar di situs layanan yang Anda pilih, dan saya tidak pernah melihat data kartu Anda. Jika ada masalah, tulis kepada saya lewat {contact}."
       ],
       [
         "Pengembalian dana",
-        "Anda berdonasi karena keliru atau terlalu banyak? Tulis kepada kami lewat {contact} dalam 14 hari, dan kami akan mengembalikannya."
+        "Anda berdonasi karena keliru atau terlalu banyak? Tulis kepada saya lewat {contact} dalam 14 hari, dan saya akan mengembalikannya."
       ]
     ],
     "contact": "formulir kontak",
@@ -414,7 +436,7 @@
     "email": "Lanjutkan dengan email",
     "email_label": "Alamat email",
     "send": "Kirim kode",
-    "sent": "Kami mengirim kode ke {email}. Kode berlaku selama sepuluh menit. Belum masuk? Cek folder spam.",
+    "sent": "Kode Anda sedang menuju {email}. Kode berlaku selama sepuluh menit. Belum masuk? Cek folder spam.",
     "code_label": "Kode enam angka",
     "sign_in": "Masuk",
     "other": "Pakai alamat lain",
@@ -435,7 +457,7 @@
     "h1_in": "Akun Anda",
     "nav_in": "Akun",
     "create": "Buat akun",
-    "hint": "Tanpa kata sandi: kami mengirim kode lewat email.",
+    "hint": "Tanpa kata sandi: kode dikirim lewat email.",
     "make": "Buat sekarang",
     "none": "Belum ada akun dengan {email}.",
     "none_google": "Belum ada akun dengan akun Google ini.",
@@ -462,7 +484,7 @@
     "h1": "Masuk untuk kreator",
     "h1_in": "Akun kreator Anda",
     "create": "Buat akun kreator",
-    "text": "Terbitkan manga Anda sendiri di Runiyomi. Kami mengonfirmasi setiap kreator terlebih dahulu. Akun ini terpisah dari akun untuk membaca.",
+    "text": "Terbitkan manga Anda sendiri di Runiyomi. Saya mengonfirmasi setiap kreator terlebih dahulu. Akun ini terpisah dari akun untuk membaca.",
     "made": "Akun kreator Anda siap. Sekarang ceritakan tentang manga Anda.",
     "had": "Anda sudah punya akun kreator, jadi Anda sudah masuk.",
     "none": "Belum ada akun kreator dengan {email}.",
@@ -481,22 +503,22 @@
     "rule_ai": "Beri tahu jika ada gambar yang dibuat dengan AI.",
     "rule_rights": "Karya Anda tetap milik Anda, dan bisa Anda hapus kapan saja.",
     "mine": "Saya berusia minimal 18 tahun, ini karya saya atau saya punya izin untuk menerbitkannya, dan saya menerima {terms}.",
-    "confirm_hint": "Kami akan menulis ke alamat ini tentang permintaan Anda.",
+    "confirm_hint": "Saya akan menulis ke alamat ini tentang permintaan Anda.",
     "confirm_send": "Kirim kode",
     "send": "Kirim permintaan",
     "again_send": "Kirim lagi",
-    "asked_title": "Kami sedang meninjau permintaan Anda",
-    "asked": "Anda mengirimnya pada {date}. Kami akan menulis ke {email} begitu ada keputusan.",
+    "asked_title": "Saya sedang meninjau permintaan Anda",
+    "asked": "Anda mengirimnya pada {date}. Saya akan menulis ke {email} begitu ada keputusan.",
     "yes_title": "Anda kreator di Runiyomi",
-    "yes": "Pengunggahan belum dibuka. Kami akan menulis kepada Anda saat sudah dibuka.",
-    "more_title": "Kami punya pertanyaan",
-    "no_title": "Kami tidak bisa menerima permintaan Anda",
+    "yes": "Pengunggahan belum dibuka. Saya akan menulis kepada Anda saat sudah dibuka.",
+    "more_title": "Saya punya pertanyaan",
+    "no_title": "Saya tidak bisa menerima permintaan Anda",
     "again": "Anda bisa meminta lagi mulai {date}.",
     "out_title": "Akun kreator ini ditutup",
     "out_text": "Anda tidak bisa lagi menerbitkan di Runiyomi.",
     "paused_title": "Permintaan sedang dijeda",
-    "paused": "Saat ini kami belum menerima kreator baru. Silakan coba lagi nanti. Akun Anda tetap seperti semula.",
-    "note": "Pesan kami",
+    "paused": "Saat ini saya belum menerima kreator baru. Silakan coba lagi nanti. Akun Anda tetap seperti semula.",
+    "note": "Pesan saya",
     "error_link": "Tautan ini tidak berfungsi. Contohnya seperti example.com/anda",
     "error_wrong": "Harap isi semuanya. Teks tentang manga Anda perlu setidaknya sepuluh huruf.",
     "error_waiting": "Saat ini banyak kreator yang menunggu. Coba lagi beberapa hari lagi.",
@@ -564,7 +586,7 @@
     "sent_open": "Bab {number} sudah terbit. Pembaca bisa melihatnya sekarang.",
     "sent_waiting": "Bab {number} sudah dikirim. Admin akan melihatnya, lalu Anda mendapat email.",
     "deleted": "Dihapus.",
-    "out": "Kami menghapus manga ini, jadi pembaca tidak bisa melihatnya.",
+    "out": "Saya menghapus manga ini, jadi pembaca tidak bisa melihatnya.",
     "retry": "Coba lagi",
     "e_picture": "“{name}” bukan gambar yang bisa dibuka.",
     "e_large": "Bab ini lebih dari 30 MB, bahkan setelah diperkecil. Bagilah menjadi dua.",
@@ -599,5 +621,11 @@
     "read_text": "Di Runiyomi, buka “Jelajahi”, lalu “Runiyomi Originals”.",
     "sort": "Urutkan menurut",
     "chapter": "Bab {number}"
+  },
+  "all_news": "Lihat semua yang baru",
+  "transight": {
+    "title": "Terjemahan oleh Transight",
+    "text": "Terjemahan di Runiyomi berasal dari Transight, aplikasi lain buatan saya. Runiyomi hanya memakai bagian yang membaca manga. Aplikasi lengkapnya juga menerjemahkan teks, dokumen, dan ucapan, di ponsel dan komputer Anda.",
+    "link": "Lihat Transight"
   }
 }

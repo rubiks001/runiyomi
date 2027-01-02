@@ -121,6 +121,8 @@ import runiyomi.local.LocalReader
 import runiyomi.local.SlimReaderProgress
 import runiyomi.moment.ConnectionMoments
 import runiyomi.moment.CubeMoments
+import runiyomi.problem.ProblemNewsDialog
+import runiyomi.problem.ReportProblemScreen
 import runiyomi.notify.NotificationQuestion
 import runiyomi.theme.InkTransition
 import runiyomi.theme.OpeningMode
@@ -246,6 +248,7 @@ class MainActivity : BaseActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     graph.today.opened()
+                    graph.problems.opened()
                     delay(1.minutes)
                 }
             }
@@ -424,8 +427,12 @@ class MainActivity : BaseActivity() {
                     val question = layoutToRate?.takeIf { isHome }
                     val survey = surveyToAsk?.takeIf { isHome }
                     val message = messageToShow
+                    val reports by graph.problems.sent.collectAsState()
+                    val news = reports.find { !it.isHeard }
                     if (message != null && !isNews) {
                         MessageDialog(message, onClose = { graph.today.shown(message) })
+                    } else if (isHome && !isNews && news != null) {
+                        ProblemNewsDialog(news, onClose = { graph.problems.heard(news.mark) })
                     } else if (question != null) {
                         RateLayoutDialog(question, onClose = { layoutToRate = null })
                     } else if (survey != null) {
@@ -713,12 +720,13 @@ class MainActivity : BaseActivity() {
                         navigator.push(ExtensionStoresScreen(repoUrl))
                     }
                 }
-                // Back from choosing a Google account in the browser
+                // Back from choosing a Google account in the browser, or sent here by the website to report something
                 else if (intent.isAccountLink()) {
                     val result = intent.data?.lastPathSegment
                     val screen = when (intent.data?.host) {
                         "author" -> AuthorScreen(result)
                         "admin" -> AdminScreen(result)
+                        "problem" -> ReportProblemScreen()
                         else -> AccountScreen(result)
                     }
                     if (navigator.lastItem::class == screen::class) {
@@ -762,7 +770,7 @@ private const val SPLASH_EXIT_ANIM_DURATION = 400L // ms
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
 
-private fun Intent.isAccountLink() = action == Intent.ACTION_VIEW && data?.host in setOf("account", "author", "admin") && scheme.orEmpty().startsWith("runiyomi")
+private fun Intent.isAccountLink() = action == Intent.ACTION_VIEW && data?.host in setOf("account", "author", "admin", "problem") && scheme.orEmpty().startsWith("runiyomi")
 
 /** Goes on while the phone sleeps, unlike the monotonic clock. */
 private val sinceStart get() = SystemClock.elapsedRealtime().milliseconds

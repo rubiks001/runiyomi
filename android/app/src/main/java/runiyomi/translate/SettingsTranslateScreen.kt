@@ -3,6 +3,7 @@ package runiyomi.translate
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +37,7 @@ import eu.kanade.tachiyomi.util.system.openInBrowser
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import runiyomi.desk.Sure
+import runiyomi.rubiks.TransightCredit
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -46,6 +48,11 @@ object SettingsTranslateScreen : SearchableSettings {
     @ReadOnlyComposable
     @Composable
     override fun getTitleRes() = MR.strings.translate_title
+
+    @Composable
+    override fun RowScope.AppBarAction() {
+        BetaTag(Modifier.padding(end = 16.dp))
+    }
 
     @Composable
     override fun getPreferences(): List<Preference> {
@@ -69,6 +76,14 @@ object SettingsTranslateScreen : SearchableSettings {
             getTranslator(addon, preferences, now),
             getReader(preferences),
             getDownloads(addon, now),
+            Preference.PreferenceGroup(
+                title = "Transight",
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.CustomPreference("Transight") {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { TransightCredit() }
+                    },
+                ),
+            ),
         )
     }
 

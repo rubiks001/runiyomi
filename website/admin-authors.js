@@ -7,20 +7,33 @@ const CHOICES = {
   asked: [["yes", "Accept"], ["more", "Ask something"], ["no", "Decline"]], more: [["yes", "Accept"], ["no", "Decline"]],
   yes: [["out", "Shut out"]], no: [["yes", "Accept after all"]], out: [["yes", "Let back in"]],
 };
+/** What an author reads when it isn't a yes. */
+const REASON = { more: "What do you want to ask?", no: "Why not? The author gets this by email.", out: "Why? The author gets this by email." };
 let shown = "all", sought = "";
 
 function card(author, again) {
-  const note = make("textarea", { rows: 2, maxLength: 1000, placeholder: "Message to the author. Needed unless you accept." }); note.ariaLabel = `Message to ${author.pen}`;
-  const buttons = CHOICES[author.state].map(([state, text]) => button(text, () => busy(async () => {
+  const note = make("textarea", { rows: 3, maxLength: 1000 }), asking = make("label", { hidden: true }, make("span"), note), row = make("p", { className: "actions" });
+  const send = (state) => busy(async () => {
     if (state !== "yes" && !note.value.trim()) { note.focus(); throw new Error("wrong"); }
-    await call("POST", "/api/admin/decide", { id: author.id, state, note: note.value });
+    await call("POST", "/api/admin/decide", { id: author.id, state, note: state === "yes" ? "" : note.value });
     await again();
     done(`Done. ${author.pen} gets an email.`);
-  }), state === "yes" ? "" : state === "out" ? "danger" : "plainly"));
+  });
+  // Only a yes needs no words, so the field for them comes when it's something else.
+  const choose = () => { asking.hidden = true; row.replaceChildren(...CHOICES[author.state].map(([state, text]) => button(text, () => (state === "yes" ? send(state) : explain(state, text)), state === "yes" ? "" : state === "out" ? "danger" : "plainly"))); };
+  const explain = (state, text) => {
+    asking.firstChild.textContent = REASON[state];
+    asking.hidden = false;
+    row.replaceChildren(button(state === "more" ? "Send" : text, () => send(state), state === "out" ? "danger" : ""), button("Cancel", choose));
+    note.focus();
+  };
+  choose();
   const facts = `${author.email} · ${language.of(author.lang)} · asked ${when(author.asked)}${author.decided && author.state !== "asked" ? ` · decided ${when(author.decided)}${author.by ? ` by ${author.by}` : ""}` : ""}`;
-  return make("article", { className: "author" }, make("h3", { text: author.pen }), make("p", { className: "about", text: author.about }),
+  const inner = [make("p", { className: "about", text: author.about }),
     make("p", {}, make("a", { href: author.link, text: author.link, target: "_blank", rel: "noopener noreferrer nofollow" })), make("p", { className: "hint", text: facts }),
-    ...(author.note ? [make("blockquote", {}, make("strong", { text: "Last message to the author" }), make("span", { text: author.note }))] : []), note, make("p", { className: "actions" }, ...buttons));
+    ...(author.note ? [make("blockquote", {}, make("strong", { text: "Last message to the author" }), make("span", { text: author.note }))] : []), asking, row];
+  // Who is decided about is one line, until someone wants to know more.
+  return author.state === "asked" ? make("article", { className: "author" }, make("h3", { text: author.pen }), ...inner) : make("details", { className: "author" }, make("summary", { text: author.pen }), ...inner);
 }
 
 export async function authors({ badge, again }) {

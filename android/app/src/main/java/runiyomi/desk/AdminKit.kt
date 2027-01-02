@@ -41,6 +41,7 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -58,6 +59,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +78,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -93,6 +96,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import mihon.app.di.appGraph
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import runiyomi.account.AccountRefusal
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.util.collectAsState
@@ -544,10 +549,25 @@ internal fun rememberTableSaver(): (name: String, text: String) -> Unit {
     }
 }
 
+/** A card that is closed, with an arrow to open it. */
 @Composable
-internal fun Exports(onPdf: () -> Unit, tables: List<Pair<String, () -> Unit>>) {
+internal fun Folded(title: String, onClick: () -> Unit) {
+    Card(onClick, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content), modifier = Modifier.weight(1f))
+            Icon(MaterialSymbols.Rounded.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+internal fun Exports(title: String, onPdf: () -> Unit, tables: List<Pair<String, () -> Unit>>) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
     Column {
-        TextButton(onClick = onPdf) { Text("Save as PDF") }
-        tables.forEach { (name, save) -> TextButton(onClick = save) { Text(name) } }
+        TextButton(onClick = { isOpen = !isOpen }) { Text(title) }
+        if (isOpen) {
+            TextButton(onClick = onPdf) { Text("Everything as PDF") }
+            tables.forEach { (name, save) -> TextButton(onClick = save) { Text(name) } }
+        }
     }
 }

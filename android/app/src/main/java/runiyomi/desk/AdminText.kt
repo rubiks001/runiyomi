@@ -48,6 +48,7 @@ internal fun adminError(reason: String): String = when (reason) {
     "donation-note" -> "The message can have at most 300 letters."
     "surveys" -> "There are 50 surveys already. Remove an old one first."
     "name" -> "This name is too long."
+    "problem" -> "This text is too long."
     "offline" -> "There’s no connection to the website."
     else -> "Something went wrong. Try again later."
 }
@@ -199,4 +200,36 @@ internal fun Survey.state(today: String) = when {
     ends < today -> "Ended"
     open -> "Open now"
     else -> "Not started yet"
+}
+
+// ---- Problems ----
+
+/** What a problem can be about, as in site/problems.js. */
+internal val PROBLEM_KINDS = mapOf(
+    "reading" to "Reader", "library" to "Library", "sources" to "Extensions", "downloads" to "Downloads", "video" to "Videos", "translate" to "Translation",
+    "account" to "Account", "looks" to "Layout", "other" to "Something else", "crash" to "Crash", "server" to "Website",
+)
+
+internal fun problemKind(kind: String) = PROBLEM_KINDS[kind] ?: kind
+
+internal fun whySpam(why: String?) = when (why) {
+    "links" -> "Put here by itself: it has several links."
+    "noise" -> "Put here by itself: it doesn’t read like words."
+    "again" -> "Put here by itself: this phone sent the same before."
+    "sender" -> "Put here by itself: everything from this phone was spam so far."
+    else -> "You put it here."
+}
+
+/** What is worth knowing at a glance: the version, the phone and the language. */
+internal fun ProblemDesk.Problem.from(): String = listOfNotNull(
+    about["version"],
+    about["android"]?.let { "Android $it" },
+    about["phone"],
+    about["lang"]?.let { languageName(it) },
+    about["layout"]?.let { layout -> "${layout.lowercase().replaceFirstChar(Char::uppercase)} layout" },
+).joinToString(" · ")
+
+/** @param sought words in what was written, or in what the phone says about itself. */
+internal fun List<ProblemDesk.Problem>.sought(kind: String, sought: String) = filter { one ->
+    (kind.isEmpty() || one.kind == kind) && sought.trim().split(" ").all { word -> listOf(one.text, one.from(), one.mail, one.note).any { it.contains(word, ignoreCase = true) } }
 }

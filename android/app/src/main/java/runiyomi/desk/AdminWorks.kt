@@ -155,12 +155,11 @@ class AdminWorksScreen : Screen() {
         var order by rememberSaveable { mutableStateOf("updated") }
         if (!desk.open) Hint("Uploading is closed. You can open it under Settings.")
 
-        Title("Waiting for you (${desk.waiting.size})")
-        if (desk.waiting.isEmpty()) Hint("Nothing waits. You get an email when a new author sends a first chapter.")
+        if (desk.waiting.isEmpty() && desk.reports.isEmpty()) Panel { Text("No chapters are waiting, and nothing is reported.", style = MaterialTheme.typography.titleMedium) }
+        if (desk.waiting.isNotEmpty()) Title("Waiting for you (${desk.waiting.size})")
         desk.waiting.forEach { one -> key(one.id) { WaitingCard(one, work, website) } }
 
-        Title("Reports (${desk.reports.size})")
-        if (desk.reports.isEmpty()) Hint("No reader has reported anything.")
+        if (desk.reports.isNotEmpty()) Title("Reported by readers (${desk.reports.size})")
         desk.reports.forEach { one ->
             Panel {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

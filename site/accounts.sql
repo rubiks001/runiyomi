@@ -56,6 +56,15 @@ CREATE TABLE IF NOT EXISTS surveys (
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT, words TEXT NOT NULL, link TEXT, starts TEXT NOT NULL, ends TEXT NOT NULL, stopped INTEGER, made INTEGER NOT NULL, by TEXT NOT NULL
 );
+-- What users say is broken, see problems.js. mark: a random number for this report, sender: one for the phone. about: {"version", "android", ...}. mail: only if they want an answer there.
+-- state: open, fixed, spam. why: what made it spam (links, noise, again, sender, you). since: when it got there. note: only for the super admins. answer: the app shows it to who sent it. n: how often, for the server's own mistakes.
+CREATE TABLE IF NOT EXISTS problems (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, mark TEXT NOT NULL UNIQUE, sender TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, about TEXT NOT NULL, log TEXT NOT NULL, mail TEXT NOT NULL,
+  state TEXT NOT NULL, why TEXT, note TEXT NOT NULL DEFAULT '', answer TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL DEFAULT 1, made INTEGER NOT NULL, since INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS problems_sender ON problems (sender);
+CREATE INDEX IF NOT EXISTS problems_state ON problems (state, since);
+CREATE TABLE IF NOT EXISTS blocked (sender TEXT PRIMARY KEY, since INTEGER NOT NULL) WITHOUT ROWID;
 -- What admins chose for everyone, as JSON. What isn't here is as in plans.js.
 CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 -- How often each place did something today. The place is scrambled and gone the day after.

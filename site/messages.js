@@ -5,11 +5,12 @@ import { needs } from "./admin.js";
 import { today } from "./counts.js";
 import { isDay, line } from "./surveys.js";
 import { LANGUAGES } from "./worker.js";
+import { LOOKS } from "../website/message-words.js";
 
 const DAY = 86400_000, MOST = 50, AT_ONCE = 5, LONGEST = 366, LARGEST = 60_000;
 
 /** Text with line breaks in it that isn't too long, or nothing. */
-function lines(text, most) {
+export function lines(text, most) {
   const clean = typeof text === "string" ? text.replace(/\r\n?/g, "\n").split("\n").map((one) => line(one, most)).join("\n").replace(/\n{3,}/g, "\n\n").trim() : "";
   return clean.length <= most && typeof text === "string" && text.trim().length <= most ? clean : "";
 }
@@ -38,14 +39,15 @@ const find = (env, id) => (Number.isInteger(id) ? env.ACCOUNTS.prepare("SELECT *
 const log = (env, me, what, about, note) => env.ACCOUNTS.prepare("INSERT INTO activity (at, who, what, about, note) VALUES (?, ?, ?, ?, ?)").bind(Date.now(), me.email, what, about, note);
 
 async function write(request, env) {
-  const me = await needs(request, env, "messages"), { words: sent, link, starts, ends } = await read(request, LARGEST), db = env.ACCOUNTS, day = today();
+  const me = await needs(request, env, "messages"), { words: sent, link, starts, ends, look = "plain" } = await read(request, LARGEST), db = env.ACCOUNTS, day = today();
   const text = words(sent), to = website(link);
+  if (!LOOKS.some(([id]) => id === look)) throw new Refusal(400, "look");
   if (!isDay(starts) || !isDay(ends) || ends < starts || starts < day || Date.parse(ends) - Date.parse(starts) > LONGEST * DAY) throw new Refusal(400, "dates");
   const { all, now } = await db.prepare("SELECT COUNT(*) AS 'all', COUNT(CASE WHEN stopped IS NULL AND ends >= ? THEN 1 END) AS now FROM messages").bind(day).first();
   if (all >= MOST || now >= AT_ONCE) throw new Refusal(429, "messages");
   await db.batch([
     log(env, me, "message-add", text.en.title, `${starts} to ${ends}`),
-    db.prepare("INSERT INTO messages (words, link, starts, ends, made, by) VALUES (?, ?, ?, ?, ?, ?)").bind(JSON.stringify(text), to, starts, ends, Date.now(), me.email),
+    db.prepare("INSERT INTO messages (words, link, starts, ends, made, by) VALUES (?, ?, ?, ?, ?, ?)").bind(JSON.stringify(look === "plain" ? text : { ...text, look }), to, starts, ends, Date.now(), me.email),
   ]);
   return answer(204);
 }
@@ -69,15 +71,15 @@ async function remove(request, env) {
 async function list(request, env) {
   await needs(request, env, "messages");
   const { results } = await env.ACCOUNTS.prepare("SELECT id, words, link, starts, ends, stopped, made, by FROM messages ORDER BY id DESC").all();
-  return answer(200, { today: today(), messages: results.map((one) => ({ ...one, words: JSON.parse(one.words), open: open(one) })) });
+  return answer(200, { today: today(), messages: results.map((one) => { const { look = "plain", ...text } = JSON.parse(one.words); return { ...one, words: text, look, open: open(one) }; }) });
 }
 
 /** The open ones in this language, the oldest first. Each one that is missing is in English. */
 export async function messages(env, lang) {
   const { results } = await env.ACCOUNTS.prepare(`SELECT id, words, link FROM messages WHERE ${OPEN} ORDER BY id`).bind(today()).all();
   return results.map(({ id, words: text, link }) => {
-    const all = JSON.parse(text);
-    return { id, ...(Object.hasOwn(all, lang) ? all[lang] : all.en), link };
+    const { look, ...all } = JSON.parse(text);
+    return { id, ...(Object.hasOwn(all, lang) ? all[lang] : all.en), link, ...(look && { look }) };
   });
 }
 

@@ -52,6 +52,7 @@ import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
 import runiyomi.account.TermsLinks
+import runiyomi.problem.ReportProblemScreen
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
 import runiyomi.desk.AdminScreen
@@ -184,9 +185,7 @@ object AboutScreen : Screen() {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.report_problem),
                         subtitle = stringResource(MR.strings.report_problem_summary),
-                        onPreferenceClick = {
-                            uriHandler.openUri("${Constants.URL_REPORT}&v=${BuildConfig.VERSION_NAME}")
-                        },
+                        onPreferenceClick = { navigator.push(ReportProblemScreen()) },
                     )
                 }
 

@@ -42,6 +42,7 @@ import runiyomi.account.AccountScreen
 import runiyomi.account.accountSummary
 import runiyomi.desk.AdminScreen
 import runiyomi.desk.AuthorScreen
+import runiyomi.problem.ReportProblemScreen
 import runiyomi.rubiks.MoreFromRubiksScreen
 import runiyomi.rubiks.SupportScreen
 import runiyomi.saved.SavedPagesScreen
@@ -92,6 +93,7 @@ data object MoreTab : Tab {
             onClickSettings = { navigator.push(SettingsScreen()) },
             onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
             onClickRubiks = { navigator.push(MoreFromRubiksScreen()) },
+            onClickProblem = { navigator.push(ReportProblemScreen()) },
             onClickSupport = { navigator.push(SupportScreen()) },
             onClickPublish = { navigator.push(AuthorScreen()) },
             onClickAdmin = { navigator.push(AdminScreen()) }.takeIf { adminToken.isNotEmpty() },

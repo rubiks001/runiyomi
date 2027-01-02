@@ -36,6 +36,13 @@ class TranslateTest {
     // Turns
 
     @Test
+    fun `The beta tag ends in the reader's language and never says the same twice`() {
+        betaWords("ベータ") shouldBe listOf("BETA", "베타", "БЕТА", "ベータ")
+        betaWords("测试版").last() shouldBe "测试版"
+        betaWords("BETA").count { it == "BETA" } shouldBe 1
+    }
+
+    @Test
     fun `the page being read goes first, then those after it`() {
         val current = 5
         listOf(3, 4, 5, 6, 7, 8).sortedBy { nearness(it, current) } shouldContainExactly listOf(5, 6, 4, 7, 3, 8)

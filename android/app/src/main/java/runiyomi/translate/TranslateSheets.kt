@@ -61,6 +61,7 @@ import mihon.icons.materialsymbols.rounded.Translate
 import runiyomi.desk.Choice
 import runiyomi.desk.Hint
 import runiyomi.desk.Tick
+import runiyomi.rubiks.TransightCredit
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import java.util.Locale
@@ -182,7 +183,10 @@ fun TranslateSheet(translation: ReaderTranslation, onDismissRequest: () -> Unit)
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(MR.strings.translate_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(MR.strings.translate_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f, fill = false).semantics { heading() })
+                BetaTag()
+            }
             val now = state
             when {
                 now != null -> Start(translation, addon, now, onDismissRequest)
@@ -209,6 +213,7 @@ fun GetAddon(addon: TranslateAddon) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
         Hint(stringResource(if (step == InstallStep.Installing) MR.strings.ext_installing else MR.strings.ext_downloading))
     }
+    TransightCredit()
 }
 
 @Composable

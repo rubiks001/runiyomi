@@ -37,7 +37,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"Versi {v}, masih versi uji awal.","latest":"Versi terbaru: {v}, masih versi uji awal.","download":"Unduh","download_for":"Unduh untuk {p}","planned":"Direncanakan","planned_for":"Direncanakan untuk {p}.","arm64":"Unduh APK, 64-bit ({mb} MB)","arm32":"Ponsel lama 32-bit ({mb} MB)","names":{"ios":"iPhone dan iPad"},"notes":{"android":"Android 8 ke atas. Kebanyakan ponsel butuh file 64-bit. Manga lokal yang kamu hapus masuk ke tempat sampah selama 30 hari, lalu file aslinya hilang. Coba dulu dengan salinan.","ios":"64-bit","mac":"Apple silicon dan Intel","windows":"64-bit, Intel/AMD dan ARM","linux":"64-bit, Intel/AMD dan ARM"},"error":"Daftar unduhan tidak bisa dimuat. Segarkan halaman untuk mencoba lagi.","dark":"Ganti ke mode gelap","light":"Ganti ke mode terang","signal":{"offline":"Anda sedang offline. Halaman ini tetap bisa dipakai, tetapi unduhan harus menunggu.","online":"Kembali online.","close":"Tutup"},"viewer":{"previous":"Gambar sebelumnya","next":"Gambar berikutnya","close":"Tutup","title":"Pilih tata letakmu"},"get":{"title":"Dapatkan Runiyomi {v}","text":"Gratis, untuk Android 8 ke atas. Pilih file yang cocok untuk ponselmu.","arm64":["Kebanyakan ponsel","64-bit, {mb} MB"],"arm32":["Ponsel lama atau kelas bawah","32-bit, {mb} MB"],"no":"Nanti saja","scan":"Sedang di komputer? Arahkan kamera ponselmu ke sini untuk membuka halaman ini di ponsel.","started":"Unduhanmu dimulai","steps":["Buka filenya setelah selesai.","Jika Android bertanya, izinkan peramban memasang aplikasi.","Ketuk Instal, lalu Buka."],"done":"Selesai","close":"Tutup","download":"Unduh"}}</script>
+<script type="application/json" id="words">{"version":"Versi {v}","latest":"Versi terbaru: {v}","download":"Unduh","download_for":"Unduh untuk {p}","planned":"Direncanakan","planned_for":"Direncanakan untuk {p}.","arm64":"Unduh APK, 64-bit ({mb} MB)","arm32":"Ponsel lama 32-bit ({mb} MB)","names":{"ios":"iPhone dan iPad"},"notes":{"android":"Android 8 ke atas. Kebanyakan ponsel butuh file 64-bit. Manga lokal yang kamu hapus masuk ke tempat sampah selama 30 hari, lalu file aslinya hilang. Coba dulu dengan salinan.","ios":"64-bit","mac":"Apple silicon dan Intel","windows":"64-bit, Intel/AMD dan ARM","linux":"64-bit, Intel/AMD dan ARM"},"error":"Daftar unduhan tidak bisa dimuat. Segarkan halaman untuk mencoba lagi.","dark":"Ganti ke mode gelap","light":"Ganti ke mode terang","signal":{"offline":"Anda sedang offline. Halaman ini tetap bisa dipakai, tetapi unduhan harus menunggu.","online":"Kembali online.","close":"Tutup"},"viewer":{"previous":"Gambar sebelumnya","next":"Gambar berikutnya","close":"Tutup","title":"Pilih tata letakmu"},"get":{"title":"Dapatkan Runiyomi {v}","text":"Gratis, untuk Android 8 ke atas. Pilih file yang cocok untuk ponselmu.","arm64":["Kebanyakan ponsel","64-bit, {mb} MB"],"arm32":["Ponsel lama atau kelas bawah","32-bit, {mb} MB"],"no":"Nanti saja","scan":"Sedang di komputer? Arahkan kamera ponselmu ke sini untuk membuka halaman ini di ponsel.","started":"Unduhanmu dimulai","steps":["Buka filenya setelah selesai.","Jika Android bertanya, izinkan peramban memasang aplikasi.","Ketuk Instal, lalu Buka."],"done":"Selesai","close":"Tutup","download":"Unduh"}}</script>
 <link rel="modulepreload" href="/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="/arrive.js" fetchpriority="low">
 <link rel="modulepreload" href="/cube.js" fetchpriority="low">
@@ -45,6 +45,7 @@
 <link rel="modulepreload" href="/get.js" fetchpriority="low">
 <link rel="modulepreload" href="/hero.js" fetchpriority="low">
 <link rel="modulepreload" href="/signal.js" fetchpriority="low">
+<link rel="modulepreload" href="/stage.js" fetchpriority="low">
 <link rel="modulepreload" href="/viewer.js" fetchpriority="low">
 <script src="/app.js" type="module"></script>
 </head>
@@ -63,7 +64,7 @@
       <h1>Pembaca manga yang kamu kenal, kini lebih baik</h1>
       <p>Pembaca manga gratis dan sumber terbuka untuk Android 8 ke atas, berbasis Mihon dan Tachiyomi.</p>
       <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>Unduh</a></div>
-      <p class="note" id="early">Runiyomi masih versi uji awal.</p>
+      <p class="note" id="current">Versi 0.19.0</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="Putar kubus"></button>
   </main>
@@ -74,14 +75,17 @@
     <li>Runiyomi Originals: manga yang diterbitkan penulisnya sendiri di sini. Ada di Jelajahi, tanpa perlu memasang apa pun</li>
     <li>Kamu penulis di Runiyomi? Tambahkan manga dan babmu langsung di aplikasi, di Lainnya → Terbitkan manga kamu. Pengiriman tetap berjalan saat kamu melakukan hal lain</li>
     <li>Ada yang salah dengan salah satunya? Pilih “Laporkan manga ini” di menunya. Tidak ada yang tahu siapa pengirimnya</li>
-    <li>Android kini juga bertanya sebelum setiap pembaruan ekstensi, sama seperti saat kamu memasangnya. Jika kamu memilih penginstal lain di pengaturan, pilihan itu tetap berlaku</li>
   </ul>
+  <details class="older"><summary>Lihat semua yang baru</summary>
+  <ul class="plain">
+    <li>Android kini juga bertanya sebelum setiap pembaruan ekstensi, sama seperti saat kamu memasangnya. Jika kamu memilih penginstal lain di pengaturan, pilihan itu tetap berlaku</li>
+  </ul></details>
 </section>
 <section class="wrap" id="features">
   <h2>Sudah ada di aplikasi</h2>
-  <p class="lead">Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.</p>
+  <p class="lead">Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang saya tambah atau ubah.</p>
   <div class="grid acts">
-    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>Terjemahkan sambil membaca</h3><p>Ketuk sekali, dan kata-kata di halaman berubah ke bahasa Anda, tepat di tempatnya. Gratis di ponsel dengan add-on kecil, atau dengan kunci AI Anda sendiri.</p></div></article>
+    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>Terjemahkan sambil membaca <span class="beta" role="img" aria-label="Beta"><span><i>BETA</i><i>ベータ</i><i>베타</i><i>БЕТА</i></span></span></h3><p>Ketuk sekali, dan kata-kata di halaman berubah ke bahasa Anda, tepat di tempatnya. Gratis di ponsel dengan add-on kecil, atau dengan kunci AI Anda sendiri.</p></div></article>
     <article class="files"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/></svg><div><h3>File-mu, dalam kendali</h3><p>Baca dari folder sebanyak yang kamu mau, juga CBZ, ZIP, CBR, 7Z, atau EPUB tanpa mengekstrak. Ganti nama, konversi, gabungkan, dan susun ulang bab, atau hapus satu halaman saja.</p></div></article>
     <article class="trash"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g></svg><div><h3>Tempat sampah yang mengembalikan</h3><p>Manga, bab, dan halaman yang dihapus menunggu 30 hari sebelum file aslinya hilang. Batalkan langsung, atau pulihkan nanti beserta progresmu.</p></div></article>
     <article class="video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/></svg><div><h3>Video sebagai episode</h3><p>Tonton video dari Unduhan atau folder mana pun yang Anda tautkan. Pemutar sendiri dengan daftar episode, takarir, serta usapan untuk volume dan kecerahan.</p></div></article>
@@ -117,15 +121,25 @@
   </div>
   <p class="note credits">Di gambar: <cite>Give My Regards to Black Jack</cite> karya Shuho Sato, <cite>Pepper&amp;Carrot</cite> karya <a href="https://www.peppercarrot.com">David Revoy</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, dipotong), <cite>Caminandes</cite> karya Blender Foundation (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, dipotong), serta karya klasik <cite>Little Nemo</cite>, <cite>Hokusai Manga</cite>, dan <cite>Tagosaku to Mokube</cite>. Tidak ada yang disertakan dalam aplikasi.</p>
 </section>
+<section class="wrap" id="transight">
+  <img src="/brand/rubiks/transight.webp" width="96" height="96" loading="lazy" alt="">
+  <div>
+    <h2>Terjemahan oleh Transight</h2>
+    <p class="lead">Terjemahan di Runiyomi berasal dari Transight, aplikasi lain buatan saya. Runiyomi hanya memakai bagian yang membaca manga. Aplikasi lengkapnya juga menerjemahkan teks, dokumen, dan ucapan, di ponsel dan komputer Anda.</p>
+    <p class="by">Rubiks</p>
+  </div>
+  <a class="button" href="https://transight.rubiks.website">Lihat Transight</a>
+</section>
 <section class="wrap" id="planned">
   <h2>Yang akan datang</h2>
   <ul class="plain">
-    <li>Runiyomi di komputer dan iPhone, setelah aplikasi Android punya semua yang dibutuhkan</li>
+    <li>Runiyomi di iPhone, iPad, Mac, Windows, dan Linux</li>
+    <li>Perbaikan untuk masalah yang Anda laporkan, dan pembaruan keamanan setiap kali diperlukan</li>
   </ul>
 </section>
 <section class="wrap" id="downloads">
   <h2>Unduhan</h2>
-  <p class="lead" id="version">Runiyomi masih versi uji awal.</p>
+  <p class="lead" id="version">Versi terbaru: 0.19.0</p>
   <ul id="platforms"></ul>
   <noscript><p><a href="/downloads/runiyomi-0.19.0-arm64.apk">Unduh APK, 64-bit (22.0 MB)</a></p><p><a href="/downloads/runiyomi-0.19.0-arm32.apk">Ponsel lama 32-bit (21.6 MB)</a></p></noscript>
 </section>
@@ -140,9 +154,9 @@
     <details class="ask" name="ask"><summary><h3>Runiyomi tersedia dalam bahasa apa saja?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Inggris, Spanyol, Portugis, Prancis, Jerman, Indonesia, Rusia, Arab, Jepang, Korea, dan Tionghoa. Anda memilihnya saat pertama kali membuka aplikasi, dengan bahasa ponsel Anda sudah dicentang, dan bisa menggantinya nanti di Pengaturan, Bahasa aplikasi.</p></details>
     <details class="ask" name="ask"><summary><h3>Bagaimana cara memasang APK?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Unduh di ponselmu, buka, dan izinkan peramban memasang aplikasi saat Android memintanya. Android mungkin memberi peringatan karena aplikasi ini bukan dari Google Play. Versi baru ditawarkan di dalam aplikasi.</p></details>
     <details class="ask" name="ask"><summary><h3>Berapa harganya?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Gratis, dan tanpa iklan. Kodenya ada di GitHub dan bisa dibaca siapa saja.</p></details>
-    <details class="ask" name="ask"><summary><h3>Apakah Runiyomi tahu apa yang saya baca?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada kami. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, kami menghitung unduhan aplikasi: versinya, berkasnya, negaranya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, kami juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan.</p></details>
+    <details class="ask" name="ask"><summary><h3>Apakah Runiyomi tahu apa yang saya baca?</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>Tanpa akun, tidak: apa yang Anda baca tidak dikirim kepada saya. Jika Anda masuk, perpustakaan Anda disimpan agar bisa dipakai bersama di ponsel-ponsel Anda, dan halaman privasi menjelaskan persis apa saja. Untuk semua orang, saya menghitung unduhan aplikasi: versinya, berkasnya, negaranya, dan apakah lewat ponsel, tablet, atau komputer. Setiap perangkat dihitung sekali, dengan angka acak yang baru di setiap versi. Jika Anda menilai sebuah tata letak, saya juga menerima penilaian itu, versi aplikasi, dan angka acak. Nama dan alamat IP tidak disimpan.</p></details>
   </div>
-  <p class="lead report">Ada yang tidak berfungsi? <a href="https://rubiks.website/contact?app=runiyomi">Laporkan masalah</a></p>
+  <p class="lead report">Ada yang tidak berfungsi? <a href="/id/report/">Laporkan masalah</a></p>
 </section>
 <section class="wrap" id="source">
   <h2>Kode sumber</h2>
@@ -150,7 +164,7 @@
 </section>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/id/privacy/">Privasi</a><a href="/id/terms/">Ketentuan penggunaan</a><a href="/id/account/" data-in="Akun">Masuk</a><a href="/id/authors/">Terbitkan manga Anda</a><a href="/id/originals/">Runiyomi Originals</a><a href="/id/donate/">Dukung Runiyomi</a><a href="https://rubiks.website/contact?app=runiyomi">Laporkan masalah</a><a href="https://github.com/rubiks001/runiyomi">Kode sumber</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/id/privacy/">Privasi</a><a href="/id/terms/">Ketentuan penggunaan</a><a href="/id/account/" data-in="Akun">Masuk</a><a href="/id/authors/">Terbitkan manga Anda</a><a href="/id/originals/">Runiyomi Originals</a><a href="/id/donate/">Dukung Runiyomi</a><a href="/id/report/">Laporkan masalah</a><a href="https://github.com/rubiks001/runiyomi">Kode sumber</a></div>
     <p>Runiyomi Originals diterbitkan oleh penulisnya sendiri. Selain itu, Runiyomi tidak menyimpan manga maupun ekstensi. Tidak ada toko ekstensi bawaan, dan toko yang ditambahkan dikelola pihak lain. Runiyomi berbasis <a href="https://github.com/mihonapp/mihon">Mihon</a> dan tidak dikelola oleh tim Mihon.</p>
     <p class="maker"><a href="https://rubiks.website"><span class="maker-logo"></span>MADE BY RUBIKS</a></p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

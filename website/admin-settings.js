@@ -10,11 +10,11 @@ export async function settings({ again }) {
   return [
     make("h3", { text: "Layout for new users" }),
     choice("New users start with", [["", "What the app has by itself"], ["BEST", `The highest rated one (${best ? `now ${named(best)}` : "not clear yet, so what the app has"})`], ...layouts.map(({ id, name }) => [id, name])], layout, (value) => set("layout", value, "The layout for new users is saved.")),
-    make("p", { className: "hint", text: "Only for people who are new. Whoever uses the app already keeps their layout. This works from version 0.17.0 of the app." }),
+    make("p", { className: "hint", text: "People who already use the app keep their layout." }),
     make("h3", { text: "Requests of authors" }), make("label", { className: "tick" }, closed, "Pause new requests"),
-    make("p", { className: "hint", text: "New authors then see that requests are paused. Authors you asked something can still answer, and everyone can still sign in." }),
+    make("p", { className: "hint", text: "New authors see that requests are paused. Everyone can still sign in." }),
     make("h3", { text: "Manga of authors" }), make("label", { className: "tick" }, open, "Authors can upload"),
-    make("p", { className: "hint", text: "While this is off, nobody can send or change anything. Readers still see what is published." }),
-    make("label", { className: "tick" }, grown, "18+ manga is allowed"), make("p", { className: "hint", text: "Before you switch this on, check what Cloudflare and the payment provider allow. While it’s off, readers see no 18+ manga at all." }),
+    make("p", { className: "hint", text: "Turned off, nobody can send or change anything. Readers still see what is published." }),
+    make("label", { className: "tick" }, grown, "18+ manga is allowed"), make("p", { className: "hint", text: "Check what Cloudflare and the payment provider allow first. Turned off, readers see no 18+ manga." }),
   ];
 }

@@ -37,7 +37,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js" data-arrive></script>
-<script type="application/json" id="words">{"version":"版本 {v}，早期测试版。","latest":"最新版本：{v}，早期测试版。","download":"下载","download_for":"下载 {p} 版","planned":"计划中","planned_for":"{p} 版正在计划中。","arm64":"下载 APK，64 位（{mb} MB）","arm32":"较旧的 32 位手机（{mb} MB）","names":{"ios":"iPhone 和 iPad"},"notes":{"android":"Android 8 或更高版本。大多数手机需要 64 位文件。删除的本地漫画会在回收站保留 30 天，之后真正的文件会被删除。请先用副本试试。","ios":"64 位","mac":"Apple 芯片和 Intel","windows":"64 位，Intel/AMD 和 ARM","linux":"64 位，Intel/AMD 和 ARM"},"error":"无法加载下载列表。请刷新页面重试。","dark":"切换到深色模式","light":"切换到浅色模式","signal":{"offline":"你已离线。此页面仍可浏览，但下载要等联网后才能进行。","online":"已恢复联网。","close":"关闭"},"viewer":{"previous":"上一张图片","next":"下一张图片","close":"关闭","title":"选择你的布局"},"get":{"title":"获取 Runiyomi {v}","text":"免费，适用于 Android 8 及更高版本。请选择适合你手机的文件。","arm64":["大多数手机","64 位，{mb} MB"],"arm32":["较旧或低端的手机","32 位，{mb} MB"],"no":"以后再说","scan":"正在用电脑？用手机相机对准这里，即可在手机上打开本页。","started":"下载即将开始","steps":["下载完成后打开文件。","如果 Android 询问，请允许浏览器安装应用。","点按“安装”，然后点按“打开”。"],"done":"完成","close":"关闭","download":"下载"}}</script>
+<script type="application/json" id="words">{"version":"版本 {v}","latest":"最新版本：{v}","download":"下载","download_for":"下载 {p} 版","planned":"计划中","planned_for":"{p} 版正在计划中。","arm64":"下载 APK，64 位（{mb} MB）","arm32":"较旧的 32 位手机（{mb} MB）","names":{"ios":"iPhone 和 iPad"},"notes":{"android":"Android 8 或更高版本。大多数手机需要 64 位文件。删除的本地漫画会在回收站保留 30 天，之后真正的文件会被删除。请先用副本试试。","ios":"64 位","mac":"Apple 芯片和 Intel","windows":"64 位，Intel/AMD 和 ARM","linux":"64 位，Intel/AMD 和 ARM"},"error":"无法加载下载列表。请刷新页面重试。","dark":"切换到深色模式","light":"切换到浅色模式","signal":{"offline":"你已离线。此页面仍可浏览，但下载要等联网后才能进行。","online":"已恢复联网。","close":"关闭"},"viewer":{"previous":"上一张图片","next":"下一张图片","close":"关闭","title":"选择你的布局"},"get":{"title":"获取 Runiyomi {v}","text":"免费，适用于 Android 8 及更高版本。请选择适合你手机的文件。","arm64":["大多数手机","64 位，{mb} MB"],"arm32":["较旧或低端的手机","32 位，{mb} MB"],"no":"以后再说","scan":"正在用电脑？用手机相机对准这里，即可在手机上打开本页。","started":"下载即将开始","steps":["下载完成后打开文件。","如果 Android 询问，请允许浏览器安装应用。","点按“安装”，然后点按“打开”。"],"done":"完成","close":"关闭","download":"下载"}}</script>
 <link rel="modulepreload" href="/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="/arrive.js" fetchpriority="low">
 <link rel="modulepreload" href="/cube.js" fetchpriority="low">
@@ -45,6 +45,7 @@
 <link rel="modulepreload" href="/get.js" fetchpriority="low">
 <link rel="modulepreload" href="/hero.js" fetchpriority="low">
 <link rel="modulepreload" href="/signal.js" fetchpriority="low">
+<link rel="modulepreload" href="/stage.js" fetchpriority="low">
 <link rel="modulepreload" href="/viewer.js" fetchpriority="low">
 <script src="/app.js" type="module"></script>
 </head>
@@ -63,7 +64,7 @@
       <h1>熟悉的漫画阅读器，全面升级</h1>
       <p>基于 Mihon 和 Tachiyomi 的免费开源漫画阅读器，支持 Android 8 及以上版本。</p>
       <div id="primary" aria-live="polite"><a class="button" href="#downloads" data-get>下载</a></div>
-      <p class="note" id="early">Runiyomi 目前是早期测试版。</p>
+      <p class="note" id="current">版本 0.19.0</p>
     </div>
     <button class="cube" id="cube" type="button" aria-label="转动方块"></button>
   </main>
@@ -74,14 +75,17 @@
     <li>Runiyomi Originals：作者在这里亲自发布的漫画。在“浏览”中即可找到，无需安装任何东西</li>
     <li>你是 Runiyomi 的作者吗？直接在应用的“更多”→“发布你的漫画”中添加漫画和章节。你做别的事时，发送也会继续</li>
     <li>某部漫画有问题？在它的菜单中选择“举报这部漫画”。没有人会看到是谁提交的</li>
-    <li>现在，每次更新扩展前，Android 也会像安装时一样先询问你。如果你在设置中选择了其他安装方式，则保持不变</li>
   </ul>
+  <details class="older"><summary>查看全部新内容</summary>
+  <ul class="plain">
+    <li>现在，每次更新扩展前，Android 也会像安装时一样先询问你。如果你在设置中选择了其他安装方式，则保持不变</li>
+  </ul></details>
 </section>
 <section class="wrap" id="features">
   <h2>现在就能用的功能</h2>
-  <p class="lead">从一开始就有 Tachiyomi 和 Mihon 的手感。它们的功能这里都有，下面是我们新增或改进的部分。</p>
+  <p class="lead">从一开始就有 Tachiyomi 和 Mihon 的手感。它们的功能这里都有，下面是我新增或改进的部分。</p>
   <div class="grid acts">
-    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>边读边翻译</h3><p>轻点一下，页面上的文字就会在原处变成您的语言。装上小插件即可在手机上免费使用，也可以用您自己的 AI 密钥。</p></div></article>
+    <article class="translate"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/></svg><div><h3>边读边翻译 <span class="beta" role="img" aria-label="Beta"><span><i>BETA</i><i>ベータ</i><i>베타</i><i>测试版</i></span></span></h3><p>轻点一下，页面上的文字就会在原处变成您的语言。装上小插件即可在手机上免费使用，也可以用您自己的 AI 密钥。</p></div></article>
     <article class="files"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/></svg><div><h3>自己的文件自己做主</h3><p>可添加任意数量的文件夹，CBZ、ZIP、CBR、7Z 和 EPUB 无需解压即可阅读。可以重命名、转换、合并和重新排列章节，也可以只删除某几页。</p></div></article>
     <article class="trash"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g></svg><div><h3>能找回内容的回收站</h3><p>删除的漫画、章节和页面会保留 30 天，之后才会删除真正的文件。可以立即撤销，也可以稍后连同阅读进度一起恢复。</p></div></article>
     <article class="video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/></svg><div><h3>视频按剧集播放</h3><p>观看“下载”或您关联的任意文件夹中的视频。自带播放器，提供剧集列表、字幕，滑动即可调节音量和亮度。</p></div></article>
@@ -117,15 +121,25 @@
   </div>
   <p class="note credits">图中作品：佐藤秀峰的 <cite>《医界风云》</cite>，<a href="https://www.peppercarrot.com">David Revoy</a> 的 <cite>《小辣椒与萝卜头》</cite>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，有裁剪），Blender Foundation 的 <cite>《Caminandes》</cite>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，有裁剪），以及经典作品 <cite>《小尼莫梦乡历险记》</cite>、<cite>《北斋漫画》</cite> 和 <cite>《田吾作与杢兵卫》</cite>。应用中不包含这些作品。</p>
 </section>
+<section class="wrap" id="transight">
+  <img src="/brand/rubiks/transight.webp" width="96" height="96" loading="lazy" alt="">
+  <div>
+    <h2>翻译来自 Transight</h2>
+    <p class="lead">Runiyomi 的翻译来自我做的另一个应用 Transight。Runiyomi 只用到其中识别漫画的部分。完整版还能在手机和电脑上翻译文字、文档和语音。</p>
+    <p class="by">Rubiks</p>
+  </div>
+  <a class="button" href="https://transight.rubiks.website">了解 Transight</a>
+</section>
 <section class="wrap" id="planned">
   <h2>接下来</h2>
   <ul class="plain">
-    <li>电脑版和 iPhone 版，等安卓版功能完备之后</li>
+    <li>iPhone、iPad、Mac、Windows 和 Linux 版 Runiyomi</li>
+    <li>修复您报告的问题，并在需要时发布安全更新</li>
   </ul>
 </section>
 <section class="wrap" id="downloads">
   <h2>下载</h2>
-  <p class="lead" id="version">Runiyomi 目前是早期测试版。</p>
+  <p class="lead" id="version">最新版本：0.19.0</p>
   <ul id="platforms"></ul>
   <noscript><p><a href="/downloads/runiyomi-0.19.0-arm64.apk">下载 APK，64 位（22.0 MB）</a></p><p><a href="/downloads/runiyomi-0.19.0-arm32.apk">较旧的 32 位手机（21.6 MB）</a></p></noscript>
 </section>
@@ -140,9 +154,9 @@
     <details class="ask" name="ask"><summary><h3>Runiyomi 支持哪些语言？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>英语、西班牙语、葡萄牙语、法语、德语、印度尼西亚语、俄语、阿拉伯语、日语、韩语和中文。首次打开应用时选择，手机的语言已预先选中，之后也可以在“设置”里通过“应用语言”更换。</p></details>
     <details class="ask" name="ask"><summary><h3>如何安装 APK？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>在手机上下载并打开，当 Android 询问时，允许浏览器安装应用。因为应用不是来自 Google Play，Android 可能会发出警告。新版本会在应用内提示。</p></details>
     <details class="ask" name="ask"><summary><h3>要花钱吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>完全免费，也没有广告。代码在 GitHub 上，任何人都可以查看。</p></details>
-    <details class="ask" name="ask"><summary><h3>Runiyomi 知道我在读什么吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>不使用账号时不知道：您阅读的内容不会发送给我们。登录后，您的书架会被保存，以便在多部手机间共用，具体保存什么请见隐私页面。对所有人，我们统计应用的下载次数：版本、文件、国家或地区，以及设备是手机、平板还是电脑。每台设备只计一次，使用的随机编号每个版本都会更换。如果您为布局评分，我们还会收到该评分、应用版本和一个随机编号。不保存姓名和 IP 地址。</p></details>
+    <details class="ask" name="ask"><summary><h3>Runiyomi 知道我在读什么吗？</h3><svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="in" d="M20 17.500L37 27L20 36.500L3 27Z"/><path class="side" d="M3 27L20 36.500V48L3 38.500Z"/><path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/><path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg></summary><p>不使用账号时不知道：您阅读的内容不会发送给我。登录后，您的书架会被保存，以便在多部手机间共用，具体保存什么请见隐私页面。对所有人，我统计应用的下载次数：版本、文件、国家或地区，以及设备是手机、平板还是电脑。每台设备只计一次，使用的随机编号每个版本都会更换。如果您为布局评分，我还会收到该评分、应用版本和一个随机编号。不保存姓名和 IP 地址。</p></details>
   </div>
-  <p class="lead report">遇到问题了？ <a href="https://rubiks.website/contact?app=runiyomi">报告问题</a></p>
+  <p class="lead report">遇到问题了？ <a href="/zh/report/">报告问题</a></p>
 </section>
 <section class="wrap" id="source">
   <h2>源代码</h2>
@@ -150,7 +164,7 @@
 </section>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="/zh/originals/">Runiyomi Originals</a><a href="/zh/donate/">支持 Runiyomi</a><a href="https://rubiks.website/contact?app=runiyomi">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="/zh/originals/">Runiyomi Originals</a><a href="/zh/donate/">支持 Runiyomi</a><a href="/zh/report/">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
     <p>Runiyomi Originals 由作者自己发布。除此之外，Runiyomi 不托管任何漫画或扩展。应用不自带扩展商店，用户自行添加的商店由他人运营。Runiyomi 基于 <a href="https://github.com/mihonapp/mihon">Mihon</a>，但并非由 Mihon 团队运营。</p>
     <p class="maker"><a href="https://rubiks.website"><span class="maker-logo"></span>MADE BY RUBIKS</a></p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

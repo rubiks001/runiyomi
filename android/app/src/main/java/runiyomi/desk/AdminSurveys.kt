@@ -43,21 +43,12 @@ class AdminSurveysScreen : Screen() {
         var ending by remember { mutableStateOf<Survey?>(null) }
         var removing by remember { mutableStateOf<Survey?>(null) }
 
-        Hint("The app asks each question once on each phone. People can skip it, and nobody can see who answered. This works from version 0.17.0 of the app.")
+        Hint("The app asks each question once. Nobody can see who answered.")
         Button(onClick = { navigator.push(AdminSurveyScreen(null)) }, modifier = Modifier.fillMaxWidth()) { Text("New survey") }
         if (all.isEmpty()) {
             Hint("There are no surveys yet. Start with a ready-made question, they are in all 11 languages.")
             return@AdminPage
         }
-        Exports(
-            onPdf = { print(context, name, reportHtml("Surveys", counted(all.size, "survey", "surveys"), all.map { ReportPart(it.question, answers(it), note = about(it, today)) })) },
-            tables = listOf(
-                "Save as table (CSV)" to {
-                    val rows = all.flatMap { one -> one.counts.map { (answer, n) -> listOf(one.question, one.starts, one.ends, one.state(today), answer, n) } }
-                    save(name, csv(listOf(listOf("Question", "First day", "Last day", "State", "Answer", "Number")) + rows))
-                },
-            ),
-        )
         all.forEach { one ->
             SurveyCard(one, today) {
                 if (one.stopped == null && one.ends >= today) OutlinedButton(onClick = { navigator.push(AdminSurveyScreen(one.id)) }, enabled = !work.isBusy) { Text("Change") }
@@ -68,6 +59,16 @@ class AdminSurveysScreen : Screen() {
                 }
             }
         }
+        Exports(
+            "Save the answers",
+            onPdf = { print(context, name, reportHtml("Surveys", counted(all.size, "survey", "surveys"), all.map { ReportPart(it.question, answers(it), note = about(it, today)) })) },
+            tables = listOf(
+                "Everything as table (CSV)" to {
+                    val rows = all.flatMap { one -> one.counts.map { (answer, n) -> listOf(one.question, one.starts, one.ends, one.state(today), answer, n) } }
+                    save(name, csv(listOf(listOf("Question", "First day", "Last day", "State", "Answer", "Number")) + rows))
+                },
+            ),
+        )
         ending?.let { one ->
             Sure("End this survey now?", "The app stops asking it. Its answers stay here.", "End it", onClose = { ending = null }) {
                 work.run("The survey has ended. Its answers stay here.") { website.endSurvey(one.id) }
@@ -94,6 +95,9 @@ private fun answers(one: Survey): List<Bar> {
 private fun SurveyCard(one: Survey, today: String, buttons: @Composable () -> Unit) {
     var isMore by rememberSaveable { mutableStateOf(false) }
     val n = one.results.n
+    // What is over is one line, until someone wants to look at it again
+    var isOpen by rememberSaveable { mutableStateOf(one.open || one.starts > today) }
+    if (!isOpen) return Folded(one.question) { isOpen = true }
     Panel {
         Text(one.question, style = MaterialTheme.typography.titleMedium)
         Hint(about(one, today))

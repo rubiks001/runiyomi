@@ -9,6 +9,7 @@ import { codeMail, signedInMail } from "./mail.js";
 import { DONATION_ROUTES } from "./donations.js";
 import { MESSAGE_ROUTES } from "./messages.js";
 import { PLAN_ROUTES } from "./plans.js";
+import { cleanProblems, own, PROBLEM_ROUTES } from "./problems.js";
 import { ORIGINALS_ROUTES } from "./originals.js";
 import { SURVEY_ROUTES } from "./surveys.js";
 import { agree, agreed, TERMS } from "./terms.js";
@@ -31,7 +32,7 @@ export const ADMIN_LIMITS = { writes: 90_000, aDay: 95, aMonth: 2950, perDoor: 2
 export const NOTICES = { aDay: 60, aMonth: 2000 };
 const CODE_LIFE = 10 * MINUTE, CODE_TRIES = 5, CODE_PAUSE = MINUTE, CODES_A_DAY = 5;
 /** What one place, such as a home, can do in a day, and one author. */
-const PLACE = { code: 10, account: 20, login: 60, admin: 10, report: 10, chapter: 30 };
+const PLACE = { code: 10, account: 20, login: 60, admin: 10, report: 10, chapter: 30, problems: 10, problem: 3, crash: 3 };
 const READER_LIMITS = { writes: WRITES_A_DAY, aDay: EMAILS_A_DAY, aMonth: EMAILS_A_MONTH, perDoor: CODES_A_DAY };
 const PHONES = 10, STAY = 180 * DAY, WEB_STAY = 60 * MINUTE, UNUSED = 2 * 365 * DAY;
 export const TOKEN = /^[\w-]{43}$/;
@@ -316,7 +317,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env), terms: TERMS }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout, "POST /api/agree": accept,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...DONATION_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...DONATION_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...PROBLEM_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
 });
 
 export async function accounts(request, env, context) {
@@ -329,6 +330,7 @@ export async function accounts(request, env, context) {
   } catch (error) {
     if (error instanceof Refusal) return answer(error.status, { error: error.reason }, error.wait && { "Retry-After": String(Math.ceil(error.wait / SECOND)) });
     console.error("accounts", error);
+    await own(env, `${request.method} ${url.pathname}`, error);
     return answer(503, { error: "broken" });
   }
 }
@@ -346,7 +348,7 @@ export async function clean(env) {
     db.prepare(`DELETE FROM saves WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM sessions WHERE account IN ${unused}`),
     db.prepare(`DELETE FROM accounts WHERE id IN ${unused}`),
-    ...cleanAuthors(env), cleanActivity(env),
+    ...cleanAuthors(env), cleanActivity(env), ...cleanProblems(env),
   ]);
   await cleanWorks(env);
 }

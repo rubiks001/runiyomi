@@ -46,7 +46,7 @@ class AdminScheduleScreen : Screen() {
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        Hint("The app shows it from its first day to its last day. Days change at midnight UTC. This works from a version of the app that has the event.")
+        Hint("Days change at midnight UTC.")
         Button(onClick = { work.run("The yearly event is saved.") { website.saveEvent(isOn, name, from, to) } }, enabled = !work.isBusy, modifier = Modifier.fillMaxWidth()) { Text("Save") }
 
         Title("Surveys that are open or coming")
@@ -88,22 +88,22 @@ class AdminSettingsScreen : Screen() {
             modifier = Modifier.fillMaxWidth(),
             enabled = !work.isBusy,
         ) { work.run("The layout for new users is saved.") { website.setLayout(it) } }
-        Hint("Only for people who are new. Whoever uses the app already keeps their layout. This works from version 0.17.0 of the app.")
+        Hint("People who already use the app keep their layout.")
 
         Title("Requests of authors")
         Tick("Pause new requests", shared.paused, enabled = !work.isBusy) {
             work.run(if (it) "New authors can’t ask to publish for now." else "New authors can ask to publish again.") { website.setPaused(it) }
         }
-        Hint("New authors then see that requests are paused. Authors you asked something can still answer, and everyone can still sign in.")
+        Hint("New authors see that requests are paused. Everyone can still sign in.")
 
         Title("Manga of authors")
         Tick("Authors can upload", shared.uploads, enabled = !work.isBusy) {
             work.run(if (it) "Authors can upload now." else "Nobody can upload for now.") { website.setUploads(it) }
         }
-        Hint("While this is off, nobody can send or change anything. Readers still see what is published.")
+        Hint("Turned off, nobody can send or change anything. Readers still see what is published.")
         Tick("18+ manga is allowed", shared.adult, enabled = !work.isBusy) {
             work.run(if (it) "18+ manga is allowed now." else "Readers see no 18+ manga any more.") { website.setAdult(it) }
         }
-        Hint("Before you switch this on, check what Cloudflare and the payment provider allow. While it’s off, readers see no 18+ manga at all.")
+        Hint("Check what Cloudflare and the payment provider allow first. Turned off, readers see no 18+ manga.")
     }
 }

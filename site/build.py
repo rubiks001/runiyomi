@@ -9,7 +9,7 @@ edited by hand.
 
 A new version's notes need translating too: until a language has them, --english-news shows them in English there.
 """
-import datetime, hashlib, html, json, pathlib, re, sys
+import datetime, hashlib, html, json, pathlib, re, sys, urllib.parse
 
 HERE = pathlib.Path(__file__).parent
 WEB = HERE.parent / "website"
@@ -21,11 +21,13 @@ LANGUAGES = {"en": "en_GB", "es": "es_ES", "pt": "pt_BR", "fr": "fr_FR", "de": "
              "ru": "ru_RU", "ar": "ar_AR", "ja": "ja_JP", "ko": "ko_KR", "zh": "zh_CN"}
 CONTACT = "https://rubiks.website/contact?app=runiyomi"  # The form on the Rubiks website, with Runiyomi already chosen.
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
+# Opens the page in the app, and the form for whoever doesn’t have it (or an older one, which doesn’t know this address).
+APP_LINK = f"intent://problem#Intent;scheme=runiyomi;package=website.rubiks.runiyomi;S.browser_fallback_url={urllib.parse.quote(CONTACT, safe='')};end"
 PRIVACY_CHANGED = "2027-01-02"  # Change it together with what the privacy page says.
 PAGES_CHANGED = "2027-01-02"  # The pages for donations and for what authors publish.
 TERMS = re.search(r'TERMS = "([\d-]+)"', (HERE / "terms.js").read_text(encoding="utf-8"))[1]  # When the terms changed, also their version.
 RUBIKS = json.loads((HERE / "rubiks.json").read_text(encoding="utf-8"))
-PLAIN = ["privacy", "terms", "donate", "originals"]  # The pages with little more than text.
+PLAIN = ["privacy", "terms", "donate", "originals", "report"]  # The pages with little more than text.
 SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 # These are laid over the first picture, to move in pieces (style.css).
 MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
@@ -45,7 +47,9 @@ CUBE = ('<svg class="half" viewBox="0 0 40 50" aria-hidden="true"><path class="i
         '<path class="front" d="M37 27L20 36.500V48L37 38.500Z"/><g><path class="side" d="M3 15.500L20 25V36.500L3 27Z"/><path class="front" d="M37 15.500L20 25V36.500L37 27Z"/>'
         '<path class="top" d="M20 6L37 15.500L20 25L3 15.500Z"/></g></svg>')
 LARGER = '<svg class="larger" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H20V10M20 4L13 11M10 20H4V14M4 20L11 13"/></svg>'
-MODULES = ["bar", "arrive", "cube", "box", "get", "hero", "signal", "viewer"]
+# So many news are there at once. The others unfold.
+SHORT = 3
+MODULES = ["bar", "arrive", "cube", "box", "get", "hero", "signal", "stage", "viewer"]
 # A drawing for each feature, in the order of the texts. Under the pointer it acts out what the feature does (style.css).
 # p is purple, l lilac, w paper, and s only a line.
 ACTS = {
@@ -124,9 +128,9 @@ def around(at, lang, everyone, texts):
         "home": home(lang), "home_label": texts["home"], "at": "" if at == "/" else home(lang),
         # The address with ?lang= also remembers the choice, see worker.js.
         "languages": "".join(f'<a href="{at}?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
-        "report_link": CONTACT, "disclaimer": safe(everyone[lang]["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
+        "report_link": f"{home(lang)}report/", "disclaimer": safe(everyone[lang]["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
     }
-    return {"header": fill("header.html", values), "footer": fill("footer.html", values), "report_link": CONTACT}
+    return {"header": fill("header.html", values), "footer": fill("footer.html", values), "report_link": values["report_link"]}
 
 
 def plain(name, lang, everyone):
@@ -151,10 +155,10 @@ def plain(name, lang, everyone):
                  "rubiks": link("https://rubiks.website", "rubiks.website"), "site": link(f"{SITE}/", "runiyomi.rubiks.website")}
         day = TERMS if name == "terms" else PRIVACY_CHANGED
         changed = f"""\n  <p class="note">{safe(own['changed']).format(date=f'<time datetime="{day}">{day}</time>')}</p>""" if "changed" in own else ""
-        ways = fill("donate.html", values) if name == "donate" else ""
-        if ways:
+        ways = fill(f"{name}.html", values | {"app_link": APP_LINK}) if name in ("donate", "report") else ""
+        if name == "donate":
             values["page_words"] |= {"empty": own["empty"], "failed": own["failed"], "retry": words["works"]["retry"]}
-        values |= {"intro": texts[name]["intro"], "script": "donate" if ways else "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
+        values |= {"intro": texts[name]["intro"], "script": {"donate": "donate", "report": "problem"}.get(name, "plain"), "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
                    "content": ways + "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + changed}
     elif name == "code":
         values |= {"intro": texts["account"]["code_text"], "script": "code", "find": '<meta name="robots" content="noindex">',
@@ -208,6 +212,12 @@ def shown(lang, shot):
     return picture(lang, f"layout-{shot}.webp")
 
 
+def beta(lang):
+    """The mark of what is still being tried out: a side of the cube that rolls through the scripts manga is read in."""
+    last = {"ar": "تجريبي", "zh": "测试版"}.get(lang, "БЕТА")
+    return f' <span class="beta" role="img" aria-label="Beta"><span>{"".join(f"<i>{word}</i>" for word in ("BETA", "ベータ", "베타", last))}</span></span>'
+
+
 def page(lang, words, android, files, everyone):
     version, texts = android["version"], escaped(words)
     works = {key: f"<cite>{safe(name)}</cite>" for key, name in (WORKS | WORKS_IN.get(lang, {})).items()}
@@ -217,7 +227,8 @@ def page(lang, words, android, files, everyone):
     news = android["notes"] if lang == "en" else words["news"] if words["news_version"] == version else None
     marked = "" if news else ' lang="en" dir="ltr"'
     lines = lambda items, mark="": "\n".join(f"    <li{mark}>{safe(item)}</li>" for item in items)
-    articles = lambda items: "\n".join(f'    <article class="{act}"><svg viewBox="0 0 48 48" aria-hidden="true">{drawing}</svg><div><h3>{safe(head)}</h3><p>{safe(text)}</p></div></article>'
+    folded = lambda items: f'  <details class="older"><summary>{texts["all_news"]}</summary>\n  <ul class="plain">\n{lines(items, marked)}\n  </ul></details>\n' if items else ""
+    articles = lambda items: "\n".join(f'    <article class="{act}"><svg viewBox="0 0 48 48" aria-hidden="true">{drawing}</svg><div><h3>{safe(head)}{beta(lang) if act == "translate" else ""}</h3><p>{safe(text)}</p></div></article>'
                                        for (act, drawing), (head, text) in zip(ACTS.items(), items))
     questions = lambda items: "\n".join(f'    <details class="ask" name="ask"><summary><h3>{safe(head)}</h3>{CUBE}</summary><p>{safe(text)}</p></details>' for head, text in items)
     captions = [words["layouts_page"] if shot == "page" else words["layouts_history"].replace("{n}", shot[8:].capitalize()) if shot.startswith("history-") else shot.capitalize()
@@ -239,7 +250,8 @@ def page(lang, words, android, files, everyone):
         "modules": "\n".join(f'<link rel="modulepreload" href="/{name}.js" fetchpriority="low">' for name in MODULES),
         "js_words": data(words["js"] | {"signal": words["signal"] | {"close": words["close"]}, "viewer": words["viewer"] | {"close": words["close"], "title": words["layouts_title"]}, "get": words["get"] | {"close": words["close"], "download": words["js"]["download"]}}),
         "lost_words": data(words["lost"]),
-        "new": texts["new"].replace("{v}", version), "news": lines(news or android["notes"], marked),
+        "current": texts["js"]["version"].replace("{v}", version), "newest": texts["js"]["latest"].replace("{v}", version), "new": texts["new"].replace("{v}", version), "news": lines((news or android["notes"])[:SHORT], marked), "old_news": folded((news or android["notes"])[SHORT:]),
+        "transight_link": next(app["url"] for app in RUBIKS["apps"] if app["id"] == "transight"),
         "features": articles(words["features"]), "questions": questions(words["questions"]), "planned": lines(words["planned"]),
         "shots": "\n".join(f'    <figure><a class="shot {shot.replace("-", " ")}" href="{shown(lang, shot)}"><img src="{shown(lang, shot)}" width="540" height="1140" loading="lazy" alt="{alt}">{LARGER}</a><figcaption>{safe(name)}</figcaption></figure>'
                            for shot, alt, name in zip(SHOTS, texts["layouts_alt"], captions)),
@@ -283,7 +295,7 @@ def main():
     pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
     others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
     entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
-                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/donate/", PAGES_CHANGED), ("/originals/", PAGES_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/donate/", PAGES_CHANGED), ("/report/", PAGES_CHANGED), ("/originals/", PAGES_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
 

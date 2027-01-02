@@ -37,12 +37,12 @@
       <div class="choose" id="choose" role="group" aria-label="账号"><button id="have" type="button" aria-pressed="true">登录</button><button id="new" type="button" aria-pressed="false">创建账号</button></div>
       <a class="button google" id="google" href="#" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285f4" d="M46.100 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.400a10.600 10.600 0 0 1-4.600 7v5.800h7.400c4.400-4 6.900-10 6.900-17.300Z"/><path fill="#34a853" d="M24 47c6.200 0 11.400-2 15.200-5.500l-7.400-5.800a13.700 13.700 0 0 1-20.400-7.200H3.800v5.900A23 23 0 0 0 24 47Z"/><path fill="#fbbc05" d="M11.400 28.500a13.800 13.800 0 0 1 0-8.900v-6H3.800a23 23 0 0 0 0 20.800Z"/><path fill="#ea4335" d="M24 10.100c3.400 0 6.400 1.200 8.800 3.400l6.500-6.500A23 23 0 0 0 3.800 13.600l7.600 6A13.700 13.700 0 0 1 24 10.100Z"/></svg>使用 Google 继续</a>
       <button class="button plainly" id="email" type="button" hidden>使用邮箱继续</button>
-      <form id="ask" hidden><label>邮箱地址<input name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required></label><p class="hint">无需密码：我们会通过邮件发送验证码。</p><button class="button">发送验证码</button></form>
+      <form id="ask" hidden><label>邮箱地址<input name="email" type="email" autocomplete="email" maxlength="254" dir="ltr" required></label><p class="hint">无需密码：我会通过邮件发送验证码。</p><button class="button">发送验证码</button></form>
       <form id="enter" hidden><p id="sent"></p><label>六位验证码<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label><button class="button" id="go">登录</button><button class="quiet" id="other" type="button">使用其他邮箱</button></form>
       <div id="none" hidden><p id="none-text"></p><button class="button" id="make" type="button">立即创建</button><button class="quiet" id="back" type="button">取消</button></div>
     </section>
     <section id="inside" hidden>
-      <form id="terms" novalidate hidden><label class="tick"><input name="yes" type="checkbox"><span>我已年满 16 岁，并接受<a href="/zh/terms/" target="_blank">使用条款</a>。</span></label><p class="hint">我们保存的内容见<a href="/zh/privacy/" target="_blank">隐私页面</a>。</p><button class="button">继续</button></form>
+      <form id="terms" novalidate hidden><label class="tick"><input name="yes" type="checkbox"><span>我已年满 16 岁，并接受<a href="/zh/terms/" target="_blank">使用条款</a>。</span></label><p class="hint">我保存的内容见<a href="/zh/privacy/" target="_blank">隐私页面</a>。</p><button class="button">继续</button></form>
       <p class="lead" id="saved"></p>
       <p class="actions"><button class="button plainly" id="out" type="button">退出登录</button><button class="button plainly" id="all" type="button">在所有设备上退出登录</button><button class="button danger" id="delete" type="button">删除账号</button></p>
       <div id="sure" role="alertdialog" aria-labelledby="sure-text" hidden><p id="sure-text">要删除账号和已保存的所有内容吗？此操作无法撤销。手机上的书架会保留。</p><p class="actions"><button class="button danger" id="yes" type="button">是，全部删除</button><button class="quiet" id="no" type="button">取消</button></p></div>
@@ -54,7 +54,7 @@
 </div>
 <footer>
   <div class="wrap">
-    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="/zh/originals/">Runiyomi Originals</a><a href="/zh/donate/">支持 Runiyomi</a><a href="https://rubiks.website/contact?app=runiyomi">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
+    <div class="foot"><span class="name" role="img" aria-label="Runiyomi"></span><a href="/zh/privacy/">隐私</a><a href="/zh/terms/">使用条款</a><a href="/zh/account/" data-in="账号">登录</a><a href="/zh/authors/">发布您的漫画</a><a href="/zh/originals/">Runiyomi Originals</a><a href="/zh/donate/">支持 Runiyomi</a><a href="/zh/report/">报告问题</a><a href="https://github.com/rubiks001/runiyomi">源代码</a></div>
     <p>Runiyomi Originals 由作者自己发布。除此之外，Runiyomi 不托管任何漫画或扩展。应用不自带扩展商店，用户自行添加的商店由他人运营。Runiyomi 基于 <a href="https://github.com/mihonapp/mihon">Mihon</a>，但并非由 Mihon 团队运营。</p>
     <p class="maker"><a href="https://rubiks.website"><span class="maker-logo"></span>MADE BY RUBIKS</a></p>
     <p class="rights" dir="ltr">© 2027 Rubiks</p>

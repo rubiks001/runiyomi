@@ -170,6 +170,16 @@ data class ReadySurvey(val name: String, val kind: String, val words: Map<String
 @Serializable
 data class MessageWords(val title: String = "", val text: String = "")
 
+/** What is there to start from, with the names of all looks. The website has the same in message-words.js. */
+@Serializable
+data class ReadyMessages(val looks: List<Look>, val ready: List<Ready>) {
+    @Serializable
+    data class Look(val id: String, val name: String)
+
+    @Serializable
+    data class Ready(val name: String, val look: String, val words: Map<String, MessageWords>)
+}
+
 @Serializable
 data class Messages(val today: String, val messages: List<Sent> = emptyList()) {
 
@@ -178,6 +188,7 @@ data class Messages(val today: String, val messages: List<Sent> = emptyList()) {
     data class Sent(
         val id: Int,
         val words: Map<String, MessageWords>,
+        val look: String = PLAIN,
         val link: String? = null,
         val starts: String,
         val ends: String,
@@ -186,6 +197,10 @@ data class Messages(val today: String, val messages: List<Sent> = emptyList()) {
         val by: String = "",
         val open: Boolean = false,
     )
+
+    companion object {
+        const val PLAIN = "plain"
+    }
 }
 
 @Serializable
@@ -283,6 +298,48 @@ data class Entry(
 /** What to show of the activity. Empty means everything. */
 data class Wanted(val who: String = "", val what: String = "", val from: String = "", val to: String = "")
 
+/** What users say is broken. Only for super admins. */
+@Serializable
+data class ProblemDesk(val problems: List<Problem> = emptyList()) {
+
+    /**
+     * @param about what the phone says about itself: version, android, phone, lang, layout.
+     * @param why what made it spam, see [whySpam].
+     * @param note only for super admins.
+     * @param answer what the phone that sent it shows.
+     * @param n how often, for mistakes of the website itself.
+     * @param before how many were sent from the same phone before this one.
+     */
+    @Serializable
+    data class Problem(
+        val id: Int,
+        val kind: String,
+        val text: String,
+        val about: Map<String, String> = emptyMap(),
+        val log: String = "",
+        val mail: String = "",
+        val state: String = OPEN,
+        val why: String? = null,
+        val note: String = "",
+        val answer: String = "",
+        val n: Int = 1,
+        val made: Long = 0,
+        val since: Long = 0,
+        val blocked: Boolean = false,
+        val before: Int = 0,
+    ) {
+        val isFromWebsite get() = kind == "server"
+    }
+
+    fun of(state: String) = problems.filter { it.state == state }
+
+    companion object {
+        const val OPEN = "open"
+        const val FIXED = "fixed"
+        const val SPAM = "spam"
+    }
+}
+
 @Serializable
 data class Team(val supers: List<String> = emptyList(), val admins: List<Member> = emptyList()) {
     @Serializable
@@ -312,8 +369,8 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     suspend fun removeSurvey(id: Int) = post("survey/remove", mapOf("id" to id))
 
     suspend fun messages(): Messages = get("/api/admin/messages")
-    suspend fun sendMessage(words: Map<String, MessageWords>, link: String, starts: String, ends: String) =
-        post("message", MessageToSend(words.mapValues { (_, one) -> SentMessage(one.title, one.text) }, link, starts, ends))
+    suspend fun sendMessage(words: Map<String, MessageWords>, look: String, link: String, starts: String, ends: String) =
+        post("message", MessageToSend(words.mapValues { (_, one) -> SentMessage(one.title, one.text) }, look, link, starts, ends))
     suspend fun endMessage(id: Int) = post("message/end", mapOf("id" to id))
     suspend fun removeMessage(id: Int) = post("message/remove", mapOf("id" to id))
 
@@ -328,6 +385,11 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
 
     suspend fun donations(): DonationDesk = get("/api/admin/donations")
     suspend fun saveDonations(desk: DonationDesk) = post("donations", DonationsToSave(desk.ways.map { DonationWayToSave(it.brand, it.link, it.words, it.on, it.name.orEmpty(), it.own.orEmpty()) }, desk.note, desk.seen))
+
+    suspend fun problems(): ProblemDesk = get("/api/admin/problems")
+    suspend fun changeProblem(id: Int, state: String? = null, note: String? = null, answer: String? = null) = post("problem", ProblemChange(id, state, note, answer))
+    suspend fun blockProblems(id: Int, block: Boolean) = post("problem/block", ProblemBlock(id, block))
+    suspend fun emptySpam() = post("problems/empty", emptyMap<String, String>())
 
     suspend fun works(): WorksDesk = get("/api/admin/works")
     suspend fun work(series: Int): DeskWork = get("/api/admin/work?series=$series")
@@ -358,6 +420,12 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     private suspend inline fun <reified T> post(what: String, value: T) = send("POST", "/api/admin/$what", value)
 
     @Serializable
+    private class ProblemChange(val id: Int, val state: String? = null, val note: String? = null, val answer: String? = null)
+
+    @Serializable
+    private class ProblemBlock(val id: Int, val block: Boolean)
+
+    @Serializable
     private class Decision(val id: Int, val state: String, val note: String)
 
     @Serializable
@@ -370,7 +438,7 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     private class SentMessage(val title: String, val text: String)
 
     @Serializable
-    private class MessageToSend(val words: Map<String, SentMessage>, val link: String, val starts: String, val ends: String)
+    private class MessageToSend(val words: Map<String, SentMessage>, val look: String, val link: String, val starts: String, val ends: String)
 
     /** Everything is written out, as the website doesn't guess. */
     @Serializable

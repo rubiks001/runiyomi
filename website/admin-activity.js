@@ -40,7 +40,7 @@ export async function activity() {
   const about = () => [wanted.who || "Everyone", ACTIONS.find(([id]) => id === wanted.what)[1], wanted.from && `from ${wanted.from}`, wanted.to && `to ${wanted.to}`].filter(Boolean).join(" · ");
   const top = make("div");
   return [
-    top, make("p", { className: "hint", text: "What every admin did in the last year. Nobody can change it here." }),
+    top, make("p", { className: "hint", text: "What every admin did in the last year." }),
     make("div", { className: "filters" }, choice("Who", [["", "Everyone"], ...people.map((one) => [one, one])], wanted.who, set("who")), choice("What", ACTIONS, wanted.what, set("what")), day("from", "From"), day("to", "To")),
     make("div", { className: "exports" },
       button("Save as PDF", () => busy(async () => { await all(); top.replaceChildren(paper("Activity", about())); print(name()); })),

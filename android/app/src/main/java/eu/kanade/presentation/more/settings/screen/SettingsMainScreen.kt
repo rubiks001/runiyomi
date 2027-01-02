@@ -52,6 +52,7 @@ import mihon.icons.materialsymbols.rounded.Translate
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import runiyomi.language.AppLanguages
 import runiyomi.player.SettingsPlayerScreen
+import runiyomi.translate.BetaTag
 import runiyomi.translate.SettingsTranslateScreen
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -157,6 +158,7 @@ object SettingsMainScreen : Screen() {
                                 title = stringResource(item.titleRes),
                                 subtitle = item.formatSubtitle(),
                                 icon = item.icon,
+                                widget = item.widget,
                                 onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
                             )
                         }
@@ -176,6 +178,7 @@ object SettingsMainScreen : Screen() {
         val formatSubtitle: @Composable () -> String? = { subtitleRes?.let { stringResource(it) } },
         val icon: ImageVector,
         val screen: VoyagerScreen,
+        val widget: @Composable (() -> Unit)? = null,
     )
 
     private val items = listOf(
@@ -211,6 +214,7 @@ object SettingsMainScreen : Screen() {
             subtitleRes = MR.strings.translate_summary,
             icon = MaterialSymbols.Rounded.Subtitles,
             screen = SettingsTranslateScreen,
+            widget = { BetaTag() },
         ),
         Item(
             titleRes = MR.strings.pref_category_player,

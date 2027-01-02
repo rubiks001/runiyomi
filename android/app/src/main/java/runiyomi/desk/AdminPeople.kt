@@ -64,11 +64,21 @@ class AdminAuthorsScreen : Screen() {
     }
 }
 
+/** What an author reads when it isn't a yes. */
+private val REASONS = mapOf(
+    "more" to "What do you want to ask?",
+    "no" to "Why not? The author gets this by email.",
+    "out" to "Why? The author gets this by email.",
+)
+
 @Composable
 private fun RequestCard(author: Request, isBusy: Boolean, onEmpty: () -> Unit, onDecide: (state: String, note: String) -> Unit) {
     val context = LocalContext.current
     var note by rememberSaveable { mutableStateOf("") }
     var asking by rememberSaveable { mutableStateOf(false) }
+    var next by rememberSaveable { mutableStateOf("") }
+    var isOpen by rememberSaveable { mutableStateOf(author.state == "asked") }
+    if (!isOpen) return Folded(author.pen.orEmpty()) { isOpen = true }
     val link = author.link.orEmpty()
     Panel {
         Text(author.pen.orEmpty(), style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
@@ -85,24 +95,22 @@ private fun RequestCard(author: Request, isBusy: Boolean, onEmpty: () -> Unit, o
                 }
             }
         }
-        OutlinedTextField(
-            value = note,
-            onValueChange = { note = it.take(1000) },
-            label = { Text("Message to the author") },
-            supportingText = { Text("Needed unless you accept") },
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DECISIONS[author.state].orEmpty().forEach { (next, title) ->
-                val decide = {
-                    when {
-                        next != "yes" && note.isBlank() -> onEmpty()
-                        next == "out" -> asking = true
-                        else -> onDecide(next, note)
-                    }
+        val why = REASONS[next]
+        if (why == null) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DECISIONS[author.state].orEmpty().forEach { (to, title) ->
+                    if (to == "yes") Button({ onDecide(to, "") }, enabled = !isBusy) { Text(title) } else OutlinedButton({ next = to }, enabled = !isBusy) { Text(title) }
                 }
-                if (next == "yes") Button(decide, enabled = !isBusy) { Text(title) } else OutlinedButton(decide, enabled = !isBusy) { Text(title) }
+            }
+        } else {
+            // Only a yes needs no words, so the field for them comes when it's something else
+            OutlinedTextField(value = note, onValueChange = { note = it.take(1000) }, label = { Text(why) }, minLines = 3, modifier = Modifier.fillMaxWidth())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { if (note.isBlank()) onEmpty() else if (next == "out") asking = true else onDecide(next, note) },
+                    enabled = !isBusy,
+                ) { Text(if (next == "more") "Send" else DECISIONS[author.state].orEmpty().firstOrNull { it.first == next }?.second ?: "Send") }
+                TextButton({ next = "" }) { Text("Cancel") }
             }
         }
     }
@@ -116,7 +124,7 @@ class AdminTeamScreen(private val me: String) : Screen() {
     override fun Content() = AdminPage("Admins", AdminWebsite::team) { (supers, admins), work, website ->
         var email by rememberSaveable { mutableStateOf("") }
         var removing by remember { mutableStateOf<Team.Member?>(null) }
-        Hint("Super admins can do everything. A new admin can only decide about authors, until you tick more. A change works at once.")
+        Hint("A new admin can only decide about authors, until you tick more.")
         OutlinedTextField(
             value = email,
             onValueChange = { email = it.trim() },
@@ -182,7 +190,7 @@ class AdminActivityScreen : Screen() {
         val list = remember { Entries(scope, website, work::tell) }
         LaunchedEffect(wanted) { list.show(wanted) }
 
-        Hint("What every admin did in the last year. Nobody can change it here.")
+        Hint("What every admin did in the last year.")
         Choice("Who", listOf("" to "Everyone") + start.people.map { it to it }, who, Modifier.fillMaxWidth()) { who = it }
         Choice("What", ACTIONS, what, Modifier.fillMaxWidth()) { what = it }
         DayField("From", from, Modifier.fillMaxWidth(), canClear = true) { from = it }
@@ -190,7 +198,11 @@ class AdminActivityScreen : Screen() {
 
         val name = "runiyomi-activity-${Instant.now().toString().take(10)}"
         val about = listOfNotNull(who.ifEmpty { "Everyone" }, ACTIONS.find { it.first == what }?.second, from.ifEmpty { null }?.let { "from ${date(it)}" }, to.ifEmpty { null }?.let { "to ${date(it)}" })
+        if (list.entries.isEmpty() && !list.isBusy) Hint("Nothing here fits.")
+        list.entries.forEach { EntryRow(it) }
+        if (list.hasMore) OutlinedButton(onClick = list::more, enabled = !list.isBusy, modifier = Modifier.fillMaxWidth()) { Text("Show older") }
         Exports(
+            "Save this list",
             onPdf = {
                 list.all { all ->
                     val rows = all.map { Bar("${time(it.at)}  ${it.who} ${it.did} ${it.about.orEmpty()} ${it.said.orEmpty()}", 0.0, "") }
@@ -198,7 +210,7 @@ class AdminActivityScreen : Screen() {
                 }
             },
             tables = listOf(
-                "Save as table (CSV)" to {
+                "Everything as table (CSV)" to {
                     list.all { all ->
                         val head = listOf(listOf("When", "Who", "What", "About", "Note"))
                         save(name, csv(head + all.map { listOf(Instant.ofEpochMilli(it.at), it.who, it.did, it.about, it.said) }))
@@ -206,8 +218,5 @@ class AdminActivityScreen : Screen() {
                 },
             ),
         )
-        if (list.entries.isEmpty() && !list.isBusy) Hint("Nothing here fits.")
-        list.entries.forEach { EntryRow(it) }
-        if (list.hasMore) OutlinedButton(onClick = list::more, enabled = !list.isBusy, modifier = Modifier.fillMaxWidth()) { Text("Show older") }
     }
 }
