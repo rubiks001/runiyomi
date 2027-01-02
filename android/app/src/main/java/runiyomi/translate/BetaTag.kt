@@ -1,12 +1,15 @@
 package runiyomi.translate
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,9 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import kotlinx.coroutines.delay
+import runiyomi.layout.forText
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -67,6 +68,7 @@ fun BetaTag(modifier: Modifier = Modifier) {
             delay(380)
         }
     }
+    val height = Height.forText()
     Layout(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
@@ -78,7 +80,7 @@ fun BetaTag(modifier: Modifier = Modifier) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .height(Height)
+                        .height(height)
                         .widthIn(min = 46.dp)
                         // Where this side of the cube is: 0 in front, 1 underneath, -1 on top
                         .graphicsLayer {

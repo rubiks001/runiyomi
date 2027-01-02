@@ -70,7 +70,7 @@ private fun SlantedPanel(item: KeepReading, click: Modifier, button: Modifier) {
         modifier = Modifier
             .padding(horizontal = 4.dp, vertical = 8.dp)
             .fillMaxWidth()
-            .height(196.dp)
+            .height(196.dp.forText())
             .clip(shape)
             .then(click)
             .border(panelLine, lineColor, shape),

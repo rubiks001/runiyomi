@@ -217,6 +217,11 @@ class TranslateAddon(
         refresh()
     }
 
+    /** Why an earlier download stopped says nothing about what's asked for next. */
+    fun forgetTrouble() {
+        mutableTrouble.value = null
+    }
+
     /** Goes on when the page that asked for it is closed. */
     fun download(languages: List<String>) {
         if (downloads?.isActive == true) return

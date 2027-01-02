@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +53,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.util.system.copyToClipboard
+import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.ContentCopy
@@ -184,9 +187,15 @@ fun TranslateSheet(translation: ReaderTranslation, onDismissRequest: () -> Unit)
     val addon = remember { context.appGraph.translateAddon }
     val state by addon.state.collectAsState()
     var wasAsked by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        addon.refresh()
-        wasAsked = true
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { addon.forgetTrouble() }
+    // It may have been installed by hand in the meantime
+    LifecycleResumeEffect(Unit) {
+        scope.launch {
+            addon.refresh()
+            wasAsked = true
+        }
+        onPauseOrDispose {}
     }
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         Column(
@@ -246,6 +255,7 @@ private fun Start(translation: ReaderTranslation, addon: TranslateAddon, state: 
     val needed = languages.filter { it !in state.ready } + listOfNotNull(TranslateAddon.COMICS.takeIf { offersComics && wantsComics })
 
     fun start() {
+        addon.forgetTrouble()
         val isOther = target != preferences.target.get() || source != preferences.source.get()
         preferences.target.set(target)
         preferences.source.set(source)

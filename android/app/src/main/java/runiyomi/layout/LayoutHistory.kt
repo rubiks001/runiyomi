@@ -133,7 +133,7 @@ private fun PanelEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier
         modifier = modifier
             .padding(horizontal = 12.dp, vertical = 5.dp)
             .fillMaxWidth()
-            .height(116.dp)
+            .height(116.dp.forText())
             .border(panelLine, line)
             .background(colors.card)
             .then(resume),
@@ -253,7 +253,7 @@ private fun PosterEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifie
         modifier = modifier
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .fillMaxWidth()
-            .height(188.dp)
+            .height(188.dp.forText())
             .clip(MaterialTheme.shapes.large)
             .background(PanelInk)
             .then(resume),
@@ -487,7 +487,7 @@ private fun Modifier.lyingSpine(color: Color): Modifier = clip(RoundedCornerShap
 @Composable
 private fun TilesEntry(entry: HistoryEntry, resume: Modifier, modifier: Modifier, actions: @Composable () -> Unit) {
     Row(
-        modifier = modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(108.dp),
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(108.dp.forText()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CoverCrop(

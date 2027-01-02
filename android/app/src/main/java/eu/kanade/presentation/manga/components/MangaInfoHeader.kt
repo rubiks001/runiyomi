@@ -733,10 +733,10 @@ private fun MangaSummary(
 
         val currentHeight = shrunkHeight + ((heightDelta + scrimHeight) * animProgress).roundToInt()
         layout(constraints.maxWidth, currentHeight) {
-            actualPlaceable.place(0, 0)
+            actualPlaceable.placeRelative(0, 0)
 
             val scrimY = currentHeight - scrimHeight
-            scrimPlaceable.place(0, scrimY)
+            scrimPlaceable.placeRelative(0, scrimY)
         }
     }
 }

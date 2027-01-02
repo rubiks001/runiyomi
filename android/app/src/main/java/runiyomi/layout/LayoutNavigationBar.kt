@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,15 +101,19 @@ internal fun LayoutNavigationBar(layout: AppLayout, tabs: List<LayoutTab>) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // A small phone has just enough room for the five icons
+            val side = if (LocalConfiguration.current.screenWidthDp < 360) 10.dp else 14.dp
             tabs.forEach { tab ->
                 val color = if (tab.isSelected) colors.onPrimaryContainer else colors.onSurface
                 Row(
                     modifier = Modifier
+                        // Its word gets what the others leave, or a long one would push the last tab out
+                        .then(if (tab.isSelected) Modifier.weight(1f, fill = false) else Modifier)
                         .fillMaxHeight()
                         .clip(CircleShape)
                         .background(if (tab.isSelected) colors.primaryContainer else Color.Transparent)
                         .tab(tab)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = side),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TabIcon(tab, color)
