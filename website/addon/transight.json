@@ -4,11 +4,11 @@
   "files": {
     "arm64-v8a": {
       "url": "https://runiyomi.rubiks.website/addon/transight-runiyomi-1.0.0-arm64.apk",
-      "size": 27052120
+      "size": 27052452
     },
     "armeabi-v7a": {
       "url": "https://runiyomi.rubiks.website/addon/transight-runiyomi-1.0.0-arm32.apk",
-      "size": 14692026
+      "size": 14692358
     }
   }
 }

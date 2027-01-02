@@ -70,6 +70,7 @@ ACTS = {
     "tracking": '<circle class="w" cx="24" cy="24" r="18"/><circle class="s b" cx="24" cy="24" r="18" pathLength="1"/><path class="s a" d="M15 25L22 32L34 17" pathLength="1"/>',
     "night": '<path class="s b" d="M24 3V8M24 40V45M3 24H8M40 24H45M9.200 9.200L12.700 12.700M35.300 35.300L38.800 38.800M9.200 38.800L12.700 35.300M35.300 12.700L38.800 9.200"/><circle class="p d" cx="24" cy="24" r="11"/><circle class="a" cx="24" cy="24" r="11"/>',
     "updates": '<rect class="w" x="12" y="4" width="24" height="40" rx="4"/><path class="s a" d="M24 11V27M17.500 21L24 27.500L30.500 21"/><path class="s b" d="M17 36H31"/>',
+    "help": '<path class="p" d="M5 6H43V35H26L15 44V35H5Z"/><path class="s a" d="M18.500 17a5.500 5.500 0 1 1 7.500 5.100C24.500 22.800 24 23.700 24 25.200M24 30.200V30.300"/><path class="s b" d="M15 20.500L21.500 27L33.500 14" pathLength="1"/>',
     "originals": '<rect class="w" x="6" y="5" width="28" height="38" rx="2"/><path class="s rest" d="M12 13H28M12 20H28"/><path class="s b" d="M12 34H28" pathLength="1"/><path class="p a" d="M12 34L14 27L33 8L38 13L19 32Z"/>',
 }
 

@@ -24,7 +24,7 @@
   "features": [
     [
       "Traduisez en lisant",
-      "Un appui, et les mots de la page passent dans votre langue, à leur place. Gratuit sur votre téléphone avec un petit module, ou avec votre propre clé d’IA."
+      "Un appui, et les mots de la page passent dans votre langue, à leur place. Gratuit sur votre téléphone avec un petit module, ou avec votre propre clé d’IA. Maintenez une page pour copier ses mots."
     ],
     [
       "Vos fichiers, sous contrôle",
@@ -73,6 +73,10 @@
     [
       "Mises à jour dans l’application",
       "Runiyomi cherche les nouvelles versions tout seul, montre ce qui a changé et les télécharge pour vous."
+    ],
+    [
+      "De l’aide dans l’application",
+      "« Questions et réponses » explique chaque partie. Signalez un problème ou envoyez une idée, et voyez-y quand c’est réparé."
     ],
     [
       "Runiyomi Originals",

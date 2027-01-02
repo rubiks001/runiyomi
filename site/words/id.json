@@ -24,7 +24,7 @@
   "features": [
     [
       "Terjemahkan sambil membaca",
-      "Ketuk sekali, dan kata-kata di halaman berubah ke bahasa Anda, tepat di tempatnya. Gratis di ponsel dengan add-on kecil, atau dengan kunci AI Anda sendiri."
+      "Ketuk sekali, dan kata-kata di halaman berubah ke bahasa Anda, tepat di tempatnya. Gratis di ponsel dengan add-on kecil, atau dengan kunci AI Anda sendiri. Tahan sebuah halaman untuk menyalin kata-katanya."
     ],
     [
       "File-mu, dalam kendali",
@@ -73,6 +73,10 @@
     [
       "Pembaruan di aplikasi",
       "Runiyomi mencari versi baru sendiri, menunjukkan apa yang berubah, dan mengunduhnya untuk kamu pasang."
+    ],
+    [
+      "Bantuan di dalam aplikasi",
+      "“Tanya jawab” menjelaskan setiap bagian. Laporkan masalah atau kirim ide, lalu lihat di sana kapan sudah diperbaiki."
     ],
     [
       "Runiyomi Originals",

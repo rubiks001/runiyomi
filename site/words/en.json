@@ -24,7 +24,7 @@
   "features": [
     [
       "Translate as you read",
-      "Tap once and the words on the page turn into your language, right in their place. Free on your phone with a small add-on, or with your own AI key."
+      "Tap once and the words on the page turn into your language, right in their place. Free on your phone with a small add-on, or with your own AI key. Hold a page to copy its words."
     ],
     [
       "Your files, under control",
@@ -73,6 +73,10 @@
     [
       "Updates in the app",
       "Runiyomi looks for new versions by itself, shows what changed, and downloads them for you to install."
+    ],
+    [
+      "Help inside the app",
+      "“Questions and answers” explains every part. Report a problem or send an idea, and see there when it’s fixed."
     ],
     [
       "Runiyomi Originals",

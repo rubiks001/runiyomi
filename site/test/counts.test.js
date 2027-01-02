@@ -51,3 +51,35 @@ describe("the country of a download", () => {
     assert.match(await numbers(s), /1 Total .*Countries Not known 1 /);
   });
 });
+
+describe("a link to an older version", () => {
+  // As on the website: only the files of the newest version are there.
+  const files = { "/releases.json": { platforms: [{ id: "android", files: [{ arch: "arm64", url: "/downloads/runiyomi-1.0.0-arm64.apk" }, { arch: "arm32", url: "/downloads/runiyomi-1.0.0-arm32.apk" }] }, { id: "ios", files: [] }] } };
+  const site = (only = files) => ({ fetch: async (asked) => {
+    const { pathname } = new URL(asked.url ?? asked);
+    if (only[pathname]) return Response.json(only[pathname]);
+    return pathname.startsWith("/downloads/runiyomi-1.0.0-") && only === files ? new Response("the newest") : new Response("no such page", { status: 404 });
+  } });
+  const ask = (s, path) => s.call(path, { headers: { "User-Agent": PHONE } });
+
+  test("goes to the newest one for the same phone, and keeps what it's counted by", async () => {
+    const s = start({ env: { ASSETS: site() } });
+    for (const arch of ["arm64", "arm32"]) {
+      const res = await ask(s, `/downloads/runiyomi-0.19.0-${arch}.apk?via=app&on=phone`);
+      assert.equal(res.status, 302);
+      assert.equal(new URL(res.headers.get("Location"), "https://runiyomi.rubiks.website").href, `https://runiyomi.rubiks.website/downloads/runiyomi-1.0.0-${arch}.apk?via=app&on=phone`);
+    }
+    assert.equal(rows(s).length, 0);
+    assert.equal(await (await ask(s, "/downloads/runiyomi-1.0.0-arm64.apk")).text(), "the newest");
+    assert.deepEqual(rows(s).map((row) => row.version), ["1.0.0"]);
+  });
+
+  test("isn't made up, and never goes in circles", async () => {
+    const s = start({ env: { ASSETS: site() } });
+    for (const path of ["/downloads/", "/downloads/other.apk", "/downloads/runiyomi-0.19.0-x86.apk", "/downloads/runiyomi-0.19.0-arm64.apk.exe"]) assert.equal((await ask(s, path)).status, 404, path);
+    const broken = start({ env: { ASSETS: site({ "/releases.json": files["/releases.json"] }) } });
+    assert.equal((await ask(broken, "/downloads/runiyomi-1.0.0-arm64.apk")).status, 404);
+    const empty = start({ env: { ASSETS: site({}) } });
+    assert.equal((await ask(empty, "/downloads/runiyomi-0.19.0-arm64.apk")).status, 404);
+  });
+});

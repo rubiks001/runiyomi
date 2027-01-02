@@ -45,6 +45,17 @@ export function pick({ cookie, agent, country, languages }) {
   return byCountry[country] ?? wanted ?? "en";
 }
 
+/** Only the newest version is kept, so a link to an older one goes there: shared links, and pages or apps that were open when it came out. */
+async function newest(url, env) {
+  const arch = /^\/downloads\/runiyomi-[\d.]+-(arm64|arm32)\.apk$/.exec(url.pathname)?.[1];
+  if (!arch) return null;
+  const list = await env.ASSETS.fetch(new URL("/releases.json", url));
+  if (!list.ok) return null;
+  const file = (await list.json()).platforms.find(({ id }) => id === "android")?.files.find((one) => one.arch === arch)?.url;
+  if (!file || file === url.pathname) return null;
+  return new Response(null, { status: 302, headers: { Location: file + url.search, "Cache-Control": "no-store" } });
+}
+
 export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
@@ -55,7 +66,7 @@ export default {
     if (url.pathname.startsWith("/downloads/")) {
       const file = await env.ASSETS.fetch(request), found = file.ok && download(request);
       if (found) context.waitUntil(count(request, env, found));
-      return file;
+      return file.status === 404 ? await newest(url, env) ?? file : file;
     }
     const key = addonKey(url.pathname);
     if (key) return addon(request, env, key);

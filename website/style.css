@@ -154,6 +154,9 @@ nav a::before, nav a::after { content: attr(data-text); content: attr(data-text)
 .night .b { transform-origin: 24px 24px; transform: rotate(calc(var(--on) * 60deg)) scale(calc(1 - var(--on) * .45)); opacity: calc(1 - var(--on)); }
 .updates .a { transform: translateY(calc(var(--on) * 5px)); }
 .updates .b { transform-origin: 24px 0; transform: scaleX(calc(.4 + var(--on) * .6)); }
+.acts .help .s { stroke: #fff; stroke-width: 4; }
+.help .a { opacity: calc(1 - var(--on)); transform-origin: 24px 21px; transform: scale(calc(1 - var(--on) * .5)); }
+.help .b { stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--on)); opacity: var(--on); }
 .originals .a { transform: translateX(calc(var(--on) * 16px)); transition-duration: .8s; }
 .originals .b { stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--on)); transition-duration: .8s; }
 @media (max-width: 40rem) { .grid.acts article { display: flex; gap: 1.1rem; } .grid.acts svg { flex: none; width: 2.6rem; margin: .1rem 0 0; align-self: flex-start; } }

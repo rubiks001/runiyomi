@@ -24,7 +24,7 @@
   "features": [
     [
       "Beim Lesen übersetzen",
-      "Einmal tippen, und die Wörter auf der Seite stehen an ihrem Platz in deiner Sprache. Kostenlos auf dem Handy mit einer kleinen Erweiterung, oder mit deinem eigenen KI-Schlüssel."
+      "Einmal tippen, und die Wörter auf der Seite stehen an ihrem Platz in deiner Sprache. Kostenlos auf dem Handy mit einer kleinen Erweiterung, oder mit deinem eigenen KI-Schlüssel. Halte eine Seite gedrückt, um ihre Wörter zu kopieren."
     ],
     [
       "Deine Dateien im Griff",
@@ -73,6 +73,10 @@
     [
       "Updates in der App",
       "Runiyomi sucht selbst nach neuen Versionen, zeigt, was sich geändert hat, und lädt sie für dich herunter."
+    ],
+    [
+      "Hilfe in der App",
+      "„Fragen und Antworten“ erklärt jeden Teil. Melde ein Problem oder schick eine Idee, und sieh dort, wenn es behoben ist."
     ],
     [
       "Runiyomi Originals",

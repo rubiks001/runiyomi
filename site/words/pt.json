@@ -24,7 +24,7 @@
   "features": [
     [
       "Traduza enquanto lê",
-      "Um toque e as palavras da página ficam no seu idioma, no mesmo lugar. Grátis no celular com um pequeno complemento, ou com sua própria chave de IA."
+      "Um toque e as palavras da página ficam no seu idioma, no mesmo lugar. Grátis no celular com um pequeno complemento, ou com sua própria chave de IA. Segure uma página para copiar as palavras."
     ],
     [
       "Seus arquivos, sob controle",
@@ -73,6 +73,10 @@
     [
       "Atualizações no aplicativo",
       "O Runiyomi procura novas versões sozinho, mostra o que mudou e baixa tudo para você instalar."
+    ],
+    [
+      "Ajuda dentro do app",
+      "“Perguntas e respostas” explica cada parte. Relate um problema ou envie uma ideia, e veja ali quando foi resolvido."
     ],
     [
       "Runiyomi Originals",
