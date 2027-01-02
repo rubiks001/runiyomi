@@ -36,6 +36,7 @@ class OriginalsSourceTest {
     private val source = OriginalsSource(mockk<Context>(relaxed = true), website, preferences, words = { string, values -> (listOf(string.resourceId.toString()) + values).joinToString(" ") }, language = { "fr" })
 
     private var adult = false
+    private var isEmpty = false
 
     @BeforeEach
     fun setUp() {
@@ -46,6 +47,7 @@ class OriginalsSourceTest {
                 "/about" in path.captured -> """{"genres":[{"id":"drama","name":"Drame"}],"adult":$adult}"""
                 "/series?" in path.captured -> SERIES
                 "/pages?" in path.captured -> """{"pages":3}"""
+                "q=nothing" in path.captured || isEmpty -> """{"series":[],"more":false}"""
                 else -> """{"series":[{"id":7,"title":"The Lighthouse","pen":"Ada","lang":"en","adult":false,"cover":55,"updated":1}],"more":true}"""
             }
         }
@@ -70,6 +72,22 @@ class OriginalsSourceTest {
         }
         source.getPopularManga(1)
         asked.last() shouldBe "/api/originals?sort=read&page=1"
+    }
+
+    @Test
+    fun `An empty shelf isn't an error, and only the whole shelf can be empty`() = runTest {
+        source.getSearchManga(1, "nothing", FilterList()).mangas shouldBe emptyList()
+        isEmpty = true
+        shouldThrow<OriginalsEmpty> { source.getPopularManga(1) }
+        shouldThrow<OriginalsEmpty> { source.getSearchManga(1, "", FilterList()) }
+        source.getPopularManga(2).mangas shouldBe emptyList()
+        source.getSearchManga(1, "", source.getFilterList().also { all -> all.filterIsInstance<Filter.Select<*>>().last().state = 1 }).mangas shouldBe emptyList()
+    }
+
+    @Test
+    fun `The website has a page for all of it, and one for each manga`() {
+        source.getHomeUrl() shouldBe "https://example.com/originals/?lang=fr"
+        source.getMangaUrl(SManga.create().apply { url = "/originals/7" }) shouldBe "https://example.com/originals/?manga=7"
     }
 
     @Test

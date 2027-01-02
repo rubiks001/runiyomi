@@ -51,8 +51,42 @@ data class Author(
     }
 }
 
-/** @param code shows that [email] is theirs, where that isn't known yet. */
-data class AuthorWishes(val pen: String, val link: String, val about: String, val terms: String, val email: String, val code: String?)
+data class AuthorWishes(val pen: String, val link: String, val about: String, val terms: String, val email: String)
+
+/** Something that an author has to fill in. [LONGER] is when there is too little about the manga. */
+enum class Part { PEN, LINK, ABOUT, ADDRESS, CODE, LONGER, TICK }
+
+/**
+ * What an author has filled in so far.
+ *
+ * @param address where we can write to. It only counts once it's confirmed.
+ * @param wasSent whether the code is on its way to the address.
+ */
+data class RequestDraft(
+    val pen: String = "",
+    val link: String = "",
+    val about: String = "",
+    val address: String = "",
+    val wasSent: Boolean = false,
+    val isConfirmed: Boolean = false,
+    val isTicked: Boolean = false,
+) {
+    /** What is left to do. The last two only count when nothing else is left. */
+    fun missing(): List<Part> {
+        val empty = listOfNotNull(
+            Part.PEN.takeIf { pen.isBlank() },
+            Part.LINK.takeIf { link.isBlank() },
+            Part.ABOUT.takeIf { about.isBlank() },
+            (if (wasSent || address.isNotBlank()) Part.CODE else Part.ADDRESS).takeIf { !isConfirmed },
+        )
+        return when {
+            empty.isNotEmpty() -> empty
+            about.trim().length < 10 -> listOf(Part.LONGER)
+            !isTicked -> listOf(Part.TICK)
+            else -> emptyList()
+        }
+    }
+}
 
 @Inject
 @SingleIn(AppScope::class)
@@ -62,7 +96,10 @@ class AuthorWebsite(website: Website, preferences: AuthorPreferences) : DeskWebs
 
     suspend fun confirm(email: String) = send("POST", "/api/author/confirm", Confirmation(email, websiteLanguage()))
 
-    suspend fun ask(wishes: AuthorWishes) = with(wishes) { send("PUT", "/api/author/request", Request(pen, link, about, terms, email, mine = true, code)) }
+    /** With the right [code] the address is theirs, and the website remembers that. */
+    suspend fun prove(email: String, code: String) = send("PUT", "/api/author/confirm", Proven(email, code))
+
+    suspend fun ask(wishes: AuthorWishes) = with(wishes) { send("PUT", "/api/author/request", Request(pen, link, about, terms, email, mine = true)) }
 
     suspend fun signOutEverywhere() = send("POST", "/api/author/logout?all", emptyMap<String, String>())
 
@@ -72,6 +109,9 @@ class AuthorWebsite(website: Website, preferences: AuthorPreferences) : DeskWebs
     private class Confirmation(val email: String, val lang: String)
 
     @Serializable
+    private class Proven(val email: String, val code: String)
+
+    @Serializable
     private class Request(
         val pen: String,
         val link: String,
@@ -79,7 +119,6 @@ class AuthorWebsite(website: Website, preferences: AuthorPreferences) : DeskWebs
         val terms: String,
         val email: String,
         val mine: Boolean,
-        val code: String? = null,
     )
 }
 
@@ -101,6 +140,11 @@ class AuthorViewModel(
     /** The address that a code was sent to, for who came with Google. */
     val confirmSentTo: StateFlow<String?> = mutableConfirmSentTo.asStateFlow()
 
+    private val mutableConfirmed = MutableStateFlow<String?>(null)
+
+    /** The address that was just confirmed, to say so. */
+    val confirmed: StateFlow<String?> = mutableConfirmed.asStateFlow()
+
     private val mutableWasDeleted = MutableStateFlow(false)
     val wasDeleted: StateFlow<Boolean> = mutableWasDeleted.asStateFlow()
 
@@ -118,6 +162,7 @@ class AuthorViewModel(
     override fun forget() {
         mutableAuthor.value = null
         mutableConfirmSentTo.value = null
+        mutableConfirmed.value = null
         works.forget()
         sender.forgetAll()
     }
@@ -127,12 +172,19 @@ class AuthorViewModel(
         mutableConfirmSentTo.value = email.trim()
     }
 
-    /** @param address where we can write to, with the [code] that was sent there. Neither counts when [knownEmail] is there. */
-    fun ask(pen: String, link: String, about: String, address: String, code: String) = work {
-        val known = knownEmail
+    fun prove(code: String) = work {
+        val email = confirmSentTo.value ?: return@work
+        website.prove(email, code)
+        load()
+        mutableConfirmed.value = email
+    }
+
+    /** Only once [knownEmail] is there. */
+    fun ask(pen: String, link: String, about: String) = work {
+        val email = knownEmail ?: return@work
         val terms = (state.value.doors ?: website.doors().also { doors -> mutableState.update { it.copy(doors = doors) } }).terms
         try {
-            website.ask(AuthorWishes(pen.trim(), link.trim(), about.trim(), terms, known ?: address.trim(), code.trim().takeIf { known == null }))
+            website.ask(AuthorWishes(pen.trim(), link.trim(), about.trim(), terms, email))
         } catch (e: AccountRefusal) {
             // They changed while someone was writing
             if (e.reason == "terms") mutableState.update { it.copy(doors = null) }

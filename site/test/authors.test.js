@@ -119,6 +119,32 @@ describe("asking to publish", () => {
     assert.equal((await mine(s, token)).email, ME);
   });
 
+  test("the code counts at once, and not only together with the request", async () => {
+    const s = go(), { ticket } = await googleAuthor(s, "78"), { token } = await json(await s.post("/api/author/login", { ticket, secret: "my secret", new: true }));
+    const enter = async (sent) => { const { status, error } = await json(await s.call("/api/author/confirm", { method: "PUT", token, body: sent })); return error ? { status, error } : { status }; };
+    await s.post("/api/author/confirm", { email: ME }, { token });
+    const code = s.lastCode();
+    assert.deepEqual(await enter({ email: ME, code: code === "000000" ? "000001" : "000000" }), { status: 401, error: "code" });
+    assert.deepEqual(await enter({ email: "other@example.com", code }), { status: 401, error: "code" });
+    assert.equal((await mine(s, token)).email, null);
+    assert.deepEqual(await enter({ email: ME, code }), { status: 204 });
+    assert.equal((await mine(s, token)).email, ME);
+    assert.equal((await mine(s, token)).state, "new");
+    // Only once, and from then on the request needs no code
+    assert.deepEqual(await enter({ email: ME, code }), { status: 401, error: "code" });
+    assert.equal((await ask(s, token, { email: ME })).status, 204);
+  });
+
+  test("only who is signed in can confirm an address", async () => {
+    assert.equal((await go().call("/api/author/confirm", { method: "PUT", body: { email: ME, code: "123456" } })).status, 401);
+  });
+
+  test("a link without https:// gets it", async () => {
+    const s = go(), token = await author(s);
+    assert.equal((await ask(s, token, { link: "example.com/me" })).status, 204);
+    assert.equal((await mine(s, token)).link, "https://example.com/me");
+  });
+
   test("once is enough while it waits, and when it was accepted", async () => {
     const s = go(), token = await author(s), boss = await admin(s);
     await ask(s, token);

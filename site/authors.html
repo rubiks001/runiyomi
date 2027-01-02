@@ -13,15 +13,17 @@
       <div id="state" hidden><h2 id="state-title"></h2><p id="state-text"></p><blockquote id="note" hidden><strong>{{authors.note}}</strong><span id="note-text"></span></blockquote></div>
       <form id="request" novalidate hidden>
         <label>{{authors.pen}}<small>{{authors.pen_hint}}</small><input name="pen" autocomplete="nickname" maxlength="40"></label>
-        <label>{{authors.link}}<small>{{authors.link_hint}}</small><input name="link" type="url" inputmode="url" autocomplete="url" maxlength="300" dir="ltr" placeholder="https://"></label>
+        <label>{{authors.link}}<small>{{authors.link_hint}}</small><input name="link" type="url" inputmode="url" autocomplete="url" maxlength="300" dir="ltr" placeholder="example.com"></label>
         <label>{{authors.about}}<small>{{authors.about_hint}}</small><textarea name="about" rows="5" maxlength="1200"></textarea></label>
         <div id="confirm" hidden>
           <label>{{account.email_label}}<small>{{authors.confirm_hint}}</small><input name="address" type="email" autocomplete="email" maxlength="254" dir="ltr"></label>
           <button class="button plainly" id="confirm-send" type="button">{{authors.confirm_send}}</button>
           <label id="confirm-code" hidden>{{account.code_label}}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></label>
         </div>
+        <p class="sure-of" id="confirmed" role="status" hidden></p>
         <div class="rules"><strong>{{authors.rules}}</strong><ul><li>{{authors.rule_own}}</li><li>{{authors.rule_adult}}</li><li>{{authors.rule_ai}}</li><li>{{authors.rule_rights}}</li></ul></div>
         <label class="tick"><input name="mine" type="checkbox"><span>{{mine}}</span></label>
+        <p class="message wrong" id="missing" role="alert" hidden></p>
         <button class="button" id="request-send">{{authors.send}}</button>
       </form>
       <div id="works" hidden></div>

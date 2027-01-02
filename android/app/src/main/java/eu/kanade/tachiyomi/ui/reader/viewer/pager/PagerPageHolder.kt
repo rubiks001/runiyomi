@@ -200,10 +200,17 @@ class PagerPageHolder(
         }
 
         val streamFns = pages.map { it.stream ?: return }
+        viewer.activity.viewModel.translation.show(
+            pages = pages,
+            open = { withContext(Dispatchers.IO) { streamFns.map { open -> open().use { Buffer().readFrom(it) } } } },
+            onError = ::setError,
+            show = ::setImage,
+        )
+    }
 
+    private suspend fun setImage(buffers: List<Buffer>) {
         try {
             val buffer = withContext(Dispatchers.IO) {
-                val buffers = streamFns.map { open -> open().use { Buffer().readFrom(it) } }
                 if (buffers.size > 1) joinPair(buffers) else buffers.single()
             } ?: return
             // Splitting, merging and sampling the background decode the image, which is CPU work
@@ -235,6 +242,8 @@ class PagerPageHolder(
                 }
                 removeErrorLayout()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, e)
             withContext(Dispatchers.Main) {

@@ -24,6 +24,10 @@
   "features_lead": "On retrouve Tachiyomi et Mihon dès le départ. Tout ce qu’ils font est là, et voici ce que nous avons ajouté ou changé.",
   "features": [
     [
+      "Traduisez en lisant",
+      "Un appui, et les mots de la page passent dans votre langue, à leur place. Gratuit sur votre téléphone avec un petit module, ou avec votre propre clé d’IA."
+    ],
+    [
       "Vos fichiers, sous contrôle",
       "Lisez depuis autant de dossiers que vous voulez, et des fichiers CBZ, ZIP, CBR, 7Z ou EPUB sans les décompresser. Renommez, convertissez, fusionnez et réorganisez les chapitres, ou supprimez une seule page."
     ],
@@ -118,6 +122,10 @@
     [
       "Quels fichiers peut-il lire ?",
       "Les dossiers d’images et les fichiers CBZ, ZIP, CBR, RAR, 7Z, TAR et EPUB. Les GIF et les vidéos aussi."
+    ],
+    [
+      "Runiyomi peut-il traduire des mangas ?",
+      "Oui. Touchez « Traduire » pendant la lecture, et un petit module s’installe une seule fois. C’est gratuit et cela fonctionne sur votre téléphone : les pages ne sont envoyées nulle part. Avec votre propre clé d’IA, les pages vont à l’entreprise que vous avez choisie."
     ],
     [
       "En quelles langues existe Runiyomi ?",
@@ -263,8 +271,16 @@
         "Quand vous y ouvrez un chapitre, nous comptons un lecteur de plus. Pour que personne ne compte deux fois, nous gardons jusqu’au lendemain une forme brouillée de votre adresse internet. L’auteur ne voit que le nombre. Si vous signalez un manga, nous gardons le motif et ce que vous écrivez jusqu’à 30 jours après qu’un administrateur s’en est occupé, mais pas qui l’a envoyé."
       ],
       [
+        "Si vous traduisez des pages",
+        "Le module de traduction fonctionne sur votre téléphone, et vos pages ne sont envoyées nulle part. Les langues sont téléchargées chez Google, et le lecteur de BD sur un site de Rubiks. La partie de Google peut lui signaler comment elle fonctionne et sur quel type de téléphone, mais pas ce que vous lisez. Si vous choisissez l’IA, votre téléphone envoie les pages avec votre propre clé directement à l’entreprise choisie, et ses règles s’appliquent. Nous ne voyons ni les pages ni la clé."
+      ],
+      [
         "Si vous publiez des mangas",
         "Un compte d’auteur est distinct de celui pour lire. Lorsque vous demandez à publier, nous conservons votre nom d’artiste, votre lien, ce que vous écrivez sur votre manga, votre langue et votre adresse e-mail, afin de pouvoir vous répondre. Seuls les administrateurs de Runiyomi le voient. Les lecteurs verront votre nom d’artiste lorsque vous publierez. Les comptes d’auteur qui n’ont jamais été acceptés sont supprimés après 90 jours sans utilisation. Si vous supprimez le vôtre, tout cela disparaît aussitôt. Deux choses restent : pendant un an, le registre des décisions des administrateurs, avec votre nom d’artiste et nos messages, et, si nous avons refusé votre demande ou vous avons exclu, une forme brouillée de votre connexion, afin de vous reconnaître. Vos couvertures et vos pages sont conservées chez Cloudflare jusqu’à ce que vous les supprimiez."
+      ],
+      [
+        "Si vous faites un don",
+        "Vous payez sur le site du service que vous choisissez, et ses règles s’appliquent. Nous ne voyons jamais les données de votre carte. Le service nous indique le montant et, selon le service, votre nom ou votre adresse e-mail. Cela nous sert uniquement à répondre aux questions sur votre don."
       ],
       [
         "Voir ou supprimer",
@@ -368,7 +384,7 @@
     "parts": [
       [
         "À quoi ça sert",
-        "De la place pour les bibliothèques et, plus tard, pour les mangas des auteurs. Mais aussi les e-mails, le site et du temps pour créer la suite."
+        "De la place pour les bibliothèques et pour les mangas des auteurs. Mais aussi les e-mails, le site et du temps pour créer la suite."
       ],
       [
         "Bon à savoir",
@@ -380,10 +396,8 @@
       ]
     ],
     "contact": "formulaire de contact",
-    "ways": {
-      "github": "Par carte, une fois ou chaque mois. Un compte GitHub est nécessaire.",
-      "paystack": "Par carte ou virement bancaire, aussi en nairas."
-    }
+    "empty": "Il n’est pas encore possible de faire un don. En attendant, parler de Runiyomi à un ami aide tout autant.",
+    "failed": "Impossible de charger les façons de faire un don. Vérifiez votre connexion internet et réessayez."
   },
   "rubiks": {
     "apps": {
@@ -458,7 +472,7 @@
     "pen": "Nom d’artiste",
     "pen_hint": "Le nom que voient les lecteurs.",
     "link": "Lien vers votre travail",
-    "link_hint": "Votre site, portfolio ou page sur un réseau social, commençant par https://",
+    "link_hint": "Votre site, portfolio ou page sur un réseau social.",
     "about": "À propos de votre manga",
     "about_hint": "De quoi parle-t-il, et qu’avez-vous déjà fait ?",
     "rules": "Les règles",
@@ -483,11 +497,14 @@
     "paused_title": "Les demandes sont en pause",
     "paused": "Nous n’acceptons pas de nouveaux auteurs pour le moment. Réessayez plus tard. Votre compte reste tel quel.",
     "note": "Notre message",
-    "error_link": "Ce lien ne fonctionne pas. Il doit commencer par https://",
+    "error_link": "Ce lien ne fonctionne pas. Il doit ressembler à example.com/vous",
     "error_wrong": "Merci de tout remplir. Le texte sur votre manga doit compter au moins dix lettres.",
     "error_waiting": "Beaucoup d’auteurs attendent en ce moment. Réessayez dans quelques jours.",
     "error_later": "Vous ne pouvez pas encore refaire une demande.",
-    "footer": "Publiez votre manga"
+    "footer": "Publiez votre manga",
+    "confirmed": "{email} est confirmé.",
+    "missing": "Il manque encore : {what}",
+    "about_short": "Écrivez-en un peu plus sur votre manga, au moins dix lettres."
   },
   "works": {
     "title": "Vos mangas",
@@ -561,5 +578,26 @@
     "e_wrong": "Merci de tout remplir.",
     "e_zip": "Ce fichier ne peut pas être ouvert. Choisissez un CBZ, un ZIP ou des images.",
     "e_stopped": "L’envoi s’est arrêté. Vérifiez votre connexion internet et réessayez."
+  },
+  "originals": {
+    "title": "Runiyomi Originals",
+    "intro": "Des mangas que leurs auteurs publient eux-mêmes sur Runiyomi. À lire gratuitement dans l’application.",
+    "search": "Titre ou auteur",
+    "updated": "Dernière mise à jour",
+    "new": "Les plus récents",
+    "read_most": "Les plus lus",
+    "all_languages": "Toutes les langues",
+    "all_genres": "Tous les genres",
+    "empty_title": "Pas encore de manga ici",
+    "empty": "Les auteurs peuvent publier leurs propres mangas ici. Le vôtre pourrait être le premier.",
+    "nothing": "Rien ne correspond à votre recherche.",
+    "clear": "Tout afficher",
+    "more": "Afficher plus",
+    "back": "Tous les mangas",
+    "gone": "Ce manga n’est plus sur Runiyomi.",
+    "read": "Lisez-le dans l’application",
+    "read_text": "Dans Runiyomi, ouvrez « Explorer », puis « Runiyomi Originals ».",
+    "sort": "Trier par",
+    "chapter": "Chapitre {number}"
   }
 }

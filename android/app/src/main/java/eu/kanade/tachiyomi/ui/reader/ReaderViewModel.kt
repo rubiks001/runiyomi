@@ -58,6 +58,9 @@ import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.activeNetworkState
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +94,10 @@ import runiyomi.pages.PagePair
 import runiyomi.pages.fileNames
 import runiyomi.player.getVideosToWatch
 import runiyomi.stats.ReadingLog
+import runiyomi.translate.PageTranslator
+import runiyomi.translate.ReaderTranslation
+import runiyomi.translate.TranslateAddon
+import runiyomi.translate.TranslatePreferences
 import runiyomi.trash.TrashPreferences
 import runiyomi.video.PageVideo
 import runiyomi.video.VideoPageLoader
@@ -110,9 +117,6 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.isLocal
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 /**
  * Presenter used by the activity to perform background operations.
@@ -148,6 +152,9 @@ class ReaderViewModel(
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
+    pageTranslator: PageTranslator,
+    private val translateAddon: TranslateAddon,
+    val translatePreferences: TranslatePreferences,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -171,6 +178,8 @@ class ReaderViewModel(
     private val initialChapterId = savedState.get<Long>("chapter") ?: -1L
 
     val hasValidArgs = mangaId != -1L && initialChapterId != -1L
+
+    val translation = ReaderTranslation(pageTranslator, translateAddon, translatePreferences, mangaId, viewModelScope)
 
     private val eventChannel = Channel<Event>()
     val eventFlow = eventChannel.receiveAsFlow()
@@ -601,6 +610,8 @@ class ReaderViewModel(
             loadNewChapter(selectedChapter)
         }
 
+        translation.onPage(page)
+
         val inDownloadRange = page.number.toDouble() / pages.size > 0.25
         if (inDownloadRange) {
             downloadNextChapters()
@@ -974,6 +985,24 @@ class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.PageActions(page)) }
     }
 
+    /** Turns translation on or off. The first time it has to be set up. */
+    fun toggleTranslation() {
+        when {
+            translation.isOn.value -> translation.turn(false)
+            translation.isSetUp -> translation.turn(true)
+            else -> openTranslateDialog()
+        }
+    }
+
+    fun openTranslateDialog() {
+        mutableState.update { it.copy(dialog = Dialog.Translate) }
+    }
+
+    /** What a page says. Without the add-on that's what it is about first. */
+    fun openPageText(page: ReaderPage) {
+        mutableState.update { it.copy(dialog = if (translation.isSetUp) Dialog.PageText(page) else Dialog.Translate) }
+    }
+
     fun openSettingsDialog() {
         mutableState.update { it.copy(dialog = Dialog.Settings) }
     }
@@ -1234,6 +1263,8 @@ class ReaderViewModel(
         data object ReadingModeSelect : Dialog
         data object OrientationModeSelect : Dialog
         data class PageActions(val page: ReaderPage) : Dialog
+        data object Translate : Dialog
+        data class PageText(val page: ReaderPage) : Dialog
     }
 
     sealed interface Event {

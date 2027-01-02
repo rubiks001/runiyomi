@@ -30,6 +30,7 @@ fun ReaderBottomBar(
     onClickSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onClickShiftPages: (() -> Unit)? = null,
+    translateButton: @Composable () -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -66,6 +67,8 @@ fun ReaderBottomBar(
                 )
             }
         }
+
+        translateButton()
 
         IconButton(onClick = onClickSettings) {
             Icon(

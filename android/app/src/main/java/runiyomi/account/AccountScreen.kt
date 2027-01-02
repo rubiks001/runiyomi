@@ -170,7 +170,7 @@ internal fun ColumnScope.ErrorText(error: StringResource?) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BusyButton(title: StringResource, isBusy: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun BusyButton(title: StringResource, isBusy: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val place = remember { BringIntoViewRequester() }
     val hasKeyboard = WindowInsets.isImeVisible
     LaunchedEffect(hasKeyboard) { if (hasKeyboard) place.bringIntoView() }

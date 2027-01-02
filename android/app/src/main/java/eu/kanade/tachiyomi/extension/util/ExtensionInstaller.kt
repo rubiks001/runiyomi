@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.extension.installer.Installer
 import eu.kanade.tachiyomi.extension.model.Extension
@@ -35,9 +37,12 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * The installer which installs, updates and uninstalls the extensions.
  *
+ * There is only one, as the answer of an install has to reach whoever started it.
+ *
  * @param context The application context.
  */
 @Inject
+@SingleIn(AppScope::class)
 class ExtensionInstaller(
     @AppCoroutineScope private val scope: CoroutineScope,
     private val context: Context,
@@ -57,10 +62,12 @@ class ExtensionInstaller(
      *
      * @param extension The listing to install, whose apk must be signed with its store's key.
      * @param isUpdateForPrivatelyInstalled If this is an update for a privately installed extension
+     * @param isApp If it runs by itself, so Android has to install it. Only for Transight for Runiyomi.
      */
     fun downloadAndInstall(
         extension: Extension.Available,
         isUpdateForPrivatelyInstalled: Boolean = false,
+        isApp: Boolean = false,
     ): Flow<InstallStep> {
         val downloadId = extension.pkgName.hashCode().toLong()
         cancelInstall(extension.pkgName)
@@ -97,7 +104,7 @@ class ExtensionInstaller(
 
                 ensureActive()
                 step.value = InstallStep.Installing
-                installApk(downloadId, tmpFile, packageInfo, isUpdateForPrivatelyInstalled)
+                installApk(downloadId, tmpFile, packageInfo, isUpdateForPrivatelyInstalled, isApp)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 logcat(LogPriority.INFO, e)
@@ -127,13 +134,15 @@ class ExtensionInstaller(
         tempFile: File,
         packageInfo: PackageInfo,
         isUpdateForPrivatelyInstalled: Boolean = false,
+        isApp: Boolean = false,
     ) {
         if (isUpdateForPrivatelyInstalled) {
             installApkPrivately(downloadId, tempFile, packageInfo)
             return
         }
 
-        when (val installer = extensionInstaller.get()) {
+        val chosen = extensionInstaller.get()
+        when (val installer = if (isApp && chosen == BasePreferences.ExtensionInstaller.PRIVATE) extensionInstaller.defaultValue() else chosen) {
             BasePreferences.ExtensionInstaller.LEGACY -> {
                 val intent = Intent(context, ExtensionInstallActivity::class.java)
                     .setDataAndType(tempFile.getUriCompat(context), APK_MIME)

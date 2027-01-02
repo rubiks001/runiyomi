@@ -3,6 +3,7 @@ package runiyomi.rubiks
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,8 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,7 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -38,14 +45,18 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.openInBrowser
+import kotlinx.serialization.SerializationException
+import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Public
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import java.io.IOException
 
 private const val RUBIKS = "https://rubiks.website"
 
@@ -59,7 +70,7 @@ class MoreFromRubiksScreen : Screen() {
             for ((title, links) in listOf(MR.strings.rubiks_tools to page.tools, MR.strings.rubiks_games to page.games)) {
                 if (links.isEmpty()) continue
                 Title(stringResource(title))
-                links.forEach { LinkCard(it, hasPicture = true) }
+                links.forEach { LinkCard(it) }
             }
             OutlinedButton(onClick = { context.openInBrowser(RUBIKS) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text(stringResource(MR.strings.rubiks_website))
@@ -82,7 +93,7 @@ class SupportScreen : Screen() {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             )
-            page.ways.forEach { LinkCard(it, hasPicture = false) }
+            Ways(page)
             page.parts.forEach {
                 Title(it.title)
                 Text(it.text, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -93,6 +104,60 @@ class SupportScreen : Screen() {
                 }
             }
         }
+    }
+}
+
+/** The buttons. What they lead to is only known by the website, which the admins can change at any time. */
+@Composable
+private fun ColumnScope.Ways(page: RubiksPage) {
+    val context = LocalContext.current
+    var donations by remember { mutableStateOf<Donations?>(null) }
+    var tries by remember { mutableIntStateOf(0) }
+    var hasFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(tries) {
+        hasFailed = false
+        try {
+            donations = context.appGraph.rubiksPages.donations()
+        } catch (e: IOException) {
+            logcat(LogPriority.INFO, e)
+            hasFailed = true
+        } catch (e: SerializationException) {
+            logcat(LogPriority.WARN, e)
+            hasFailed = true
+        }
+    }
+    val known = donations
+    when {
+        known != null -> {
+            val written = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
+            if (known.note.isNotEmpty()) Text(known.note, style = written, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
+            known.ways.forEach { way ->
+                Button(
+                    onClick = { context.openInBrowser(way.link) },
+                    shape = MaterialTheme.shapes.large,
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(way.text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        Text(way.name, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+            if (known.ways.isEmpty()) Hint(page.empty)
+        }
+        hasFailed -> {
+            Hint(page.failed)
+            OutlinedButton(onClick = { tries++ }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(MR.strings.action_retry)) }
+        }
+        else -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(8.dp))
+    }
+}
+
+@Composable
+private fun Hint(text: String) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Text(text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(16.dp))
     }
 }
 
@@ -129,7 +194,7 @@ private fun Title(text: String) {
 }
 
 @Composable
-private fun LinkCard(link: RubiksLink, hasPicture: Boolean) {
+private fun LinkCard(link: RubiksLink) {
     val context = LocalContext.current
     Card(
         onClick = { context.openInBrowser(link.url) },
@@ -141,13 +206,11 @@ private fun LinkCard(link: RubiksLink, hasPicture: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (hasPicture) {
-                AsyncImage(
-                    model = remember(link) { context.appGraph.rubiksPages.picture(link) },
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.medium),
-                )
-            }
+            AsyncImage(
+                model = remember(link) { context.appGraph.rubiksPages.picture(link) },
+                contentDescription = null,
+                modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.medium),
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(link.name, style = MaterialTheme.typography.titleMedium)
                 Text(link.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

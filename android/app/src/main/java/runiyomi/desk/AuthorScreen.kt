@@ -1,5 +1,6 @@
 package runiyomi.desk
 
+import android.icu.text.ListFormatter
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -35,8 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,6 +57,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.toast
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.AccountCircle
+import mihon.icons.materialsymbols.rounded.Check
 import mihon.icons.materialsymbols.rounded.Delete
 import runiyomi.account.BusyButton
 import runiyomi.account.CODE_LENGTH
@@ -61,6 +66,7 @@ import runiyomi.account.ErrorText
 import runiyomi.account.SignInCard
 import runiyomi.account.SignInForm
 import runiyomi.account.TermsLinks
+import runiyomi.account.codeIn
 import runiyomi.brand.CubeAnimation
 import runiyomi.brand.CubeScene
 import runiyomi.works.MyManga
@@ -70,6 +76,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import java.util.Locale
 
 /**
  * For who draws manga: signing in, asking to publish, and what came of it.
@@ -293,21 +300,52 @@ private fun ColumnScope.RequestForm(viewModel: AuthorViewModel, state: DeskViewM
     var address by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
     var isTicked by rememberSaveable { mutableStateOf(false) }
+    // The button always works. It says what is missing, and from then on the form shows it
+    var wasTried by rememberSaveable { mutableStateOf(false) }
+    // The form is long, so what went wrong is said where it happened
+    var isSending by rememberSaveable { mutableStateOf(false) }
     val sentTo by viewModel.confirmSentTo.collectAsState()
+    val confirmed by viewModel.confirmed.collectAsState()
     val isKnown = viewModel.knownEmail != null
 
-    Field(pen, { pen = it.take(40) }, MR.strings.author_pen, MR.strings.author_pen_hint)
-    Field(link, { link = it.take(300) }, MR.strings.author_link, MR.strings.author_link_hint, KeyboardType.Uri)
-    Field(about, { about = it.take(1200) }, MR.strings.author_about, MR.strings.author_about_hint, lines = 5)
+    val missing = RequestDraft(pen, link, about, address, wasSent = sentTo != null, isConfirmed = isKnown, isTicked = isTicked).missing()
+    val shown = if (wasTried) missing else emptyList()
+
+    Field(pen, { pen = it.take(40) }, MR.strings.author_pen, MR.strings.author_pen_hint, isError = Part.PEN in shown)
+    Field(link, { link = it.take(300) }, MR.strings.author_link, MR.strings.author_link_hint, KeyboardType.Uri, isError = Part.LINK in shown)
+    Field(about, { about = it.take(1200) }, MR.strings.author_about, MR.strings.author_about_hint, lines = 5, isError = Part.ABOUT in shown || Part.LONGER in shown)
     if (!isKnown) {
-        Field(address, { address = it.trim() }, MR.strings.account_email_label, MR.strings.author_confirm_hint, KeyboardType.Email)
-        OutlinedButton(onClick = { viewModel.confirm(address) }, enabled = address.contains('@') && !state.isBusy, modifier = Modifier.fillMaxWidth()) {
+        val send = {
+            isSending = false
+            code = ""
+            viewModel.confirm(address)
+        }
+        Field(address, { address = it.trim() }, MR.strings.account_email_label, MR.strings.author_confirm_hint, KeyboardType.Email, isError = Part.ADDRESS in shown || (Part.CODE in shown && sentTo == null))
+        OutlinedButton(onClick = send, enabled = address.contains('@') && !state.isBusy, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(if (sentTo == null) MR.strings.account_send_code else MR.strings.account_send_again))
         }
         sentTo?.let {
             Text(stringResource(MR.strings.account_code_sent, it), style = MaterialTheme.typography.bodyMedium)
-            Field(code, { text -> code = text.filter(Char::isDigit).take(CODE_LENGTH) }, MR.strings.account_code_label, null, KeyboardType.NumberPassword)
+            Field(
+                value = code,
+                onChange = { text ->
+                    val typed = codeIn(text)
+                    // Checked as soon as it's whole. There is nothing else to press
+                    if (typed.length == CODE_LENGTH && typed != code && !state.isBusy) {
+                        isSending = false
+                        viewModel.prove(typed)
+                    }
+                    code = typed
+                },
+                label = MR.strings.account_code_label,
+                hint = null,
+                keyboard = KeyboardType.NumberPassword,
+                isError = Part.CODE in shown || (!isSending && state.error != null),
+            )
         }
+        if (!isSending) ErrorText(state.error)
+    } else {
+        confirmed?.let { Confirmed(it) }
     }
     Rules()
     Row(
@@ -318,13 +356,57 @@ private fun ColumnScope.RequestForm(viewModel: AuthorViewModel, state: DeskViewM
         Checkbox(checked = isTicked, onCheckedChange = null)
         Text(stringResource(MR.strings.author_mine))
     }
-    ErrorText(state.error)
-    val isFilled = pen.isNotBlank() && link.isNotBlank() && about.trim().length >= 10 && (isKnown || (code.length == CODE_LENGTH && address.contains('@')))
+    if (shown.isNotEmpty()) {
+        Text(missingText(shown), color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    } else if (isSending || isKnown) {
+        ErrorText(state.error)
+    }
     BusyButton(
         title = if (author.state == "new") MR.strings.author_send else MR.strings.author_send_again,
         isBusy = state.isBusy,
-        enabled = isTicked && isFilled,
-    ) { viewModel.ask(pen, link, about, address, code) }
+    ) {
+        wasTried = true
+        if (missing.isEmpty()) {
+            isSending = true
+            viewModel.ask(pen, link, about)
+        }
+    }
+}
+
+/**
+ * One sentence that names everything that is left.
+ *
+ * Leaving early out of the loop, with a text that is read right there, makes Compose crash.
+ */
+@Composable
+private fun missingText(missing: List<Part>): String = when {
+    Part.LONGER in missing -> stringResource(MR.strings.author_about_short)
+    Part.TICK in missing -> stringResource(MR.strings.author_tick_first)
+    else -> {
+        val names = missing.mapNotNull { nameOf(it) }.map { stringResource(it) }
+        stringResource(MR.strings.author_missing, ListFormatter.getInstance(Locale.getDefault()).format(names))
+    }
+}
+
+private fun nameOf(part: Part): StringResource? = when (part) {
+    Part.PEN -> MR.strings.author_pen
+    Part.LINK -> MR.strings.author_link
+    Part.ABOUT -> MR.strings.author_about
+    Part.ADDRESS -> MR.strings.account_email_label
+    Part.CODE -> MR.strings.account_code_label
+    Part.LONGER, Part.TICK -> null
+}
+
+@Composable
+private fun Confirmed(email: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(MaterialSymbols.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(stringResource(MR.strings.author_confirmed, email))
+    }
 }
 
 @Composable
@@ -335,6 +417,7 @@ private fun Field(
     hint: StringResource?,
     keyboard: KeyboardType = KeyboardType.Text,
     lines: Int = 1,
+    isError: Boolean = false,
 ) {
     OutlinedTextField(
         value = value,
@@ -343,6 +426,7 @@ private fun Field(
         textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
         label = { Text(stringResource(label)) },
         supportingText = hint?.let { { Text(stringResource(it)) } },
+        isError = isError,
         singleLine = lines == 1,
         minLines = lines,
         keyboardOptions = KeyboardOptions(

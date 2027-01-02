@@ -119,13 +119,24 @@ async function confirm(request, env) {
   return answer(204);
 }
 
+/** The code from that email. The address counts from then on, so the request itself needs no code any more. */
+async function confirmed(request, env) {
+  const { author } = await who(request, env), sent = await read(request), email = address(sent.email);
+  const proof = /^\d{6}$/.test(sent.code) ? await byCode(env, await confirmDoor(env, author.id, email), sent) : null;
+  if (!proof) throw new Refusal(401, "code");
+  await spend(env, 2);
+  if (!await proof.use()) throw new Refusal(401, "code");
+  await env.ACCOUNTS.prepare("UPDATE authors SET email = ? WHERE id = ?").bind(email, author.id).run();
+  return answer(204);
+}
+
 export const long = (text, least, most) => {
   const clean = typeof text === "string" ? text.normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, (sign) => (sign === "\n" || sign === "\u200d" || sign === "\u200c" ? sign : "")).trim() : "";
   if (clean.length < least || clean.length > most) throw new Refusal(400, "wrong");
   return clean;
 };
 function website(text) {
-  const link = long(text, 10, 300), url = URL.canParse(link) && new URL(link);
+  const typed = long(text, 1, 300), link = /^[^/:]+\.[^/:]+(\/|$)/.test(typed) ? `https://${typed}` : typed, url = URL.canParse(link) && new URL(link);
   if (!url || url.protocol !== "https:" || !url.hostname.includes(".") || url.username || url.password) throw new Refusal(400, "link");
   return url.href;
 }
@@ -198,5 +209,5 @@ export const cleanAuthors = (env) => [
 
 export const AUTHOR_ROUTES = {
   "POST /api/author/code": sendCode, "POST /api/author/login": login, "POST /api/author/logout": logout, "GET /api/author": look, "DELETE /api/author": remove,
-  "POST /api/author/confirm": confirm, "PUT /api/author/request": ask, "GET /api/admin/authors": requests, "POST /api/admin/decide": decide,
+  "POST /api/author/confirm": confirm, "PUT /api/author/confirm": confirmed, "PUT /api/author/request": ask, "GET /api/admin/authors": requests, "POST /api/admin/decide": decide,
 };

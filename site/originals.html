@@ -1,0 +1,14 @@
+  <div class="account" id="shelf">
+    <noscript><p>{{account.error}}</p></noscript>
+    <form class="picks" id="picks" role="search" hidden>
+      <label>{{originals.search}}<input name="q" type="search" maxlength="100" autocomplete="off"></label>
+      <label>{{originals.sort}}<select name="sort"><option value="updated">{{originals.updated}}</option><option value="new">{{originals.new}}</option><option value="read">{{originals.read_most}}</option></select></label>
+      <label>{{works.language}}<select name="in"><option value="">{{originals.all_languages}}</option></select></label>
+      <label>{{works.genres}}<select name="genre"><option value="">{{originals.all_genres}}</option></select></label>
+    </form>
+    <ul class="gallery" id="gallery"></ul>
+    <article class="manga" id="manga" hidden></article>
+    <div class="nothing" id="nothing" role="status" hidden></div>
+    <p class="actions" id="further" hidden><button class="button plainly" id="more" type="button">{{originals.more}}</button></p>
+    <aside class="call"><h2>{{authors.footer}}</h2><p>{{authors.text}}</p><a class="button" href="{{home}}authors/#new">{{authors.create}}</a></aside>
+  </div>

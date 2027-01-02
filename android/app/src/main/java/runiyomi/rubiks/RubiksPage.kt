@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import runiyomi.account.Website
 import runiyomi.account.websiteAddress
 import runiyomi.account.websiteLanguage
 import tachiyomi.core.common.util.system.logcat
@@ -28,7 +29,7 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** A way to donate, or something else by Rubiks. [kind] is "tool" or "game" for those. */
+/** Something else by Rubiks. [kind] is "tool" or "game". */
 @Serializable
 data class RubiksLink(
     val id: String,
@@ -45,7 +46,8 @@ data class RubiksPage(
     val intro: String = "",
     val parts: List<Part> = emptyList(),
     val contact: String = "",
-    val ways: List<RubiksLink> = emptyList(),
+    val empty: String = "",
+    val failed: String = "",
     val apps: List<RubiksLink> = emptyList(),
 ) {
     @Serializable
@@ -53,17 +55,31 @@ data class RubiksPage(
 
     val tools get() = apps.filter { it.kind == "tool" }
     val games get() = apps.filter { it.kind == "game" }
-    val takesDonations get() = ways.isNotEmpty()
 
     /** Without links that don't lead to a website. */
     fun checked() = copy(
         contact = contact.takeIf(::isSafe).orEmpty(),
-        ways = ways.filter { isSafe(it.url) },
         apps = apps.filter { isSafe(it.url) },
     )
 
-    private fun isSafe(url: String) = url.startsWith("https://")
 }
+
+/**
+ * How people can donate, as it was chosen on the admin page, see site/donations.js.
+ *
+ * @param note a message above the ways.
+ */
+@Serializable
+data class Donations(val note: String = "", val ways: List<Way> = emptyList()) {
+
+    /** @param text what the button says. */
+    @Serializable
+    data class Way(val name: String, val link: String, val text: String)
+
+    fun checked() = copy(ways = ways.filter { isSafe(it.link) })
+}
+
+private fun isSafe(url: String) = url.startsWith("https://")
 
 /** Shows the copy inside the app at once, and a newer one from the website when there is one. */
 @Inject
@@ -72,6 +88,7 @@ class RubiksPages(
     private val context: Context,
     private val network: NetworkHelper,
     private val json: Json,
+    private val website: Website,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
@@ -90,7 +107,7 @@ class RubiksPages(
                     mutablePage.value = (kept.takeIf { it.exists() }?.readText()?.let(::read) ?: read(bundled(now)) ?: RubiksPage())
                     language = now
                 }
-                if (System.currentTimeMillis() - kept.lastModified() in 0..<FRESH) return@withLock
+                if (System.currentTimeMillis() - kept.lastModified() in 0..<FRESH && read(kept.readText()) != null) return@withLock
                 try {
                     val text = network.client.newCall(GET("${websiteAddress(context)}/more/$now.json")).awaitSuccess().use { it.body.string() }
                     read(text)?.let {
@@ -107,8 +124,12 @@ class RubiksPages(
         }
     }
 
+    /** Asked for each time, so that a change is there at once. */
+    suspend fun donations(): Donations = json.decodeFromString<Donations>(website.text("GET", "/api/donations?lang=${websiteLanguage()}", "")).checked()
+
     private fun read(text: String): RubiksPage? = try {
-        json.decodeFromString<RubiksPage>(text).checked()
+        // What an older version of the app kept doesn't have every text yet
+        json.decodeFromString<RubiksPage>(text).checked().takeIf { it.empty.isNotEmpty() }
     } catch (e: SerializationException) {
         logcat(LogPriority.WARN, e)
         null

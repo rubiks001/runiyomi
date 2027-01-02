@@ -244,7 +244,7 @@ private fun ColumnScope.EnterCode(state: SignInState, actions: SignInActions, em
     OutlinedTextField(
         value = code,
         onValueChange = { text ->
-            code = text.filter { it.isDigit() }.take(CODE_LENGTH)
+            code = codeIn(text)
             // Nothing else is left to do after the last one
             if (code.length == CODE_LENGTH && !state.isBusy) enter()
         },
@@ -265,3 +265,6 @@ private fun ColumnScope.EnterCode(state: SignInState, actions: SignInActions, em
 }
 
 internal const val CODE_LENGTH = 6
+
+/** The code in what was typed or pasted, also where it has other digits than ours or the rest of the email around it. */
+internal fun codeIn(text: String): String = text.mapNotNull { it.digitToIntOrNull() }.take(CODE_LENGTH).joinToString("")

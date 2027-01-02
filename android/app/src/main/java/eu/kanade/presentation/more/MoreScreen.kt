@@ -50,7 +50,7 @@ fun MoreScreen(
     onClickSettings: () -> Unit,
     onClickAbout: () -> Unit,
     onClickRubiks: () -> Unit,
-    onClickSupport: (() -> Unit)?,
+    onClickSupport: () -> Unit,
     onClickPublish: () -> Unit,
     onClickAdmin: (() -> Unit)?,
 ) {
@@ -183,15 +183,13 @@ fun MoreScreen(
 
             item { HorizontalDivider() }
 
-            if (onClickSupport != null) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.support_runiyomi),
-                        subtitle = stringResource(MR.strings.support_runiyomi_summary),
-                        icon = MaterialSymbols.Rounded.Favorite,
-                        onPreferenceClick = onClickSupport,
-                    )
-                }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.support_runiyomi),
+                    subtitle = stringResource(MR.strings.support_runiyomi_summary),
+                    icon = MaterialSymbols.Rounded.Favorite,
+                    onPreferenceClick = onClickSupport,
+                )
             }
             item {
                 TextPreferenceWidget(

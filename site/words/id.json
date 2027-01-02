@@ -24,6 +24,10 @@
   "features_lead": "Rasanya seperti Tachiyomi dan Mihon sejak awal. Semua yang mereka bisa ada di sini, dan inilah bagian yang kami tambah atau ubah.",
   "features": [
     [
+      "Terjemahkan sambil membaca",
+      "Ketuk sekali, dan kata-kata di halaman berubah ke bahasa Anda, tepat di tempatnya. Gratis di ponsel dengan add-on kecil, atau dengan kunci AI Anda sendiri."
+    ],
+    [
       "File-mu, dalam kendali",
       "Baca dari folder sebanyak yang kamu mau, juga CBZ, ZIP, CBR, 7Z, atau EPUB tanpa mengekstrak. Ganti nama, konversi, gabungkan, dan susun ulang bab, atau hapus satu halaman saja."
     ],
@@ -118,6 +122,10 @@
     [
       "File apa saja yang bisa dibaca?",
       "Folder berisi gambar, serta file CBZ, ZIP, CBR, RAR, 7Z, TAR, dan EPUB. GIF dan video juga bisa."
+    ],
+    [
+      "Apakah Runiyomi bisa menerjemahkan manga?",
+      "Bisa. Ketuk “Terjemahkan” saat membaca, lalu add-on kecil dipasang sekali saja. Gratis dan berjalan di ponsel Anda, jadi halamannya tidak dikirim ke mana pun. Dengan kunci AI Anda sendiri, halamannya dikirim ke perusahaan yang Anda pilih."
     ],
     [
       "Runiyomi tersedia dalam bahasa apa saja?",
@@ -263,8 +271,16 @@
         "Saat Anda membuka bab di sana, kami menghitung satu pembaca lagi. Agar tidak ada yang terhitung dua kali, kami menyimpan bentuk acak dari alamat internet Anda sampai hari berikutnya. Penulis hanya melihat jumlahnya. Jika Anda melaporkan manga, kami menyimpan alasan dan tulisan Anda hingga 30 hari setelah admin menanganinya, tetapi bukan siapa pengirimnya."
       ],
       [
+        "Jika Anda menerjemahkan halaman",
+        "Add-on untuk menerjemahkan bekerja di ponsel Anda, dan halaman Anda tidak dikirim ke mana pun. Bahasa diunduh dari Google dan pembaca komik dari situs web Rubiks. Bagian dari Google bisa memberi tahu Google seberapa baik kerjanya dan di jenis ponsel apa, tetapi bukan apa yang Anda baca. Jika Anda memilih AI, ponsel Anda mengirim halaman dengan kunci Anda sendiri langsung ke perusahaan yang Anda pilih, dan aturannya yang berlaku. Kami tidak melihat halaman maupun kuncinya."
+      ],
+      [
         "Jika Anda menerbitkan manga",
         "Akun kreator terpisah dari akun untuk membaca. Saat Anda meminta untuk menerbitkan, kami menyimpan nama pena, tautan, tulisan Anda tentang manga Anda, bahasa, dan alamat email Anda agar kami bisa menjawab. Hanya admin Runiyomi yang melihatnya. Pembaca akan melihat nama pena Anda setelah Anda menerbitkan karya. Akun kreator yang tidak pernah diterima akan dihapus jika tidak dipakai selama 90 hari. Jika Anda menghapus akun, semua itu langsung hilang. Dua hal tetap ada: selama setahun, catatan keputusan admin yang memuat nama pena Anda dan pesan kami kepada Anda, dan, jika kami menolak atau mengeluarkan Anda, bentuk acak dari data masuk Anda agar kami bisa mengenali Anda. Sampul dan halaman Anda disimpan di Cloudflare sampai Anda menghapusnya."
+      ],
+      [
+        "Jika Anda berdonasi",
+        "Anda membayar di situs web layanan yang Anda pilih, dan aturannya yang berlaku. Kami tidak pernah melihat data kartu Anda. Layanan itu memberi tahu kami jumlahnya dan, tergantung layanannya, nama atau alamat email Anda. Kami hanya memakainya untuk menjawab pertanyaan tentang donasi Anda."
       ],
       [
         "Lihat atau hapus",
@@ -368,7 +384,7 @@
     "parts": [
       [
         "Untuk apa",
-        "Ruang untuk pustaka dan, nanti, untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
+        "Ruang untuk pustaka dan untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
       ],
       [
         "Perlu diketahui",
@@ -380,10 +396,8 @@
       ]
     ],
     "contact": "formulir kontak",
-    "ways": {
-      "github": "Dengan kartu, sekali atau setiap bulan. Perlu akun GitHub.",
-      "paystack": "Dengan kartu atau transfer bank, juga dalam naira."
-    }
+    "empty": "Belum ada cara untuk berdonasi. Sementara itu, menceritakan Runiyomi kepada teman sama membantunya.",
+    "failed": "Cara berdonasi tidak bisa dimuat. Periksa koneksi internet Anda dan coba lagi."
   },
   "rubiks": {
     "apps": {
@@ -458,7 +472,7 @@
     "pen": "Nama pena",
     "pen_hint": "Nama yang dilihat pembaca.",
     "link": "Tautan ke karya Anda",
-    "link_hint": "Situs web, portofolio, atau halaman media sosial Anda, diawali https://",
+    "link_hint": "Situs web, portofolio, atau halaman media sosial Anda.",
     "about": "Tentang manga Anda",
     "about_hint": "Ceritanya tentang apa, dan apa yang pernah Anda buat?",
     "rules": "Aturan",
@@ -483,11 +497,14 @@
     "paused_title": "Permintaan sedang dijeda",
     "paused": "Saat ini kami belum menerima kreator baru. Silakan coba lagi nanti. Akun Anda tetap seperti semula.",
     "note": "Pesan kami",
-    "error_link": "Tautan ini tidak berfungsi. Harus diawali https://",
+    "error_link": "Tautan ini tidak berfungsi. Contohnya seperti example.com/anda",
     "error_wrong": "Harap isi semuanya. Teks tentang manga Anda perlu setidaknya sepuluh huruf.",
     "error_waiting": "Saat ini banyak kreator yang menunggu. Coba lagi beberapa hari lagi.",
     "error_later": "Anda belum bisa meminta lagi.",
-    "footer": "Terbitkan manga Anda"
+    "footer": "Terbitkan manga Anda",
+    "confirmed": "{email} sudah dikonfirmasi.",
+    "missing": "Masih kurang: {what}",
+    "about_short": "Tulis sedikit lebih banyak tentang manga Anda, minimal sepuluh huruf."
   },
   "works": {
     "title": "Manga Anda",
@@ -561,5 +578,26 @@
     "e_wrong": "Harap isi semuanya.",
     "e_zip": "Berkas ini tidak bisa dibuka. Pilih CBZ, ZIP, atau gambar.",
     "e_stopped": "Pengiriman terhenti. Periksa koneksi internet, lalu coba lagi."
+  },
+  "originals": {
+    "title": "Runiyomi Originals",
+    "intro": "Manga yang diterbitkan sendiri oleh para kreator di Runiyomi. Gratis dibaca di aplikasi.",
+    "search": "Judul atau kreator",
+    "updated": "Terakhir diperbarui",
+    "new": "Terbaru",
+    "read_most": "Paling banyak dibaca",
+    "all_languages": "Semua bahasa",
+    "all_genres": "Semua genre",
+    "empty_title": "Belum ada manga di sini",
+    "empty": "Kreator bisa menerbitkan manga mereka sendiri di sini. Manga Anda bisa menjadi yang pertama.",
+    "nothing": "Tidak ada yang cocok dengan pencarian Anda.",
+    "clear": "Tampilkan semua",
+    "more": "Tampilkan lagi",
+    "back": "Semua manga",
+    "gone": "Manga ini sudah tidak ada di Runiyomi.",
+    "read": "Baca di aplikasi",
+    "read_text": "Di Runiyomi, buka “Jelajahi”, lalu “Runiyomi Originals”.",
+    "sort": "Urutkan menurut",
+    "chapter": "Bab {number}"
   }
 }

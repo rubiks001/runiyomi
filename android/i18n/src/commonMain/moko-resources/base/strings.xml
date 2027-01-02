@@ -1023,7 +1023,7 @@
 
     <!-- Crash screen -->
     <string name="crash_screen_title">The app stopped</string>
-    <string name="crash_screen_description">%s ran into an unexpected error. We suggest you share the crash logs in our support channel on Discord.</string>
+    <string name="crash_screen_description">%s ran into an unexpected error. If you report the problem on our website, please add the crash log.</string>
     <string name="crash_screen_restart_application">Restart the application</string>
 
     <!-- Stats screen -->
@@ -1579,9 +1579,10 @@
     <string name="notification_sending_chapter">Sending your chapter: %s</string>
     <string name="admin_area">Admin</string>
     <string name="admin_area_summary">Only for the team of Runiyomi</string>
-    <string name="whats_new_originals">Runiyomi Originals: manga that authors publish here themselves. You find it under Browse, with nothing to install</string>
-    <string name="whats_new_author">Are you an author on Runiyomi? Add your manga and chapters right in the app, under More → Publish your manga. Sending goes on while you do something else</string>
-    <string name="whats_new_report">Is something wrong with one of them? Choose “Report this manga” in its menu. Nobody sees who sent it</string>
+    <string name="whats_new_translate">Translate the pages you read: tap Translate in the reader, get a small add-on once, and choose your language. Free, on your phone</string>
+    <string name="whats_new_text">Hold a page and choose “Text” to read and copy its words, with the translation</string>
+    <string name="whats_new_author">Asking to publish your manga works again after signing in with Google, and the form tells you what is still missing</string>
+    <string name="whats_new_support">Want to help pay for Runiyomi? See “Support Runiyomi” under More</string>
     <string name="language_choose">Choose your language</string>
     <string name="language_partly">Partly translated, the rest is in English</string>
     <string name="author_publish">Publish your manga</string>
@@ -1597,7 +1598,7 @@
     <string name="author_pen">Pen name</string>
     <string name="author_pen_hint">The name readers see.</string>
     <string name="author_link">Link to your work</string>
-    <string name="author_link_hint">Your website, portfolio or social media page, starting with https://</string>
+    <string name="author_link_hint">Your website, portfolio or social media page.</string>
     <string name="author_about">About your manga</string>
     <string name="author_about_hint">What is it about, and what have you made before?</string>
     <string name="author_rules">The rules</string>
@@ -1621,7 +1622,7 @@
     <string name="author_paused_title">Requests are paused</string>
     <string name="author_paused">We aren’t taking new authors right now. Please try again later. Your account stays as it is.</string>
     <string name="author_note">Our message</string>
-    <string name="author_error_link">This link doesn’t work. It has to start with https://</string>
+    <string name="author_error_link">This link doesn’t work. It should look like example.com/you</string>
     <string name="author_error_wrong">Please fill in everything. The text about your manga needs at least ten letters.</string>
     <string name="author_error_waiting">Many authors are waiting right now. Try again in a few days.</string>
     <string name="author_error_later">You can’t ask again yet.</string>
@@ -1738,4 +1739,60 @@
     <string name="genre_superhero">Superheroes</string>
     <string name="genre_supernatural">Supernatural</string>
     <string name="genre_thriller">Thriller</string>
+    <string name="translate_title">Translation</string>
+    <string name="translate_summary">Read pages in your own language</string>
+    <string name="translate_action">Translate</string>
+    <string name="translate_stop">Show the original</string>
+    <string name="translate_about">Read manga in your own language. Transight for Runiyomi is a small add-on that reads the words on a page and writes the translation in their place.</string>
+    <string name="translate_private">Your phone does the work. Your pages aren’t sent anywhere.</string>
+    <string name="translate_get">Get the add-on</string>
+    <string name="translate_get_failed">The add-on couldn’t be installed. Check your internet and try again.</string>
+    <string name="translate_addon_missing">The translation add-on isn’t installed.</string>
+    <string name="translate_into">Translate into</string>
+    <string name="translate_from">Language of the manga</string>
+    <string name="translate_detect">Detect it automatically</string>
+    <string name="translate_not_chosen">Not chosen yet</string>
+    <string name="translate_comics">Read Japanese and Chinese much better (21 MB)</string>
+    <string name="translate_comic_reader">Comic reader</string>
+    <string name="translate_hold">Hold the Translate button to open this again.</string>
+    <string name="translate_needs">This needs a free download of about %d MB, only once.</string>
+    <string name="translate_get_and_start">Download and translate</string>
+    <string name="translate_getting">Downloading %s…</string>
+    <string name="translate_getting_comics">Downloading the comic reader…</string>
+    <string name="translate_working">Translating…</string>
+    <string name="translate_text">Text</string>
+    <string name="translate_text_none">There are no words on this page.</string>
+    <string name="translate_copy_all">Copy all</string>
+    <string name="translate_by">Who translates</string>
+    <string name="translate_by_phone">This phone, for free</string>
+    <string name="translate_by_ai">AI, with your own key</string>
+    <string name="translate_ai_note">AI translates better. Your pages are sent to %s, and it charges your key.</string>
+    <string name="translate_ai_model">AI model</string>
+    <string name="translate_ai_key">Your %s key</string>
+    <string name="translate_ai_key_there">Saved, and only on this phone</string>
+    <string name="translate_ai_key_none">Not added yet</string>
+    <string name="translate_ai_key_get">Get a key</string>
+    <string name="translate_languages">Languages</string>
+    <string name="translate_button">Translate button in the reader</string>
+    <string name="translate_ahead">Pages to translate ahead</string>
+    <string name="translate_on_phone">On this phone</string>
+    <string name="translate_tap_remove">Tap to remove</string>
+    <string name="translate_remove_sure">You can download it again at any time.</string>
+    <string name="translate_clear">Delete translated pages</string>
+    <string name="translate_update">Update to version %s</string>
+    <string name="translate_error_pack">This page needs a language that isn’t on your phone yet: %s</string>
+    <string name="translate_error_pair">Your phone can’t translate this language by itself. AI can, see Settings &gt; Translation.</string>
+    <string name="translate_error_key">Your AI key doesn’t work. Check it in Settings &gt; Translation.</string>
+    <string name="translate_error_credit">There’s no credit left on your AI key.</string>
+    <string name="translate_error_busy">The AI needs a short break. Try again in a minute.</string>
+    <string name="translate_error_offline">You’re offline.</string>
+    <string name="translate_error_space">There isn’t enough space on your phone.</string>
+    <string name="translate_error_big">This page is too big to translate on this phone.</string>
+    <string name="translate_error_other">This page couldn’t be translated.</string>
+    <string name="author_confirmed">%s is confirmed.</string>
+    <string name="author_missing">Still missing: %s</string>
+    <string name="author_about_short">Write a little more about your manga, at least ten letters.</string>
+    <string name="author_tick_first">Please tick the box first.</string>
+    <string name="originals_empty">No manga here yet</string>
+    <string name="originals_empty_text">Authors can publish their own manga here. Yours could be the first.</string>
 </resources>

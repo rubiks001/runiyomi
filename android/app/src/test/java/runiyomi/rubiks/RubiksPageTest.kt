@@ -3,6 +3,7 @@ package runiyomi.rubiks
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotBeEmpty
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -23,6 +24,8 @@ class RubiksPageTest {
             page.tools.shouldNotBeEmpty()
             page.games.shouldNotBeEmpty()
             page.parts.size shouldBe 3
+            page.empty.shouldNotBeEmpty()
+            page.failed.shouldNotBeEmpty()
             page.apps.filterNot { File(assets, "${it.id}.webp").exists() }.shouldBeEmpty()
         }
     }
@@ -31,18 +34,19 @@ class RubiksPageTest {
     fun `Only safe links are shown`() {
         val page = RubiksPage(
             contact = "javascript:alert(1)",
-            ways = listOf(RubiksLink("a", "A", "http://example.com"), RubiksLink("b", "B", "https://example.com"), RubiksLink("c", "C", "")),
             apps = listOf(RubiksLink("d", "D", "intent://x", kind = "tool"), RubiksLink("e", "E", "https://example.com", kind = "game")),
         ).checked()
         page.contact shouldBe ""
-        page.ways.map { it.id } shouldBe listOf("b")
         page.tools.shouldBeEmpty()
         page.games.map { it.id } shouldBe listOf("e")
     }
 
     @Test
-    fun `Donations are only offered where there is a way to give`() {
-        RubiksPage().takesDonations shouldBe false
-        RubiksPage(ways = listOf(RubiksLink("b", "B", "https://example.com"))).takesDonations shouldBe true
+    fun `The ways to donate come as the website chose them, and only with safe links`() {
+        val sent = """{"note":"Hi","ways":[{"brand":"paypal","name":"PayPal","link":"https://paypal.me/a","text":"Buy me a coffee"},{"brand":"x","name":"X","link":"http://x.example/a","text":"X"}],"later":1}"""
+        val donations = json.decodeFromString<Donations>(sent).checked()
+        donations.note shouldBe "Hi"
+        donations.ways shouldBe listOf(Donations.Way("PayPal", "https://paypal.me/a", "Buy me a coffee"))
+        json.decodeFromString<Donations>("""{"note":"","ways":[]}""") shouldBe Donations()
     }
 }

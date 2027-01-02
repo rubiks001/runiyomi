@@ -25,7 +25,8 @@ const OPEN = "EXISTS (SELECT 1 FROM chapters WHERE series = s.id AND state = 'op
 const ORDERS = { updated: "s.updated DESC", new: "s.id DESC", title: "s.find", read: "(SELECT SUM(reads) FROM chapters WHERE series = s.id AND state = 'open') DESC" };
 
 async function about(request, env) {
-  return answer(200, { genres: genres(asked(request).get("in")), adult: await adultOpen(env) }, { "Cache-Control": "public, max-age=3600" });
+  const { results } = await env.ACCOUNTS.prepare(`SELECT DISTINCT s.lang ${FROM} WHERE ${SEEN} AND ${OPEN} AND s.adult = 0 ORDER BY s.lang`).all();
+  return answer(200, { genres: genres(asked(request).get("in")), languages: results.map(({ lang }) => lang), adult: await adultOpen(env) }, { "Cache-Control": "public, max-age=3600" });
 }
 
 async function list(request, env) {

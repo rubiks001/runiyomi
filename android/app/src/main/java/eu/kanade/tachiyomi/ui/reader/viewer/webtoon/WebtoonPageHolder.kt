@@ -203,10 +203,18 @@ class WebtoonPageHolder(
             return
         }
 
-        val streamFn = page?.stream ?: return
+        val page = page ?: return
+        val streamFn = page.stream ?: return
+        viewer.activity.viewModel.translation.show(
+            pages = listOf(page),
+            open = { withContext(Dispatchers.IO) { listOf(streamFn().use { Buffer().readFrom(it) }) } },
+            onError = ::setError,
+            show = { setImage(it.single()) },
+        )
+    }
 
+    private suspend fun setImage(buffer: Buffer) {
         try {
-            val buffer = withContext(Dispatchers.IO) { streamFn().use { Buffer().readFrom(it) } }
             // Splitting and merging decode the image, which is CPU work
             val (source, isAnimated) = withContext(Dispatchers.Default) {
                 // Splitting or rotating a moving image would leave only its first frame
@@ -226,6 +234,8 @@ class WebtoonPageHolder(
                 )
                 removeErrorLayout()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, e)
             withContext(Dispatchers.Main) {

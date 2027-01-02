@@ -129,7 +129,7 @@ export async function needs(request, env, right) {
 
 // ---- Only for super admins ----
 
-async function superAdmin(request, env) {
+export async function superAdmin(request, env) {
   const me = await ready(request, env);
   if (!me.super) throw new Refusal(403, "super");
   return me;

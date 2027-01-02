@@ -115,7 +115,7 @@ class MangaScreen(
         }
 
         val successState = state as MangaViewModel.State.Success
-        val isHttpSource = remember(successState.sources) { successState.source.let { it is HttpSource && it !is OriginalsSource } }
+        val isHttpSource = remember(successState.sources) { successState.source is HttpSource }
         val isLocal = successState.manga.isLocal()
         val isOnline = successState.sources.values.any { !it.isLocalOrStub() }
         // Only the files of one manga can be changed together

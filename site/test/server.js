@@ -45,9 +45,15 @@ function r2() {
   return {
     files,
     async put(key, data, { httpMetadata } = {}) { files.set(key, { data: new Uint8Array(data), httpMetadata }); },
-    async get(key) {
+    async head(key) {
       const file = files.get(key);
-      return file ? { body: file.data, size: file.data.length, httpMetadata: file.httpMetadata } : null;
+      return file ? { size: file.data.length, httpMetadata: file.httpMetadata, httpEtag: `"${sha(file.data)}"` } : null;
+    },
+    async get(key, { range } = {}) {
+      const file = files.get(key);
+      if (!file) return null;
+      const { offset = 0, length = file.data.length } = range ?? {};
+      return { ...await this.head(key), body: file.data.slice(offset, offset + length) };
     },
     async list({ prefix }) { return { objects: [...files].filter(([key]) => key.startsWith(prefix)).map(([key, file]) => ({ key, size: file.data.length })), truncated: false }; },
     async delete(keys) { for (const key of [keys].flat()) files.delete(key); },

@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -91,6 +93,8 @@ import eu.kanade.tachiyomi.util.system.readerBackgroundColor
 import eu.kanade.tachiyomi.util.system.toShareIntent
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.setComposeContent
+import java.io.ByteArrayOutputStream
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -108,6 +112,10 @@ import runiyomi.brand.CubeScene
 import runiyomi.moment.CubeMoments
 import runiyomi.originals.OriginalsSource
 import runiyomi.player.PlayerActivity
+import runiyomi.translate.PageTextSheet
+import runiyomi.translate.TranslateButton
+import runiyomi.translate.TranslateNotice
+import runiyomi.translate.TranslateSheet
 import runiyomi.trash.UndoMessages
 import runiyomi.video.PageVideo
 import tachiyomi.core.common.Constants
@@ -115,8 +123,6 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.util.collectAsState
-import java.io.ByteArrayOutputStream
-import kotlin.time.Duration.Companion.seconds
 
 class ReaderActivity : BaseActivity() {
 
@@ -352,6 +358,13 @@ class ReaderActivity : BaseActivity() {
 
             ContentOverlay(state = state)
 
+            TranslateNotice(
+                translation = viewModel.translation,
+                onOpen = viewModel::openTranslateDialog,
+                // The bars would cover it at the bottom
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = if (state.menuVisible) 64.dp else 0.dp),
+            )
+
             AppBars(state = state)
 
             CubeMoments.Host(Modifier.align(Alignment.BottomCenter))
@@ -422,8 +435,11 @@ class ReaderActivity : BaseActivity() {
                     onDelete = viewModel::deletePage.takeIf { dialog.page.canDelete },
                     onJoin = viewModel::joinPages.takeIf { viewModel.getPageToJoin(dialog.page) != null },
                     onSeparate = viewModel::separatePages.takeIf { dialog.page.joined != null },
+                    onText = { viewModel.openPageText(dialog.page) },
                 )
             }
+            is ReaderViewModel.Dialog.Translate -> TranslateSheet(viewModel.translation, onDismissRequest)
+            is ReaderViewModel.Dialog.PageText -> PageTextSheet({ viewModel.translation.read(dialog.page) }, onDismissRequest)
             null -> {}
         }
     }
@@ -541,7 +557,7 @@ class ReaderActivity : BaseActivity() {
 
     @Composable
     fun AppBars(state: ReaderViewModel.State) {
-        // Manga by our own authors has no page on the website to open or share
+        // A chapter by our own authors has no page on the website to open or share
         val isHttpSource = state.source is HttpSource && state.source !is OriginalsSource
 
         val cropBorderPaged by readerPreferences.cropBorders.collectAsState()
@@ -555,6 +571,9 @@ class ReaderActivity : BaseActivity() {
         )
         val verticalNavigatorOnLeft by readerPreferences.verticalNavigatorOnLeft.collectAsState()
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
+
+        val showTranslate by viewModel.translatePreferences.showButton.collectAsState()
+        val isTranslated by viewModel.translation.isOn.collectAsState()
 
         val doublePages by readerPreferences.doublePages.collectAsState()
         val configuration = LocalConfiguration.current
@@ -619,6 +638,11 @@ class ReaderActivity : BaseActivity() {
             },
             onClickSettings = viewModel::openSettingsDialog,
             onClickShiftPages = pagerViewer?.let { it::shiftPairs },
+            translateButton = {
+                if (showTranslate) {
+                    TranslateButton(isOn = isTranslated, onClick = viewModel::toggleTranslation, onHold = viewModel::openTranslateDialog)
+                }
+            },
         )
     }
 

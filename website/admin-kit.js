@@ -13,6 +13,7 @@ const REASONS = {
   survey: "Write the question in English, and two to six answers.", "survey-language": "This language needs a question and as many answers as the English one. Or leave it empty.", dates: "Please check the days. The last one can’t be before the first, and a survey can’t start in the past or take longer than a year.",
   begun: "This survey has started, so its question can’t change any more.", open: "End the survey first.", surveys: "There are 50 surveys already. Remove an old one first.", name: "This name is too long.",
   message: "Write a title and a text in English.", "message-language": "This language needs a title and a text. Or leave both empty.", "message-open": "Stop the message first.", messages: "There is no room for another message. At most five can be open or coming, and 50 in all. Stop or remove one first.",
+  "way-link": "This link doesn’t fit the service. Open your page there, and copy its address from the browser.", "way-words": "Write your own words, at most 40 letters.", "way-name": "Write the name of the website, at most 40 letters.", "donation-note": "The message can have at most 300 letters.",
   link: "This link doesn’t work. It has to start with https://",
   none: "This Google account isn’t on the admin list. Choose another one, or use a code by email.", failed: "Signing in with Google didn’t work. Try again.", later: "Too many tries. Try again later.",
 };

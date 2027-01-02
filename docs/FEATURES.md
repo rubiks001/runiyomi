@@ -140,6 +140,18 @@ Added in 0.15.0:
 - After about two weeks with a layout, Runiyomi asks once how you like it, with one to five cubes. It can be skipped or turned off, and changed later under Settings, Appearance
 - The highest rated layout has a label where a layout is chosen. Nobody's layout changes by itself
 
+Added in 1.0.0:
+
+- Translation in the reader. Translate in the menu at the bottom gets an add-on once, "Transight for Runiyomi", and asks for the
+  language. The words are then replaced in their place, and a tap on Translate shows the original again. It works on the phone, or
+  with an own key for Claude, ChatGPT, Gemini or DeepSeek
+- "Text" in the menu of a page shows its words to read and copy, with the translation
+- Translation has its own settings: languages, the way of translating, and whether the button is in the reader
+- The form for authors checks the code as soon as it's complete and says what is still missing. Its button always answers
+- Runiyomi Originals has its own page on the website, with search, languages and genres. A manga there can be shared and opened in
+  the browser
+- "Support Runiyomi" is always under More, and on the website. The ways to give are chosen on the admin page
+
 Added in 0.19.0:
 
 - Runiyomi Originals, a source that's part of the app: manga that authors publish on Runiyomi, with search, languages, genres

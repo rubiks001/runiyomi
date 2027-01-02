@@ -223,6 +223,49 @@ data class SharedSettings(val layout: String = "", val paused: Boolean = false, 
     }
 }
 
+/**
+ * How people can donate, and everything there is to choose from. Only for super admins.
+ *
+ * @param seen what the list is now. It goes back with a change, so that nobody writes over someone else's.
+ * @param most how many ways there can be.
+ */
+@Serializable
+data class DonationDesk(
+    val note: String = "",
+    val ways: List<DonationWay> = emptyList(),
+    val seen: String = "",
+    val most: Int = 12,
+    val brands: List<Brand> = emptyList(),
+    val buttons: List<Said> = emptyList(),
+) {
+    @Serializable
+    data class Brand(val id: String, val name: String, val example: String = "")
+
+    @Serializable
+    data class Said(val id: String, val text: String)
+
+    fun nameOf(way: DonationWay) = way.name ?: brands.find { it.id == way.brand }?.name ?: way.brand
+
+    fun textOf(way: DonationWay) = way.own ?: buttons.find { it.id == way.words }?.text ?: way.words
+
+    /** With the way at [from] one place further up or down. */
+    fun moved(from: Int, to: Int) = copy(ways = ways.toMutableList().apply { add(to, removeAt(from)) })
+
+    fun with(at: Int, way: DonationWay) = copy(ways = ways.mapIndexed { i, one -> if (i == at) way else one })
+}
+
+/**
+ * @param words which of the ready texts the button has, or [OWN] for the one in [own].
+ * @param name only for another website than the known services.
+ */
+@Serializable
+data class DonationWay(val brand: String, val link: String, val words: String, val on: Boolean = true, val name: String? = null, val own: String? = null) {
+    companion object {
+        const val OWN = "own"
+        const val OTHER = "other"
+    }
+}
+
 @Serializable
 data class Log(val entries: List<Entry> = emptyList(), val more: Boolean = false, val people: List<String> = emptyList())
 
@@ -283,6 +326,9 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     suspend fun setUploads(open: Boolean) = post("setting", SwitchSetting("uploads", open))
     suspend fun setAdult(allowed: Boolean) = post("setting", SwitchSetting("adult", allowed))
 
+    suspend fun donations(): DonationDesk = get("/api/admin/donations")
+    suspend fun saveDonations(desk: DonationDesk) = post("donations", DonationsToSave(desk.ways.map { DonationWayToSave(it.brand, it.link, it.words, it.on, it.name.orEmpty(), it.own.orEmpty()) }, desk.note, desk.seen))
+
     suspend fun works(): WorksDesk = get("/api/admin/works")
     suspend fun work(series: Int): DeskWork = get("/api/admin/work?series=$series")
     suspend fun workCover(series: Int): ByteArray = website.call("GET", "/api/admin/cover?series=$series", preferences.token.get()) { it.body.bytes() }
@@ -325,6 +371,13 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
 
     @Serializable
     private class MessageToSend(val words: Map<String, SentMessage>, val link: String, val starts: String, val ends: String)
+
+    /** Everything is written out, as the website doesn't guess. */
+    @Serializable
+    private class DonationWayToSave(val brand: String, val link: String, val words: String, val on: Boolean, val name: String, val own: String)
+
+    @Serializable
+    private class DonationsToSave(val ways: List<DonationWayToSave>, val note: String, val seen: String)
 
     @Serializable
     private class EventToSave(val on: Boolean, val name: String, val from: String, val to: String)

@@ -24,6 +24,7 @@ import mihon.icons.materialsymbols.rounded.LinkOff
 import mihon.icons.materialsymbols.rounded.Photo
 import mihon.icons.materialsymbols.rounded.Save
 import mihon.icons.materialsymbols.rounded.Share
+import mihon.icons.materialsymbols.rounded.Translate
 import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.pages.JoinLayout
 import runiyomi.pages.JoinPagesDialog
@@ -42,6 +43,7 @@ fun ReaderPageActionsDialog(
     onDelete: (() -> Unit)?,
     onJoin: ((JoinLayout) -> Unit)?,
     onSeparate: (() -> Unit)?,
+    onText: () -> Unit,
 ) {
     var showSetCoverDialog by remember { mutableStateOf(false) }
     var showJoinDialog by remember { mutableStateOf(false) }
@@ -99,11 +101,19 @@ fun ReaderPageActionsDialog(
                     )
                 }
             }
-            if (onJoin != null || onSeparate != null) {
+            if (!isVideo || onJoin != null || onSeparate != null) {
                 Row(
                     modifier = Modifier.padding(bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
                 ) {
+                    if (!isVideo) {
+                        ActionButton(
+                            modifier = Modifier.weight(1f),
+                            title = stringResource(MR.strings.translate_text),
+                            icon = MaterialSymbols.Rounded.Translate,
+                            onClick = onText,
+                        )
+                    }
                     if (onJoin != null) {
                         ActionButton(
                             modifier = Modifier.weight(1f),

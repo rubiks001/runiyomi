@@ -50,6 +50,8 @@ import runiyomi.account.AccountPreferences
 import runiyomi.account.AccountSync
 import runiyomi.combine.CombinedEntries
 import runiyomi.combine.CombinedManga
+import runiyomi.desk.AdminPreferences
+import runiyomi.desk.AdminWebsite
 import runiyomi.extension.RemovedStores
 import runiyomi.layout.KeepReadingFinder
 import runiyomi.layout.LayoutRatings
@@ -59,9 +61,10 @@ import runiyomi.originals.OriginalsSource
 import runiyomi.player.EpisodePictures
 import runiyomi.player.PlayerPreferences
 import runiyomi.rubiks.RubiksPages
-import runiyomi.desk.AdminPreferences
-import runiyomi.desk.AdminWebsite
 import runiyomi.today.Today
+import runiyomi.translate.PageTranslator
+import runiyomi.translate.TranslateAddon
+import runiyomi.translate.TranslatePreferences
 import runiyomi.trash.Trash
 import runiyomi.trash.TrashPreferences
 import runiyomi.update.AppUpdateTimes
@@ -125,6 +128,10 @@ interface AppGraph : ViewModelGraph {
     val downloadPreferences: DownloadPreferences
 
     val playerPreferences: PlayerPreferences
+
+    val translateAddon: TranslateAddon
+    val translatePreferences: TranslatePreferences
+    val pageTranslator: PageTranslator
 
     val trash: Trash
     val trashPreferences: TrashPreferences

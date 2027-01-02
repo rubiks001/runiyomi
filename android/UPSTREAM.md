@@ -32,6 +32,9 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
  folder is opened in the picker once (`FolderAccess.kt`). Up to Android 10 the storage permission is asked for instead.
 - Extension updates always need the user's OK: `PackageInstallerInstaller` asks for it and the permission to update without it is
  gone from the manifest. Keep it that way when merging (`InstallsAskTest`).
+- Translation (`runiyomi.translate`): the work is done by a separate app without an icon, Transight for Runiyomi, which only
+  answers apps with Runiyomi's key. The page holders hand their picture to `ReaderViewModel.translation`, which shows the page
+  first and then the translated one. `ExtensionInstaller` exists once (`@SingleIn`), or the answer of an install gets lost.
 - Extension stores: any form of a repo's link is accepted (`ExtensionStoreLinks`), and a store that
   moved to the newer index is followed if the same key signs it.
 - Local source: folders are listed through `LocalFile` with one request instead of several per file, results come
@@ -110,5 +113,5 @@ New code lives in `runiyomi` packages where it can, to keep merging newer Mihon 
 Mihon ties its data migrations to `versionCode`. Runiyomi started at 40, just
 above Mihon's 39, 0.3.0 is 41, 0.3.1 is 42, 0.4.0 is 43,
 0.5.0 is 44, 0.6.0 is 45, 0.7.0 is 46, 0.8.0 is 47, 0.9.0 is 48, 0.10.0 is 49,
-0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54, 0.16.0 is 55, 0.17.0 is 56, 0.18.0 is 57, 0.18.1 is 58 and 0.19.0 is 60 (59 was never published). When merging a newer Mihon, check
+0.11.0 is 50, 0.12.0 is 51, 0.13.0 is 52, 0.14.0 is 53, 0.15.0 is 54, 0.16.0 is 55, 0.17.0 is 56, 0.18.0 is 57, 0.18.1 is 58, 0.19.0 is 60 (59 was never published) and 1.0.0 is 61. When merging a newer Mihon, check
 `mihon/core/migration` before choosing the next number.

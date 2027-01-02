@@ -27,6 +27,8 @@ so it feels familiar from the start while adding more control.
 - Keep the same library on all your phones, if you sign in. Everything works without an account too
 - Read Runiyomi Originals, manga that authors publish here themselves, with nothing to install
 - Publish your own manga, in the app or on the website, once an admin has confirmed you as an author
+- Translate the pages you read, right in their place, with a small add-on that works on the phone or with your own
+  AI key
 - Get told when a new version is out, and install it from the app
 
 [docs/FEATURES.md](docs/FEATURES.md) lists what each version added and what is planned.

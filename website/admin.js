@@ -3,6 +3,7 @@ import { activity } from "./admin-activity.js";
 import { analytics } from "./admin-analytics.js";
 import { authors } from "./admin-authors.js";
 import { busy, call, make, on, tell, working } from "./admin-kit.js";
+import { donations } from "./admin-donations.js";
 import { messages } from "./admin-messages.js";
 import { overview } from "./admin-overview.js";
 import { schedule } from "./admin-schedule.js";
@@ -14,7 +15,7 @@ import { cube, words } from "./plain.js";
 
 const [ask, enter, agree, leave, other, inside, who, out, menu, part, google, or] = ["ask", "enter", "agree", "leave", "other", "inside", "who", "out", "menu", "part", "google", "or"].map((id) => document.getElementById(id));
 /** Each has an address of its own, and is only loaded when it's opened. */
-const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], works: ["Manga", works], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], messages: ["Messages", messages], schedule: ["Schedule", schedule], settings: ["Settings", settings], activity: ["Activity", activity], team: ["Admins", team] };
+const SECTIONS = { overview: ["Overview", overview], authors: ["Authors", authors], works: ["Manga", works], analytics: ["Analytics", analytics], surveys: ["Surveys", surveys], messages: ["Messages", messages], schedule: ["Schedule", schedule], settings: ["Settings", settings], donations: ["Donations", donations], activity: ["Activity", activity], team: ["Admins", team] };
 
 function show(step) {
   for (const one of [ask, enter, agree, inside]) one.hidden = one !== step;
@@ -37,7 +38,7 @@ async function door() {
 // ---- The sections ----
 
 let me;
-const can = (id) => id === "overview" || (id === "team" ? me.super : me.rights.includes(id));
+const can = (id) => id === "overview" || (["team", "donations"].includes(id) ? me.super : me.rights.includes(id));
 /** How many are waiting, behind the name of a section. */
 function badge(id, n) {
   const count = menu.querySelector(`[href="#${id}"] span`);
@@ -49,7 +50,7 @@ async function open(moved) {
   for (const link of menu.children) {
     if (link.hash === `#${id}`) { link.ariaCurrent = "page"; if (moved) link.scrollIntoView({ block: "nearest", inline: "center" }); } else link.ariaCurrent = null;
   }
-  const shown = await draw({ me, badge, again: open, ready: Object.keys(SECTIONS).filter((one) => !["overview", "team"].includes(one)) });
+  const shown = await draw({ me, badge, again: open, ready: Object.keys(SECTIONS).filter((one) => !["overview", "team", "donations"].includes(one)) });
   part.replaceChildren(make("h2", { text: title }), ...shown);
   document.title = `${title} | Runiyomi admin`;
 }

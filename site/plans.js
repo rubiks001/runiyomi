@@ -8,12 +8,12 @@ import { asked, coming, isDay, line } from "./surveys.js";
 
 const EVENT = { on: true, name: "", from: "12-01", to: "12-31" };
 
-async function stored(env, name, otherwise) {
+export async function stored(env, name, otherwise) {
   const found = await env.ACCOUNTS.prepare("SELECT value FROM settings WHERE name = ?").bind(name).first();
   return found ? JSON.parse(found.value) : otherwise;
 }
 /** Together with who did it. Nothing is written when nothing changes. */
-async function store(env, me, { name, value, old, what, about = null, say }) {
+export async function store(env, me, { name, value, old, what, about = null, say }) {
   const text = JSON.stringify(value), db = env.ACCOUNTS;
   if (text !== JSON.stringify(old)) {
     await db.batch([

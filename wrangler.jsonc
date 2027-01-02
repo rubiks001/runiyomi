@@ -2,17 +2,17 @@
   // Publishes website/ to https://runiyomi.rubiks.website with `npx wrangler deploy`.
   "name": "runiyomi",
   "compatibility_date": "2026-12-01",
-  // The worker answers the home, privacy, terms, account and author pages, to pick the language, counts downloads, takes the ratings of the layouts and shows the numbers at /counts to whoever
+  // The worker answers the home, privacy, terms, account, author and Originals pages, to pick the language, counts downloads, sends the translation add-on, takes the ratings of the layouts and shows the numbers at /counts to whoever
   // has the password (`npx wrangler secret put COUNTS_PASSWORD`). Everything else is served straight from website/.
   "main": "./site/worker.js",
-  "assets": { "directory": "./website", "not_found_handling": "404-page", "binding": "ASSETS", "run_worker_first": ["/", "/privacy/", "/terms/", "/donate/", "/account/", "/authors/", "/downloads/*", "/counts", "/ratings", "/api/*", "/auth/*"] },
+  "assets": { "directory": "./website", "not_found_handling": "404-page", "binding": "ASSETS", "run_worker_first": ["/", "/privacy/", "/terms/", "/donate/", "/account/", "/authors/", "/originals/", "/downloads/*", "/addon/*", "/counts", "/ratings", "/api/*", "/auth/*"] },
   "routes": [{ "pattern": "runiyomi.rubiks.website", "custom_domain": true }],
   // The tables are in site/counts.sql and site/accounts.sql: `npx wrangler d1 execute runiyomi-counts --remote --file site/counts.sql`.
   "d1_databases": [
     { "binding": "COUNTS", "database_name": "runiyomi-counts", "database_id": "685315da-743b-416f-b071-77d7056dc180" },
     { "binding": "ACCOUNTS", "database_name": "runiyomi-accounts", "database_id": "6c18d4ed-f43c-4b8b-b33b-fa9cc82aff2d" }
   ],
-  // The pages that authors publish: `npx wrangler r2 bucket create runiyomi-pages`. It stays private, and only the worker reads it. The limits are in site/works.js.
+  // The pages that authors publish, and the translation add-on (site/addon.js): `npx wrangler r2 bucket create runiyomi-pages`. It stays private, and only the worker reads it. The limits are in site/works.js.
   "r2_buckets": [{ "binding": "PAGES", "bucket_name": "runiyomi-pages" }],
   // Accounts need `npx wrangler secret put` for ACCOUNTS_KEY (any long random text, never to be changed), GOOGLE_ID and GOOGLE_SECRET
   // (the same as in Google Cloud), and MAIL_KEY (from resend.com). Until then the app and the website don't offer that way to sign in.

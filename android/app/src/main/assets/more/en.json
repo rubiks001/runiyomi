@@ -3,7 +3,7 @@
  "parts": [
   {
    "title": "What it pays for",
-   "text": "Room for libraries and, later, for the manga of authors. Also the emails, the website, and time to build what’s next."
+   "text": "Room for libraries and for the manga of authors. Also the emails, the website, and time to build what’s next."
   },
   {
    "title": "Good to know",
@@ -15,7 +15,8 @@
   }
  ],
  "contact": "https://rubiks.website/contact?app=runiyomi",
- "ways": [],
+ "empty": "There’s no way to donate yet. Until there is, telling a friend about Runiyomi helps just as much.",
+ "failed": "The ways to donate couldn’t be loaded. Check your internet connection and try again.",
  "apps": [
   {
    "id": "transight",

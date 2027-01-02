@@ -23,12 +23,14 @@ import eu.kanade.tachiyomi.util.system.isOnline
 import kotlinx.coroutines.flow.StateFlow
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Undo
 import runiyomi.brand.CubeScene
 import runiyomi.extension.LocalLostSources
 import runiyomi.extension.bringBack
+import runiyomi.originals.OriginalsEmpty
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.data.source.NoResultsException
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -56,6 +58,7 @@ fun BrowseSourceContent(
     onLocalSourceHelpClick: () -> Unit,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    onPublishClick: () -> Unit = {},
     folders: List<LocalMangaFolder> = emptyList(),
     selection: Set<String> = emptySet(),
 ) {
@@ -84,6 +87,20 @@ fun BrowseSourceContent(
 
     if (mangaList.itemCount == 0 && mangaList.loadState.refresh is LoadState.Loading) {
         LoadingScreen(Modifier.padding(contentPadding))
+        return
+    }
+
+    // Nobody has published anything yet, so there is nothing wrong
+    if (mangaList.itemCount == 0 && (errorState as? LoadState.Error)?.error is OriginalsEmpty) {
+        EmptyScreen(
+            modifier = Modifier.padding(contentPadding),
+            message = getErrorMessage(errorState),
+            scene = CubeScene.NEW_CHAPTER,
+            actions = listOf(
+                EmptyScreenAction(stringRes = MR.strings.author_publish, icon = MaterialSymbols.Rounded.Edit, onClick = onPublishClick),
+                EmptyScreenAction(stringRes = MR.strings.action_retry, icon = MaterialSymbols.Rounded.Refresh, onClick = mangaList::refresh),
+            ),
+        )
         return
     }
 

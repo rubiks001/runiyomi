@@ -1,8 +1,13 @@
 package runiyomi.desk
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
+import runiyomi.account.AccountRefusal
 import java.io.File
 import java.time.LocalDate
 
@@ -46,6 +51,17 @@ class AdminTextTest {
         messageProblem(mapOf("en" to hello, "de" to MessageWords("Hallo"))) shouldBe "de"
         messageWords(mapOf("zh" to hello, "de" to MessageWords(" ", ""), "en" to MessageWords(" Hello ", "We are back.\n"))) shouldBe mapOf("en" to hello, "zh" to hello)
         Entry(who = "a", what = "message-add", about = "Hello", note = "2027-01-10 to 2027-01-12").said shouldBe "10 Jan 2027 to 12 Jan 2027"
+    }
+
+    @Test
+    fun `The ways to donate have names and words, and can change places`() {
+        val desk = json.decodeFromString<DonationDesk>(
+            """{"note":"","ways":[{"brand":"paypal","link":"https://paypal.me/a","words":"coffee","on":true},{"brand":"other","name":"My bank","link":"https://example.com/a","words":"own","own":"Feed my cat","on":false}],"seen":"x","most":12,"brands":[{"id":"paypal","name":"PayPal","example":"e"}],"buttons":[{"id":"coffee","text":"Buy me a coffee"}]}""",
+        )
+        desk.ways.map { desk.nameOf(it) to desk.textOf(it) } shouldBe listOf("PayPal" to "Buy me a coffee", "My bank" to "Feed my cat")
+        desk.moved(0, 1).ways.map { it.brand } shouldBe listOf("other", "paypal")
+        desk.moved(1, 0).ways.map { it.brand } shouldBe listOf("other", "paypal")
+        desk.with(1, desk.ways[1].copy(on = true)).ways.map { it.on } shouldBe listOf(true, true)
     }
 
     private val tea = Words("Tea or coffee?", listOf("Tea", "Coffee"))
@@ -110,5 +126,27 @@ class AdminTextTest {
         all.fitting("", "reads").map { it.id } shouldBe listOf(1, 2)
         all.fitting("", "title").map { it.id } shouldBe listOf(2, 1)
         all.fitting(" ADA ", "size").map { it.id } shouldBe listOf(1)
+    }
+
+    @Test
+    fun `One part that is broken doesn't lock the others`() = runTest {
+        val website = mockk<AdminWebsite>(relaxed = true)
+        coEvery { website.me() } returns Admin("a@b.c", isSuper = true, rights = Right.entries.map { it.id }, agreed = true)
+        coEvery { website.analytics() } throws AccountRefusal("broken", 503, null)
+        coEvery { website.surveys() } returns Surveys("2027-01-02")
+
+        val seen = Overview.load(website)
+
+        seen.analytics shouldBe null
+        seen.surveys shouldBe Surveys("2027-01-02")
+    }
+
+    @Test
+    fun `Someone who isn't signed in any more is told so`() = runTest {
+        val website = mockk<AdminWebsite>(relaxed = true)
+        coEvery { website.me() } returns Admin("a@b.c", isSuper = true, rights = Right.entries.map { it.id }, agreed = true)
+        coEvery { website.log() } throws AccountRefusal("token", 401, null)
+
+        shouldThrow<AccountRefusal> { Overview.load(website) }.status shouldBe 401
     }
 }

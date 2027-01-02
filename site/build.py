@@ -2,9 +2,10 @@
 """Writes the website's pages in every language: python3 site/build.py
 
 The texts are in site/words, one file per language, and the pages in site/*.html. The version, its notes and its files come
-from website/updates.json. This script writes index.html, 404.html, privacy/, terms/, account/, authors/, code/, offline.html, releases.json,
+from website/updates.json. This script writes index.html, 404.html, privacy/, terms/, donate/, originals/, account/, authors/, code/, offline.html, releases.json,
 sitemap.xml, the kept files' version in sw.js, and what the app shows about Rubiks and donations (more/, also in the app itself). The
-links for that are in site/rubiks.json: a way to donate without a link isn't shown anywhere. The rest of website/ is edited by hand.
+other things by Rubiks are in site/rubiks.json, and the ways to donate come from the server, see site/donations.js. The rest of website/ is
+edited by hand.
 
 A new version's notes need translating too: until a language has them, --english-news shows them in English there.
 """
@@ -20,11 +21,11 @@ LANGUAGES = {"en": "en_GB", "es": "es_ES", "pt": "pt_BR", "fr": "fr_FR", "de": "
              "ru": "ru_RU", "ar": "ar_AR", "ja": "ja_JP", "ko": "ko_KR", "zh": "zh_CN"}
 CONTACT = "https://rubiks.website/contact?app=runiyomi"  # The form on the Rubiks website, with Runiyomi already chosen.
 CODES = {"zh": "zh-Hans"}  # Where the page's language code says more than its address.
-PRIVACY_CHANGED = "2027-01-01"  # Change it together with what the privacy page says.
+PRIVACY_CHANGED = "2027-01-02"  # Change it together with what the privacy page says.
+PAGES_CHANGED = "2027-01-02"  # The pages for donations and for what authors publish.
 TERMS = re.search(r'TERMS = "([\d-]+)"', (HERE / "terms.js").read_text(encoding="utf-8"))[1]  # When the terms changed, also their version.
 RUBIKS = json.loads((HERE / "rubiks.json").read_text(encoding="utf-8"))
-WAYS = [way for way in RUBIKS["ways"] if way["url"].startswith("https://")]
-PLAIN = ["privacy", "terms"] + (["donate"] if WAYS else [])  # The pages with little more than text.
+PLAIN = ["privacy", "terms", "donate", "originals"]  # The pages with little more than text.
 SHOTS = ["spotlight", "classic", "panels", "shelf", "poster", "index", "deck", "glass", "page", "history-panels", "history-poster", "history-deck", "history-glass"]
 # These are laid over the first picture, to move in pieces (style.css).
 MOVING = ["panels", "poster", "deck", "history-panels", "history-poster", "history-deck"]
@@ -48,6 +49,7 @@ MODULES = ["bar", "arrive", "cube", "box", "get", "hero", "signal", "viewer"]
 # A drawing for each feature, in the order of the texts. Under the pointer it acts out what the feature does (style.css).
 # p is purple, l lilac, w paper, and s only a line.
 ACTS = {
+    "translate": '<path class="w" d="M6 5H42V33H25L15 43V33H6Z"/><path class="s a" d="M24 10V14M14 14.500H34M30.500 14.500C28.500 21 22.500 26 16 28M17.500 14.500C19.500 21 25.500 26 32 28"/><path class="s b" d="M16.500 28L24 10.500L31.500 28M19.500 22H28.500"/>',
     "files": '<path class="l" d="M5 11H18L22 16H43V40H5Z"/><rect class="w a" x="13" y="13" width="22" height="22"/><path class="p b" d="M5 22H43V40H5Z"/>',
     "trash": '<rect class="w a" x="17" y="19" width="14" height="18"/><path class="p" d="M11 18H37L35 43H13Z"/><g class="b"><path class="s" d="M8 13H40M19 13V8H29V13"/></g>',
     "video": '<rect class="p" x="5" y="7" width="38" height="26" rx="3"/><path class="w a" d="M20 13.500V26.500L31 20Z"/><path class="s rest" d="M5 41H43"/><path class="s b" d="M5 41H43"/>',
@@ -124,40 +126,45 @@ def around(at, lang, everyone, texts):
         "languages": "".join(f'<a href="{at}?lang={other}" lang="{code(other)}" hreflang="{code(other)}"{" aria-current=true" if other == lang else ""}>{safe(everyone[other]["name"])}</a>' for other in LANGUAGES),
         "report_link": CONTACT, "disclaimer": safe(everyone[lang]["disclaimer"]).format(mihon=link("https://github.com/mihonapp/mihon", "Mihon")),
     }
-    values["donate_link"] = link(f"{home(lang)}donate/", texts["donate"]["h1"]) if WAYS else ""
     return {"header": fill("header.html", values), "footer": fill("footer.html", values), "report_link": CONTACT}
 
 
 def plain(name, lang, everyone):
-    """The privacy page, the terms, the page for donations, the account page, and the one that copies the code from an email."""
+    """The privacy page, the terms, the pages for donations and for what authors publish, the account page, and the one that copies the code from an email."""
     words, at = everyone[lang], f"/{name}/"
     texts, own = escaped(words), words["account" if name == "code" else name]
     values = texts | around(at, lang, everyone, texts) | {
         "lang": code(lang), "home": home(lang), "dir": ' dir="rtl"' if lang == "ar" else "",
-        "title": texts["account"]["code_title"] if name == "code" else texts[name]["title"], "h1": texts["account"]["code_h1"] if name == "code" else texts[name]["h1"], "page_words": {"dark": words["js"]["dark"], "light": words["js"]["light"]},
+        "title": texts["account"]["code_title"] if name == "code" else texts[name]["title"], "h1": texts["account"]["code_h1"] if name == "code" else texts[name].get("h1", texts[name]["title"]), "page_words": {"dark": words["js"]["dark"], "light": words["js"]["light"]},
     }
     # These open next to the page, so that nobody loses what they have filled in.
     aside = lambda page, text: f'<a href="{home(lang)}{page}/" target="_blank">{safe(text)}</a>'
     terms, rules = words["terms"], aside("terms", words["terms"]["link"])
     values |= {"agree": safe(terms["agree"]).format(terms=rules), "agree_text": safe(terms["agree_text"]).format(privacy=aside("privacy", terms["privacy"])), "mine": safe(words["authors"]["mine"]).format(terms=rules)}
     asked = {"terms": TERMS, "terms_first": terms["first"], "terms_old": terms["old"]}
-    if name in PLAIN:
+    if name == "originals":
+        said = own | {key: words["works"][key] for key in ("genres", "language", "status", "ongoing", "complete", "paused", "direction", "rtl", "ltr", "strip", "ai", "adult", "chapters", "retry")} | {"error": words["account"]["error"], "get": words["js"]["download"]}
+        values |= {"title": "Runiyomi Originals", "intro": texts[name]["intro"], "script": "originals", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
+                   "page_words": values["page_words"] | said, "content": fill("originals.html", values).rstrip()}
+    elif name in PLAIN:
         links = {"account": link(f"{home(lang)}account/", safe(terms["account"])), "contact": link(CONTACT, safe(own["contact"])), "privacy": link(f"{home(lang)}privacy/", texts["terms"]["privacy"]),
                  "rubiks": link("https://rubiks.website", "rubiks.website"), "site": link(f"{SITE}/", "runiyomi.rubiks.website")}
         day = TERMS if name == "terms" else PRIVACY_CHANGED
         changed = f"""\n  <p class="note">{safe(own['changed']).format(date=f'<time datetime="{day}">{day}</time>')}</p>""" if "changed" in own else ""
-        ways = "".join(f'<li><a class="button" href="{way["url"]}">{way["name"]}</a><span>{safe(own["ways"][way["id"]])}</span></li>' for way in WAYS) if name == "donate" else ""
-        values |= {"intro": texts[name]["intro"], "script": "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
-                   "content": (f'  <ul class="ways">{ways}</ul>\n' if ways else "") + "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + changed}
+        ways = fill("donate.html", values) if name == "donate" else ""
+        if ways:
+            values["page_words"] |= {"empty": own["empty"], "failed": own["failed"], "retry": words["works"]["retry"]}
+        values |= {"intro": texts[name]["intro"], "script": "donate" if ways else "plain", "find": f'<link rel="canonical" href="{SITE}{home(lang)}{name}/">\n{alternates(at)}',
+                   "content": ways + "\n".join(f"  <section><h2>{safe(head)}</h2><p>{safe(text).format(**links)}</p></section>" for head, text in own["parts"]) + changed}
     elif name == "code":
         values |= {"intro": texts["account"]["code_text"], "script": "code", "find": '<meta name="robots" content="noindex">',
                    "page_words": values["page_words"] | {"copied": own["copied"]}, "content": fill("code.html", values).rstrip()}
     elif name == "authors":
         # What both ways of signing in say comes from the account page.
         shared = {key: words["account"][key] for key in ("sent", "off", "everywhere_done") + tuple(key for key in words["account"] if key.startswith("error"))}
-        said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer", "mine") and not key.startswith(("rule", "pen", "link", "about"))}
+        said = {key: text for key, text in own.items() if key not in ("title", "text", "sure", "footer", "mine") and key not in ("link_hint", "about_hint", "pen_hint") and not key.startswith("rule")}
         values |= {"intro": texts[name]["text"], "script": "authors", "find": f'<link rel="canonical" href="{SITE}{home(lang)}authors/">\n{alternates(at)}',
-                   "page_words": values["page_words"] | shared | said | asked | {"works": words["works"], "close": words["close"]}, "content": fill("authors.html", values).rstrip()}
+                   "page_words": values["page_words"] | shared | said | {key: words["account"][key] for key in ("email_label", "code_label")} | asked | {"works": words["works"], "close": words["close"]}, "content": fill("authors.html", values).rstrip()}
     else:
         said = {key: own[key] for key in ("h1", "h1_in", "create", "sent", "off", "saved", "nothing", "deleted", "none", "none_google", "had", "made", "everywhere_done") + tuple(key for key in own if key.startswith("error"))}
         values |= {"intro": texts[name]["text"], "script": "account", "find": '<meta name="robots" content="noindex">', "page_words": values["page_words"] | said | asked | {"agree_title": terms["agree_title"]},
@@ -187,7 +194,7 @@ def more(lang, everyone):
     say = lambda text: spoken(lang, text)
     return json.dumps({
         "intro": say(donate["intro"]), "parts": [{"title": say(head), "text": say(text.format(contact=donate["contact"]))} for head, text in donate["parts"]], "contact": CONTACT,
-        "ways": [way | {"text": say(donate["ways"][way["id"]])} for way in WAYS],
+        "empty": say(donate["empty"]), "failed": say(donate["failed"]),
         "apps": [app | {"icon": f"/brand/rubiks/{app['id']}.webp", "text": say(rubiks["apps"][app["id"]])} for app in RUBIKS["apps"]],
     }, ensure_ascii=False, indent=1) + "\n"
 
@@ -276,7 +283,7 @@ def main():
     pictures = lambda lang: "".join(f"\n    <image:image><image:loc>{SITE}{shown(lang, shot)}</image:loc></image:image>" for shot in SHOTS)
     others = lambda at: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{key}" href="{url}"/>' for key, url in addresses(at))
     entries = "\n".join(f"  <url>\n    <loc>{SITE}{home(lang)}{at[1:]}</loc>\n    <lastmod>{day}</lastmod>{others(at)}{pictures(lang) if at == '/' else ''}\n  </url>"
-                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), *([("/donate/", TERMS)] if WAYS else []), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
+                        for at, day in (("/", datetime.date.today()), ("/privacy/", PRIVACY_CHANGED), ("/terms/", TERMS), ("/donate/", PAGES_CHANGED), ("/originals/", PAGES_CHANGED), ("/authors/", PRIVACY_CHANGED)) for lang in LANGUAGES)
     write(WEB / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries + "\n</urlset>\n")
 

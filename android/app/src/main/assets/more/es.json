@@ -3,7 +3,7 @@
  "parts": [
   {
    "title": "Para qué sirve",
-   "text": "Espacio para las bibliotecas y, más adelante, para el manga de los autores. También los correos, el sitio web y tiempo para crear lo siguiente."
+   "text": "Espacio para las bibliotecas y para el manga de los autores. También los correos, el sitio web y tiempo para crear lo siguiente."
   },
   {
    "title": "Bueno saberlo",
@@ -15,7 +15,8 @@
   }
  ],
  "contact": "https://rubiks.website/contact?app=runiyomi",
- "ways": [],
+ "empty": "Todavía no hay forma de donar. Mientras tanto, hablarle de Runiyomi a un amigo ayuda igual.",
+ "failed": "No se pudieron cargar las formas de donar. Revisa tu conexión a internet e inténtalo de nuevo.",
  "apps": [
   {
    "id": "transight",

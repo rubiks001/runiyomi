@@ -3,7 +3,7 @@
  "parts": [
   {
    "title": "Para que serve",
-   "text": "Espaço para as bibliotecas e, mais tarde, para os mangás dos autores. Também os e-mails, o site e tempo para criar o que vem depois."
+   "text": "Espaço para as bibliotecas e para os mangás dos autores. Também os e-mails, o site e tempo para criar o que vem depois."
   },
   {
    "title": "Bom saber",
@@ -15,7 +15,8 @@
   }
  ],
  "contact": "https://rubiks.website/contact?app=runiyomi",
- "ways": [],
+ "empty": "Ainda não dá para doar. Até lá, contar a um amigo sobre o Runiyomi ajuda do mesmo jeito.",
+ "failed": "Não foi possível carregar as formas de doar. Verifique sua conexão com a internet e tente de novo.",
  "apps": [
   {
    "id": "transight",

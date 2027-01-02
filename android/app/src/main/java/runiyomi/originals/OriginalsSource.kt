@@ -45,7 +45,10 @@ class OriginalsPreferences(store: PreferenceStore) {
 }
 
 /** What a reader sees when it doesn't work. */
-class OriginalsProblem(message: String, cause: Throwable) : IOException(message, cause)
+open class OriginalsProblem(message: String, cause: Throwable? = null) : IOException(message, cause)
+
+/** Nobody has published anything yet. That isn't an error, so it's said in a friendlier way. */
+class OriginalsEmpty(message: String) : OriginalsProblem(message)
 
 /** The manga that authors publish on Runiyomi's own website, see site/originals.js. It's part of the app, so there is nothing to install. */
 @SingleIn(AppScope::class)
@@ -67,8 +70,12 @@ class OriginalsSource internal constructor(
     override val supportsLatest = true
     override val baseUrl get() = website.address
 
-    // There is no page for a manga on the website yet, only the app shows them
-    override fun getMangaUrl(manga: SManga) = baseUrl
+    override fun getHomeUrl() = "$baseUrl/originals/?lang=${language()}"
+
+    // Without a language, as whoever gets this link may read another one
+    override fun getMangaUrl(manga: SManga) = "$baseUrl/originals/?manga=${manga.url.removePrefix(MANGA)}"
+
+    // Chapters are only read in the app
     override fun getChapterUrl(chapter: SChapter) = baseUrl
 
     private fun say(string: StringResource, vararg values: Any) = words(string, values)
@@ -105,6 +112,7 @@ class OriginalsSource internal constructor(
             add("page=$page")
         }
         val found = ask<Shelf>("/api/originals?" + asked.joinToString("&"))
+        if (page == 1 && found.series.isEmpty() && query.isBlank() && filters.isEmpty()) throw OriginalsEmpty(say(MR.strings.originals_empty) + "\n" + say(MR.strings.originals_empty_text))
         return MangasPage(found.series.map(::manga), found.more)
     }
 

@@ -68,6 +68,7 @@ import mihon.icons.materialsymbols.rounded.SelectAll
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import runiyomi.desk.AuthorScreen
 import runiyomi.local.DeleteLocalFilesDialog
 import runiyomi.local.FolderShelfScreen
 import runiyomi.local.HiddenFilesNotice
@@ -331,6 +332,7 @@ data class BrowseSourceScreen(
                 onWebViewClick = onWebViewClick,
                 onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
                 onLocalSourceHelpClick = onHelpClick,
+                onPublishClick = { navigator.push(AuthorScreen()) },
                 onMangaClick = {
                     if (isSelecting) viewModel.toggleSelection(it.url) else navigator.push(MangaScreen(it.id, true))
                 },

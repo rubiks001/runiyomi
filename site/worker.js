@@ -1,10 +1,11 @@
 import { accounts, clean } from "./accounts.js";
+import { addon, addonKey } from "./addon.js";
 import { count, counts, download } from "./counts.js";
 import { google } from "./google.js";
 import { ratings } from "./ratings.js";
 
 // Sends a visit to these pages to the visitor's language. Every other address is served as it is.
-const PAGES = ["/", "/privacy/", "/terms/", "/donate/", "/account/", "/authors/"];
+const PAGES = ["/", "/privacy/", "/terms/", "/donate/", "/account/", "/authors/", "/originals/"];
 // The choice made in the language menu counts first, then the country, then the browser's languages, then English.
 export const PLACES = {
   es: "ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ",
@@ -56,6 +57,8 @@ export default {
       if (found) context.waitUntil(count(request, env, found));
       return file;
     }
+    const key = addonKey(url.pathname);
+    if (key) return addon(request, env, key);
     if (!PAGES.includes(url.pathname)) return env.ASSETS.fetch(request);
 
     const go = (lang, headers) => new Response(null, { status: 302, headers: { Location: inLanguage(lang, url.pathname) + url.search, "Cache-Control": "no-store", ...headers } });

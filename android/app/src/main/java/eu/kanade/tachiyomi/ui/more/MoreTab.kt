@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.more
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -74,10 +73,7 @@ data object MoreTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = metroViewModel<MoreViewModel>()
         val context = LocalContext.current
-        val pages = remember { context.appGraph.rubiksPages }
-        val page by pages.page.collectAsState()
         val adminToken by remember { context.appGraph.adminPreferences.token }.changes().collectAsState(context.appGraph.adminPreferences.token.get())
-        LaunchedEffect(Unit) { pages.load() }
         val downloadQueueState by viewModel.downloadQueueState.collectAsState()
         MoreScreen(
             downloadQueueStateProvider = { downloadQueueState },
@@ -96,7 +92,7 @@ data object MoreTab : Tab {
             onClickSettings = { navigator.push(SettingsScreen()) },
             onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
             onClickRubiks = { navigator.push(MoreFromRubiksScreen()) },
-            onClickSupport = { navigator.push(SupportScreen()) }.takeIf { page.takesDonations },
+            onClickSupport = { navigator.push(SupportScreen()) },
             onClickPublish = { navigator.push(AuthorScreen()) },
             onClickAdmin = { navigator.push(AdminScreen()) }.takeIf { adminToken.isNotEmpty() },
         )

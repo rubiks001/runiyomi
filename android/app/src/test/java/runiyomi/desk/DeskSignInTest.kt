@@ -19,6 +19,7 @@ import runiyomi.account.AccountDoors
 import runiyomi.account.AccountRefusal
 import runiyomi.account.Proof
 import runiyomi.account.SignedIn
+import runiyomi.account.codeIn
 import runiyomi.works.ChapterSender
 import runiyomi.works.MyWorks
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
@@ -80,8 +81,8 @@ class DeskSignInTest {
     fun `Who came by email has shown that the address is theirs`() {
         signInAsAuthor()
         author.knownEmail shouldBe "me@example.com"
-        author.ask("Kim", " https://example.com ", "About my manga", address = "", code = "")
-        coVerify(exactly = 1) { authors.ask(AuthorWishes("Kim", "https://example.com", "About my manga", "2027-01-01", "me@example.com", code = null)) }
+        author.ask("Kim", " https://example.com ", "About my manga")
+        coVerify(exactly = 1) { authors.ask(AuthorWishes("Kim", "https://example.com", "About my manga", "2027-01-01", "me@example.com")) }
         coVerify(exactly = 2) { authors.look() }
     }
 
@@ -95,8 +96,40 @@ class DeskSignInTest {
 
         author.confirm("me@example.com")
         author.confirmSentTo.value shouldBe "me@example.com"
-        author.ask("Kim", "https://example.com", "About my manga", address = "me@example.com", code = "123456")
-        coVerify(exactly = 1) { authors.ask(match { it.email == "me@example.com" && it.code == "123456" }) }
+        coEvery { authors.prove("me@example.com", "000000") } throws AccountRefusal("code", 401, null)
+        author.prove("000000")
+        author.state.value.error shouldBe MR.strings.account_error_code
+        author.knownEmail shouldBe null
+
+        // Checked at once, and not only together with the whole form
+        coEvery { authors.look() } returns Author("new", email = "me@example.com")
+        author.prove("123456")
+        author.state.value.error shouldBe null
+        author.knownEmail shouldBe "me@example.com"
+        author.confirmed.value shouldBe "me@example.com"
+        coVerify(exactly = 0) { authors.ask(any()) }
+
+        author.ask("Kim", "https://example.com", "About my manga")
+        coVerify(exactly = 1) { authors.ask(match { it.email == "me@example.com" }) }
+    }
+
+    @Test
+    fun `The form says what is still missing, and the tick comes last`() {
+        val empty = RequestDraft()
+        empty.missing() shouldBe listOf(Part.PEN, Part.LINK, Part.ABOUT, Part.ADDRESS)
+        empty.copy(pen = " ", link = "a.b", about = "Short", address = "me@example.com").missing() shouldBe listOf(Part.PEN, Part.CODE)
+        val full = RequestDraft(pen = "Kim", link = "example.com", about = "About my manga", isConfirmed = true, isTicked = true)
+        full.missing() shouldBe emptyList()
+        full.copy(about = "Short").missing() shouldBe listOf(Part.LONGER)
+        full.copy(isTicked = false).missing() shouldBe listOf(Part.TICK)
+        full.copy(isTicked = false, isConfirmed = false, wasSent = true).missing() shouldBe listOf(Part.CODE)
+    }
+
+    @Test
+    fun `A code can be typed with other digits, or come with its text`() {
+        codeIn("١٢٣٤٥٦") shouldBe "123456"
+        codeIn(" 123 456 is your Runiyomi author code") shouldBe "123456"
+        codeIn("12a") shouldBe "12"
     }
 
     @Test
@@ -104,7 +137,7 @@ class DeskSignInTest {
         signInAsAuthor()
         coEvery { authors.ask(any()) } throws AccountRefusal("changed", 409, null)
         coEvery { authors.look() } returns Author("yes")
-        author.ask("Kim", "https://example.com", "About my manga", "", "")
+        author.ask("Kim", "https://example.com", "About my manga")
         author.author.value shouldBe Author("yes")
         author.state.value.error shouldBe null
     }
@@ -113,7 +146,7 @@ class DeskSignInTest {
     fun `What is wrong with a request is said, and everything stays`() {
         signInAsAuthor()
         coEvery { authors.ask(any()) } throws AccountRefusal("link", 400, null)
-        author.ask("Kim", "example", "About my manga", "", "")
+        author.ask("Kim", "example", "About my manga")
         author.state.value.error shouldBe MR.strings.author_error_link
         author.author.value shouldBe Author("new")
     }

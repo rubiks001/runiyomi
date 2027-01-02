@@ -6,6 +6,7 @@ import { AUTHOR_ROUTES, cleanAuthors } from "./authors.js";
 import { bytes, hex, today } from "./counts.js";
 import { googleOn } from "./google.js";
 import { codeMail, signedInMail } from "./mail.js";
+import { DONATION_ROUTES } from "./donations.js";
 import { MESSAGE_ROUTES } from "./messages.js";
 import { PLAN_ROUTES } from "./plans.js";
 import { ORIGINALS_ROUTES } from "./originals.js";
@@ -315,7 +316,7 @@ async function save(request, env) {
 const ROUTES = () => ({
   "GET /api/options": (_, env) => answer(200, { google: googleOn(env), email: emailOn(env), terms: TERMS }),
   "POST /api/code": sendCode, "POST /api/login": login, "POST /api/logout": logout, "POST /api/agree": accept,
-  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
+  "GET /api/account": account, "DELETE /api/account": account, "GET /api/library": load, "PUT /api/library": save, ...ADMIN_ROUTES, ...ANALYTICS_ROUTES, ...AUTHOR_ROUTES, ...DONATION_ROUTES, ...MESSAGE_ROUTES, ...ORIGINALS_ROUTES, ...PLAN_ROUTES, ...SURVEY_ROUTES, ...WORK_ROUTES,
 });
 
 export async function accounts(request, env, context) {

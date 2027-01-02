@@ -75,6 +75,7 @@ fun ReaderAppBars(
     onClickCropBorder: () -> Unit,
     onClickSettings: () -> Unit,
     onClickShiftPages: (() -> Unit)?,
+    translateButton: @Composable () -> Unit,
 ) {
     val backgroundColor = MaterialTheme.colorScheme
         .surfaceColorAtElevation(3.dp)
@@ -175,6 +176,7 @@ fun ReaderAppBars(
                     onClickCropBorder = onClickCropBorder,
                     onClickSettings = onClickSettings,
                     onClickShiftPages = onClickShiftPages,
+                    translateButton = translateButton,
                 )
             }
         }

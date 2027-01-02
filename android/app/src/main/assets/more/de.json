@@ -3,7 +3,7 @@
  "parts": [
   {
    "title": "Wofür es gebraucht wird",
-   "text": "Platz für Bibliotheken und später für die Manga der Autoren. Dazu die E-Mails, die Website und Zeit für das, was als Nächstes kommt."
+   "text": "Platz für Bibliotheken und für die Manga der Autoren. Dazu die E-Mails, die Website und Zeit für das, was als Nächstes kommt."
   },
   {
    "title": "Gut zu wissen",
@@ -15,7 +15,8 @@
   }
  ],
  "contact": "https://rubiks.website/contact?app=runiyomi",
- "ways": [],
+ "empty": "Spenden geht noch nicht. Bis dahin hilft es genauso, Freunden von Runiyomi zu erzählen.",
+ "failed": "Die Spendenmöglichkeiten konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.",
  "apps": [
   {
    "id": "transight",

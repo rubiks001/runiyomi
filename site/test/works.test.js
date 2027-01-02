@@ -440,6 +440,11 @@ describe("reading", () => {
     assert.equal(adult, false);
     assert.equal(genres.find((one) => one.id === "comedy").name, "Comédie");
   });
+  test("only languages that something is in can be chosen", async () => {
+    assert.deepEqual((await json(await start().call("/api/originals/about"))).languages, []);
+    const { s } = await published(), { languages } = await json(await s.call("/api/originals/about"));
+    assert.deepEqual(languages, [(await json(await s.call("/api/originals"))).series[0].lang]);
+  });
 });
 
 describe("reporting", () => {

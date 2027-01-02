@@ -44,6 +44,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.AccountCircle
 import mihon.icons.materialsymbols.rounded.Book
 import mihon.icons.materialsymbols.rounded.Edit
+import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.Group
 import mihon.icons.materialsymbols.rounded.Mail
 import mihon.icons.materialsymbols.rounded.Newspaper
@@ -51,6 +52,7 @@ import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Schedule
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
+import runiyomi.account.AccountRefusal
 import runiyomi.account.ErrorText
 import runiyomi.account.SignInCard
 import runiyomi.account.SignInForm
@@ -176,12 +178,20 @@ internal class Overview(val me: Admin, val requests: Requests?, val analytics: A
     companion object {
         suspend fun load(website: AdminWebsite): Overview = coroutineScope {
             val me = website.me()
-            val requests = async { if (me.can(Right.AUTHORS)) website.authors() else null }
-            val analytics = async { if (me.can(Right.ANALYTICS)) website.analytics() else null }
-            val surveys = async { if (me.can(Right.SURVEYS)) website.surveys() else null }
-            val log = async { if (me.can(Right.ACTIVITY)) website.log() else null }
-            val works = async { if (me.can(Right.WORKS)) website.works() else null }
+            val requests = async { part(me, Right.AUTHORS) { website.authors() } }
+            val analytics = async { part(me, Right.ANALYTICS) { website.analytics() } }
+            val surveys = async { part(me, Right.SURVEYS) { website.surveys() } }
+            val log = async { part(me, Right.ACTIVITY) { website.log() } }
+            val works = async { part(me, Right.WORKS) { website.works() } }
             Overview(me, requests.await(), analytics.await(), surveys.await(), log.await(), works.await())
+        }
+
+        /** One that the website can't tell right now doesn't keep an admin from all the others. Its own page says what is wrong. */
+        private suspend fun <T> part(me: Admin, right: Right, load: suspend () -> T): T? = try {
+            if (me.can(right)) load() else null
+        } catch (e: AccountRefusal) {
+            if (e.status < 500) throw e
+            null
         }
     }
 }
@@ -231,6 +241,12 @@ private fun Home(overview: Overview, navigator: Navigator, onSignOut: () -> Unit
             )
         }
         if (me.isSuper) {
+            TextPreferenceWidget(
+                title = "Donations",
+                subtitle = "How people can donate, and what the buttons say",
+                icon = MaterialSymbols.Rounded.Favorite,
+                onPreferenceClick = { navigator.push(AdminDonationsScreen()) },
+            )
             TextPreferenceWidget(
                 title = "Admins",
                 subtitle = "Who is an admin, and what each of them may do",

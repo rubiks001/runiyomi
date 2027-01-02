@@ -3,7 +3,7 @@
  "parts": [
   {
    "title": "Untuk apa",
-   "text": "Ruang untuk pustaka dan, nanti, untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
+   "text": "Ruang untuk pustaka dan untuk manga para kreator. Juga email, situs web, dan waktu untuk membuat hal berikutnya."
   },
   {
    "title": "Perlu diketahui",
@@ -15,7 +15,8 @@
   }
  ],
  "contact": "https://rubiks.website/contact?app=runiyomi",
- "ways": [],
+ "empty": "Belum ada cara untuk berdonasi. Sementara itu, menceritakan Runiyomi kepada teman sama membantunya.",
+ "failed": "Cara berdonasi tidak bisa dimuat. Periksa koneksi internet kamu dan coba lagi.",
  "apps": [
   {
    "id": "transight",
