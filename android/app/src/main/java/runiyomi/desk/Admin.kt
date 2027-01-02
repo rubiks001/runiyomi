@@ -298,9 +298,13 @@ data class Entry(
 /** What to show of the activity. Empty means everything. */
 data class Wanted(val who: String = "", val what: String = "", val from: String = "", val to: String = "")
 
-/** What users say is broken. Only for super admins. */
+/**
+ * What users say is broken. Only for super admins.
+ *
+ * @param aDay how many reports one phone can send in a day, one of [choices].
+ */
 @Serializable
-data class ProblemDesk(val problems: List<Problem> = emptyList()) {
+data class ProblemDesk(val problems: List<Problem> = emptyList(), val aDay: Int = 0, val choices: List<Int> = emptyList()) {
 
     /**
      * @param about what the phone says about itself: version, android, phone, lang, layout.
@@ -389,6 +393,8 @@ class AdminWebsite(website: Website, preferences: AdminPreferences) : DeskWebsit
     suspend fun problems(): ProblemDesk = get("/api/admin/problems")
     suspend fun changeProblem(id: Int, state: String? = null, note: String? = null, answer: String? = null) = post("problem", ProblemChange(id, state, note, answer))
     suspend fun blockProblems(id: Int, block: Boolean) = post("problem/block", ProblemBlock(id, block))
+    suspend fun limitProblems(aDay: Int) = post("problems/limit", mapOf("aDay" to aDay))
+
     suspend fun emptySpam() = post("problems/empty", emptyMap<String, String>())
 
     suspend fun works(): WorksDesk = get("/api/admin/works")

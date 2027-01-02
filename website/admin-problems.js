@@ -37,7 +37,7 @@ function card(one, change, act) {
 }
 
 export async function problems({ again, badge }) {
-  const { problems: all } = await call("GET", "/api/admin/problems"), of = (state) => all.filter((one) => one.state === state);
+  const { problems: all, aDay, choices } = await call("GET", "/api/admin/problems"), of = (state) => all.filter((one) => one.state === state);
   badge("problems", of("open").length);
   const act = (path, body, said) => busy(async () => { await call("POST", `/api/admin/${path}`, body); await again(); done(said); }), change = (id, body, said) => act("problem", { id, ...body }, said);
   const list = make("div", { className: "stack" }), filters = make("div", { className: "filters" }), exports = make("div", { className: "exports" });
@@ -56,5 +56,8 @@ export async function problems({ again, badge }) {
     fill();
   };
   draw();
-  return [tabs, filters, list, exports];
+  const often = (n) => (n ? `${n} a day` : "None: reports are off"), least = make("details", { className: "keep" }, make("summary", { text: "How many a phone can send" }),
+    choice("Reports from one phone", choices.map((n) => [String(n), often(n)]), String(aDay), (value) => act("problems/limit", { aDay: Number(value) }, "Saved.")),
+    make("p", { className: "hint", text: "As many crashes come on top, and one home can send ten a day in all. When reports are off, people can still write you an email." }));
+  return [tabs, filters, list, exports, least];
 }

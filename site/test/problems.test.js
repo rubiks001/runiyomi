@@ -66,6 +66,21 @@ describe("a problem", () => {
     assert.equal((await tell(9)).status, 204);
   });
 
+  test("can be told as often a day as the super admin says, or not at all", async () => {
+    const { s, tell, send, see } = await open();
+    assert.equal((await see()).aDay, 3);
+    assert.equal((await send("problems/limit", { aDay: 1 })).status, 204);
+    assert.equal((await see()).aDay, 1);
+    assert.equal((await tell(1)).status, 204);
+    assert.deepEqual(await reason(await tell(2)), [429, "phone"]);
+    assert.equal((await send("problems/limit", { aDay: 0 })).status, 204);
+    s.wait(DAY);
+    assert.deepEqual(await reason(await tell(3)), [503, "off"]);
+    assert.deepEqual(await reason(await tell(4, { kind: "crash", text: "java.lang.Error: here" })), [503, "off"]);
+    for (const aDay of [-1, 4, "3", null, 1000]) assert.equal((await send("problems/limit", { aDay })).status, 400, String(aDay));
+    assert.equal((await s.post("/api/admin/problems/limit", { aDay: 5 }, { headers: SITE })).status, 401);
+  });
+
   test("can't be told endlessly from one place with ever new numbers", async () => {
     const { tell } = await open();
     for (let n = 1; n <= 10; n++) assert.equal((await tell(n, { sender: mark(500 + n) }, from("203.0.113.9"))).status, 204);

@@ -69,6 +69,12 @@ class AdminProblemsScreen : Screen() {
         }
         shown.forEach { one -> Problem(one, work, website) }
         if (tab == ProblemDesk.SPAM && here.isNotEmpty()) OutlinedButton(onClick = { isEmptying = true }, enabled = !work.isBusy, modifier = Modifier.fillMaxWidth()) { Text("Delete all spam") }
+        if (desk.choices.isNotEmpty()) {
+            Choice("Reports from one phone", desk.choices.map { "$it" to if (it == 0) "None: reports are off" else "$it a day" }, "${desk.aDay}", Modifier.fillMaxWidth(), enabled = !work.isBusy) {
+                work.run("Saved.") { website.limitProblems(it.toInt()) }
+            }
+            Hint("As many crashes come on top, and one home can send ten a day in all. When reports are off, people can still write you an email.")
+        }
         if (isEmptying) {
             Sure("Delete all spam?", "It can’t be brought back. Blocked phones stay blocked.", "Delete", onClose = { isEmptying = false }) { work.run("The spam is gone.") { website.emptySpam() } }
         }

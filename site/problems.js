@@ -4,6 +4,7 @@ import { address, answer, once, quick, read, Refusal, sha, spend, untilTomorrow 
 import { superAdmin } from "./admin.js";
 import { MARK } from "./counts.js";
 import { lines } from "./messages.js";
+import { stored } from "./plans.js";
 import { line } from "./surveys.js";
 
 const DAY = 86400_000, LONGEST = 2000, LOG = 12_000, LARGEST = 60_000;
@@ -12,6 +13,8 @@ export const KINDS = ["reading", "library", "sources", "downloads", "video", "tr
 const ABOUT = ["version", "android", "phone", "lang", "layout"];
 /** Room for this many open ones. The page shows the newest of each kind. */
 const MOST_OPEN = 1000, SHOWN = 300, MOST_SERVER = 50;
+/** How many one phone can send in a day, and as many crashes besides. The super admins choose. With 0 nobody can. */
+const A_DAY = [0, 1, 2, 3, 5, 10], USUAL = 3, aDay = (env) => stored(env, "reports", USUAL);
 const KEEP_SPAM = 30 * DAY, KEEP_FIXED = 180 * DAY;
 
 /** The same words, however they're written. */
@@ -44,7 +47,9 @@ async function tell(request, env) {
   ]);
   // It got here before, and only the answer was lost. Who is blocked isn't told so.
   if (there || blocked) return answer(204);
-  await once(request, env, one.kind === "crash" ? "crash" : "problem", { who, reason: "phone" });
+  const most = await aDay(env);
+  if (!most) throw new Refusal(503, "off");
+  await once(request, env, one.kind === "crash" ? "crash" : "problem", { who, reason: "phone", most });
   await once(request, env, "problems");
   await spend(env, 6);
   const isCrash = one.kind === "crash", why = before.length && before.every(({ state }) => state === "spam") ? "sender"
@@ -72,7 +77,7 @@ async function list(request, env) {
   const { results } = await env.ACCOUNTS.prepare(`SELECT p.id, kind, text, about, log, mail, state, why, note, answer, n, made, p.since, b.sender IS NOT NULL AS blocked,
     CASE WHEN kind = 'server' THEN 0 ELSE (SELECT COUNT(*) FROM problems o WHERE o.sender = p.sender AND o.id < p.id) END AS before
     FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY state ORDER BY since DESC, id DESC) AS place FROM problems) p LEFT JOIN blocked b ON b.sender = p.sender WHERE place <= ${SHOWN} ORDER BY p.since DESC, p.id DESC`).all();
-  return answer(200, { problems: results.map((one) => ({ ...one, about: JSON.parse(one.about), blocked: Boolean(one.blocked) })) });
+  return answer(200, { aDay: await aDay(env), choices: A_DAY, problems: results.map((one) => ({ ...one, about: JSON.parse(one.about), blocked: Boolean(one.blocked) })) });
 }
 
 /** Changes what was sent along: the state, the own note, or the answer that the phone shows. */
@@ -104,6 +109,14 @@ async function block(request, env) {
   return answer(204);
 }
 
+async function limit(request, env) {
+  await superAdmin(request, env);
+  const { aDay: value } = await read(request);
+  if (!A_DAY.includes(value)) throw new Refusal(400, "wrong");
+  await env.ACCOUNTS.prepare("INSERT INTO settings VALUES ('reports', ?) ON CONFLICT DO UPDATE SET value = excluded.value").bind(JSON.stringify(value)).run();
+  return answer(204);
+}
+
 async function empty(request, env) {
   await superAdmin(request, env);
   await env.ACCOUNTS.prepare("DELETE FROM problems WHERE state = 'spam'").run();
@@ -126,5 +139,5 @@ export const cleanProblems = (env) => [
 ];
 
 export const PROBLEM_ROUTES = {
-  "POST /api/problem": tell, "POST /api/problem/news": news, "GET /api/admin/problems": list, "POST /api/admin/problem": change, "POST /api/admin/problem/block": block, "POST /api/admin/problems/empty": empty,
+  "POST /api/problem": tell, "POST /api/problem/news": news, "GET /api/admin/problems": list, "POST /api/admin/problem": change, "POST /api/admin/problem/block": block, "POST /api/admin/problems/empty": empty, "POST /api/admin/problems/limit": limit,
 };

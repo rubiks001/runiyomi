@@ -32,7 +32,7 @@ export const ADMIN_LIMITS = { writes: 90_000, aDay: 95, aMonth: 2950, perDoor: 2
 export const NOTICES = { aDay: 60, aMonth: 2000 };
 const CODE_LIFE = 10 * MINUTE, CODE_TRIES = 5, CODE_PAUSE = MINUTE, CODES_A_DAY = 5;
 /** What one place, such as a home, can do in a day, and one author. */
-const PLACE = { code: 10, account: 20, login: 60, admin: 10, report: 10, chapter: 30, problems: 10, problem: 3, crash: 3 };
+const PLACE = { code: 10, account: 20, login: 60, admin: 10, report: 10, chapter: 30, problems: 10 };
 const READER_LIMITS = { writes: WRITES_A_DAY, aDay: EMAILS_A_DAY, aMonth: EMAILS_A_MONTH, perDoor: CODES_A_DAY };
 const PHONES = 10, STAY = 180 * DAY, WEB_STAY = 60 * MINUTE, UNUSED = 2 * 365 * DAY;
 export const TOKEN = /^[\w-]{43}$/;
@@ -74,10 +74,10 @@ function network(address) {
 /** Where a request comes from, scrambled, and differently each day. */
 export const placeOf = (request, env) => scramble(env, `place ${today()} ${network(request.headers.get("CF-Connecting-IP") ?? "")}`);
 
-export async function once(request, env, what, { who, reason = "place" } = {}) {
+export async function once(request, env, what, { who, reason = "place", most = PLACE[what] } = {}) {
   const day = today(), place = who ? `${what} ${who}` : await placeOf(request, env);
   const { results } = await env.ACCOUNTS.prepare(`INSERT INTO visits VALUES (?1, ?2, ?3, 1)
-    ON CONFLICT DO UPDATE SET n = n + 1 WHERE n < ?4 RETURNING n`).bind(place, day, what, PLACE[what]).all();
+    ON CONFLICT DO UPDATE SET n = n + 1 WHERE n < ?4 RETURNING n`).bind(place, day, what, most).all();
   if (!results.length) throw new Refusal(429, reason, untilTomorrow());
 }
 

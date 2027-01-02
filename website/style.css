@@ -605,7 +605,7 @@ footer { background: var(--raised); padding-block: 2.5rem 3rem; }
 .account .popup .button { width: auto; min-width: 9rem; }
 .popup p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .keep summary { color: var(--link); font-weight: 700; cursor: pointer; }
-.keep .exports { margin-top: .9rem; }
+.keep .exports, .keep > :is(label, p) { margin-top: .9rem; }
 details.author { display: block; padding-block: 0; }
 details.author > * + * { margin-top: .75rem; }
 .account .author .actions .button { flex: 1 1 7rem; }
